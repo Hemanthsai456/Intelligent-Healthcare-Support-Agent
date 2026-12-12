@@ -164,7 +164,14 @@ def _evaluate(rule_type: str, params, docs: list[DocumentEvidence]) -> ItemResul
         if MANUAL in (a.status, b.status):
             return ItemResult(MANUAL, "; ".join(r.reason for r in (a, b) if r.status == MANUAL), evidence)
         if a.status == SATISFIED and b.status == SATISFIED:
-            days = (date.fromisoformat(b.value) - date.fromisoformat(a.value)).days
+            try:
+                days = (date.fromisoformat(b.value) - date.fromisoformat(a.value)).days
+            except ValueError:
+                return ItemResult(
+                    MANUAL,
+                    f"Could not compare dates for {params.field} and {params.reference_field}",
+                    evidence,
+                )
             if 0 <= days <= params.max_days_before:
                 return ItemResult(SATISFIED, f"{params.field} {a.value} is {days} day(s) before "
                                              f"{params.reference_field} {b.value} (limit {params.max_days_before})",

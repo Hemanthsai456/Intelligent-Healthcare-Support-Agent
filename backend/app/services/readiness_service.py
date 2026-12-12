@@ -252,8 +252,14 @@ def _detail(db: Session, c: AuthorizationChecklist) -> ChecklistDetail:
     docs = {d.id: d for d in db.scalars(select(UploadedDocument).where(
         UploadedDocument.id.in_(list(job_doc.values()))))}
 
+    ordered_items = sorted(c.items, key=lambda i: reqs[i.requirement_id].display_order)
+    sources = (
+        requirements_service.locate_many(db, source_doc, [reqs[i.requirement_id].source_phrase for i in ordered_items])
+        if source_doc
+        else {}
+    )
     items = []
-    for item in sorted(c.items, key=lambda i: reqs[i.requirement_id].display_order):
+    for item in ordered_items:
         req = reqs[item.requirement_id]
         items.append(ChecklistItem(
             requirement_code=req.requirement_code,
@@ -269,7 +275,7 @@ def _detail(db: Session, c: AuthorizationChecklist) -> ChecklistDetail:
                 for fid in item.evidence_field_ids if (f := fields.get(fid)) is not None and f.job_id in job_doc
             ],
             # Located in the exact source-document version recorded when the checklist was created.
-            requirement_source=requirements_service.locate(db, source_doc, req.source_phrase) if source_doc else None,
+            requirement_source=sources.get(req.source_phrase) if source_doc else None,
         ))
     documents = [
         ChecklistDocumentRef(document_id=cd.uploaded_document_id, original_filename=docs[cd.uploaded_document_id]

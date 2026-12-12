@@ -68,8 +68,16 @@ class RateLimitedError(AppError):
     code = "RATE_LIMITED"
     message = "Too many attempts. Please try again later."
 
-    def __init__(self, retry_after_seconds: int) -> None:
-        super().__init__(headers={"Retry-After": str(retry_after_seconds)})
+    def __init__(
+        self,
+        retry_after_or_message: int | str = 60,
+        *,
+        headers: dict[str, str] | None = None,
+    ) -> None:
+        if isinstance(retry_after_or_message, int) and not isinstance(retry_after_or_message, bool):
+            super().__init__(headers=headers or {"Retry-After": str(retry_after_or_message)})
+        else:
+            super().__init__(retry_after_or_message, headers=headers or {"Retry-After": "60"})
 
 
 class ServiceUnavailableError(AppError):

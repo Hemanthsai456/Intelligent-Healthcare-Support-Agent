@@ -387,3 +387,24 @@ def test_llm_failures_fall_back_to_deterministic_only(client):
     pages = _llm_pages([ln for ln in PA_LINES if "NPI" not in ln])
     with pytest.raises(LlmUnavailableError):
         AnthropicFieldExtractor(S, client).extract(F.missing_specs("PA_REQUEST_FORM", pages), pages)
+
+
+def test_parse_tsv_skips_malformed_line_indices():
+    from app.documents.ocr import parse_tsv
+
+    tsv = "level\tblock_num\tpar_num\tline_num\tconf\ttext\n5\tbad\t1\t1\t95\tHello\n5\t1\t1\t1\t92\tWorld\n"
+    res = parse_tsv(tsv)
+    assert res.text == "World"
+
+
+def test_date_within_days_handles_non_iso_date_without_crashing():
+    docs = [_doc("REFERRAL_LETTER", "ref.pdf", referral_date=("VALID", "not-a-date")),
+            _doc(request_date=("VALID", "2026-09-10"))]
+    assert _eval("DATE_WITHIN_DAYS", DATE, *docs).item_status == "NEEDS_MANUAL_REVIEW"
+
+
+def test_ocr_word_confidence_keeps_minimum_per_word():
+    ocr = FakeOcr(["Metformin metformin"], low_words={"Metformin": 35.0, "metformin": 98.0})
+    pages = extract_pages(image_pdf(png()), "application/pdf", S, ocr, later())
+    assert pages[0].word_confidence["metformin"] == 35.0
+    assert "metformin" in pages[0].low_confidence_words

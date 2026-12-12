@@ -165,6 +165,7 @@ class LocalOcr:
             for stale in [k for k, (expires, _) in self._cache.items() if expires <= now]:
                 del self._cache[stale]
             if key in self._cache:
+                self._cache.move_to_end(key)
                 return self._cache[key][1]
             result, complete = self._read_page(png, now + timeout)
             if complete:
@@ -214,7 +215,11 @@ class LocalOcr:
                     complete = False
                     line += [OcrWord(w.text, min(w.confidence, _DISAGREED_CONFIDENCE)) for w in first]
                     continue
-                tokens = self._read_line(_crop(image, box), encoder, decoder, tokenizer)
+                try:
+                    tokens = self._read_line(_crop(image, box), encoder, decoder, tokenizer)
+                except ValueError:
+                    line += [OcrWord(w.text, min(w.confidence, _DISAGREED_CONFIDENCE)) for w in first]
+                    continue
                 line += _choose(printed, scores[index], tokens)
             lines.append(line)
         return OcrResult([line for line in lines if line], handwritten=handwritten), complete

@@ -6,6 +6,7 @@ whether it was fully readable; extracted text is held in memory only (never pers
 
 from __future__ import annotations
 
+import math
 import re
 import time
 from dataclasses import dataclass, field
@@ -103,7 +104,13 @@ def _pdf_pages(data: bytes, settings: Settings, ocr: OcrEngine, deadline: float)
             if len(native) >= settings.ocr_min_text_chars_per_page:
                 pages.append(PageText(index, native, "TEXT_LAYER", OK))
                 continue
-            png = page.get_pixmap(dpi=settings.ocr_dpi).tobytes("png")
+            rect = page.rect
+            dpi = settings.ocr_dpi
+            est_pixels = (rect.width * dpi / 72.0) * (rect.height * dpi / 72.0)
+            max_pixels = settings.max_image_megapixels * 1_000_000
+            if est_pixels > max_pixels > 0:
+                dpi = max(72, int(dpi * math.sqrt(max_pixels / est_pixels)))
+            png = page.get_pixmap(dpi=dpi).tobytes("png")
             pages.append(_ocr_page(index, png, native, settings, ocr, deadline))
     return pages
 
@@ -125,7 +132,10 @@ def _ocr_page(number: int, image: bytes, native: str, settings: Settings, ocr: O
         if native:
             return PageText(number, native, "TEXT_LAYER", PARTIAL, warning="OCR_NO_TEXT")
         return PageText(number, "", "OCR", EMPTY, warning="PAGE_EMPTY")
-    words = {w.text.lower(): w.confidence for w in result.words}
+    words: dict[str, float] = {}
+    for w in result.words:
+        k = w.text.lower()
+        words[k] = min(words[k], w.confidence) if k in words else w.confidence
     low = {t: c for t, c in words.items() if c < settings.ocr_min_word_confidence}
     mean = result.mean_confidence or 0.0
     status = OK if mean >= settings.ocr_min_word_confidence else LOW_QUALITY
