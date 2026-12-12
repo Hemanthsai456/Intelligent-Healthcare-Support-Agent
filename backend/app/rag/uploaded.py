@@ -23,7 +23,9 @@ _NOT_NAMES = set(
     """please review summarize summarise summary give show tell explain describe what who when where why how
 which does did can could would the this that these those document documents file files report reports pdf
 patient patients medical uploaded upload analyze analyse read check prior authorization plan gold silver
-bronze physical therapy lumbar spine member provider doctor dr""".split()
+bronze physical therapy lumbar spine member provider doctor dr
+evernorth medicare medicaid advantage anthem cigna aetna united humana ihsa synthetic family clinic
+imaging hospital center healthcare insurance compare""".split()
 )
 _STOP = set(
     """a an the and or of to in on for with is are was were be it its this that what which who whom how when where

@@ -89,6 +89,6 @@ def test_postgres_env_vars_assemble_url_safely(monkeypatch):
     monkeypatch.setenv("POSTGRES_HOST", "db")
     monkeypatch.setenv("POSTGRES_PORT", "5432")
     monkeypatch.setenv("POSTGRES_DB", "ihsa")
-    s = load_settings(jwt_secret=STRONG_SECRET)
+    s = load_settings(jwt_secret=STRONG_SECRET, _env_file=None)
     assert s.sqlalchemy_url.password == "p@ss:w#rd/1%2?"
     assert s.sqlalchemy_url.host == "db"

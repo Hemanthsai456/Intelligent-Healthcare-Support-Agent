@@ -58,3 +58,13 @@ def test_required_documents_needs_exactly_one_identifier():
 def test_support_case_input_rejects_server_controlled_and_invalid_fields(args):
     with pytest.raises(ValidationError):
         CreateSupportCaseInput.model_validate(args)
+
+
+def test_anthropic_tool_definitions_respect_role():
+    from app.tools.registry import anthropic_tool_definitions
+
+    member_tools = {t["name"] for t in anthropic_tool_definitions("MEMBER")}
+    admin_tools = {t["name"] for t in anthropic_tool_definitions("ADMIN")}
+    assert "get_claim_status" in member_tools
+    assert "get_claim_status" not in admin_tools
+    assert "create_support_case" not in admin_tools

@@ -108,8 +108,13 @@ def _plain(description: str, lang: str) -> str:
 
 
 def _requirements(result: PipelineResult, data: dict) -> Presented:
-    marker = {r["requirement_code"]: re.search(rf"{r['requirement_code']}:.*?\[(C\d+)\]", result.answer_text)
-              for r in data["requirements"]}
+    marker = {
+        r["requirement_code"]: re.search(
+            rf"(?:{re.escape(r['requirement_code'])}|{re.escape(r['description'][:30])}).*?\[(C\d+)\]",
+            result.answer_text,
+        )
+        for r in data["requirements"]
+    }
     name = data["display_name"].replace(" (fictional requirement set)", "")
 
     def render(lang: str) -> str:
