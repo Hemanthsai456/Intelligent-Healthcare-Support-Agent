@@ -41,8 +41,11 @@ ALLOWED_METADATA_KEYS = frozenset({
 
 
 class AuditActor(Protocol):
-    user_id: UUID
-    role: str
+    @property
+    def user_id(self) -> UUID: ...
+
+    @property
+    def role(self) -> str: ...
 
 
 class AuditWriteError(AppError):
