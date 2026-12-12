@@ -96,7 +96,7 @@ export function ChatProvider({ children, available = features.chat.available }: 
   useEffect(() => reset(), [user?.id, reset]);
 
   const send = useCallback(async (choice?: { label: string; message: string }) => {
-    if (pending || (!choice && validateMessage(draft))) return;
+    if (inFlight.current || (!choice && validateMessage(draft))) return;
     if (!available) {
       setUnavailableNotice(true); // the draft is kept; nothing is sent or invented
       return;
@@ -141,7 +141,7 @@ export function ChatProvider({ children, available = features.chat.available }: 
       if (controller.signal.aborted) return;
       // Put the question back so the user can retry without retyping (same id → no duplicate on the server).
       setMessages((m) => m.filter((msg) => msg.id !== clientMessageId));
-      if (!choice) setDraft(text);
+      setDraft(text);
       setError(err);
     } finally {
       if (inFlight.current === controller) {
@@ -149,20 +149,27 @@ export function ChatProvider({ children, available = features.chat.available }: 
         setPending(false);
       }
     }
-  }, [available, draft, language, pending, sessionId]);
+  }, [available, draft, language, sessionId]);
 
   const openSession = useCallback(
     async (id: string) => {
       reset();
+      const controller = new AbortController();
+      inFlight.current = controller;
       setPending(true);
       try {
-        const detail = await chatService.session(id);
+        const detail = await chatService.session(id, controller.signal);
+        if (controller.signal.aborted) return;
         setSessionId(detail.session_id);
         setMessages(detail.messages.map(fromHistory));
       } catch (err) {
+        if (controller.signal.aborted) return;
         setError(err);
       } finally {
-        setPending(false);
+        if (inFlight.current === controller) {
+          inFlight.current = null;
+          setPending(false);
+        }
       }
     },
     [reset],

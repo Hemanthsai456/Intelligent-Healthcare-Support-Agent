@@ -12,7 +12,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from app.core.exceptions import error_body
-from app.core.request_context import request_id_var
+from app.core.request_context import request_id_var, user_id_var
 
 logger = logging.getLogger("app.request")
 
@@ -28,6 +28,7 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         request_id = _incoming_request_id(request)
         token = request_id_var.set(request_id)
+        uid_token = user_id_var.set(None)
         started = time.perf_counter()
         try:
             try:
@@ -54,6 +55,7 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             )
             return response
         finally:
+            user_id_var.reset(uid_token)
             request_id_var.reset(token)
 
 

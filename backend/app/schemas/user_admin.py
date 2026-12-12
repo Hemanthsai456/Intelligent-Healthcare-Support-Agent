@@ -23,7 +23,7 @@ class CreateUserRequest(RequestModel):
     @classmethod
     def _synthetic_email(cls, value: str) -> str:
         local, _, domain = value.lower().partition("@")
-        if not local or " " in value or domain != SYNTHETIC_EMAIL_DOMAIN:
+        if not local or any(c.isspace() for c in value) or domain != SYNTHETIC_EMAIL_DOMAIN:
             raise ValueError(f"must be an @{SYNTHETIC_EMAIL_DOMAIN} address")
         return value.lower()
 

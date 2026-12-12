@@ -173,6 +173,8 @@ def apply(case: CaseState, actor: Actor, change: Change, now: datetime | None = 
             move("ASSIGNED", note=change.reason, event="ASSIGNED", assignee=change.assignee)
 
     # --- status ---------------------------------------------------------------------------------
+    # Recompute after assignment so assign_to_me + status="IN_PROGRESS" works in one PATCH.
+    is_assigned_agent = kind == AGENT and out.new_assignee == actor.user_id
     target = change.status
     if target is not None and target != out.new_status:
         cur = out.new_status

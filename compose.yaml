@@ -8,7 +8,11 @@ name: ihsa
 
 x-backend-env: &backend-env
   APP_ENV: production
-  DATABASE_URL: postgresql+psycopg://ihsa:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/ihsa
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: ihsa
+  POSTGRES_USER: ihsa
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
   DB_REQUIRED_AT_STARTUP: "true"
   JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (at least 32 random characters)}
   CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
@@ -36,6 +40,7 @@ services:
     restart: unless-stopped
 
   migrate:
+    image: ihsa-backend:local
     build: ./backend
     command: ["alembic", "upgrade", "head"]
     environment: *backend-env
@@ -46,6 +51,7 @@ services:
 
   seed:
     profiles: ["demo"]
+    image: ihsa-backend:local
     build: ./backend
     command: ["sh", "-c", "python -m scripts.seed_demo_data && python -m scripts.ingest_knowledge_base"]
     environment:
@@ -59,6 +65,7 @@ services:
     restart: "no"
 
   api:
+    image: ihsa-backend:local
     build: ./backend
     environment: *backend-env
     volumes:
@@ -81,7 +88,8 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     mem_limit: 128m
     restart: unless-stopped
 

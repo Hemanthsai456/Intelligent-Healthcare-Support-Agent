@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy.orm import Session
 
 from app.authz.dependencies import CurrentPrincipal
@@ -23,9 +23,10 @@ Audit = Annotated[AuditService, Depends(get_audit_service)]
     summary="Exchange email and password for an access token (public)",
     responses={401: {"model": ErrorResponse}, 422: {"model": ErrorResponse}, 429: {"model": ErrorResponse}},
 )
-def login(body: LoginRequest, db: Db, audit: Audit,
+def login(body: LoginRequest, request: Request, db: Db, audit: Audit,
           settings: Annotated[Settings, Depends(get_settings)]) -> LoginResponse:
-    return auth_service.login(db, settings, audit, body.email, body.password)
+    client_ip = request.client.host if request.client else None
+    return auth_service.login(db, settings, audit, body.email, body.password, client_ip=client_ip)
 
 
 @router.post("/logout", status_code=204, summary="Revoke the current access token",

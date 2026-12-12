@@ -65,3 +65,14 @@ def get_db() -> Iterator[Session]:
 def ping(session: Session) -> None:
     """Lightweight read-only readiness probe."""
     session.execute(text("SELECT 1"))
+
+
+def dispose_engines() -> None:
+    """Dispose cached primary and side-channel engines on application shutdown."""
+    if get_engine.cache_info().currsize:
+        get_engine().dispose()
+    if get_side_session_factory.cache_info().currsize:
+        factory = get_side_session_factory()
+        bind = factory.kw.get("bind")
+        if isinstance(bind, Engine):
+            bind.dispose()

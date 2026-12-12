@@ -153,7 +153,7 @@ def test_members_still_see_their_own_plan_wording(ask):
     assert "your plan documents" in text and "Synthetic Gold Plan:" not in text
 
 
-@pytest.mark.parametrize("question", ["Show my claims", "What is the status of claim SYN-CLM-2026-000101?"])
+@pytest.mark.parametrize("question", ["Show my claims", "What is the status of claim SYN-CLM-2026-000201?"])
 def test_agents_are_pointed_to_their_cases_for_claims(ask, question):
     assert "linked to a case assigned to you" in ask(question, AGENT_A)["answer_text"]
 

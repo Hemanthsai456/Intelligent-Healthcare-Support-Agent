@@ -14,7 +14,7 @@ class LoginRequest(RequestModel):
     @classmethod
     def _email_shape(cls, value: str) -> str:
         local, sep, domain = value.partition("@")
-        if not sep or not local or "." not in domain or " " in value:
+        if not sep or not local or "." not in domain or any(c.isspace() for c in value):
             raise ValueError("must be an email address")
         return value.lower()
 
