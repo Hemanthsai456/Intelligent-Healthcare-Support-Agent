@@ -12,7 +12,8 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import func, select
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.dialects.postgresql import distinct_on
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.authz.dependencies import Principal
@@ -108,8 +109,26 @@ def latest_job(db: Session, document_id: UUID) -> DocumentProcessingJob | None:
     ).first()
 
 
-def _summary(db: Session, doc: UploadedDocument) -> DocumentSummary:
-    job = latest_job(db, doc.id)
+def _latest_jobs_for(db: Session, document_ids: list[UUID]) -> dict[UUID, DocumentProcessingJob]:
+    if not document_ids:
+        return {}
+    rows = db.scalars(
+        select(DocumentProcessingJob)
+        .ext(distinct_on(DocumentProcessingJob.uploaded_document_id))
+        .where(DocumentProcessingJob.uploaded_document_id.in_(document_ids))
+        .order_by(
+            DocumentProcessingJob.uploaded_document_id,
+            DocumentProcessingJob.created_at.desc(),
+            DocumentProcessingJob.id.desc(),
+        )
+    ).all()
+    return {j.uploaded_document_id: j for j in rows}
+
+
+def _summary(db: Session, doc: UploadedDocument, *, job: DocumentProcessingJob | None = None,
+             job_loaded: bool = False) -> DocumentSummary:
+    if not job_loaded:
+        job = latest_job(db, doc.id)
     return DocumentSummary(
         document_id=doc.id,
         original_filename=doc.original_filename,
@@ -165,11 +184,11 @@ def read_own_documents(db: Session, principal: Principal, filename_contains: str
     wanted = (filename_contains or "").lower()
     files = storage or get_storage()
     engine = ocr or get_ocr_engine()
+    deadline = time.monotonic() + settings.job_timeout_seconds
     documents = []
     for doc in db.scalars(query):
         if (wanted and wanted not in doc.original_filename.lower()) or (document_ids and doc.id not in document_ids):
             continue
-        deadline = time.monotonic() + settings.job_timeout_seconds
         try:
             pages = extract_pages(files.read(doc.storage_key), doc.mime_type, settings, engine, deadline)
         except (StorageError, PdfParseError, JobTimeoutError):
@@ -250,6 +269,21 @@ def upload(
                                  resource_type="uploaded_document", resource_ref=str(doc.id),
                                  metadata={"mime_type": checked.mime_type, "size_bytes": len(data)})
         db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        storage.delete(key)
+        concurrent = db.scalars(
+            select(UploadedDocument).where(
+                UploadedDocument.owner_user_id == principal.user_id,
+                UploadedDocument.content_sha256 == digest,
+                UploadedDocument.deleted_at.is_(None),
+                UploadedDocument.expires_at > now,
+            )
+        ).first()
+        if concurrent is not None:
+            return _summary(db, concurrent), False
+        logger.error("document_row_failed", extra={"error_type": type(exc).__name__})
+        raise UploadFailedError() from None
     except SQLAlchemyError as exc:
         db.rollback()
         storage.delete(key)  # no orphan file without its row
@@ -268,27 +302,35 @@ def list_documents(db: Session, principal: Principal, limit: int = 50) -> Docume
         .order_by(UploadedDocument.created_at.desc())
         .limit(limit)
     ).all()
-    return DocumentPage(items=[_summary(db, d) for d in docs])
+    jobs = _latest_jobs_for(db, [d.id for d in docs])
+    return DocumentPage(items=[_summary(db, d, job=jobs.get(d.id), job_loaded=True) for d in docs])
 
 
-def get_document(db: Session, audit: AuditService, principal: Principal, document_id: UUID) -> DocumentDetail:
+def _authorize_read(db: Session, audit: AuditService, principal: Principal,
+                    document_id: UUID) -> tuple[UploadedDocument, bool]:
+    """Returns (document, is_case_linked_agent)."""
     from app.services import support_case_service  # local import: avoids a service import cycle
 
     doc = db.get(UploadedDocument, document_id)
     if (doc is not None and doc.owner_user_id != principal.user_id and _usable(doc, datetime.now(UTC))
             and support_case_service.case_linked(db, principal, document_id=document_id)):
+        return doc, True
+    return owned_document(db, audit, principal, document_id), False
+
+
+def get_document(db: Session, audit: AuditService, principal: Principal, document_id: UUID) -> DocumentDetail:
+    doc, is_case_linked = _authorize_read(db, audit, principal, document_id)
+    if is_case_linked:
         # The assigned agent of a case linking this document (documents:read:case_linked, doc 06 §3.6).
         audit.record("DOCUMENT_VIEWED", AuditOutcome.SUCCESS, actor=principal, resource_type="uploaded_document",
                      resource_ref=str(document_id))
-        return detail(db, doc)
-    return detail(db, owned_document(db, audit, principal, document_id))
+    return detail(db, doc)
 
 
 def read_text(db: Session, audit: AuditService, settings: Settings, storage: FileStorage, ocr: OcrEngine,
               principal: Principal, document_id: UUID) -> DocumentText:
     """Same access rule as get_document. The text is held in memory for this response only."""
-    get_document(db, audit, principal, document_id)
-    doc = db.get(UploadedDocument, document_id)
+    doc, _ = _authorize_read(db, audit, principal, document_id)
     deadline = time.monotonic() + settings.job_timeout_seconds
     try:
         pages = extract_pages(storage.read(doc.storage_key), doc.mime_type, settings, ocr, deadline)

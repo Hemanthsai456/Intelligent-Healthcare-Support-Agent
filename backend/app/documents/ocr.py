@@ -116,11 +116,11 @@ def parse_tsv(tsv: str) -> OcrResult:
         text = (row.get("text") or "").strip()
         try:
             conf = float(row.get("conf") or -1)
-        except ValueError:
+            key = (int(row["block_num"]), int(row["par_num"]), int(row["line_num"]))
+        except (ValueError, KeyError, TypeError):
             continue
         if not text or conf < 0:
             continue
-        key = (int(row["block_num"]), int(row["par_num"]), int(row["line_num"]))
         lines.setdefault(key, []).append(OcrWord(text, conf))
     return OcrResult([lines[k] for k in sorted(lines)])
 

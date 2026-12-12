@@ -26,3 +26,11 @@ def test_invalid_cursor_is_a_validation_error(bad):
 def test_audit_rejects_non_allowlisted_metadata_before_touching_the_database():
     with pytest.raises(ValueError, match="not allowlisted"):
         AuditService().record("CLAIM_LOOKUP", "SUCCESS", metadata={"message_text": "free text"})
+
+
+def test_translation_protect_and_restore_preserves_literal_placeholder():
+    from app.services.translation import protect, restore
+
+    original = "Keep <<0>> and claim SYN-CLM-2026-000101 unchanged."
+    protected, kept = protect(original)
+    assert restore(protected, kept) == original

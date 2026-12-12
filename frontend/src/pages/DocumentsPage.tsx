@@ -30,7 +30,7 @@ const PAGE_WARNING_TEXT: Record<string, string> = {
 };
 
 function UnclearText({ text, unclear }: { text: string; unclear: string[] }) {
-  const wanted = new Set(unclear);
+  const wanted = new Set(unclear.map((w) => w.toLowerCase()));
   return (
     <p className="message-text read-text">
       {/* Plain text rendering: document content is never interpreted as HTML. */}
@@ -216,19 +216,23 @@ function DocumentPanel({ documentId, onChanged }: { documentId: string; onChange
   const [pollExpired, setPollExpired] = useState(false);
   const pollStarted = useRef<number | null>(null);
 
+  const lastDoc = useRef<DocumentDetail | null>(null);
   useEffect(() => {
+    lastDoc.current = null;
     pollStarted.current = null;
     setPollExpired(false);
     void detail.run();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload when another document is selected
   }, [documentId]);
 
-  const doc: DocumentDetail | null = detail.state.status === "success" ? detail.state.data : null;
+  if (detail.state.status === "success") lastDoc.current = detail.state.data;
+  const doc: DocumentDetail | null = detail.state.status === "success" ? detail.state.data : lastDoc.current;
   const job = doc?.latest_job ?? null;
   const active = Boolean(job && ACTIVE.has(job.status));
 
   // Poll only while the backend reports a queued/running job, and stop after the job time limit.
   useEffect(() => {
+    if (detail.state.status === "error") return;
     if (!active) {
       if (pollStarted.current !== null) onChanged();
       pollStarted.current = null;
@@ -260,7 +264,7 @@ function DocumentPanel({ documentId, onChanged }: { documentId: string; onChange
   };
 
   if (detail.state.status === "loading" && !doc) return <LoadingState label="Loading document…" />;
-  if (detail.state.status === "error") return <ErrorState error={detail.state.error} onRetry={() => void detail.run()} />;
+  if (detail.state.status === "error" && !doc) return <ErrorState error={detail.state.error} onRetry={() => void detail.run()} />;
   if (!doc) return null;
 
   return (

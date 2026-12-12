@@ -118,11 +118,16 @@ def _run(job_id: UUID, storage: FileStorage, ocr: OcrEngine, settings: Settings,
         job.started_at = datetime.now(UTC)
         db.commit()
 
+        storage_key = doc.storage_key
+        mime_type = doc.mime_type
         try:
-            data = storage.read(doc.storage_key)
-            pages = extract_pages(data, doc.mime_type, settings, ocr, deadline)
+            data = storage.read(storage_key)
+            pages = extract_pages(data, mime_type, settings, ocr, deadline)
         except StorageError:
             db.rollback()
+            job = db.get(DocumentProcessingJob, job_id)
+            if job is None:
+                return
             return _finish_failed(db, job, "INTERNAL_ERROR", _SAFE_DETAIL["INTERNAL_ERROR"])
         except PdfParseError:
             return _finish_failed(db, job, "PDF_PARSE_ERROR", _SAFE_DETAIL["PDF_PARSE_ERROR"])

@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import func, select
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, selectinload
 
 from app.authz.dependencies import Principal
@@ -191,6 +191,24 @@ def handle_message(
         db.add(user_msg)
         try:
             db.commit()  # the question is kept even if answering fails below
+        except IntegrityError:
+            db.rollback()
+            existing = db.scalars(
+                select(ConversationMessage).where(
+                    ConversationMessage.session_id == session.id,
+                    ConversationMessage.client_message_id == body.client_message_id,
+                )
+            ).first()
+            if existing is None:
+                raise ChatPersistenceError() from None
+            reply = db.scalars(
+                select(ConversationMessage)
+                .options(selectinload(ConversationMessage.citations))
+                .where(ConversationMessage.reply_to_id == existing.id)
+            ).first()
+            if reply is not None:
+                return _response(session.id, reply, existing.intent or "GENERAL_FAQ")
+            user_msg = existing
         except SQLAlchemyError:
             db.rollback()
             raise ChatPersistenceError() from None
@@ -339,6 +357,14 @@ def translate_message(db: Session, audit: AuditService, principal: Principal, tr
         translated = _translate(translator, stored["texts"]["en"], target)
         if translated:
             text, complete = translated, True
+            updated = {
+                "texts": {**stored["texts"], target: translated},
+                "complete": {**stored["complete"], target: True},
+                "disclaimers": dict(stored["disclaimers"]),
+            }
+            other_records = [r for r in msg.records if r["kind"] != "translations"]
+            msg.records = [*other_records, {"kind": "translations", "data": updated}]
+            db.commit()
     disclaimers = stored["disclaimers"].get(target, stored["disclaimers"]["en"])
     return TranslateResponse(message_id=msg.id, language=target, text=text, disclaimers=disclaimers, complete=complete)
 

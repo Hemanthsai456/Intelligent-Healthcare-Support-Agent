@@ -6,9 +6,9 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import or_, select, text
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.authz.dependencies import Principal
 from app.core.exceptions import AppError
@@ -50,7 +50,13 @@ def _managed(user: User, member: Member | None) -> ManagedUser:
 
 
 def list_users(db: Session, role: str | None) -> list[ManagedUser]:
-    query = select(User, Member).outerjoin(Member, Member.user_id == User.id).order_by(User.role, User.display_name)
+    query = (
+        select(User, Member)
+        .options(joinedload(User.organization))
+        .outerjoin(Member, Member.user_id == User.id)
+        .options(joinedload(Member.plan))
+        .order_by(User.role, User.display_name)
+    )
     if role:
         query = query.where(User.role == role)
     return [_managed(user, member) for user, member in db.execute(query.limit(_LIST_LIMIT))]
@@ -63,17 +69,24 @@ def _open_plans():
 
 
 def form_options(db: Session) -> UserFormOptions:
+    orgs: list[OrganizationOption] = []
+    for o in db.scalars(select(Organization).order_by(Organization.name)):
+        mapped = _ROLE_FOR_ORG.get(OrgType(o.org_type))
+        if mapped is not None:
+            orgs.append(OrganizationOption(id=o.id, name=o.name, role=mapped.value))
     return UserFormOptions(
         plans=[PlanOption(plan_code=p.plan_code, plan_name=p.plan_name)
                for p in db.scalars(_open_plans().order_by(Plan.plan_name))],
-        organizations=[OrganizationOption(id=o.id, name=o.name, role=_ROLE_FOR_ORG[OrgType(o.org_type)].value)
-                       for o in db.scalars(select(Organization).order_by(Organization.name))],
+        organizations=orgs,
     )
 
 
 def _next_member_number(db: Session) -> str:
-    highest = db.scalar(select(func.max(Member.member_number)))
-    return f"SYN-M-{int(highest.rsplit('-', 1)[1]) + 1 if highest else 1:06d}"
+    while True:
+        number = int(db.scalar(text("SELECT nextval('member_number_seq')")))
+        candidate = f"SYN-M-{number:06d}"
+        if db.scalar(select(Member.id).where(Member.member_number == candidate)) is None:
+            return candidate
 
 
 def create_user(db: Session, audit: AuditService, principal: Principal, request: CreateUserRequest) -> ManagedUser:
@@ -86,7 +99,7 @@ def create_user(db: Session, audit: AuditService, principal: Principal, request:
             raise InvalidLinkError()
     else:
         organization = db.get(Organization, request.organization_id)
-        if organization is None or _ROLE_FOR_ORG[OrgType(organization.org_type)] != request.role:
+        if organization is None or _ROLE_FOR_ORG.get(OrgType(organization.org_type)) != request.role:
             raise InvalidLinkError()
 
     user = User(email=request.email, display_name=request.display_name, role=request.role,
@@ -104,8 +117,11 @@ def create_user(db: Session, audit: AuditService, principal: Principal, request:
         audit.add_to_transaction(db, "USER_CREATED", AuditOutcome.SUCCESS, actor=principal, resource_type="user",
                                  resource_ref=str(user.id))
         db.commit()
-    except IntegrityError:  # another request took this email or member number first
+    except IntegrityError as exc:
         db.rollback()
-        raise EmailInUseError("That account couldn't be created. Please try again.") from None
+        constraint = getattr(getattr(exc.orig, "diag", None), "constraint_name", "") or ""
+        if "email" in constraint or "users_email" in str(exc.orig).lower():
+            raise EmailInUseError("That account couldn't be created. Please try again.") from None
+        raise AppError("That account couldn't be created. Please try again.") from None
     db.refresh(user)
     return _managed(user, member)

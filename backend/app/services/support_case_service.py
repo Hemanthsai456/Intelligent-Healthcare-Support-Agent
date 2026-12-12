@@ -332,10 +332,12 @@ def update_case(db: Session, audit: AuditService, principal: Principal, case_id:
         _deny(audit, principal, "support_case", str(case_id), "NOT_EXISTS" if case is None else "NOT_OWNER")
 
     def reject(error: AppError, reason: str) -> None:
+        case_number = case.case_number
+        case_status = case.status
         db.rollback()
         audit.record("SUPPORT_CASE_UPDATE_REJECTED", AuditOutcome.FAILURE, actor=principal,
-                     resource_type="support_case", resource_ref=case.case_number, reason_code=reason,
-                     metadata={"from_status": case.status, "to_status": body.status})
+                     resource_type="support_case", resource_ref=case_number, reason_code=reason,
+                     metadata={"from_status": case_status, "to_status": body.status})
         raise error
 
     if body.version != case.version:

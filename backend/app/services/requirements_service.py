@@ -96,7 +96,8 @@ def load_verified_set(db: Session, audit: AuditService, principal: Principal, pr
         audit.record("REQUIREMENTS_LOOKUP", AuditOutcome.FAILURE, actor=principal, resource_type="requirement_set",
                      resource_ref=req_set.procedure_code, reason_code="SOURCE_UNAVAILABLE")
         raise RequirementsSourceUnavailableError()
-    items = [(r, _locate(db, source_doc, r.source_phrase)) for r in req_set.requirements]
+    sources = locate_many(db, source_doc, [r.source_phrase for r in req_set.requirements])
+    items = [(r, sources.get(r.source_phrase)) for r in req_set.requirements]
     return VerifiedSet(req_set, source_doc, items)
 
 
@@ -156,6 +157,37 @@ def _locate(db: Session, doc: KnowledgeDocument, phrase: str) -> RequirementSour
         chunk_id=chunk.id,
         excerpt=phrase,
     )
+
+
+def locate_many(db: Session, doc: KnowledgeDocument, phrases: list[str]) -> dict[str, RequirementSource | None]:
+    """Locate all `phrases` in `doc` with a single chunk query (avoids per-requirement N+1 queries)."""
+    if not phrases:
+        return {}
+    chunks = db.scalars(
+        select(DocumentChunk).where(DocumentChunk.document_id == doc.id).order_by(DocumentChunk.chunk_index)
+    ).all()
+    lowered_chunks = [(c, c.content.lower()) for c in chunks]
+    results: dict[str, RequirementSource | None] = {}
+    for phrase in phrases:
+        if phrase in results:
+            continue
+        needle = phrase.lower()
+        match = next((c for c, text in lowered_chunks if needle in text), None)
+        results[phrase] = (
+            RequirementSource(
+                document_id=doc.id,
+                document_title=doc.title,
+                document_version=doc.version,
+                effective_date=doc.effective_date,
+                section_heading=match.section_heading,
+                page_start=match.page_start,
+                chunk_id=match.id,
+                excerpt=phrase,
+            )
+            if match is not None
+            else None
+        )
+    return results
 
 
 locate = _locate  # public name for readiness_service (re-locates a source in a recorded document version)

@@ -18,7 +18,7 @@ from app.core.config import Settings, get_settings
 logger = logging.getLogger(__name__)
 _NAMES = {"te": "Telugu", "hi": "Hindi"}
 _PROTECTED = re.compile(
-    r"\[C\d+\]|\b(?:SYN|CASE|REQ)-[A-Z0-9-]+\b|\b\d{4}-\d{2}-\d{2}\b|\$\d[\d,.]*|\b\d+%|[\w.-]+\.(?:pdf|png|jpe?g)\b|\b\d+\b",
+    r"<<\d+>>|\[C\d+\]|\b(?:SYN|CASE|REQ)-[A-Z0-9-]+\b|\b\d{4}-\d{2}-\d{2}\b|\$\d[\d,.]*|\b\d+%|[\w.-]+\.(?:pdf|png|jpe?g)\b|\b\d+\b",
     re.I,
 )
 SYSTEM = """You translate customer-support messages for a synthetic health-insurance prototype.

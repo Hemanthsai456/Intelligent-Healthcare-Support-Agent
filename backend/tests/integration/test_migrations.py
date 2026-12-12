@@ -22,7 +22,7 @@ EXPECTED_TABLES = {"organizations", "users", "members", "plans", "plan_benefits"
 def test_fresh_migration_creates_expected_tables(database, db_session):
     tables = set(inspect(db_session.get_bind()).get_table_names())
     assert tables == EXPECTED_TABLES
-    assert db_session.scalar(text("SELECT version_num FROM alembic_version")) == "0006"
+    assert db_session.scalar(text("SELECT version_num FROM alembic_version")) == "0007"
 
 
 def test_models_and_migrated_schema_do_not_drift(database, db_session):

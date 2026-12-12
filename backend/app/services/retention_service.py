@@ -56,6 +56,14 @@ def _protected(now: datetime):
     )
 
 
+_DELETE_BATCH = 500
+
+
+def _chunks(items: list, size: int = _DELETE_BATCH):
+    for idx in range(0, len(items), size):
+        yield items[idx : idx + size]
+
+
 def run(db: Session, storage: FileStorage, *, now: datetime | None = None, dry_run: bool = False) -> CleanupReport:
     now = now or datetime.now(UTC)
     report = CleanupReport(dry_run=dry_run)
@@ -73,14 +81,16 @@ def run(db: Session, storage: FileStorage, *, now: datetime | None = None, dry_r
     if dry_run:
         return report
 
-    if session_ids:
-        db.execute(delete(ConversationSession).where(ConversationSession.id.in_(session_ids)))
-    for doc in docs:
-        job_ids = select(DocumentProcessingJob.id).where(DocumentProcessingJob.uploaded_document_id == doc.id)
+    for batch in _chunks(session_ids):
+        db.execute(delete(ConversationSession).where(ConversationSession.id.in_(batch)))
+    doc_ids = [doc.id for doc in docs]
+    for batch in _chunks(doc_ids):
+        job_ids = select(DocumentProcessingJob.id).where(DocumentProcessingJob.uploaded_document_id.in_(batch))
         report.fields_deleted += db.execute(delete(ExtractedField).where(ExtractedField.job_id.in_(job_ids))).rowcount
+    for doc in docs:
         doc.deleted_at = now
-    if token_ids:
-        db.execute(delete(RevokedToken).where(RevokedToken.jti.in_(token_ids)))
+    for batch in _chunks(token_ids):
+        db.execute(delete(RevokedToken).where(RevokedToken.jti.in_(batch)))
     db.commit()
     # Files go after the commit: a crash here leaves an orphan file (logged), never a row without its file.
     for doc in docs:
