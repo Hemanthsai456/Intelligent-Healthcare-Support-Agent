@@ -34,3 +34,15 @@ def test_translation_protect_and_restore_preserves_literal_placeholder():
     original = "Keep <<0>> and claim SYN-CLM-2026-000101 unchanged."
     protected, kept = protect(original)
     assert restore(protected, kept) == original
+
+
+def test_rate_limited_error_accepts_int_or_message_and_headers():
+    from app.core.exceptions import RateLimitedError
+
+    e1 = RateLimitedError(45)
+    assert e1.status_code == 429 and e1.headers == {"Retry-After": "45"}
+
+    e2 = RateLimitedError("Too many uploads. Please try again later.", headers={"Retry-After": "600"})
+    assert e2.status_code == 429
+    assert e2.message == "Too many uploads. Please try again later."
+    assert e2.headers == {"Retry-After": "600"}
