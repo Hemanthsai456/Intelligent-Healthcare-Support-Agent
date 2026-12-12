@@ -125,7 +125,7 @@ export function ChecklistReport({ checklist }: { checklist: ChecklistDetail }) {
           </li>
         ))}
       </ul>
-      {checklist.escalation_offer && can("cases:create") && <SendForReview checklist={checklist} />}
+      {checklist.escalation_offer && can("cases:create") && <SendForReview key={checklist.checklist_id} checklist={checklist} />}
       {checklist.review_state !== "NOT_SUBMITTED" && (
         <p className="muted small">Review state: {humanize(checklist.review_state)} (a support case is linked; this is not an approval).</p>
       )}

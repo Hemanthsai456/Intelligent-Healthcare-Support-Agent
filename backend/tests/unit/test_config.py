@@ -80,3 +80,15 @@ def test_cors_origins_parsed_from_comma_list():
 def test_secrets_are_masked_in_repr():
     text = repr(_load())
     assert "s3cret-pw" not in text and STRONG_SECRET not in text
+
+
+def test_postgres_env_vars_assemble_url_safely(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("POSTGRES_USER", "ihsa")
+    monkeypatch.setenv("POSTGRES_PASSWORD", "p@ss:w#rd/1%2?")
+    monkeypatch.setenv("POSTGRES_HOST", "db")
+    monkeypatch.setenv("POSTGRES_PORT", "5432")
+    monkeypatch.setenv("POSTGRES_DB", "ihsa")
+    s = load_settings(jwt_secret=STRONG_SECRET)
+    assert s.sqlalchemy_url.password == "p@ss:w#rd/1%2?"
+    assert s.sqlalchemy_url.host == "db"

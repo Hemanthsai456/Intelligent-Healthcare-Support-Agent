@@ -88,6 +88,7 @@ const RECORD_DATA: Record<ChatRecord["kind"], (d: Obj) => boolean> = {
   document_sources: (d) =>
     Array.isArray(d.sources) &&
     d.sources.every((s) => isObj(s) && isStr(s.marker) && isStr(s.filename) && isStr(s.excerpt) && typeof s.page === "number"),
+  translations: (d) => isObj(d),
 };
 
 export const isChatRecord = (v: unknown): v is ChatRecord =>
@@ -112,8 +113,11 @@ export const isChatResponse = (v: unknown): v is ChatResponse =>
   Array.isArray(v.proposed_actions) &&
   isObj(v.escalation);
 
-export const isSessionPage = (v: unknown): v is { items: SessionSummary[] } =>
-  isObj(v) && Array.isArray(v.items) && v.items.every((s) => isObj(s) && isStr(s.session_id) && isStr(s.title));
+export const isSessionPage = (v: unknown): v is { items: SessionSummary[]; next_cursor: string | null } =>
+  isObj(v) &&
+  Array.isArray(v.items) &&
+  v.items.every((s) => isObj(s) && isStr(s.session_id) && isStr(s.title)) &&
+  isStrOrNull(v.next_cursor ?? null);
 
 export const isSessionDetail = (v: unknown): v is SessionDetail =>
   isObj(v) &&
@@ -161,8 +165,8 @@ export const isDocumentDetail = (v: unknown): v is DocumentDetail =>
 export const isDocumentText = (v: unknown): v is DocumentText =>
   isObj(v) && isStr(v.document_id) && Array.isArray(v.pages);
 
-export const isDocumentPage = (v: unknown): v is { items: DocumentSummary[] } =>
-  isObj(v) && Array.isArray(v.items) && v.items.every(isDocumentSummary);
+export const isDocumentPage = (v: unknown): v is { items: DocumentSummary[]; next_cursor: string | null } =>
+  isObj(v) && Array.isArray(v.items) && v.items.every(isDocumentSummary) && isStrOrNull(v.next_cursor ?? null);
 
 export const isAnalyzeResponse = (v: unknown): v is { job_id: string; status: string } =>
   isObj(v) && isStr(v.job_id) && inList(JOB_STATUSES, v.status);
@@ -183,8 +187,8 @@ export const isChecklistDetail = (v: unknown): v is ChecklistDetail => {
   return CHECKLIST_STATUSES.every((s) => items.filter((i) => (i as Obj).item_status === s).length === counts[s]);
 };
 
-export const isChecklistPage = (v: unknown): v is { items: ChecklistSummary[] } =>
-  isObj(v) && Array.isArray(v.items) && v.items.every(isChecklistSummary);
+export const isChecklistPage = (v: unknown): v is { items: ChecklistSummary[]; next_cursor: string | null } =>
+  isObj(v) && Array.isArray(v.items) && v.items.every(isChecklistSummary) && isStrOrNull(v.next_cursor ?? null);
 
 export const isRequirementSets = (v: unknown): v is RequirementSetSummary[] =>
   Array.isArray(v) && v.every((s) => isObj(s) && isStr(s.procedure_code) && isStr(s.display_name) && isStr(s.version));
@@ -208,3 +212,21 @@ export const isAuditPage = (v: unknown): v is { items: AuditEvent[]; next_cursor
 
 export const isAgents = (v: unknown): v is AgentSummary[] =>
   Array.isArray(v) && v.every((a) => isObj(a) && isStr(a.id) && isStr(a.display_name) && typeof a.open_assigned_count === "number");
+
+export const isPlanDocumentSummaryList = (v: unknown): v is import("../types/api").PlanDocumentSummary[] =>
+  Array.isArray(v) && v.every((d) => isObj(d) && isStr(d.document_id) && isStr(d.title) && isStr(d.version));
+
+export const isPlanDocumentDetail = (v: unknown): v is import("../types/api").PlanDocumentDetail =>
+  isObj(v) && isStr(v.document_id) && isStr(v.title) && Array.isArray(v.sections);
+
+export const isTranslatedAnswer = (v: unknown): v is import("../types/api").TranslatedAnswer =>
+  isObj(v) && isStr(v.message_id) && isStr(v.language) && isStr(v.text) && typeof v.complete === "boolean";
+
+export const isManagedUser = (v: unknown): v is import("../types/api").ManagedUser =>
+  isObj(v) && isStr(v.id) && isStr(v.email) && isStr(v.display_name) && isStr(v.role);
+
+export const isManagedUsers = (v: unknown): v is import("../types/api").ManagedUser[] =>
+  Array.isArray(v) && v.every(isManagedUser);
+
+export const isUserFormOptions = (v: unknown): v is import("../types/api").UserFormOptions =>
+  isObj(v) && Array.isArray(v.plans) && Array.isArray(v.organizations);

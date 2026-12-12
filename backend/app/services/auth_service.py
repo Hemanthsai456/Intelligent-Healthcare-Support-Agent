@@ -20,8 +20,16 @@ from app.schemas.auth import LoginResponse, MemberRef, MeResponse, OrganizationR
 from app.services.audit_service import AuditService
 
 
-def login(db: Session, settings: Settings, audit: AuditService, email: str, password: str) -> LoginResponse:
+def login(
+    db: Session,
+    settings: Settings,
+    audit: AuditService,
+    email: str,
+    password: str,
+    client_ip: str | None = None,
+) -> LoginResponse:
     email_hash = email_fingerprint(settings, email)
+    ip_hash = email_fingerprint(settings, client_ip) if client_ip else None
     now = datetime.now(UTC)
     window = timedelta(minutes=settings.login_failure_window_minutes)
 
@@ -29,17 +37,25 @@ def login(db: Session, settings: Settings, audit: AuditService, email: str, pass
     if failures >= settings.login_max_failures:
         retry_after = math.ceil(((oldest or now) + window - now).total_seconds())
         raise RateLimitedError(max(retry_after, 1))
+    if ip_hash is not None:
+        ip_failures, ip_oldest = user_repository.recent_login_failures_for_ip(db, ip_hash, now - window)
+        if ip_failures >= settings.login_max_failures * 4:
+            retry_after = math.ceil(((ip_oldest or now) + window - now).total_seconds())
+            raise RateLimitedError(max(retry_after, 1))
 
     user = user_repository.get_by_email(db, email)
     password_ok = verify_password(password, user.password_hash if user else None)
     if user is None or not password_ok or user.account_status != AccountStatus.ACTIVE:
         if user is not None:
-            user.failed_login_count += 1
+            user_repository.increment_failed_login(db, user.id)
             db.commit()
         # Same response for unknown email, wrong password and disabled account.
         reason = "UNKNOWN_EMAIL" if user is None else ("DISABLED" if password_ok else "BAD_PASSWORD")
+        meta = {"email_hash": email_hash}
+        if ip_hash is not None:
+            meta["ip_hash"] = ip_hash
         audit.record("AUTH_LOGIN_FAILED", AuditOutcome.FAILURE, actor=None if user is None else _actor(user),
-                     resource_type="user", reason_code=reason, metadata={"email_hash": email_hash})
+                     resource_type="user", reason_code=reason, metadata=meta)
         raise InvalidCredentialsError()
 
     user.failed_login_count = 0

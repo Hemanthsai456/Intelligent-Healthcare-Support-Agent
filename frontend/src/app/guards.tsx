@@ -11,7 +11,7 @@ export function RequireSession({ children }: { children: ReactNode }) {
   if (status !== "signed_in") {
     // Only an expired session returns to where it was; after a sign-out the next person starts fresh.
     return status === "expired" ? (
-      <Navigate to="/login?expired=1" replace state={{ from: location.pathname }} />
+      <Navigate to="/login?expired=1" replace state={{ from: `${location.pathname}${location.search}` }} />
     ) : (
       <Navigate to="/login" replace />
     );

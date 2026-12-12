@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 # Only these metadata keys may be stored; content fields (messages, documents, values) never are.
 ALLOWED_METADATA_KEYS = frozenset({
-    "email_hash", "route", "required_permissions", "result_count", "status_filter", "benefit_category",
+    "email_hash", "ip_hash", "route", "required_permissions", "result_count", "status_filter", "benefit_category",
     # Phase 4 (chat / knowledge): identifiers, enums and counts only, never text.
     "intent", "answer_type", "evidence_status", "latency_ms", "document_ids", "chunk_count", "failed_count",
     "citation_check",

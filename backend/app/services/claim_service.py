@@ -31,8 +31,8 @@ def get_claim(db: Session, audit: AuditService, principal: Principal, claim_numb
     claim = None
     if principal.has(Permission.CLAIMS_READ_OWN) and principal.member_id is not None:
         claim = claim_repository.get_for_member(db, claim_number, principal.member_id)
-    # Support agents hold claims:read:case_linked, but support cases (and therefore case links)
-    # arrive in Phase 5/7, so no claim is reachable for them yet.
+    elif principal.has(Permission.CLAIMS_READ_CASE_LINKED):
+        claim = claim_repository.get_for_case_agent(db, claim_number, principal.user_id)
 
     if claim is None:
         if principal.has(Permission.CLAIMS_READ_OWN):

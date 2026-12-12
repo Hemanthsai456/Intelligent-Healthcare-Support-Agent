@@ -126,7 +126,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(OperationalError)
     async def _db_unavailable(_: Request, exc: OperationalError) -> JSONResponse:
         # str(exc) can include host names and SQL; log the type only, never return it.
-        logger.error("database_unavailable", extra={"error_type": type(exc.orig).__name__})
+        logger.error("database_unavailable", extra={"error_type": type(exc.orig or exc).__name__})
         return _response(503, ServiceUnavailableError.code, ServiceUnavailableError.message)
 
     @app.exception_handler(PoolTimeoutError)

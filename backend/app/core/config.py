@@ -47,7 +47,7 @@ class Settings(BaseSettings):
     # "anthropic" calls Claude; "extractive" composes answers from retrieved sentences without an
     # LLM (explicit, labeled mode for environments without an approved model). Never auto-switched.
     llm_provider: Literal["anthropic", "extractive"] = "extractive"
-    llm_model: str = "claude-opus-5-5"
+    llm_model: str = "claude-sonnet-4-6"
     llm_effort: Literal["low", "medium", "high"] = "low"
     llm_timeout_seconds: float = Field(default=30.0, ge=1, le=300)
     llm_max_retries: int = Field(default=1, ge=0, le=3)
@@ -100,6 +100,32 @@ class Settings(BaseSettings):
     ocr_min_text_chars_per_page: int = Field(default=50, ge=0, le=5000)
     ocr_min_word_confidence: float = Field(default=60.0, ge=0, le=100)  # provisional (doc 07 §5.2)
     extraction_low_confidence: float = Field(default=0.70, ge=0, le=1)  # provisional (doc 07 §5.4)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _assemble_database_url(cls, data: object) -> object:
+        if not isinstance(data, dict):
+            return data
+        if data.get("database_url") or data.get("DATABASE_URL"):
+            return data
+        import os
+
+        pg_user = data.get("postgres_user") or os.environ.get("POSTGRES_USER")
+        pg_pass = data.get("postgres_password") or os.environ.get("POSTGRES_PASSWORD")
+        pg_host = data.get("postgres_host") or os.environ.get("POSTGRES_HOST", "localhost")
+        pg_port = data.get("postgres_port") or os.environ.get("POSTGRES_PORT", "5432")
+        pg_db = data.get("postgres_db") or os.environ.get("POSTGRES_DB")
+        if pg_user and pg_pass and pg_db:
+            url = URL.create(
+                drivername="postgresql+psycopg",
+                username=str(pg_user),
+                password=str(pg_pass),
+                host=str(pg_host),
+                port=int(pg_port),
+                database=str(pg_db),
+            )
+            return {**data, "database_url": url.render_as_string(hide_password=False)}
+        return data
 
     @field_validator("cors_origins", mode="before")
     @classmethod

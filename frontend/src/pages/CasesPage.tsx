@@ -160,7 +160,7 @@ export function CasesPage() {
           }}
         />
       )}
-      {selected && <CasePanel caseId={selected} onClose={() => select(null)} onChanged={() => void list.run()} />}
+      {selected && <CasePanel key={selected} caseId={selected} onClose={() => select(null)} onChanged={() => void list.run()} />}
 
       <section className="section" aria-labelledby="cases-heading">
         <div className="card-head">

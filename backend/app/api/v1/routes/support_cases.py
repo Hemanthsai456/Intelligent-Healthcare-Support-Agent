@@ -18,7 +18,7 @@ from app.schemas.support_case import (
     CreateCaseRequest,
     UpdateCaseRequest,
 )
-from app.services import support_case_service
+from app.services import admin_service, support_case_service
 from app.services.audit_service import AuditService, get_audit_service
 
 router = APIRouter(prefix="/support-cases", tags=["support cases"])
@@ -73,12 +73,14 @@ def list_cases(
     scope: Annotated[Literal["mine", "queue", "assigned", "all"] | None, Query()] = None,
     status: Annotated[list[CaseStatus] | None, Query()] = None,
     category: Annotated[CaseCategory | None, Query()] = None,
-    case_number: Annotated[str | None, Query(pattern=r"^CASE-\d{4}-\d{6}$")] = None,
+    case_number: Annotated[str | None, Query(pattern=r"^CASE-\d{4}-\d{6,}$")] = None,
     created_from: Annotated[datetime | None, Query()] = None,
     created_to: Annotated[datetime | None, Query()] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     cursor: Annotated[str | None, Query(max_length=200)] = None,
 ) -> CasePage:
+    if created_from and created_to and created_from > created_to:
+        raise admin_service.InvalidPeriodError()
     return support_case_service.list_cases(
         db, principal, scope=scope, statuses=status, category=category, case_number=case_number,
         created_from=created_from, created_to=created_to, limit=limit, cursor=cursor,
