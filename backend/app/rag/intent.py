@@ -183,7 +183,7 @@ def route(question: str, *, has_history: bool) -> tuple[Intent, Route]:
         return Intent.GUIDED_HELP, Route.SIMPLIFY
     if _GUIDED.search(q):
         return Intent.GUIDED_HELP, Route.GUIDED
-    howto = _UPLOAD_HOWTO.search(q) and not (wants_readiness(q) and re.search(r"\b(uploaded|my|this|\w+'s)\b", q))
+    howto = _UPLOAD_HOWTO.search(q) and not (wants_readiness(q) and re.search(r"\b(uploaded|my|this|\w+'s)\b", q, re.I))
     if _MY_UPLOAD.search(q) and not howto and not _ADVICE.search(q):
         return Intent.UPLOADED_DOCUMENT, Route.UPLOADED_DOCUMENT
     if _MEDICAL.search(q):

@@ -14,7 +14,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel
 
-from app.authz.permissions import Permission
+from app.authz.permissions import Permission, permissions_for
 from app.services import benefit_service, claim_service, document_service, readiness_service, requirements_service
 from app.tools.definitions import (
     CheckDocumentReadinessInput,
@@ -177,10 +177,13 @@ TOOLS: dict[str, ToolSpec] = {
 }
 
 
-def anthropic_tool_definitions() -> list[dict[str, Any]]:
+def anthropic_tool_definitions(role: str | None = None) -> list[dict[str, Any]]:
     """Tool definitions for the Messages API (strict JSON schemas generated from the input models)."""
+    allowed = permissions_for(role) if role else None
     defs = []
     for spec in TOOLS.values():
+        if allowed is not None and not allowed.intersection(spec.any_of_permissions):
+            continue
         schema = spec.input_model.model_json_schema()
         schema["additionalProperties"] = False
         defs.append({"name": spec.name, "description": spec.description, "input_schema": schema})

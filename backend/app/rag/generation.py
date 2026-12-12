@@ -17,7 +17,7 @@ from typing import Protocol
 
 from app.core.config import Settings, get_settings
 from app.rag.errors import AIServiceUnavailableError
-from app.rag.prompts import OUTPUT_SCHEMA, SYSTEM_PROMPT, TOOL_RULES, EvidenceItem, build_user_message
+from app.rag.prompts import OUTPUT_SCHEMA, EvidenceItem, build_user_message, system_prompt_for
 
 logger = logging.getLogger(__name__)
 
@@ -73,21 +73,37 @@ class AnthropicGenerator:
         )
         self._settings = settings
 
-    def generate(self, question: str, evidence: list[EvidenceItem], history: list[tuple[str, str]]) -> Generation:
+    def generate(
+        self,
+        question: str,
+        evidence: list[EvidenceItem],
+        history: list[tuple[str, str]],
+        *,
+        role: str | None = None,
+    ) -> Generation:
         messages = [{"role": "user", "content": build_user_message(question, evidence, history)}]
-        return self._final(self._call(SYSTEM_PROMPT, messages, tools=None))
+        return self._final(self._call(system_prompt_for(role), messages, tools=None))
 
-    def generate_with_tools(self, question: str, evidence: list[EvidenceItem], history: list[tuple[str, str]],
-                            executor) -> Generation:
+    def generate_with_tools(
+        self,
+        question: str,
+        evidence: list[EvidenceItem],
+        history: list[tuple[str, str]],
+        executor,
+        *,
+        role: str | None = None,
+    ) -> Generation:
         """Native tool use. Each requested call is executed only through `executor` (allowlist, schema,
         permission, audit); the model sees the validated result or a safe error. The loop is bounded:
         after the executor's call budget is spent, further calls get CALL_LIMIT_REACHED results."""
         from app.tools.registry import anthropic_tool_definitions
 
-        tools = anthropic_tool_definitions()
+        tools = anthropic_tool_definitions(role)
         messages: list[dict] = [{"role": "user", "content": build_user_message(question, evidence, history)}]
+        system = system_prompt_for(role, with_tools=True)
+        budget = self._settings.rag_context_char_budget
         for _ in range(executor.max_calls + 2):
-            response = self._call(SYSTEM_PROMPT + TOOL_RULES, messages, tools=tools)
+            response = self._call(system, messages, tools=tools)
             if response.stop_reason != "tool_use":
                 return self._final(response)
             messages.append({"role": "assistant", "content": response.content})
@@ -98,8 +114,14 @@ class AnthropicGenerator:
                 outcome = executor.execute(block.name, block.input)
                 payload = outcome.data if outcome.data is not None else {"status": outcome.status,
                                                                           "error": outcome.error}
+                serialized = json.dumps({"status": outcome.status, "result": payload})
+                if block.name == "read_my_documents" and outcome.status == "SUCCEEDED":
+                    escaped = serialized.replace("<", "&lt;").replace(">", "&gt;")
+                    if len(escaped) > budget:
+                        escaped = escaped[:budget] + "...[truncated]"
+                    serialized = f"<untrusted_document_content>\n{escaped}\n</untrusted_document_content>"
                 results.append({"type": "tool_result", "tool_use_id": block.id,
-                                "content": json.dumps({"status": outcome.status, "result": payload}),
+                                "content": serialized,
                                 "is_error": outcome.status not in ("SUCCEEDED", "CONFIRMATION_REQUIRED")})
             messages.append({"role": "user", "content": results})
         raise AIServiceUnavailableError("llm_tool_loop_exhausted")

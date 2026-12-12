@@ -347,3 +347,16 @@ def test_ai_config_validation():
         load_settings(**base, app_env="development", embedding_provider="hash")
     with pytest.raises(ConfigurationError, match="OVERLAP"):
         load_settings(**base, rag_chunk_words=50, rag_chunk_overlap_words=50)
+
+
+def test_role_scoped_system_prompt_and_citation_normalization():
+    from app.rag.citations import validate as validate_citations
+    from app.rag.prompts import system_prompt_for
+    from app.rag.uploaded import full_person_name
+
+    assert "Caller role: MEMBER." in system_prompt_for("MEMBER", with_tools=True)
+    assert "Caller role: SUPPORT_AGENT." in system_prompt_for("SUPPORT_AGENT")
+    assert validate_citations("Answer [C1].", ["[C1]"], {"C1"}).status == "PASSED"
+    assert full_person_name("What is Evernorth's policy?") is None
+    assert full_person_name("Compare Medicare Advantage") is None
+    assert route("How do I check readiness of MY uploaded file?", has_history=False)[1] is Route.UPLOADED_DOCUMENT

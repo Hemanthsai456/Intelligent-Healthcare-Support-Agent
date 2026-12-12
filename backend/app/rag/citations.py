@@ -17,7 +17,8 @@ class CitationCheck:
 
 def validate(answer_text: str, citations_used: list[str], supplied: set[str]) -> CitationCheck:
     in_text = _MARKER.findall(answer_text)
-    invalid = {m for m in in_text if m not in supplied} | {m for m in citations_used if m not in supplied}
+    used_norm = [m.strip("[]") for m in citations_used]
+    invalid = {m for m in in_text if m not in supplied} | {m for m in used_norm if m not in supplied}
     cleaned = _MARKER.sub(lambda m: m.group(0) if m.group(1) in supplied else "", answer_text)
     cleaned = re.sub(r"[ \t]+([.,;:])", r"\1", re.sub(r"[ \t]{2,}", " ", cleaned)).strip()
     valid: list[str] = []

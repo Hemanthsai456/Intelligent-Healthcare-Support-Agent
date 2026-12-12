@@ -10,6 +10,7 @@ support cases are only *proposed*; creation requires the user's confirmed POST /
 
 from __future__ import annotations
 
+import inspect
 import logging
 import re
 import time
@@ -250,12 +251,16 @@ def run(db: Session, settings: Settings, embedder: Embedder, generator: Generato
         # "What are Aarav Sharma's symptoms?": a person named in the caller's own uploads, no "document" word.
         named_upload = uploaded.full_person_name(ctx.question)
     if named_upload:
-        read = ctx.executor.execute("read_my_documents", {})
-        if read.status == "SUCCEEDED" and any(
-            uploaded.mentions([p["text"] for p in d["pages"]], named_upload) for d in read.data["documents"]
-        ):
-            return _document_turn(db, settings, embedder, generator, ctx, Intent.UPLOADED_DOCUMENT, read)
-        ctx.executor.results.clear()  # nothing relevant was used; don't report the lookup on this answer
+        from app.services import document_service
+
+        principal = getattr(getattr(ctx.executor, "ctx", None), "principal", None)
+        if principal is None or document_service.has_usable_documents(db, principal):
+            read = ctx.executor.execute("read_my_documents", {})
+            if read.status == "SUCCEEDED" and any(
+                uploaded.mentions([p["text"] for p in d["pages"]], named_upload) for d in read.data["documents"]
+            ):
+                return _document_turn(db, settings, embedder, generator, ctx, Intent.UPLOADED_DOCUMENT, read)
+            ctx.executor.results.clear()  # nothing relevant was used; don't report the lookup on this answer
 
     if rt is Route.PROMPT_DISCLOSURE:
         return PipelineResult(
@@ -310,7 +315,10 @@ def run(db: Session, settings: Settings, embedder: Embedder, generator: Generato
         )
 
     if generator.name == "anthropic":
-        return _llm_turn(db, settings, embedder, generator, ctx, intent)
+        return _llm_turn(
+            db, settings, embedder, generator, ctx, intent,
+            skip_retrieval=rt in (Route.CLAIM_TOOL, Route.BENEFITS_TOOL),
+        )
 
     if rt is Route.CLAIM_TOOL:
         return _claim_turn(db, settings, embedder, generator, ctx, intent)
@@ -728,10 +736,16 @@ def _upload_refusal(intent: str, result: ToolResult, text: str) -> PipelineResul
 
 def _choose_documents(question: str, documents: list[dict]) -> tuple[list[dict], str | None]:
     """Which uploads the question is about. Returns (documents, person named but not found)."""
-    filename = re.search(r"[\w.-]+\.(?:pdf|png|jpe?g)\b", question, re.I)
+    filename = re.search(r"[\w .()-]+\.(?:pdf|png|jpe?g)\b", question, re.I)
     if filename:
-        wanted = filename.group(0).lower()
-        return [d for d in documents if d["filename"].lower() == wanted], None
+        wanted = filename.group(0).strip().lower()
+        exact = [d for d in documents if d["filename"].lower() == wanted]
+        if exact:
+            return exact, None
+        partial = [d for d in documents if d["filename"].lower() in wanted or wanted.endswith(d["filename"].lower())]
+        if partial:
+            return partial, None
+        return [], None
     person = uploaded.full_person_name(question)
     if person:
         matches = [d for d in documents if uploaded.mentions([p["text"] for p in d["pages"]], person)]
@@ -878,8 +892,19 @@ def _document_turn(db: Session, settings, embedder, generator, ctx: TurnContext,
     conflict = False
     generation_ms = 0
     if generator.name == "anthropic":
-        text, sources = _llm_document_answer(generator, ctx, every)
+        text, sources, refused = _llm_document_answer(generator, ctx, every, settings.rag_context_char_budget)
         generation_ms = int((time.perf_counter() - started) * 1000) - retrieval_ms
+        if refused:
+            return PipelineResult(
+                intent,
+                "UNSUPPORTED_REQUEST",
+                "NOT_APPLICABLE",
+                "I can't confirm any submitted request or approval from this conversation.",
+                disclaimers=[UPLOAD_NOTE],
+                retrieval_ms=retrieval_ms,
+                generation_ms=generation_ms,
+                tool_results=[result],
+            )
         if text is None:
             return _not_in_documents(ctx, intent, result, chosen, retrieval_ms)
     elif wants_summary(ctx.question) or not terms:
@@ -934,29 +959,38 @@ def _not_in_documents(ctx: TurnContext, intent: str, result: ToolResult, chosen:
     )
 
 
-def _llm_document_answer(generator, ctx: TurnContext, statements_: list[uploaded.Statement]):
+def _llm_document_answer(generator, ctx: TurnContext, statements_: list[uploaded.Statement], char_budget: int = 6000):
     """Claude writes from page-level evidence; its markers are validated like any other answer's."""
     pages: dict[tuple[str, int], list[uploaded.Statement]] = {}
     for s in statements_:
         pages.setdefault((s.document_id, s.page), []).append(s)
     items: list[EvidenceItem] = []
+    used_chars = 0
     for (document_id, page), group in pages.items():
+        page_text = "\n".join(s.text for s in group)
+        if used_chars and used_chars + len(page_text) > char_budget:
+            break
+        remaining = max(0, char_budget - used_chars)
+        if len(page_text) > remaining:
+            page_text = page_text[:remaining]
+        used_chars += len(page_text)
         candidate = Candidate(
             uuid4(), UUID(document_id), "uploaded-document", group[0].filename, "uploaded", "UPLOADED_DOCUMENT", None,
-            None, "ACTIVE", None, page, page, "\n".join(s.text for s in group), 1.0, 0.0, 1.0,
+            None, "ACTIVE", None, page, page, page_text, 1.0, 0.0, 1.0,
         )
         items.append(EvidenceItem(f"C{len(items) + 1}", candidate))
-    generation = generator.generate(ctx.question, items, ctx.history)
+    gen_kwargs = {"role": ctx.role} if "role" in inspect.signature(generator.generate).parameters else {}
+    generation = generator.generate(ctx.question, items, ctx.history, **gen_kwargs)
     check = citation_check.validate(generation.answer_text, generation.citations_used, {i.marker for i in items})
     if not generation.evidence_sufficient or check.status == "ALL_INVALID_DOWNGRADED":
-        return None, []
+        return None, [], False
     if _FALSE_SUCCESS.search(check.text):
         logger.warning("model_claimed_unperformed_action")
-        return None, []
+        return None, [], True
     used = {i.marker: i.candidate for i in items if i.marker in check.valid_markers}
     sources = [{"marker": m, "document_id": str(c.document_id), "filename": c.title, "page": c.page_start,
                 "excerpt": excerpt(c)} for m, c in used.items()]
-    return check.text, sources
+    return check.text, sources, False
 
 
 def _rag_turn(db, settings, embedder, generator, ctx: TurnContext, intent: str) -> PipelineResult:
@@ -965,7 +999,8 @@ def _rag_turn(db, settings, embedder, generator, ctx: TurnContext, intent: str) 
         return _insufficient(ctx, intent, assessment.state, retrieval_ms)
     items = [EvidenceItem(f"C{i + 1}", c) for i, c in enumerate(assessment.evidence)]
     started = time.perf_counter()
-    generation = generator.generate(plain_words(ctx.question), items, ctx.history)
+    gen_kwargs = {"role": ctx.role} if "role" in inspect.signature(generator.generate).parameters else {}
+    generation = generator.generate(plain_words(ctx.question), items, ctx.history, **gen_kwargs)
     result = _finish(ctx, intent, generation, items, [], retrieval_ms, int((time.perf_counter() - started) * 1000))
     return result
 
@@ -1059,12 +1094,18 @@ def _finish(
     )
 
 
-def _llm_turn(db, settings, embedder, generator, ctx: TurnContext, intent: str) -> PipelineResult:
+def _llm_turn(
+    db, settings, embedder, generator, ctx: TurnContext, intent: str, *, skip_retrieval: bool = False
+) -> PipelineResult:
     """Claude chooses between answering from evidence and requesting tools (executed via ctx.executor)."""
-    assessment, retrieval_ms = _retrieve(db, settings, embedder, ctx)
-    items = [EvidenceItem(f"C{i + 1}", c) for i, c in enumerate(assessment.evidence)]
+    if skip_retrieval:
+        items, retrieval_ms = [], 0
+    else:
+        assessment, retrieval_ms = _retrieve(db, settings, embedder, ctx)
+        items = [EvidenceItem(f"C{i + 1}", c) for i, c in enumerate(assessment.evidence)]
     started = time.perf_counter()
-    generation = generator.generate_with_tools(ctx.question, items, ctx.history, ctx.executor)
+    tool_kwargs = {"role": ctx.role} if "role" in inspect.signature(generator.generate_with_tools).parameters else {}
+    generation = generator.generate_with_tools(ctx.question, items, ctx.history, ctx.executor, **tool_kwargs)
     return _finish(
         ctx,
         intent,

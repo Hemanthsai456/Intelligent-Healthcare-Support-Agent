@@ -170,6 +170,20 @@ def owned_document(db: Session, audit: AuditService, principal: Principal, docum
     return doc
 
 
+def has_usable_documents(db: Session, principal: Principal) -> bool:
+    return bool(
+        db.scalar(
+            select(UploadedDocument.id)
+            .where(
+                UploadedDocument.owner_user_id == principal.user_id,
+                UploadedDocument.deleted_at.is_(None),
+                UploadedDocument.expires_at > datetime.now(UTC),
+            )
+            .limit(1)
+        )
+    )
+
+
 def read_own_documents(db: Session, principal: Principal, filename_contains: str | None = None,
                        *, document_ids: list[UUID] | None = None, storage: FileStorage | None = None,
                        ocr: OcrEngine | None = None) -> list[dict]:
