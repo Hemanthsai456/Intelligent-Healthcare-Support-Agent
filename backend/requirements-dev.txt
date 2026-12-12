@@ -1,4 +1,7 @@
+# Development, lint, typecheck, test, and security-audit dependencies.
 -r requirements.txt
-pytest==9.1.1
-httpx==0.28.1
-ruff==0.17.2
+ruff==0.17.7
+mypy==1.15.0
+pytest==9.2.0
+pytest-cov==6.1.1
+pip-audit==2.9.0
