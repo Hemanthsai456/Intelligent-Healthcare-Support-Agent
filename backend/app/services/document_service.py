@@ -9,6 +9,7 @@ import hashlib
 import logging
 import time
 from datetime import UTC, datetime, timedelta
+from typing import Literal, cast
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -29,13 +30,16 @@ from app.models.document import TERMINAL_JOB_STATUSES
 from app.models.enums import AuditOutcome
 from app.schemas.document import (
     AnalyzeResponse,
+    DeclaredPurpose,
     DocumentDetail,
     DocumentField,
     DocumentPage,
     DocumentSummary,
     DocumentText,
     DocumentTextPage,
+    FieldStatus,
     JobDetail,
+    JobStatus,
     JobSummary,
     PageDetail,
 )
@@ -62,7 +66,7 @@ class UploadFailedError(AppError):
 def _job_summary(job: DocumentProcessingJob) -> JobSummary:
     return JobSummary(
         job_id=job.id,
-        status=job.status,
+        status=cast(JobStatus, job.status),
         detected_document_type=job.detected_document_type,
         pages_text_layer=job.pages_text_layer,
         pages_ocr=job.pages_ocr,
@@ -89,10 +93,10 @@ def _job_detail(job: DocumentProcessingJob) -> JobDetail:
                 field_name=f.field_name,
                 raw_value=f.raw_value,
                 normalized_value=f.normalized_value,
-                validation_status=f.validation_status,
+                validation_status=cast(FieldStatus, f.validation_status),
                 validation_message=f.validation_message,
                 source_page=f.source_page,
-                extraction_method=f.extraction_method,
+                extraction_method=cast(Literal["TEXT_LAYER", "OCR"] | None, f.extraction_method),
                 confidence=float(f.confidence) if f.confidence is not None else None,
             )
             for f in job.fields
@@ -135,7 +139,7 @@ def _summary(db: Session, doc: UploadedDocument, *, job: DocumentProcessingJob |
         mime_type=doc.mime_type,
         size_bytes=doc.size_bytes,
         page_count=doc.page_count,
-        declared_purpose=doc.declared_purpose,
+        declared_purpose=cast(DeclaredPurpose | None, doc.declared_purpose),
         created_at=doc.created_at,
         expires_at=doc.expires_at,
         latest_job=_job_summary(job) if job else None,
@@ -161,7 +165,7 @@ def owned_document(db: Session, audit: AuditService, principal: Principal, docum
     if for_update:
         query = query.with_for_update()
     doc = db.scalars(query).first()
-    if not _usable(doc, datetime.now(UTC)) or doc.owner_user_id != principal.user_id:
+    if doc is None or not _usable(doc, datetime.now(UTC)) or doc.owner_user_id != principal.user_id:
         reason = "NOT_EXISTS" if doc is None else ("NOT_OWNER" if doc.owner_user_id != principal.user_id
                                                    else "NOT_EXISTS")
         audit.record("ACCESS_DENIED", AuditOutcome.DENIED, actor=principal, resource_type="uploaded_document",
@@ -230,9 +234,12 @@ def upload(
 ) -> tuple[DocumentSummary, bool]:
     """Returns (document, created). created=False: the caller already uploaded this exact file."""
     since = datetime.now(UTC) - timedelta(hours=1)
-    recent = db.scalar(
-        select(func.count()).select_from(UploadedDocument)
-        .where(UploadedDocument.owner_user_id == principal.user_id, UploadedDocument.created_at >= since)
+    recent = (
+        db.scalar(
+            select(func.count()).select_from(UploadedDocument)
+            .where(UploadedDocument.owner_user_id == principal.user_id, UploadedDocument.created_at >= since)
+        )
+        or 0
     )
     if recent >= settings.document_uploads_per_hour:
         raise RateLimitedError("Too many uploads. Please try again later.", headers={"Retry-After": "600"})
@@ -376,10 +383,13 @@ def request_analysis(db: Session, audit: AuditService, settings: Settings, princ
         job.error_code, job.error_detail, job.completed_at = "TIMEOUT", "Processing was interrupted.", now
 
     since = now - timedelta(hours=1)
-    recent = db.scalar(
-        select(func.count()).select_from(DocumentProcessingJob)
-        .where(DocumentProcessingJob.requested_by_user_id == principal.user_id,
-               DocumentProcessingJob.created_at >= since)
+    recent = (
+        db.scalar(
+            select(func.count()).select_from(DocumentProcessingJob)
+            .where(DocumentProcessingJob.requested_by_user_id == principal.user_id,
+                   DocumentProcessingJob.created_at >= since)
+        )
+        or 0
     )
     if recent >= settings.document_analyses_per_hour:
         db.rollback()
@@ -392,4 +402,4 @@ def request_analysis(db: Session, audit: AuditService, settings: Settings, princ
                              resource_type="uploaded_document", resource_ref=str(doc.id))
     db.commit()
     db.refresh(new)
-    return AnalyzeResponse(job_id=new.id, status=new.status, created_at=new.created_at)
+    return AnalyzeResponse(job_id=new.id, status=cast(JobStatus, new.status), created_at=new.created_at)

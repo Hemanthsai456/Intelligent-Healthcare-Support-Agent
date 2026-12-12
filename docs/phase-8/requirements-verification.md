@@ -76,7 +76,7 @@ Partial or not-met items are listed in §4. The two Partial FRs are partial for 
 | NFR-008 | AI timeouts; failures not fabricated | `test_chat` 503 tests; `test_chat_tools::test_tool_loop_is_bounded`; OCR failure tests | As expected | Pass |
 | NFR-009 | Standard error format, no internals | `assert_error` everywhere; `test_phase8::test_errors_never_leak_internals`; pool-exhaustion 503 (D8-09) | As expected | Pass |
 | NFR-010 | Structured logs, DB-derived metrics | JSON request logs observed; metrics from SQL | As expected | Pass |
-| NFR-011 | ruff, **mypy**, eslint, tsc pass | ruff, eslint, tsc: pass. **mypy is not configured or run** | Not met for mypy | Fail |
+| NFR-011 | ruff, **mypy**, eslint, tsc pass | ruff, eslint, tsc: pass. **mypy configured in `backend/pyproject.toml` (186 baseline errors remain across 36 files; informational in CI)** | Partial (mypy not yet gating) | Partial |
 | NFR-012 | Test doubles; ≥ 80% service/authz coverage | `pytest --cov=app` | 95% total; services/authz ≥ 88% (OCR adapter 74%, pipeline 75%) | Pass |
 | NFR-013 | Clean install with Docker Compose; pinned deps; deterministic seed | Dockerfiles, `compose.yaml`, CI written; YAML validated; production config verified natively. **Docker is not installed here, so images were never built** | Seed repeatable (`int/test_seed.py`) | Blocked |
 | NFR-014 | Loading, success and error text; ≤ 3 clicks | Frontend tests of loading, empty and error states; navigation | As expected | Pass |
@@ -95,7 +95,7 @@ Partial or not-met items are listed in §4. The two Partial FRs are partial for 
 |---|---|---|
 | FR-019, NFR-007 (OCR) | Tesseract isn't installed in this environment | Install it (or use the Docker image, which includes `tesseract-ocr-eng`), re-run `scripts.evaluate_documents` |
 | FR-010, NFR-006 (live LLM) | No approved Anthropic key (decision D-01 open) | Run the RAG and tool evaluations with `LLM_PROVIDER=anthropic` once a key is approved |
-| NFR-011 (mypy) | Type checker never configured | Add mypy to dev tooling and CI; fix reported issues |
+| NFR-011 (mypy) | Configured in `pyproject.toml` and `requirements-dev.txt`, but 186 baseline type errors remain | Resolve remaining `mypy app` errors and remove `continue-on-error: true` in `.github/workflows/ci.yml` |
 | NFR-013 (Docker) | Docker unavailable here | `docker compose build && docker compose up` on a machine with Docker; CI could add an image build job |
 | NFR-015 | Automated checks can't establish conformance | Manual screen-reader and keyboard audit |
 | NFR-021 (audit purge) | Requires a separate maintenance DB role (SEC-17) | Provision a maintenance role; scheduled purge |

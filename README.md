@@ -117,7 +117,7 @@ Results recorded on 2026-10-27 (Phase 8): 532/532 backend tests (95% coverage), 
 - **Claude features are unverified live:** generation, tool use and LLM-assisted extraction are tested with mocked clients only. The default mode is LLM-free.
 - **No malware scanning** of uploads, and the audit log is not tamper-evident against a database superuser.
 - **Docker and CI are unexecuted here:** the Dockerfiles, `compose.yaml` and the CI workflow are written and validated, but Docker isn't installed in this environment and the workflow hasn't run on GitHub yet.
-- **Not production-ready:** single-process background jobs, a local file store, a local database, no mypy type checking. See [docs/phase-8/requirements-verification.md](docs/phase-8/requirements-verification.md) for the full Pass / Partial / Blocked list.
+- **Not production-ready:** single-process background jobs, a local file store, a local database, and `mypy` (`backend/pyproject.toml`) is still informational (186 baseline type errors remain). See [docs/phase-8/requirements-verification.md](docs/phase-8/requirements-verification.md) for the full Pass / Partial / Blocked list.
 
 ## Responsible use
 

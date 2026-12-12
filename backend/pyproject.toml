@@ -23,3 +23,10 @@ pythonpath = ["."]
 addopts = "-ra --strict-markers"
 markers = ["postgres: requires the PostgreSQL test database (TEST_DATABASE_URL)"]
 filterwarnings = ["error::DeprecationWarning:app.*"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["app"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+check_untyped_defs = true

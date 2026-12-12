@@ -128,10 +128,10 @@ For a real deployment, run migrations with an owner/migrator role and the API wi
 ## 8. CI
 
 `.github/workflows/ci.yml` runs on push and pull requests:
-- **backend job:** ruff and the full pytest suite against a PostgreSQL 18 service container, pip-audit, and the secret scan;
-- **frontend job:** lint, tsc, vitest, build, and `npm audit --audit-level=high`.
+- **backend job:** ruff, informational `mypy app`, `alembic check` + full pytest suite with `≥ 80%` coverage against a PostgreSQL 18 service container, pip-audit, and full-history (`fetch-depth: 0`) secret scan;
+- **frontend job:** lint, vitest, `npm run build` (which runs `tsc --noEmit && vite build`), and `npm audit --audit-level=high`.
 
-No external AI services are called. The workflow was written and YAML-validated but **hasn't run on GitHub yet**: it runs on the first push.
+No external AI services are called. An initial CI run on GitHub surfaced Linux line-ending and secret-scan issues (recorded as D8-11 and D8-12 in [test-report.md](test-report.md)); post-hardening CI confirmation on GitHub is pending the next push.
 
 ## 9. Troubleshooting
 
