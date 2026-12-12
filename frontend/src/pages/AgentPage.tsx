@@ -1,6 +1,6 @@
 // Phase 7 support-agent workspace: the unassigned queue and "assigned to me", filtered and paged by
 // the backend (GET /support-cases?scope=queue|assigned), with the shared case panel for review.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { Button, EmptyState, ErrorState, LoadingState, PageHeader } from "../components/ui";
@@ -24,34 +24,46 @@ export function CaseQueue({ scopes, isAdmin = false }: { scopes: { scope: Scope;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
   const [version, setVersion] = useState(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const failedCursorRef = useRef<string | null>(null);
 
   const load = async (from: string | null) => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     setLoading(true);
     setError(null);
+    failedCursorRef.current = from;
     try {
-      const page = await supportCasesService.list({
-        scope,
-        status: status ? [status] : undefined,
-        category: category || undefined,
-        case_number: applied || undefined,
-        cursor: from,
-      });
+      const page = await supportCasesService.list(
+        {
+          scope,
+          status: status ? [status] : undefined,
+          category: category || undefined,
+          case_number: applied || undefined,
+          cursor: from,
+        },
+        controller.signal,
+      );
+      if (controller.signal.aborted) return;
       setItems((prev) => (from ? [...prev, ...page.items] : page.items));
       setCursor(page.next_cursor);
     } catch (err) {
+      if (controller.signal.aborted) return;
       setError(err);
       if (!from) setItems([]);
     } finally {
-      setLoading(false);
+      if (abortRef.current === controller) setLoading(false);
     }
   };
 
   useEffect(() => {
     void load(null);
+    return () => abortRef.current?.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload when the scope, a filter or a case changes
   }, [scope, status, category, applied, version]);
 
-  const numberValid = !caseNumber || /^CASE-\d{4}-\d{6}$/i.test(caseNumber.trim());
+  const numberValid = !caseNumber || /^CASE-\d{4}-\d{6,}$/i.test(caseNumber.trim());
 
   return (
     <>
@@ -76,7 +88,10 @@ export function CaseQueue({ scopes, isAdmin = false }: { scopes: { scope: Scope;
                   role="tab"
                   aria-selected={scope === s.scope}
                   className={`btn btn-sm ${scope === s.scope ? "btn-primary" : "btn-secondary"}`}
-                  onClick={() => setScope(s.scope)}
+                  onClick={() => {
+                    setScope(s.scope);
+                    if (s.scope === "queue") setStatus("");
+                  }}
                 >
                   {s.label}
                 </button>
@@ -129,7 +144,7 @@ export function CaseQueue({ scopes, isAdmin = false }: { scopes: { scope: Scope;
           )}
         </form>
         {!numberValid && <p className="field-error">Case numbers look like CASE-2026-000001.</p>}
-        {Boolean(error) && <ErrorState error={error} onRetry={() => void load(null)} />}
+        {Boolean(error) && <ErrorState error={error} onRetry={() => void load(failedCursorRef.current)} />}
         {!error && !loading && items.length === 0 && (
           <EmptyState title={scope === "queue" ? "The queue is empty" : "No cases to show"}>
             {scope === "queue" ? "There are no unassigned open cases right now." : "No cases match these filters."}

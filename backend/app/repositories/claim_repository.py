@@ -6,7 +6,7 @@ from uuid import UUID
 from sqlalchemy import and_, exists, or_, select
 from sqlalchemy.orm import Session, joinedload
 
-from app.models import Claim
+from app.models import Claim, SupportCase
 
 _DETAIL_OPTIONS = (joinedload(Claim.member), joinedload(Claim.plan), joinedload(Claim.provider_organization))
 
@@ -14,6 +14,18 @@ _DETAIL_OPTIONS = (joinedload(Claim.member), joinedload(Claim.plan), joinedload(
 def get_for_member(db: Session, claim_number: str, member_id: UUID) -> Claim | None:
     return db.scalars(
         select(Claim).options(*_DETAIL_OPTIONS).where(Claim.claim_number == claim_number, Claim.member_id == member_id)
+    ).first()
+
+
+def get_for_case_agent(db: Session, claim_number: str, agent_user_id: UUID) -> Claim | None:
+    return db.scalars(
+        select(Claim)
+        .options(*_DETAIL_OPTIONS)
+        .join(SupportCase, SupportCase.related_claim_id == Claim.id)
+        .where(
+            Claim.claim_number == claim_number,
+            SupportCase.assigned_to_user_id == agent_user_id,
+        )
     ).first()
 
 

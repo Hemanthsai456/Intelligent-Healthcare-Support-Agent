@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, joinedload
 
 from app.models import AuditLog, Member, RevokedToken, User
@@ -38,3 +38,23 @@ def recent_login_failures(db: Session, email_hash: str, since: datetime) -> tupl
         )
     ).one()
     return int(row[0]), row[1]
+
+
+def recent_login_failures_for_ip(db: Session, ip_hash: str, since: datetime) -> tuple[int, datetime | None]:
+    """Count and oldest timestamp of failed logins from an IP fingerprint since `since`."""
+    row = db.execute(
+        select(func.count(), func.min(AuditLog.occurred_at)).where(
+            AuditLog.action == "AUTH_LOGIN_FAILED",
+            AuditLog.occurred_at >= since,
+            AuditLog.event_metadata["ip_hash"].astext == ip_hash,
+        )
+    ).one()
+    return int(row[0]), row[1]
+
+
+def increment_failed_login(db: Session, user_id: UUID) -> None:
+    db.execute(
+        update(User)
+        .where(User.id == user_id)
+        .values(failed_login_count=User.failed_login_count + 1)
+    )

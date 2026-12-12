@@ -1,4 +1,4 @@
-﻿"""Administration (doc 06 §3.9). There is no route that edits or deletes audit records."""
+"""Administration (doc 06 §3.9). There is no route that edits or deletes audit records."""
 
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
@@ -60,6 +60,8 @@ def get_audit_events(
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     cursor: Annotated[int | None, Query(ge=1)] = None,
 ) -> dict[str, Any]:
+    if date_from and date_to and date_from > date_to:
+        raise admin_service.InvalidPeriodError()
     result = admin_service.audit_events(
         db, date_from=date_from, date_to=date_to, action=action, outcome=outcome, actor_user_id=actor_user_id,
         resource_type=resource_type, resource_ref=resource_ref, limit=limit, cursor=cursor,

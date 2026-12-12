@@ -21,9 +21,15 @@ import {
   isClaimPage,
   isHealth,
   isLogin,
+  isManagedUser,
+  isManagedUsers,
   isMe,
+  isPlanDocumentDetail,
+  isPlanDocumentSummaryList,
   isSessionDetail,
   isSessionPage,
+  isTranslatedAnswer,
+  isUserFormOptions,
 } from "../lib/validators";
 import type {
   CreateUserRequest,
@@ -98,20 +104,20 @@ export const knowledgeService = {
   documents: (signal?: AbortSignal) =>
     apiRequest<PlanDocumentSummary[]>("/knowledge/documents", {
       signal,
-      validate: (v): v is PlanDocumentSummary[] => Array.isArray(v),
+      validate: isPlanDocumentSummaryList,
     }),
   document: (documentId: string, signal?: AbortSignal) =>
     apiRequest<PlanDocumentDetail>(`/knowledge/documents/${encodeURIComponent(documentId)}`, {
       signal,
-      validate: (v): v is PlanDocumentDetail => typeof v === "object" && v !== null && Array.isArray((v as { sections?: unknown }).sections),
+      validate: isPlanDocumentDetail,
     }),
 };
 
 export const chatService = {
   send: (body: { session_id: string | null; client_message_id: string; message: string; language: Language }, signal?: AbortSignal) =>
-    apiRequest<ChatResponse>("/chat", { method: "POST", body, signal, validate: isChatResponse }),
+    apiRequest<ChatResponse>("/chat", { method: "POST", body, signal, validate: isChatResponse, timeoutMs: 75_000 }),
   sessions: (signal?: AbortSignal) =>
-    apiRequest<{ items: SessionSummary[] }>("/chat/sessions", { query: { limit: 20 }, signal, validate: isSessionPage }),
+    apiRequest<{ items: SessionSummary[]; next_cursor: string | null }>("/chat/sessions", { query: { limit: 20 }, signal, validate: isSessionPage }),
   session: (sessionId: string, signal?: AbortSignal) =>
     apiRequest<SessionDetail>(`/chat/sessions/${encodeURIComponent(sessionId)}`, { signal, validate: isSessionDetail }),
   /** One of my answers in another language, without asking again. */
@@ -119,7 +125,8 @@ export const chatService = {
     apiRequest<TranslatedAnswer>(`/chat/messages/${encodeURIComponent(messageId)}/translate`, {
       method: "POST",
       body: { language },
-      validate: (v): v is TranslatedAnswer => typeof v === "object" && v !== null && typeof (v as { text?: unknown }).text === "string",
+      validate: isTranslatedAnswer,
+      timeoutMs: 75_000,
     }),
   /** FR-034: rate one of my assistant answers; re-rating replaces the earlier rating. */
   feedback: (messageId: string, rating: "HELPFUL" | "NOT_HELPFUL") =>
@@ -183,7 +190,7 @@ export const documentsService = {
     if (purpose) form.append("declared_purpose", purpose);
     return apiRequest<DocumentSummary>("/documents", { method: "POST", body: form, validate: isDocumentSummary });
   },
-  list: (signal?: AbortSignal) => apiRequest<{ items: DocumentSummary[] }>("/documents", { signal, validate: isDocumentPage }),
+  list: (signal?: AbortSignal) => apiRequest<{ items: DocumentSummary[]; next_cursor: string | null }>("/documents", { signal, validate: isDocumentPage }),
   get: (id: string, signal?: AbortSignal) =>
     apiRequest<DocumentDetail>(`/documents/${encodeURIComponent(id)}`, { signal, validate: isDocumentDetail }),
   // Scanned pages are read again here (the text is never stored), which can take a while on a CPU.
@@ -204,7 +211,7 @@ export const readinessService = {
   create: (body: { procedure_code: string; document_ids: string[]; provider_note?: string | null }) =>
     apiRequest<ChecklistDetail>("/authorization/readiness", { method: "POST", body, validate: isChecklistDetail }),
   list: (signal?: AbortSignal) =>
-    apiRequest<{ items: ChecklistSummary[] }>("/authorization/checklists", { signal, validate: isChecklistPage }),
+    apiRequest<{ items: ChecklistSummary[]; next_cursor: string | null }>("/authorization/checklists", { signal, validate: isChecklistPage }),
   get: (id: string, signal?: AbortSignal) =>
     apiRequest<ChecklistDetail>(`/authorization/checklists/${encodeURIComponent(id)}`, { signal, validate: isChecklistDetail }),
 };
@@ -226,16 +233,16 @@ export const adminService = {
     }),
   agents: (signal?: AbortSignal) => apiRequest<AgentSummary[]>("/admin/support-agents", { signal, validate: isAgents }),
   users: (role: string, signal?: AbortSignal) =>
-    apiRequest<ManagedUser[]>("/admin/users", { query: role ? { role } : {}, signal, validate: (v): v is ManagedUser[] => Array.isArray(v) }),
+    apiRequest<ManagedUser[]>("/admin/users", { query: role ? { role } : {}, signal, validate: isManagedUsers }),
   userOptions: (signal?: AbortSignal) =>
     apiRequest<UserFormOptions>("/admin/users/options", {
       signal,
-      validate: (v): v is UserFormOptions => typeof v === "object" && v !== null && Array.isArray((v as { plans?: unknown }).plans),
+      validate: isUserFormOptions,
     }),
   createUser: (body: CreateUserRequest) =>
     apiRequest<ManagedUser>("/admin/users", {
       method: "POST",
       body,
-      validate: (v): v is ManagedUser => typeof v === "object" && v !== null && typeof (v as { id?: unknown }).id === "string",
+      validate: isManagedUser,
     }),
 };

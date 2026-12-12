@@ -41,10 +41,12 @@ function saveToken(token: string | null) {
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const tokenRef = useRef<string | null>(readToken());
+  const signingInRef = useRef(false);
   const [user, setUser] = useState<MeResponse | null>(null);
   const [status, setStatus] = useState<Status>(tokenRef.current ? "restoring" : "signed_out");
 
   const expire = useCallback(() => {
+    if (signingInRef.current) return;
     tokenRef.current = null;
     saveToken(null);
     setUser(null);
@@ -58,22 +60,26 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   // After a refresh, ask the backend who this token belongs to. A rejected token goes through `expire`.
   useEffect(() => {
     if (!tokenRef.current) return;
+    const controller = new AbortController();
     authService
-      .me()
+      .me(controller.signal)
       .then((me) => {
+        if (controller.signal.aborted) return;
         setUser(me);
         setStatus("signed_in");
       })
       .catch(() => {
-        if (!tokenRef.current) return;
+        if (controller.signal.aborted || !tokenRef.current) return;
         tokenRef.current = null; // service unreachable: the stored token can be retried on the next refresh
         setStatus("signed_out");
       });
+    return () => controller.abort();
   }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {
     const login = await authService.login(email, password);
     tokenRef.current = login.access_token;
+    signingInRef.current = true;
     try {
       const me = await authService.me();
       saveToken(login.access_token);
@@ -83,19 +89,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       tokenRef.current = null;
       throw error;
+    } finally {
+      signingInRef.current = false;
     }
   }, []);
 
   const signOut = useCallback(async () => {
+    const activeToken = tokenRef.current;
+    saveToken(null);
+    setUser(null);
+    setStatus("signed_out");
     try {
-      if (tokenRef.current) await authService.logout();
+      if (activeToken) await authService.logout();
     } catch {
       // The token is discarded locally regardless; the server-side revocation is best effort.
     } finally {
       tokenRef.current = null;
-      saveToken(null);
-      setUser(null);
-      setStatus("signed_out");
     }
   }, []);
 

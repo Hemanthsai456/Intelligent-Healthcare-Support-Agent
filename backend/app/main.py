@@ -16,7 +16,7 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware, UploadSizeLimitMiddleware
-from app.db.session import build_engine, ping
+from app.db.session import build_engine, dispose_engines, ping
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             engine.dispose()
         yield
+        dispose_engines()
         logger.info("shutdown")
 
     app = FastAPI(

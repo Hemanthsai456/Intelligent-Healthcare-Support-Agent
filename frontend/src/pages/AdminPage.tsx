@@ -1,7 +1,7 @@
 // Phase 7 administrator dashboard. Every number comes from GET /admin/metrics, /admin/knowledge-gaps
 // or /admin/audit-events (database aggregates). A failed request shows an error, never zeros; a value
 // with no underlying data (e.g. a median with no resolved cases) shows "—", not 0.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Alert, Button, EmptyState, ErrorState, LoadingState, PageHeader } from "../components/ui";
 import { useRequest } from "../hooks/useRequest";
@@ -216,27 +216,39 @@ function AuditPanel() {
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const failedCursorRef = useRef<string | null>(null);
 
   const load = async (from: string | null) => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     setLoading(true);
     setError(null);
+    failedCursorRef.current = from;
     try {
-      const page = await adminService.auditEvents({
-        action: applied.action || undefined,
-        outcome: applied.outcome || undefined,
-        resource_ref: applied.ref || undefined,
-        cursor: from,
-      });
+      const page = await adminService.auditEvents(
+        {
+          action: applied.action || undefined,
+          outcome: applied.outcome || undefined,
+          resource_ref: applied.ref || undefined,
+          cursor: from,
+        },
+        controller.signal,
+      );
+      if (controller.signal.aborted) return;
       setItems((prev) => (from ? [...prev, ...page.items] : page.items));
       setCursor(page.next_cursor);
     } catch (err) {
+      if (controller.signal.aborted) return;
       setError(err);
     } finally {
-      setLoading(false);
+      if (abortRef.current === controller) setLoading(false);
     }
   };
   useEffect(() => {
     void load(null);
+    return () => abortRef.current?.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload when filters are applied
   }, [applied]);
   const actionValid = !action || /^[A-Z_]{3,60}$/.test(action);
@@ -266,7 +278,7 @@ function AuditPanel() {
           Filter
         </Button>
       </form>
-      {Boolean(error) && <ErrorState error={error} onRetry={() => void load(null)} />}
+      {Boolean(error) && <ErrorState error={error} onRetry={() => void load(failedCursorRef.current)} />}
       {!error && !loading && items.length === 0 && <EmptyState title="No audit events">No events match these filters.</EmptyState>}
       {items.length > 0 && (
         <div className="table-wrap">

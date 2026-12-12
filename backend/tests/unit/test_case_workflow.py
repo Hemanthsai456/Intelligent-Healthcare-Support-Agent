@@ -141,3 +141,9 @@ def test_escalation_policy():
     summary = escalation.readiness_summary("SYN-PROC-MRI-LUMBAR", "DOCUMENTATION_INCOMPLETE",
                                            {"SATISFIED": 3, "MISSING": 2}, ["REQ-MRI-02 MISSING"])
     assert "3 satisfied, 2 missing" in summary and "SYN-M-" not in summary
+
+
+def test_assign_to_me_and_start_in_progress_together():
+    out = apply(case(), agent, Change(assign_to_me=True, status="IN_PROGRESS"))
+    assert out.new_assignee == AGENT
+    assert out.new_status == "IN_PROGRESS"

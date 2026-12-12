@@ -60,8 +60,34 @@ def test_roles_without_claim_permission_are_forbidden(client, auth, email):  # A
 
 
 def test_support_agent_cannot_reach_claims_without_an_assigned_case(client, auth):
-    assert_error(client.get(f"/api/v1/claims/{OWN}", headers=auth(AGENT_A)), 404, "RESOURCE_NOT_FOUND")
-    assert latest_audit("ACCESS_DENIED", OWN).reason_code == "NOT_ASSIGNED"
+    assert_error(client.get(f"/api/v1/claims/{OTHER}", headers=auth(AGENT_A)), 404, "RESOURCE_NOT_FOUND")
+    assert latest_audit("ACCESS_DENIED", OTHER).reason_code == "NOT_ASSIGNED"
+
+
+def test_support_agent_can_reach_case_linked_claim(client, auth):
+    import uuid
+
+    created = client.post(
+        "/api/v1/support-cases",
+        headers={**auth(MEMBER_A), "Idempotency-Key": str(uuid.uuid4())},
+        json={
+            "category": "CLAIM_INQUIRY",
+            "summary": "Need help reviewing pending claim SYN-CLM-2026-000101.",
+            "related_claim_number": OWN,
+        },
+    )
+    assert created.status_code in (200, 201), created.text
+    case = created.json()
+    assigned = client.patch(
+        f"/api/v1/support-cases/{case['case_id']}",
+        headers=auth(AGENT_A),
+        json={"version": case["version"], "assign_to_me": True, "status": "IN_PROGRESS"},
+    )
+    assert assigned.status_code == 200, assigned.text
+
+    response = client.get(f"/api/v1/claims/{OWN}", headers=auth(AGENT_A))
+    assert response.status_code == 200
+    assert response.json()["claim_number"] == OWN
 
 
 def test_list_returns_only_own_claims_newest_first(client, auth):

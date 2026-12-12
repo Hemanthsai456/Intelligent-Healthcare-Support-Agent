@@ -193,7 +193,8 @@ export type ChatRecord =
   | { kind: "requirements"; data: RequirementSet }
   | { kind: "support_case_proposal"; data: SupportCaseProposal }
   | { kind: "document_sources"; data: { sources: DocumentSource[] } }
-  | { kind: "suggestions"; data: { options: GuidedOption[] } };
+  | { kind: "suggestions"; data: { options: GuidedOption[] } }
+  | { kind: "translations"; data: Record<string, unknown> };
 
 export type Language = "en" | "te" | "hi";
 
@@ -214,6 +215,8 @@ export interface PlanDocumentSummary {
 }
 
 export interface PlanDocumentDetail extends PlanDocumentSummary {
+  retrieved_at?: string;
+  data_environment?: DataEnvironment;
   sections: { heading: string | null; page: number | null; text: string; chunk_ids: string[] }[];
 }
 
@@ -366,11 +369,13 @@ export interface AdminMetrics {
   documents: { jobs_by_status: Counted; failures_by_error_code: Counted; top_field_issues: { field_name: string; status: string; count: number | "<3" }[] };
   readiness: { by_status: Counted; by_review_state: Counted };
   security: { access_denied_events: number; rejected_case_updates: number };
+  feedback?: { HELPFUL: number; NOT_HELPFUL: number };
   unavailable: string[];
 }
 
 export interface KnowledgeGaps {
   period: { from: string; to: string; timezone: string };
+  data_environment?: DataEnvironment;
   items: { gap_topic: string; evidence_status: string; occurrences: number; distinct_users: number; last_seen_at: string; example_intents: string[] }[];
   suppressed_topics: number;
   by_intent: { intent: string; evidence_status: string; occurrences: number }[];
@@ -507,6 +512,7 @@ export interface DocumentDetail extends Omit<DocumentSummary, "latest_job"> {
 
 export interface DocumentText {
   document_id: string;
+  data_environment?: DataEnvironment;
   pages: { page_number: number; text: string; readable: boolean; handwritten: boolean; unclear_words: string[] }[];
 }
 
@@ -590,4 +596,5 @@ export interface RequirementSetSummary {
   procedure_code: string;
   display_name: string;
   version: string;
+  data_environment?: DataEnvironment;
 }

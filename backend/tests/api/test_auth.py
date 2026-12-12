@@ -76,3 +76,12 @@ def test_logout_revokes_the_token(client, token_for):
     assert client.post("/api/v1/auth/logout", headers=headers).status_code == 204
     assert_error(client.get("/api/v1/auth/me", headers=headers), 401, "UNAUTHENTICATED")
     token_for(MEMBER_A, fresh=True)  # refresh the shared cache for later tests
+
+
+def test_user_id_contextvar_is_reset_after_request(client, auth):
+    from app.core.request_context import user_id_var
+
+    assert user_id_var.get() is None
+    res = client.get("/api/v1/auth/me", headers=auth(MEMBER_A))
+    assert res.status_code == 200
+    assert user_id_var.get() is None
