@@ -397,7 +397,17 @@ export interface SessionSummary {
 }
 
 // --- IHSA 2.0 workflow trace (backend/app/schemas/chat.py: Workflow) ------------------------------
-export type WorkflowStepStatus = "COMPLETED" | "NO_RESULT" | "NEEDS_INPUT" | "REFUSED" | "FAILED";
+export type WorkflowStepStatus = "COMPLETED" | "NO_RESULT" | "NEEDS_INPUT" | "REFUSED" | "FAILED" | "SKIPPED";
+
+// A bounded multi-step plan (IHSA 2.0 Phase 2).
+export interface WorkflowPlan {
+  name: "claim_follow_up" | "authorization_readiness";
+  label: string;
+  planned_steps: number;
+  max_steps: number;
+  stopped_early: boolean;
+  stop_reason: string | null;
+}
 
 export interface WorkflowStep {
   step: number;
@@ -425,6 +435,7 @@ export interface Workflow {
   escalation_recommended: boolean;
   escalation_reason: string | null;
   duration_ms: number;
+  plan?: WorkflowPlan | null;
 }
 
 export interface HistoryMessage {

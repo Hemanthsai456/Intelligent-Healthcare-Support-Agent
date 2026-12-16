@@ -22,6 +22,7 @@ const STEP_TONE: Record<WorkflowStepStatus, "success" | "info" | "warning" | "da
   NEEDS_INPUT: "info",
   REFUSED: "warning",
   FAILED: "danger",
+  SKIPPED: "info",
 };
 
 const STEP_LABEL: Record<WorkflowStepStatus, string> = {
@@ -30,6 +31,7 @@ const STEP_LABEL: Record<WorkflowStepStatus, string> = {
   NEEDS_INPUT: "Needs your input",
   REFUSED: "Not allowed",
   FAILED: "Failed",
+  SKIPPED: "Skipped",
 };
 
 const CONFIDENCE_TONE = { HIGH: "success", MEDIUM: "info", LOW: "warning" } as const;
@@ -39,6 +41,8 @@ export interface WorkflowText {
   confidence: string;
   missing: string;
   next: string;
+  plan: string;
+  stopped: string;
 }
 
 export function WorkflowPanel({ workflow, text }: { workflow: Workflow; text: WorkflowText }) {
@@ -52,6 +56,17 @@ export function WorkflowPanel({ workflow, text }: { workflow: Workflow; text: Wo
           icon="◎"
         />
       </summary>
+      {workflow.plan && (
+        <p className="small workflow-plan">
+          <strong>{text.plan}:</strong> {workflow.plan.label} · {workflow.steps.length} / {workflow.plan.max_steps}
+          {workflow.plan.stopped_early && workflow.plan.stop_reason && (
+            <>
+              {" "}
+              <StatusBadge label={text.stopped} tone="warning" icon="•" /> <span className="muted">{workflow.plan.stop_reason}</span>
+            </>
+          )}
+        </p>
+      )}
       <ol className="workflow-steps" aria-label="Workflow steps">
         {workflow.steps.map((s) => (
           <li key={s.step}>

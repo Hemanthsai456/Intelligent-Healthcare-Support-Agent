@@ -30,6 +30,8 @@ Status of this document: **plan**. Nothing below is implemented unless a phase i
 
 ## Phase 1 — Agentic assistant (supervisor + specialists)
 
+**Done** (2026-12-16): see [phase-1-agentic-assistant.md](phase-1-agentic-assistant.md).
+
 **Goal:** replace the single `pipeline.run` dispatch with a bounded, auditable supervisor that classifies the request, scores its confidence, builds a plan and calls specialist components, then returns a structured response.
 
 Design (typed state machine, no new framework — the roadmap recommends this over LangGraph for auditability):
@@ -46,6 +48,8 @@ Design (typed state machine, no new framework — the roadmap recommends this ov
 **Exit:** every chat answer carries a validated workflow trace; low-confidence requests get a clarification; no behaviour regressions.
 
 ## Phase 2 — Multi-step tool execution
+
+**Done** (2026-12-16): see [phase-2-multi-step-workflows.md](phase-2-multi-step-workflows.md).
 
 **Goal:** bounded multi-step workflows, e.g. *"Why is my request still pending, and what information is missing?"* → claim lookup → policy explanation of the status → read my documents → compare with the checklist → evidence-backed summary.
 

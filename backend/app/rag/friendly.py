@@ -198,8 +198,80 @@ def _guide(result: PipelineResult) -> Presented:
     key = {"simplify": "simplify_short", "procedures": "guide_procedures",
            "authorization": "guide_authorization", "general_provider": "guide_provider",
            "general_agent": "guide_agent", "general_admin": "guide_admin",
-           "multi_topic": "guide_multi_topic"}.get(result.guide or "", "guide_general")
+           "multi_topic": "guide_multi_topic", "pending_claims": "guide_pending_claims",
+           "pa_procedure": "guide_pa_procedure"}.get(result.guide or "", "guide_general")
     return Presented(_each(lambda lang: _w(key, lang)), suggestions=_options(result))
+
+
+def _item(data: dict, lang: str) -> str:
+    key = f"item_{data.get('reason_code')}"
+    return WORDS[key][lang] if key in WORDS else (data.get("requested") or "")
+
+
+def _claim_follow_up(result: PipelineResult, data: dict) -> Presented:
+    """A claim follow-up plan: the record, what the status means, the uploads check, what's missing, next steps."""
+    claim = data["claim"]
+    english = bool(data["guide_lines"] or claim.get("status_description"))
+
+    def render(lang: str) -> str:
+        label, meaning, _ = CLAIM_STATUS[claim["status"]][lang]
+        note = (claim.get("status_description") or "").rstrip(".") or None
+        record = f"1. {_w('plan_record', lang)}: {label}" + (f" ({note})" if note else "")
+        record += f". {_w('updated', lang)}: {claim['last_status_change_at'][:10]}"
+        means = f"2. {_w('means', lang)}: {meaning}"
+        if data["guide_lines"]:
+            means += f"\n{_w('plan_guide_quote', lang)}:\n" + "\n".join(f"   {ln}" for ln in data["guide_lines"])
+        else:
+            means += f"\n{_w('plan_no_guide', lang)}"
+        item = _item(data, lang)
+        files = ", ".join(f"{m['filename']} p.{m['page']} [{m['marker']}]" for m in data["matches"])
+        docs = {"found": _w("plan_docs_found", lang, files=files, item=item) if files else "",
+                "not_found": _w("plan_docs_not_found", lang, item=item),
+                "no_uploads": _w("plan_docs_none", lang), "failed": _w("plan_docs_failed", lang)}.get(
+                    data["documents"], "")
+        blocks = [_w("plan_claim_heading", lang, number=claim["claim_number"]), record, means]
+        if docs:
+            blocks.append(f"3. {docs}")
+        steps = []
+        if data["pending"]:
+            blocks.append(f"{_w('plan_missing', lang)}: {note or _w('plan_missing_unknown', lang)}")
+            steps.append(_w("plan_next_found", lang) if data["documents"] == "found"
+                         else _w("plan_next_ask", lang, item=item or _w("plan_missing_unknown", lang)))
+            if data["case_offered"]:
+                steps.append(_w("plan_next_case", lang))
+        else:
+            steps.append(_w("plan_next_nothing", lang))
+        blocks.append(f"{_w('next', lang)}:\n" + "\n".join(f"- {s}" for s in steps))
+        if english:
+            blocks.append(_w("english_note", lang))
+        return _join(*blocks)
+
+    return Presented(_each(render), partial=english)
+
+
+def _multi_step(result: PipelineResult, data: dict) -> Presented | None:
+    if data["plan"] == "claim_follow_up":
+        if data.get("no_pending"):
+            claims = next(r["data"] for r in result.records if r["kind"] == "claims")
+            listed = _claims(result, claims) if claims["claims"] else None
+            return Presented(_each(lambda lang: _join(_w("plan_no_pending", lang),
+                                                      listed.text[lang] if listed else "")))
+        return _claim_follow_up(result, data)
+    requirements = next((r["data"] for r in result.records if r["kind"] == "requirements"), None)
+    if requirements is None:
+        return None
+    req = _requirements(result, requirements)
+    if data["documents"] == "checked":
+        readiness = next((t.data or {}) for t in result.tool_results
+                         if t.tool_name == "check_document_readiness" and t.status == "SUCCEEDED")
+        ready = _readiness(result, readiness)
+        # The readiness part ends with "missing is not a rejection" when incomplete; always restate the
+        # checklist-is-not-an-approval rule once for the combined answer.
+        return Presented(_each(lambda lang: _join(_w("plan_pa_heading", lang), req.text[lang], ready.text[lang],
+                                                  "" if ready.text[lang].endswith(_w("not_approval", lang))
+                                                  else _w("not_approval", lang))))
+    note = "plan_pa_no_uploads" if data["documents"] == "no_uploads" else "plan_pa_failed"
+    return Presented(_each(lambda lang: _join(req.text[lang], _w(note, lang))))
 
 
 def _disclaimers(result: PipelineResult) -> dict[str, list[str]]:
@@ -218,6 +290,11 @@ def _body(result: PipelineResult) -> Presented:
         return _guide(result)
     if result.answer_text.startswith("I can't confirm"):  # the false-claim guard fired: never restyle its warning
         return Presented(_each(lambda lang: _join(result.answer_text, _w("english_note", lang))), partial=True)
+    plan = next((r["data"] for r in result.records if r["kind"] == "multi_step"), None)
+    if plan is not None:
+        presented = _multi_step(result, plan)
+        if presented is not None:
+            return presented
     readiness = next((t.data for t in result.tool_results
                       if t.tool_name == "check_document_readiness" and t.status == "SUCCEEDED"), None)
     if readiness:

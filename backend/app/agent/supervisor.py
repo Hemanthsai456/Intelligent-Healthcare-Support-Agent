@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import time
 from dataclasses import replace
+from typing import cast
 
 from sqlalchemy.orm import Session
 
 from app.agent import trace as trace_builder
+from app.agent import workflows
 from app.agent.confidence import classify
 from app.agent.models import CLARIFY_BELOW, IntentDecision
 from app.agent.specialists import SPECIALISTS, ScopedExecutor
@@ -33,6 +35,11 @@ from app.rag.intent import (
 )
 from app.rag.wording import plain_words
 from app.services import document_service, requirements_service
+from app.tools.executor import ToolExecutor
+
+# Refusals, guided replies and case requests never turn into a multi-step plan.
+_SINGLE_STEP_ONLY = {Route.PROMPT_DISCLOSURE, Route.MEDICAL, Route.SIMPLIFY, Route.DEFINE, Route.CASE_CREATE,
+                     Route.CASE_TRACK, Route.GUIDED}
 
 
 class Supervisor:
@@ -42,13 +49,20 @@ class Supervisor:
     def run(self, ctx: p.TurnContext) -> p.PipelineResult:
         started = time.perf_counter()
         decision = classify(ctx.question, has_history=bool(ctx.history))
-        clarify = self._topic_choices(ctx, decision)
-        if clarify is not None:
+        plan = None
+        name = workflows.choose(self.db, ctx) if Route(decision.route) not in _SINGLE_STEP_ONLY else None
+        if name is not None:
+            # A compound question runs a bounded multi-step plan (IHSA 2.0 Phase 2).
+            plan = workflows.WorkflowRunner(self.db, self.settings, self.embedder, self.generator,
+                                            self._scoped).run(name, ctx)
+            handled_by, result = "supervisor", plan.result
+            decision = workflows.plan_decision(decision, plan, ctx.question)
+        elif (clarify := self._topic_choices(ctx, decision)) is not None:
             handled_by, result = "supervisor", clarify
         else:
             handled_by, result = self._dispatch(ctx, decision)
         result.workflow = trace_builder.build(
-            decision, result, handled_by, int((time.perf_counter() - started) * 1000)
+            decision, result, handled_by, int((time.perf_counter() - started) * 1000), plan
         ).as_dict()
         return result
 
@@ -81,7 +95,7 @@ class Supervisor:
 
     def _scoped(self, ctx: p.TurnContext, specialist: str) -> p.TurnContext:
         tools = None if self.generator.name == "anthropic" else SPECIALISTS[specialist].tools
-        return replace(ctx, executor=ScopedExecutor(ctx.executor, tools))
+        return replace(ctx, executor=cast(ToolExecutor, ScopedExecutor(ctx.executor, tools)))
 
     def _dispatch(self, ctx: p.TurnContext, decision: IntentDecision) -> tuple[str, p.PipelineResult]:
         db, settings, embedder, generator = self.db, self.settings, self.embedder, self.generator
@@ -120,7 +134,8 @@ class Supervisor:
                 docs_ctx = self._scoped(ctx, "documents")
                 read = docs_ctx.executor.execute("read_my_documents", {})
                 if read.status == "SUCCEEDED" and any(
-                    uploaded.mentions([pg["text"] for pg in d["pages"]], named_upload) for d in read.data["documents"]
+                    uploaded.mentions([pg["text"] for pg in d["pages"]], named_upload)
+                for d in (read.data or {}).get("documents", [])
                 ):
                     return "documents", p._document_turn(db, settings, embedder, generator, docs_ctx,
                                                          Intent.UPLOADED_DOCUMENT, read)

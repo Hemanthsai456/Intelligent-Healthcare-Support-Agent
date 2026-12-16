@@ -105,7 +105,7 @@ def _translate(translator: Translator, text: str, lang: str) -> str | None:
         return None
 
 
-_HIDDEN_RECORDS = {"translations", "workflow"}
+_HIDDEN_RECORDS = {"translations", "workflow", "multi_step"}
 
 
 def _visible_records(msg: ConversationMessage) -> list[Record]:

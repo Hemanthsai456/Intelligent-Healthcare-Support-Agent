@@ -9,7 +9,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 
 ConfidenceLevel = Literal["HIGH", "MEDIUM", "LOW"]
-StepStatus = Literal["COMPLETED", "NO_RESULT", "NEEDS_INPUT", "REFUSED", "FAILED"]
+StepStatus = Literal["COMPLETED", "NO_RESULT", "NEEDS_INPUT", "REFUSED", "FAILED", "SKIPPED"]
 
 # Below this routing confidence a question that names several topics gets a clarifying question
 # instead of a guess. Provisional engineering setting; see docs/ihsa-2.0/phase-1-agentic-assistant.md.
@@ -65,6 +65,7 @@ class AgentTrace:
     escalation_recommended: bool
     escalation_reason: str | None
     duration_ms: int
+    plan: dict[str, Any] | None = None  # multi-step plan template, when one ran (app.agent.workflows)
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)

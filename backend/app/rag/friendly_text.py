@@ -187,6 +187,96 @@ WORDS: dict[str, dict[str, str]] = {
     "opt_my_uploads": {"en": "My uploaded documents", "te": "నేను అప్‌లోడ్ చేసిన డాక్యుమెంట్లు", "hi": "मेरे अपलोड किए दस्तावेज़"},
     "opt_my_claim": {"en": "My claim status", "te": "నా క్లెయిమ్ స్థితి", "hi": "मेरे क्लेम की स्थिति"},
     "opt_my_benefits": {"en": "My plan benefits", "te": "నా ప్లాన్ ప్రయోజనాలు", "hi": "मेरे प्लान के लाभ"},
+    "plan_claim_heading": {
+        "en": "Here is what I checked for claim {number}:",
+        "te": "క్లెయిమ్ {number} కోసం నేను చెక్ చేసినవి:",
+        "hi": "क्लेम {number} के लिए मैंने यह जाँचा:",
+    },
+    "plan_record": {"en": "Claim record", "te": "క్లెయిమ్ రికార్డు", "hi": "क्लेम रिकॉर्ड"},
+    "plan_guide_quote": {"en": "From the claims guide", "te": "క్లెయిమ్స్ గైడ్ నుండి", "hi": "क्लेम गाइड से"},
+    "plan_no_guide": {
+        "en": "The claims guide has no passage that explains this status.",
+        "te": "ఈ స్థితిని వివరించే భాగం క్లెయిమ్స్ గైడ్‌లో లేదు.",
+        "hi": "क्लेम गाइड में इस स्थिति को समझाने वाला कोई हिस्सा नहीं है।",
+    },
+    "plan_docs_found": {
+        "en": "Your uploaded documents mention {item}: {files}. Uploading a document here doesn't attach it to the claim, so it still has to be sent.",
+        "te": "మీరు అప్‌లోడ్ చేసిన డాక్యుమెంట్లు: {files} లో {item} ప్రస్తావన ఉంది. ఇక్కడ అప్‌లోడ్ చేస్తే అది క్లెయిమ్‌కు జతకాదు, కాబట్టి దాన్ని ఇంకా పంపాలి.",
+        "hi": "आपके अपलोड किए दस्तावेज़: {files} में {item} का ज़िक्र है। यहाँ अपलोड करने से वह क्लेम से नहीं जुड़ता, इसलिए उसे अभी भेजना होगा।",
+    },
+    "plan_docs_not_found": {
+        "en": "None of your uploaded documents mention {item}.",
+        "te": "మీరు అప్‌లోడ్ చేసిన ఏ డాక్యుమెంట్‌లోనూ {item} ప్రస్తావన లేదు.",
+        "hi": "आपके किसी भी अपलोड किए दस्तावेज़ में {item} का ज़िक्र नहीं है।",
+    },
+    "plan_docs_none": {
+        "en": "You have no uploaded documents to check.",
+        "te": "చెక్ చేయడానికి మీరు అప్‌లోడ్ చేసిన డాక్యుమెంట్లు లేవు.",
+        "hi": "जाँचने के लिए आपका कोई अपलोड किया दस्तावेज़ नहीं है।",
+    },
+    "plan_docs_failed": {
+        "en": "I couldn't read your uploaded documents, so I can't say whether you already have it.",
+        "te": "మీ డాక్యుమెంట్లను చదవలేకపోయాను, కాబట్టి అది మీ దగ్గర ఉందో లేదో చెప్పలేను.",
+        "hi": "मैं आपके अपलोड किए दस्तावेज़ नहीं पढ़ सका, इसलिए नहीं बता सकता कि वह आपके पास है या नहीं।",
+    },
+    "plan_missing": {"en": "What is missing", "te": "ఏమి లేదు", "hi": "क्या बाकी है"},
+    "plan_missing_unknown": {
+        "en": "the claim record doesn't say",
+        "te": "క్లెయిమ్ రికార్డులో చెప్పలేదు",
+        "hi": "क्लेम रिकॉर्ड में यह नहीं लिखा है",
+    },
+    "item_PI-01": {"en": "an itemized bill", "te": "వివరాలతో కూడిన బిల్లు (itemized bill)", "hi": "आइटम-वार बिल (itemized bill)"},
+    "item_PI-02": {"en": "referral documentation", "te": "రెఫరల్ పత్రాలు", "hi": "रेफ़रल के दस्तावेज़"},
+    "plan_next_found": {
+        "en": "Send that document for the claim: the claims guide says it can go through the provider portal or be attached to a support case.",
+        "te": "ఆ డాక్యుమెంట్‌ను క్లెయిమ్ కోసం పంపండి: ప్రొవైడర్ పోర్టల్ ద్వారా లేదా సపోర్ట్ కేస్‌కు జతచేసి పంపవచ్చని క్లెయిమ్స్ గైడ్ చెబుతోంది.",
+        "hi": "वह दस्तावेज़ क्लेम के लिए भेजें: क्लेम गाइड के अनुसार इसे प्रोवाइडर पोर्टल से या सपोर्ट केस के साथ भेजा जा सकता है।",
+    },
+    "plan_next_ask": {
+        "en": "Ask your provider for {item}, then send it through the provider portal or attach it to a support case.",
+        "te": "{item} కోసం మీ ప్రొవైడర్‌ను అడగండి, తర్వాత ప్రొవైడర్ పోర్టల్ ద్వారా పంపండి లేదా సపోర్ట్ కేస్‌కు జతచేయండి.",
+        "hi": "अपने प्रोवाइडर से {item} माँगें, फिर उसे प्रोवाइडर पोर्टल से भेजें या सपोर्ट केस के साथ जोड़ें।",
+    },
+    "plan_next_case": {
+        "en": "Ask a support agent to help: you review the details and confirm before a case is created.",
+        "te": "సపోర్ట్ ఏజెంట్ సహాయం అడగండి: కేస్ సృష్టించే ముందు మీరు వివరాలు చూసి నిర్ధారించాలి.",
+        "hi": "सपोर्ट एजेंट से मदद लें: केस बनने से पहले आप जानकारी देखकर पुष्टि करेंगे।",
+    },
+    "plan_next_nothing": {
+        "en": "Nothing is being asked of you for this claim; check My claims for updates.",
+        "te": "ఈ క్లెయిమ్ కోసం మీ నుండి ఏమీ అడగలేదు; అప్‌డేట్‌ల కోసం My claims చూడండి.",
+        "hi": "इस क्लेम के लिए आपसे कुछ नहीं माँगा गया है; अपडेट के लिए My claims देखें।",
+    },
+    "plan_no_pending": {
+        "en": "None of your recent claims is waiting for more information, so nothing is missing from you right now.",
+        "te": "మీ ఇటీవలి క్లెయిమ్‌లలో ఏదీ అదనపు సమాచారం కోసం ఆగలేదు, కాబట్టి ప్రస్తుతం మీ నుండి ఏమీ అవసరం లేదు.",
+        "hi": "आपका कोई भी हाल का क्लेम और जानकारी का इंतज़ार नहीं कर रहा है, इसलिए अभी आपसे कुछ नहीं चाहिए।",
+    },
+    "plan_pa_heading": {
+        "en": "I checked the requirements and then compared them with your uploaded documents:",
+        "te": "నేను అవసరాలను చూసి, తర్వాత వాటిని మీరు అప్‌లోడ్ చేసిన డాక్యుమెంట్లతో పోల్చాను:",
+        "hi": "मैंने ज़रूरतें देखीं और फिर उन्हें आपके अपलोड किए दस्तावेज़ों से मिलाया:",
+    },
+    "plan_pa_no_uploads": {
+        "en": "You haven't uploaded any documents yet, so all of these are still needed. Upload them on the Documents screen and ask me again.",
+        "te": "మీరు ఇంకా ఏ డాక్యుమెంట్ అప్‌లోడ్ చేయలేదు, కాబట్టి ఇవన్నీ ఇంకా కావాలి. Documents స్క్రీన్‌లో అప్‌లోడ్ చేసి మళ్ళీ అడగండి.",
+        "hi": "आपने अभी कोई दस्तावेज़ अपलोड नहीं किया है, इसलिए ये सभी अभी चाहिए। इन्हें Documents स्क्रीन पर अपलोड करके फिर पूछें।",
+    },
+    "plan_pa_failed": {
+        "en": "I couldn't compare your documents with the checklist, so I can't say what is missing yet.",
+        "te": "మీ డాక్యుమెంట్లను చెక్‌లిస్ట్‌తో పోల్చలేకపోయాను, కాబట్టి ఏమి లేదో ఇంకా చెప్పలేను.",
+        "hi": "मैं आपके दस्तावेज़ों को चेकलिस्ट से नहीं मिला सका, इसलिए अभी नहीं बता सकता कि क्या बाकी है।",
+    },
+    "guide_pending_claims": {
+        "en": "Several of your claims are waiting for more information. Which one should I check?",
+        "te": "మీ కొన్ని క్లెయిమ్‌లు అదనపు సమాచారం కోసం ఆగి ఉన్నాయి. దేనిని చెక్ చేయాలి?",
+        "hi": "आपके कई क्लेम और जानकारी का इंतज़ार कर रहे हैं। किसे जाँचूँ?",
+    },
+    "guide_pa_procedure": {
+        "en": "I can't see the status of authorization requests: no tool for that exists in this prototype, and a document checklist is never an approval. I can check which documents are still missing for a procedure. Which procedure is the request for?",
+        "te": "ఆథరైజేషన్ అభ్యర్థనల స్థితి నాకు కనిపించదు: ఈ ప్రోటోటైప్‌లో దానికి టూల్ లేదు, మరియు డాక్యుమెంట్ చెక్‌లిస్ట్ ఎప్పుడూ ఆమోదం కాదు. ఒక ప్రొసీజర్ కోసం ఏ డాక్యుమెంట్లు ఇంకా లేవో చెక్ చేయగలను. అభ్యర్థన ఏ ప్రొసీజర్ కోసం?",
+        "hi": "मैं ऑथराइज़ेशन अनुरोधों की स्थिति नहीं देख सकता: इस प्रोटोटाइप में इसके लिए कोई टूल नहीं है, और दस्तावेज़ चेकलिस्ट कभी मंज़ूरी नहीं होती। मैं देख सकता हूँ कि किसी प्रोसीजर के लिए कौन से दस्तावेज़ अभी बाकी हैं। अनुरोध किस प्रोसीजर के लिए है?",
+    },
     "guide_multi_topic": {
         "en": "Your question covers more than one thing. Which one should I look at first?",
         "te": "మీ ప్రశ్నలో ఒకటి కంటే ఎక్కువ విషయాలు ఉన్నాయి. ముందుగా దేనిని చూడాలి?",

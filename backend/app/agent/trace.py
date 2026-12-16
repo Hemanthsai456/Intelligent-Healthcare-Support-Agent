@@ -6,12 +6,13 @@ from verified records (claim statuses, readiness items) and from the evidence st
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from app.agent.models import AgentTrace, IntentDecision, StepTrace, level
+from app.agent.models import AgentTrace, IntentDecision, StepStatus, StepTrace, level
 from app.agent.specialists import TOOL_OWNER
 
 if TYPE_CHECKING:
+    from app.agent.workflows import PlanOutcome
     from app.rag.pipeline import PipelineResult
 
 _TOOL_ACTION = {
@@ -22,14 +23,14 @@ _TOOL_ACTION = {
     "check_document_readiness": "Compared the documents with the requirement checklist",
     "create_support_case": "Prepared a support case (it is created only after you confirm)",
 }
-_TOOL_STATUS = {
+_TOOL_STATUS: dict[str, StepStatus] = {
     "SUCCEEDED": "COMPLETED",
     "CONFIRMATION_REQUIRED": "COMPLETED",
     "NOT_FOUND": "NO_RESULT",
     "INVALID_ARGUMENTS": "NEEDS_INPUT",
     "PERMISSION_DENIED": "REFUSED",
 }
-_ANSWER_STATUS = {
+_ANSWER_STATUS: dict[str, StepStatus] = {
     "CLARIFICATION": "NEEDS_INPUT",
     "UNSUPPORTED_REQUEST": "REFUSED",
     "INSUFFICIENT_EVIDENCE": "NO_RESULT",
@@ -54,6 +55,10 @@ _ACTION_STEP = {
 }
 
 
+def _uploads(result: PipelineResult) -> list[dict[str, Any]]:
+    return next((r["data"]["sources"] for r in result.records if r["kind"] == "document_sources"), [])
+
+
 def _knowledge_citations(result: PipelineResult) -> list:
     return [i for i in result.cited if i.candidate.document_type != "UPLOADED_DOCUMENT"]
 
@@ -70,7 +75,7 @@ def _steps(result: PipelineResult, handled_by: str, total_ms: int) -> list[StepT
     for tool in result.tool_results:
         owner = TOOL_OWNER.get(tool.tool_name, handled_by)
         entry = {"tool_name": tool.tool_name, "result_status": tool.status, "latency_ms": tool.latency_ms}
-        status = _TOOL_STATUS.get(tool.status, "FAILED")
+        status: StepStatus = _TOOL_STATUS.get(tool.status, "FAILED")
         if steps and steps[-1].specialist == owner and steps[-1].tools[-1]["tool_name"] == tool.tool_name:
             steps[-1].tools.append(entry)
             continue
@@ -92,7 +97,7 @@ def _steps(result: PipelineResult, handled_by: str, total_ms: int) -> list[StepT
         status = _ANSWER_STATUS.get(result.answer_type, "COMPLETED")
         steps.append(StepTrace(0, handled_by, _NO_TOOL_ACTION.get(handled_by, "Answered"), status,
                                duration_ms=total_ms))
-    uploads = next((r["data"]["sources"] for r in result.records if r["kind"] == "document_sources"), [])
+    uploads = _uploads(result)
     for step in steps:
         if step.specialist == "documents" and uploads:
             step.evidence = len(uploads)
@@ -113,12 +118,13 @@ def _missing(result: PipelineResult) -> list[str]:
         if record["kind"] == "claims":
             for claim in record["data"]["claims"]:
                 if claim["status"] == "PENDING_INFORMATION":
-                    note = f" ({claim['status_description']})" if claim.get("status_description") else ""
+                    text = (claim.get("status_description") or "").rstrip(".")
+                    note = f" ({text})" if text else ""
                     missing.append(f"Claim {claim['claim_number']} is waiting for more information{note}.")
     for tool in result.tool_results:
         if tool.tool_name == "check_document_readiness" and tool.status == "SUCCEEDED":
             labels = {"MISSING": "Missing", "UNREADABLE": "Couldn't be read", "NEEDS_MANUAL_REVIEW": "Needs review"}
-            missing += [f"{labels[i['status']]}: {i['description']}" for i in tool.data["items"]
+            missing += [f"{labels[i['status']]}: {i['description']}" for i in (tool.data or {}).get("items", [])
                         if i["status"] in labels]
     if "I couldn't read these pages" in result.answer_text:
         missing.append("Some pages of your documents couldn't be read.")
@@ -136,10 +142,22 @@ def _next_steps(result: PipelineResult, missing: list[str]) -> list[str]:
     return list(dict.fromkeys(steps))
 
 
-def build(decision: IntentDecision, result: PipelineResult, handled_by: str, total_ms: int) -> AgentTrace:
+def _plan_steps(plan: PlanOutcome) -> list[StepTrace]:
+    """A multi-step plan reports its own steps, in the order they ran, including skipped ones."""
+    return [StepTrace(number, run.specialist, run.action, run.status,
+                      [{"tool_name": t.tool_name, "result_status": t.status, "latency_ms": t.latency_ms}
+                       for t in run.tools],
+                      evidence=run.evidence, duration_ms=run.duration_ms)
+            for number, run in enumerate(plan.steps, start=1)]
+
+
+def build(decision: IntentDecision, result: PipelineResult, handled_by: str, total_ms: int,
+          plan: PlanOutcome | None = None) -> AgentTrace:
     missing = _missing(result)
+    if plan is not None and plan.stop_reason and any(run.status == "FAILED" for run in plan.steps):
+        missing.append(f"Some steps didn't run: {plan.stop_reason}.")
     knowledge = _knowledge_citations(result)
-    uploads = next((r["data"]["sources"] for r in result.records if r["kind"] == "document_sources"), [])
+    uploads = _uploads(result)
     return AgentTrace(
         intent=result.intent,
         route=decision.route,
@@ -147,7 +165,7 @@ def build(decision: IntentDecision, result: PipelineResult, handled_by: str, tot
         confidence_level=level(decision.confidence),
         signals=decision.signals,
         topics=decision.topics,
-        steps=_steps(result, handled_by, total_ms),
+        steps=_plan_steps(plan) if plan is not None else _steps(result, handled_by, total_ms),
         evidence_status=result.evidence_status,
         evidence_sources=len(knowledge) + len(uploads),
         retrieval_score=_retrieval_score(result),
@@ -156,4 +174,5 @@ def build(decision: IntentDecision, result: PipelineResult, handled_by: str, tot
         escalation_recommended=result.escalation_reason is not None,
         escalation_reason=result.escalation_reason,
         duration_ms=total_ms,
+        plan=plan.as_dict() if plan is not None else None,
     )

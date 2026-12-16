@@ -80,10 +80,21 @@ class WorkflowStep(ApiModel):
     step: int
     specialist: str
     action: str
-    status: Literal["COMPLETED", "NO_RESULT", "NEEDS_INPUT", "REFUSED", "FAILED"]
+    status: Literal["COMPLETED", "NO_RESULT", "NEEDS_INPUT", "REFUSED", "FAILED", "SKIPPED"]
     tools: list[WorkflowTool] = []
     evidence: int = 0
     duration_ms: int = 0
+
+
+class WorkflowPlan(ApiModel):
+    """A bounded multi-step plan (IHSA 2.0 Phase 2): which template ran and whether it stopped early."""
+
+    name: Literal["claim_follow_up", "authorization_readiness"]
+    label: str
+    planned_steps: int
+    max_steps: int
+    stopped_early: bool
+    stop_reason: str | None
 
 
 class Workflow(ApiModel):
@@ -105,6 +116,7 @@ class Workflow(ApiModel):
     escalation_recommended: bool
     escalation_reason: str | None
     duration_ms: int
+    plan: WorkflowPlan | None = None
 
 
 class ChatResponse(ApiModel):
