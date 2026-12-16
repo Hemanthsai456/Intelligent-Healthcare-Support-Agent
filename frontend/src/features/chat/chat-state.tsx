@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import { features } from "../../lib/features";
 import { chatService } from "../../services";
-import type { AnswerType, ChatRecord, Citation, EvidenceStatus, HistoryMessage, Language, ProposedAction, ToolExecution } from "../../types/api";
+import type { AnswerType, ChatRecord, Citation, EvidenceStatus, HistoryMessage, Language, ProposedAction, ToolExecution, Workflow } from "../../types/api";
 import { useSession } from "../auth/session";
 
 export const MAX_MESSAGE_LENGTH = 4000;
@@ -20,6 +20,7 @@ export interface ChatMessage {
   disclaimers?: string[];
   records?: ChatRecord[];
   toolExecutions?: ToolExecution[];
+  workflow?: Workflow | null;
   /** A new answer, revealed word by word. Reopened history appears at once. */
   reveal?: boolean;
   createdAt?: string;
@@ -63,6 +64,7 @@ function fromHistory(m: HistoryMessage): ChatMessage {
     disclaimers: m.disclaimers,
     records: m.records ?? [],
     toolExecutions: m.tool_executions ?? [],
+    workflow: m.workflow ?? null,
     createdAt: m.created_at,
   };
 }
@@ -133,6 +135,7 @@ export function ChatProvider({ children, available = features.chat.available }: 
           disclaimers: response.disclaimers,
           records: response.records ?? [],
           toolExecutions: response.tool_executions ?? [],
+          workflow: response.workflow ?? null,
           reveal: true,
           createdAt: response.created_at ?? new Date().toISOString(),
         },

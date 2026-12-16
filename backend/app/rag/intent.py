@@ -218,6 +218,38 @@ def route(question: str, *, has_history: bool) -> tuple[Intent, Route]:
     return Intent.GENERAL_FAQ, Route.RAG
 
 
+# Like _REQUIREMENT_WORDS, but a bare "document" isn't enough ("summarize my documents" is about uploads).
+_REQUIREMENT_TOPIC = re.compile(
+    r"\b(documentation|paperwork|requirements?|required|checklist|forms?|must (include|contain)|"
+    r"need to (submit|include|send|provide)|what (do|does) (i|we|it|a|the request) need|"
+    r"(which|what) documents|documents? (do|does|are|is) (i |we )?(need|needed|required)|"
+    r"(what|anything|information|documents?) (is |are )?missing|missing (information|documents?))\b",
+    re.I,
+)
+
+
+def detected_topics(question: str) -> list[str]:
+    """Every account topic the question mentions, in a fixed order. Used by the supervisor to see when one
+    question asks about several things (lower routing confidence, or a multi-step plan); never for access."""
+    q = question.strip()
+    topics = []
+    if CLAIM_NUMBER.search(q) or (_MY_CLAIM.search(q) and _CLAIM_STATUS_WORDS.search(q)):
+        topics.append("claim")
+    if PLAN_CODE.search(q) or _BENEFITS_TOOL.search(q):
+        topics.append("benefits")
+    if _MY_UPLOAD.search(q) and not _ADVICE.search(q):
+        topics.append("documents")
+    if _REQUIREMENT_TOPIC.search(q) or is_authorization_process(q):
+        topics.append("requirements")
+    if (_CASE_CREATE.search(q) and not _PROCESS_QUESTION.search(q)) or _HUMAN.search(q):
+        topics.append("support")
+    return topics
+
+
+def has_identifier(question: str) -> bool:
+    return bool(CLAIM_NUMBER.search(question) or PLAN_CODE.search(question) or _CASE_NUMBER.search(question))
+
+
 def is_simple_visit_cost(question: str) -> bool:
     return (bool(_COST.search(question)) and benefit_category(question) in _RECORD_CATEGORIES
             and len(_WORD.findall(question)) <= 12 and not _NOT_SIMPLE.search(question))

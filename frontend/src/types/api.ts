@@ -396,6 +396,37 @@ export interface SessionSummary {
   created_at: string;
 }
 
+// --- IHSA 2.0 workflow trace (backend/app/schemas/chat.py: Workflow) ------------------------------
+export type WorkflowStepStatus = "COMPLETED" | "NO_RESULT" | "NEEDS_INPUT" | "REFUSED" | "FAILED";
+
+export interface WorkflowStep {
+  step: number;
+  specialist: string;
+  action: string;
+  status: WorkflowStepStatus;
+  tools: { tool_name: string; result_status: string; latency_ms: number }[];
+  evidence: number;
+  duration_ms: number;
+}
+
+export interface Workflow {
+  intent: string;
+  route: string;
+  confidence: number;
+  confidence_level: "HIGH" | "MEDIUM" | "LOW";
+  signals: string[];
+  topics: string[];
+  steps: WorkflowStep[];
+  evidence_status: string;
+  evidence_sources: number;
+  retrieval_score: number | null;
+  missing_information: string[];
+  next_steps: string[];
+  escalation_recommended: boolean;
+  escalation_reason: string | null;
+  duration_ms: number;
+}
+
 export interface HistoryMessage {
   message_id: string;
   sender: "USER" | "ASSISTANT";
@@ -408,6 +439,7 @@ export interface HistoryMessage {
   records: ChatRecord[];
   proposed_actions: ProposedAction[];
   disclaimers: string[];
+  workflow?: Workflow | null;
   created_at: string;
 }
 
@@ -433,6 +465,7 @@ export interface ChatResponse {
   disclaimers: string[];
   latency_ms: number;
   created_at: string;
+  workflow?: Workflow | null;
   data_environment: DataEnvironment;
 }
 

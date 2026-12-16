@@ -197,7 +197,8 @@ def _guide(result: PipelineResult) -> Presented:
         return Presented(_each(lambda lang: _join(_w("simplify_heading", lang), terms[lang])))
     key = {"simplify": "simplify_short", "procedures": "guide_procedures",
            "authorization": "guide_authorization", "general_provider": "guide_provider",
-           "general_agent": "guide_agent", "general_admin": "guide_admin"}.get(result.guide or "", "guide_general")
+           "general_agent": "guide_agent", "general_admin": "guide_admin",
+           "multi_topic": "guide_multi_topic"}.get(result.guide or "", "guide_general")
     return Presented(_each(lambda lang: _w(key, lang)), suggestions=_options(result))
 
 

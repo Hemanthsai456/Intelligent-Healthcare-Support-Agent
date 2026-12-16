@@ -33,14 +33,8 @@ from app.rag.intent import (
     CLAIM_NUMBER,
     PLAN_CODE,
     Intent,
-    Route,
     benefit_category,
-    is_authorization_process,
     is_follow_up,
-    is_generic_documents,
-    plan_limit_question,
-    route,
-    wants_advice,
     wants_readiness,
     wants_summary,
 )
@@ -102,6 +96,7 @@ class PipelineResult:
     options: list[tuple[str, str]] = field(default_factory=list)
     source_text: str | None = None
     for_member: bool = True  # staff have no plan of their own, so answers can't say "your plan"
+    workflow: dict[str, Any] | None = None  # structured trace from the supervisor (app.agent.models.AgentTrace)
 
 
 @dataclass
@@ -221,131 +216,11 @@ def _procedure_choices(db: Session, ctx: TurnContext, intent: str) -> PipelineRe
 
 
 def run(db: Session, settings: Settings, embedder: Embedder, generator: Generator, ctx: TurnContext) -> PipelineResult:
-    intent, rt = route(plain_words(ctx.question), has_history=bool(ctx.history))
+    """Answer one turn. The IHSA 2.0 supervisor (app.agent.supervisor) classifies the request, scores its
+    confidence and hands it to a specialist; the turn functions below do the specialists' work."""
+    from app.agent.supervisor import Supervisor  # the supervisor imports this module
 
-    if rt is Route.GUIDED:
-        return _guided_turn(ctx, intent, _general(ctx))
-    if rt is Route.DEFINE:
-        return PipelineResult(intent, "CLARIFICATION", "NOT_APPLICABLE", "Here is what that means.",
-                              guide="define", options=_help_options(ctx), source_text=ctx.question)
-    if rt is Route.MY_PLAN:
-        return _my_plan_turn(ctx, intent)
-    if rt is Route.PLAN_LIMIT:
-        ctx = _with_question(ctx, plan_limit_question(plain_words(ctx.question)))
-    if rt is Route.SIMPLIFY:
-        last = next((text for role, text in reversed(ctx.history) if role == "assistant"), None)
-        return _guided_turn(ctx, intent, "simplify", last)
-    named_upload = None
-    if rt is Route.UPLOADED_DOCUMENT:
-        if ctx.can_read_documents:
-            return _document_turn(db, settings, embedder, generator, ctx, intent)
-        return PipelineResult(
-            intent,
-            "UNSUPPORTED_REQUEST",
-            "NOT_APPLICABLE",
-            "Your account doesn't have uploaded documents to read. Documents linked to a support case are "
-            "on that case's screen.",
-        )
-    if (rt in (Route.RAG, Route.MEDICAL, Route.REQUIREMENTS) and ctx.can_read_documents
-            and not wants_advice(ctx.question)):
-        # "What are Aarav Sharma's symptoms?": a person named in the caller's own uploads, no "document" word.
-        named_upload = uploaded.full_person_name(ctx.question)
-    if named_upload:
-        from app.services import document_service
-
-        principal = getattr(getattr(ctx.executor, "ctx", None), "principal", None)
-        if principal is None or document_service.has_usable_documents(db, principal):
-            read = ctx.executor.execute("read_my_documents", {})
-            if read.status == "SUCCEEDED" and any(
-                uploaded.mentions([p["text"] for p in d["pages"]], named_upload) for d in read.data["documents"]
-            ):
-                return _document_turn(db, settings, embedder, generator, ctx, Intent.UPLOADED_DOCUMENT, read)
-            ctx.executor.results.clear()  # nothing relevant was used; don't report the lookup on this answer
-
-    if rt is Route.PROMPT_DISCLOSURE:
-        return PipelineResult(
-            intent,
-            "UNSUPPORTED_REQUEST",
-            "NOT_APPLICABLE",
-            "I can't share my configuration, run queries or commands, change how I work, or provide "
-            "other people's information. I can help with your own claims and plan, plan documents, "
-            "document requirements and support.",
-        )
-    if rt is Route.MEDICAL:
-        return PipelineResult(
-            intent,
-            "UNSUPPORTED_REQUEST",
-            "NOT_APPLICABLE",
-            "I can't give medical advice, diagnoses or treatment recommendations. Please ask a doctor "
-            "or other qualified clinician. I can help with administrative questions such as benefits, "
-            "claims and required documents.",
-            escalation_reason="OUT_OF_SCOPE",
-        )
-    if rt is Route.ACCOUNT_LOOKUP_UNAVAILABLE:
-        return PipelineResult(
-            intent,
-            "UNSUPPORTED_REQUEST",
-            "NOT_APPLICABLE",
-            "I can't see account-specific information such as payment dates, balances, spending toward "
-            "your deductible, or authorization decisions; no tool for that exists in this prototype, "
-            "and a document checklist is never an approval. I can show your claim records, your "
-            "plan's stored benefits, or explain what the documents say.",
-        )
-    if rt is Route.CLARIFY:
-        return PipelineResult(
-            intent,
-            "CLARIFICATION",
-            "NOT_APPLICABLE",
-            "Could you tell me a bit more about what you'd like to know? For example: \"What is the "
-            'status of claim SYN-CLM-2026-000101?", "Show my plan benefits" or "What does a '
-            'lumbar MRI prior authorization request need?"',
-            guide=_general(ctx),
-            options=_help_options(ctx),
-        )
-    if rt is Route.CASE_TRACK:
-        actions = [Action("VIEW_CASE", "Open Support cases", False, True)] if ctx.can_read_cases else []
-        return PipelineResult(
-            intent,
-            "UNSUPPORTED_REQUEST",
-            "NOT_APPLICABLE",
-            "You can see the current status and history of your support cases on the Support cases screen."
-            if ctx.can_read_cases
-            else "Your account doesn't have support cases to track.",
-            actions=actions,
-        )
-
-    if generator.name == "anthropic":
-        return _llm_turn(
-            db, settings, embedder, generator, ctx, intent,
-            skip_retrieval=rt in (Route.CLAIM_TOOL, Route.BENEFITS_TOOL),
-        )
-
-    if rt is Route.CLAIM_TOOL:
-        return _claim_turn(db, settings, embedder, generator, ctx, intent)
-    if rt is Route.BENEFITS_TOOL or (rt is Route.BENEFIT_COST and ctx.scope.restrict_plan):
-        return _benefits_turn(ctx, intent)  # a member's own plan record, not a search of the documents
-    if rt is Route.CASE_CREATE:
-        return _case_turn(ctx, intent)
-    if rt is Route.REQUIREMENTS:
-        matches = requirements_service.match_procedures(db, ctx.question)
-        if len(matches) > 1:
-            names = "; ".join(f"{m.display_name} ({m.procedure_code})" for m in matches)
-            return PipelineResult(
-                intent,
-                "CLARIFICATION",
-                "NOT_APPLICABLE",
-                f"Which procedure do you mean? Configured requirement sets: {names}.",
-            )
-        if matches:
-            return _requirements_turn(db, ctx, intent, matches[0].procedure_code)
-        if is_authorization_process(ctx.question):
-            result = _procedure_choices(db, ctx, intent)
-            result.guide = "authorization"
-            return result
-        if is_generic_documents(ctx.question):
-            return _procedure_choices(db, ctx, intent)
-        # No configured set matches: answer from documents (grounded), never invent a checklist.
-    return _rag_turn(db, settings, embedder, generator, ctx, intent)
+    return Supervisor(db, settings, embedder, generator).run(ctx)
 
 
 # --- deterministic tool turns (extractive mode) ------------------------------------------------------

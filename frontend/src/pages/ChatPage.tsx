@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { SourceCitationList } from "../components/SourceCitation";
 import { ToolExecutionList, ToolRecords } from "../components/ToolRecords";
+import { WorkflowPanel } from "../components/WorkflowPanel";
 import { EVIDENCE_STATUS_META, MetaBadge } from "../components/status";
 import { Alert, Button, ErrorState, PageHeader } from "../components/ui";
 import { ANSWER_LANGUAGES, CHAT_TEXT, QUICK_ACTIONS, WELCOME } from "../features/chat/chat-i18n";
@@ -251,6 +252,7 @@ function MessageBubble({ message, onReveal }: { message: ChatMessage; onReveal: 
       {done && message.records && <GuidedOptions records={message.records} />}
       {done && message.records && <ToolRecords records={message.records} />}
       {done && message.citations && <SourceCitationList citations={message.citations} />}
+      {done && !isUser && message.workflow && <WorkflowPanel workflow={message.workflow} text={t.workflow} />}
       {done && message.proposedActions && message.proposedActions.length > 0 && (
         <div className="message-actions">
           {message.proposedActions.map((a) => (

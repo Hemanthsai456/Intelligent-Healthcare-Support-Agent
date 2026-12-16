@@ -184,6 +184,14 @@ WORDS: dict[str, dict[str, str]] = {
     "opt_claim": {"en": "How to check my claim", "te": "నా క్లెయిమ్ ఎలా చూడాలి", "hi": "अपना क्लेम कैसे देखें"},
     "opt_documents": {"en": "Which documents I need", "te": "నాకు ఏ డాక్యుమెంట్లు కావాలి", "hi": "मुझे कौन-से दस्तावेज़ चाहिए"},
     "opt_person": {"en": "Talk to a support person", "te": "సపోర్ట్ ప్రతినిధితో మాట్లాడాలి", "hi": "सपोर्ट प्रतिनिधि से बात करनी है"},
+    "opt_my_uploads": {"en": "My uploaded documents", "te": "నేను అప్‌లోడ్ చేసిన డాక్యుమెంట్లు", "hi": "मेरे अपलोड किए दस्तावेज़"},
+    "opt_my_claim": {"en": "My claim status", "te": "నా క్లెయిమ్ స్థితి", "hi": "मेरे क्लेम की स्थिति"},
+    "opt_my_benefits": {"en": "My plan benefits", "te": "నా ప్లాన్ ప్రయోజనాలు", "hi": "मेरे प्लान के लाभ"},
+    "guide_multi_topic": {
+        "en": "Your question covers more than one thing. Which one should I look at first?",
+        "te": "మీ ప్రశ్నలో ఒకటి కంటే ఎక్కువ విషయాలు ఉన్నాయి. ముందుగా దేనిని చూడాలి?",
+        "hi": "आपके सवाल में एक से ज़्यादा बातें हैं। पहले किसे देखूँ?",
+    },
 }
 
 # Plain wording for stored requirement descriptions; anything not listed is shown as stored.

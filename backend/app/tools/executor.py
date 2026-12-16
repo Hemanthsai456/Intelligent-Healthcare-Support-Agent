@@ -44,6 +44,7 @@ class ToolResult:
     data: dict[str, Any] | None = None  # validated output (only when SUCCEEDED / CONFIRMATION_REQUIRED)
     error: str | None = None  # safe, user-presentable reason for non-success
     details: dict[str, Any] = field(default_factory=dict)
+    latency_ms: int = 0  # set by the executor (includes argument checks, not the audit write)
 
     @property
     def summary(self) -> str:
@@ -85,8 +86,9 @@ class ToolExecutor:
                 else {}
             )
             result = self._run(spec, raw_args)
+        result.latency_ms = int((time.perf_counter() - started) * 1000)
         self.results.append(result)
-        self._log(result, safe_args, int((time.perf_counter() - started) * 1000))
+        self._log(result, safe_args, result.latency_ms)
         return result
 
     def _run(self, spec, raw_args: Any) -> ToolResult:

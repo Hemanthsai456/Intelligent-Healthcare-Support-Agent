@@ -259,3 +259,12 @@ select, input, textarea { max-width: 100%; }
 .read-page { background: var(--white); border: 1px solid var(--color-border); border-radius: 8px; padding: var(--space-3); margin-top: var(--space-2); }
 .read-text { margin: 0; overflow-wrap: anywhere; }
 .read-text mark { background: #fff1b8; color: #2b2100; border-radius: 2px; padding: 0 2px; }
+
+/* IHSA 2.0: "How this answer was made" workflow trace */
+.workflow-panel { margin-top: var(--space-2); border: 1px solid var(--border, #d8dee5); border-radius: 8px; padding: var(--space-2) var(--space-3); background: var(--surface-muted, #f7f9fb); }
+.workflow-panel > summary { cursor: pointer; display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; font-size: 0.9rem; font-weight: 600; }
+.workflow-steps { margin: var(--space-2) 0 0; padding-left: 1.25rem; display: grid; gap: 6px; }
+.workflow-steps li { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.workflow-specialist { font-weight: 600; font-size: 0.85rem; }
+.workflow-block { margin-top: var(--space-2); }
+.workflow-block ul { margin: 2px 0 0; padding-left: 1.25rem; }

@@ -1,0 +1,99 @@
+# IHSA 2.0 — Upgrade Plan
+
+Source: *IHSA 2.0 Complete Upgrade Blueprint* (roadmap PDF, received 2026-12-16).
+Status of this document: **plan**. Nothing below is implemented unless a phase is marked done.
+
+## Ground rules (from the roadmap, unchanged from IHSA 1.0)
+
+- No coverage, approval, denial or medical-necessity decisions — readiness is never an approval.
+- Identity and permissions come from the authenticated session; every tool call keeps the existing allowlist → schema → permission → ownership → audit path.
+- Every policy or document fact shown has a traceable source; missing, conflicting, outdated, unreadable or low-confidence evidence is shown, not hidden.
+- State changes (support cases, review decisions) need explicit user or authorized-staff confirmation.
+- Synthetic data only. Metrics are reported with dataset size, date and environment; an improvement is reported only when the same protocol was run before and after.
+- Extend the current architecture; don't add frameworks just to grow the stack. Existing tests must keep passing.
+- After each phase: run all tests, commit and push (author: adityakollapudi), then stop for review.
+
+## Phase order
+
+| # | Phase | Roadmap sections | Priority |
+|---|---|---|---|
+| 1 | Agentic assistant: supervisor + specialists | 3.1, 3.2 | P0 |
+| 2 | Agent integration: multi-step tool execution | 3.1, 5 | P0 |
+| 3 | Document AI 2.0: classification, extraction, confidence | 3.4 | P0/P1 |
+| 4 | Prior authorization 2.0: evidence-linked readiness | 3.5 | P0 |
+| 5 | Advanced RAG: reranking, policy versioning | 3.3 | P0 |
+| 6 | Security and monitoring: background jobs, metrics, audit | 3.6, 3.7, 3.8 | P1 |
+| 7 | Integration and evaluation: demo, benchmark report | 5, 8, 10, 12 | P0 |
+| 8+ | Remaining roadmap items | 3.8, 3.9 | P1/P2 |
+
+---
+
+## Phase 1 — Agentic assistant (supervisor + specialists)
+
+**Goal:** replace the single `pipeline.run` dispatch with a bounded, auditable supervisor that classifies the request, scores its confidence, builds a plan and calls specialist components, then returns a structured response.
+
+Design (typed state machine, no new framework — the roadmap recommends this over LangGraph for auditability):
+
+- `backend/app/agent/`
+  - `models.py` — `IntentDecision` (intent, route, confidence, signals), `PlanStep`, `StepOutcome`, `AgentTrace`.
+  - `supervisor.py` — classify → confidence gate → plan → run steps (step budget) → assemble.
+  - `specialists.py` — Claims, Benefits, Policy, Document, Readiness and Support specialists. Each wraps the existing tool/retrieval code, so permissions, ownership and audit stay exactly where they are.
+  - `confidence.py` — routing confidence from rule signals (explicit IDs, matched keywords, ambiguity, follow-up) and retrieval confidence from evidence scores. Below the threshold → clarifying question or escalation offer. The score is a documented heuristic, not a calibrated probability.
+- Structured response added to the chat API (`workflow` field, stored with the message): intent, confidence, plan and per-step trace (specialist, tool, status, duration), evidence summary, missing information, next steps, escalation recommendation.
+- Frontend: a "How this answer was made" panel under each answer showing the steps, specialists, tools, confidence and missing information.
+- Tests: supervisor unit tests, specialist permission tests, confidence-gate tests, API schema tests; the whole existing suite must stay green.
+
+**Exit:** every chat answer carries a validated workflow trace; low-confidence requests get a clarification; no behaviour regressions.
+
+## Phase 2 — Multi-step tool execution
+
+**Goal:** bounded multi-step workflows, e.g. *"Why is my request still pending, and what information is missing?"* → claim lookup → policy explanation of the status → read my documents → compare with the checklist → evidence-backed summary.
+
+- Plan templates chosen by the supervisor for compound requests (claim + requirements, claim + documents, requirements + readiness); query decomposition for "and" questions.
+- Step dependencies: a step can use verified output of an earlier step (e.g. the claim's status and procedure feed the policy query), never free text from the model.
+- Limits: max steps per turn, per-step tool budget, stop-on-failure with an honest partial answer.
+- Human approval gate: a case proposal includes the multi-step summary; creation still needs the confirmed `POST /support-cases`.
+- Scenario test suite: expected tool sequence and final state for ~20 scenarios, including unauthorized-action rejection.
+
+**Exit:** the flagship scenario runs end to end on synthetic data with every step visible and cited.
+
+## Phase 3 — Document AI 2.0
+
+- Classification into categories (medical report, prescription, lab report, discharge summary, referral letter, insurance form, clinical note, other) with a confidence score and the signals used.
+- Per-category field schemas; each field stores confidence, page, text span (and OCR line box where available) and the engine that read it.
+- Quality checks: low resolution / blur score, cropped or blank pages, duplicate upload (content hash), unreadable handwriting share, corrupted files.
+- Review queue: low-confidence or conflicting fields go to staff, with the page image and extracted value side by side; the reviewer's decision is stored separately from the AI output.
+- Evaluation: held-out labelled documents — classification accuracy, field exact-match/F1, page-reference correctness, unreadable and duplicate detection.
+
+## Phase 4 — Prior authorization 2.0
+
+- Requirement-to-evidence mapping: each checklist item links to document, page and quoted text span.
+- Multi-document consistency: names, member IDs, dates and procedure codes compared across the packet; contradictions flagged, never resolved automatically.
+- Readiness report with satisfied / missing / unreadable / manual-review items and concrete next steps ("upload the imaging order signed by the ordering provider").
+- Human review queue for uncertain items; staff decisions recorded outside the readiness engine and audited.
+- Synthetic multi-document packets with planted gaps and conflicts; metrics: item accuracy, missing-item recall, contradiction precision, evidence-link correctness.
+
+## Phase 5 — Advanced RAG
+
+- Cross-encoder reranking of the hybrid candidates (compact local model, e.g. a MiniLM cross-encoder via ONNX), benchmarked against today's top-K before adoption.
+- Query rewriting (abbreviations, misspellings, conversational references), keeping the original question.
+- Metadata filters (document type, plan, effective date, status, audience) and version-aware retrieval that prefers current versions and shows effective dates.
+- Policy change intelligence (prototype): compare two versions of a policy (the imaging guide has v1 and v2), list changed requirements and affected checklist items for human review.
+- Held-out evaluation set; dashboard of Recall@K, MRR, precision, citation correctness, stale-source rate, unsupported-answer rate and latency by category. HyDE only as an optional experiment.
+
+## Phase 6 — Security and monitoring
+
+- Background jobs: a job queue with retries, idempotency keys and dead-letter state; a separate worker process for OCR so API requests stay fast. Default backend: PostgreSQL-backed queue (no new service); Redis + Dramatiq as an optional adapter if it proves useful.
+- Upload malware-scan hook (ClamAV when installed; otherwise reported as "not scanned") with quarantine.
+- Audit integrity: hash-chained audit events plus a verification command; document the limits.
+- Monitoring: `/metrics` (Prometheus text format), liveness/readiness endpoints, structured logs with request IDs, timings for API, RAG, OCR, tool failures, queue depth, escalations and unsupported answers; operations dashboard in the admin UI; alerts on repeated access denials.
+
+## Phase 7 — Integration and evaluation
+
+- Flagship demo (roadmap §5, 8 steps) scripted and reproducible from a clean setup.
+- Held-out evaluation sets for RAG, agent workflow, Document AI, readiness and security; benchmark report with baseline vs. upgrade on the same protocol, failure examples and limitations.
+- End-to-end browser test of the demo, accessibility re-check, dependency and secret scans recorded; demo script and presentation notes.
+
+## Phase 8+ — Remaining roadmap items
+
+Planned after Phase 7, in this order unless redirected: case handoff summarization (source-linked), operations analytics (backlog ageing, workload, time-to-resolution, document metrics), semantic similar-case suggestions for staff, explainability view, private object storage with short-lived links, PII detection helper, CI migration checks and verified Docker build. Deferred per the roadmap: voice, knowledge graph, predictive workload analytics, cloud deployment.

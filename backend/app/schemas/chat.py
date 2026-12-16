@@ -70,6 +70,43 @@ class Record(ApiModel):
     data: dict[str, Any]
 
 
+class WorkflowTool(ApiModel):
+    tool_name: str
+    result_status: str
+    latency_ms: int
+
+
+class WorkflowStep(ApiModel):
+    step: int
+    specialist: str
+    action: str
+    status: Literal["COMPLETED", "NO_RESULT", "NEEDS_INPUT", "REFUSED", "FAILED"]
+    tools: list[WorkflowTool] = []
+    evidence: int = 0
+    duration_ms: int = 0
+
+
+class Workflow(ApiModel):
+    """How the supervisor produced this answer (IHSA 2.0). Built from what actually ran; the confidence is
+    a routing heuristic, not a probability that the answer is correct."""
+
+    intent: str
+    route: str
+    confidence: float = Field(ge=0, le=1)
+    confidence_level: Literal["HIGH", "MEDIUM", "LOW"]
+    signals: list[str]
+    topics: list[str]
+    steps: list[WorkflowStep]
+    evidence_status: str
+    evidence_sources: int
+    retrieval_score: float | None
+    missing_information: list[str]
+    next_steps: list[str]
+    escalation_recommended: bool
+    escalation_reason: str | None
+    duration_ms: int
+
+
 class ChatResponse(ApiModel):
     session_id: UUID
     message_id: UUID
@@ -86,6 +123,7 @@ class ChatResponse(ApiModel):
     latency_ms: int
     created_at: UtcDatetime
     language: Language = "en"
+    workflow: Workflow | None = None
     data_environment: Literal["SYNTHETIC_PROTOTYPE"] = "SYNTHETIC_PROTOTYPE"
 
 
@@ -113,6 +151,7 @@ class HistoryMessage(ApiModel):
     records: list[Record] = []
     proposed_actions: list[ProposedAction]
     disclaimers: list[str]
+    workflow: Workflow | None = None
     created_at: UtcDatetime
 
 

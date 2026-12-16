@@ -36,6 +36,7 @@ from app.schemas.chat import (
     SessionSummary,
     ToolExecution,
     TranslateResponse,
+    Workflow,
 )
 from app.services.audit_service import AuditService
 from app.services.translation import TranslationUnavailable, Translator
@@ -104,8 +105,16 @@ def _translate(translator: Translator, text: str, lang: str) -> str | None:
         return None
 
 
+_HIDDEN_RECORDS = {"translations", "workflow"}
+
+
 def _visible_records(msg: ConversationMessage) -> list[Record]:
-    return [Record(**r) for r in msg.records if r["kind"] != "translations"]
+    return [Record(**r) for r in msg.records if r["kind"] not in _HIDDEN_RECORDS]
+
+
+def _workflow(msg: ConversationMessage) -> Workflow | None:
+    data = next((r["data"] for r in msg.records if r["kind"] == "workflow"), None)
+    return Workflow(**data) if data else None
 
 
 def _language_of(msg: ConversationMessage) -> str:
@@ -129,6 +138,7 @@ def _response(session_id: UUID, msg: ConversationMessage, intent: str) -> ChatRe
         latency_ms=msg.latency_ms or 0,
         created_at=msg.created_at,
         language=_language_of(msg),
+        workflow=_workflow(msg),
     )
 
 
@@ -279,6 +289,7 @@ def handle_message(
             *([{"kind": "suggestions", "data": {"options": presented.suggestions}}] if presented.suggestions else []),
             {"kind": "translations", "data": {"language": reply_language, "texts": presented.text, "complete": complete,
                                               "disclaimers": presented.disclaimers}},
+            *([{"kind": "workflow", "data": result.workflow}] if result.workflow else []),
         ],
     )
     reply.citations = [
@@ -408,6 +419,7 @@ def get_session(db: Session, audit: AuditService, principal: Principal, session_
                 records=_visible_records(m),
                 proposed_actions=[ProposedAction(**a) for a in m.proposed_actions],
                 disclaimers=list(m.disclaimers),
+                workflow=_workflow(m),
                 created_at=m.created_at,
             )
             for m in messages
