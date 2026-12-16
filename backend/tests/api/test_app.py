@@ -53,6 +53,8 @@ def test_implemented_routes_match_the_contract(app):
         ("POST", "/api/v1/chat/messages/{message_id}/feedback"),
         ("POST", "/api/v1/chat/messages/{message_id}/translate"),
         ("GET", "/api/v1/knowledge/documents"), ("GET", "/api/v1/knowledge/documents/{document_id}"),
+        # IHSA 2.0 Phase 3 document review queue
+        ("GET", "/api/v1/document-reviews"), ("POST", "/api/v1/document-reviews/{item_id}/decision"),
     }
 
 
@@ -65,7 +67,7 @@ def test_every_non_public_route_requires_authentication(app):
                 continue
             assert get_current_principal in set(_flatten(route.dependant)), f"{method} {path} lacks auth"
             checked += 1
-    assert checked == 33
+    assert checked == 35
 
 
 def test_openapi_documents_the_response_schemas(client):

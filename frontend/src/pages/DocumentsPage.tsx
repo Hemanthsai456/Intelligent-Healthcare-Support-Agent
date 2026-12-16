@@ -5,13 +5,27 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { FileDropzone, type FileCheck } from "../components/FileDropzone";
-import { FIELD_STATUS_META, JOB_STATUS_META, MetaBadge } from "../components/status";
+import {
+  FIELD_STATUS_META,
+  JOB_STATUS_META,
+  MetaBadge,
+  QUALITY_CHECK_META,
+  QUALITY_STATUS_META,
+  REVIEW_DECISION_META,
+} from "../components/status";
 import { Alert, Button, EmptyState, ErrorState, LoadingState, PageHeader } from "../components/ui";
 import { useSession } from "../features/auth/session";
 import { useRequest } from "../hooks/useRequest";
 import { formatBytes, formatDateTime, humanize } from "../lib/format";
 import { documentsService } from "../services";
-import type { DeclaredPurpose, DocumentDetail, DocumentField, DocumentText, JobDetail } from "../types/api";
+import type {
+  DeclaredPurpose,
+  DocumentDetail,
+  DocumentField,
+  DocumentText,
+  JobDetail,
+  ReviewItem,
+} from "../types/api";
 
 const POLL_MS = 2000;
 const POLL_LIMIT_MS = 150_000; // backend job timeout (120 s) plus margin
@@ -24,6 +38,62 @@ const PAGE_STATUS_TEXT: Record<string, string> = {
   LOW_QUALITY: "Low OCR quality",
   UNREADABLE: "Could not be read",
 };
+
+const CHECK_TEXT: Record<string, string> = {
+  FILE_READABLE: "File opened",
+  BLANK_PAGES: "Blank pages",
+  UNREADABLE_PAGES: "Unreadable pages",
+  HANDWRITING: "Handwriting",
+  LOW_RESOLUTION: "Image resolution",
+  BLUR: "Sharpness",
+  CROPPED: "Cut-off edges",
+  DUPLICATE_CONTENT: "Duplicate content",
+};
+
+const ENGINE_TEXT: Record<string, string> = {
+  LABEL_RULE: "found next to its label",
+  PATTERN_RULE: "found by its format",
+  LLM_GROUNDED: "found by the AI reader and matched to the page",
+};
+
+export const REVIEW_REASON_TEXT: Record<string, string> = {
+  LOW_FIELD_CONFIDENCE: "Low confidence",
+  LOW_CONFIDENCE: "Low OCR confidence",
+  INCONSISTENT: "Conflicting values",
+  ILLEGIBLE: "Couldn't be read clearly",
+  INVALID_FORMAT: "Unexpected format",
+  LOW_TYPE_CONFIDENCE: "Document type unclear",
+  QUALITY_POOR: "Poor file quality",
+};
+
+/** Confidence as a percentage with a plain-language band; a heuristic, not a probability. */
+export function confidenceText(value: number | null | undefined): string | null {
+  if (value === null || value === undefined) return null;
+  const band = value >= 0.85 ? "high" : value >= 0.6 ? "medium" : "low";
+  return `${band} (${Math.round(value * 100)}%)`;
+}
+
+function reviewFor(items: ReviewItem[] | undefined, fieldName: string): ReviewItem | undefined {
+  return items?.find((i) => i.item_type === "FIELD" && i.field_name === fieldName);
+}
+
+export function ReviewNote({ item }: { item: ReviewItem }) {
+  if (item.status === "OPEN") {
+    return (
+      <p className="small">
+        <MetaBadge meta={REVIEW_DECISION_META.OPEN} />{" "}
+        <span className="muted">{REVIEW_REASON_TEXT[item.reason] ?? humanize(item.reason)}</span>
+      </p>
+    );
+  }
+  return (
+    <p className="small">
+      <MetaBadge meta={REVIEW_DECISION_META[item.decision ?? "CONFIRMED"]} />
+      {item.decision === "CORRECTED" && item.reviewer_value && <span> should read: <span className="mono">{item.reviewer_value}</span></span>}
+      {item.reviewed_at && <span className="muted"> · {formatDateTime(item.reviewed_at)}</span>}
+    </p>
+  );
+}
 
 const PAGE_WARNING_TEXT: Record<string, string> = {
   OCR_HANDWRITING_NEEDS_CHECK: "Handwriting: please check the text below",
@@ -96,7 +166,7 @@ function FieldValue({ field }: { field: DocumentField }) {
   );
 }
 
-export function FieldTable({ fields }: { fields: DocumentField[] }) {
+export function FieldTable({ fields, reviews }: { fields: DocumentField[]; reviews?: ReviewItem[] }) {
   if (fields.length === 0) {
     return <p className="muted">This isn't a form with set fields, so no fields were picked out.</p>;
   }
@@ -108,6 +178,7 @@ export function FieldTable({ fields }: { fields: DocumentField[] }) {
             <th scope="col">Field</th>
             <th scope="col">Value in document</th>
             <th scope="col">Check</th>
+            <th scope="col">Confidence</th>
             <th scope="col">Source</th>
           </tr>
         </thead>
@@ -121,11 +192,14 @@ export function FieldTable({ fields }: { fields: DocumentField[] }) {
               <td>
                 <MetaBadge meta={FIELD_STATUS_META[f.validation_status]} />
                 {f.validation_message && <p className="muted small">{f.validation_message}</p>}
+                {reviewFor(reviews, f.field_name) && <ReviewNote item={reviewFor(reviews, f.field_name)!} />}
               </td>
+              <td className="small">{confidenceText(f.field_confidence) ?? <span className="muted">—</span>}</td>
               <td className="small">
                 {f.source_page ? `Page ${f.source_page}` : "—"}
                 {f.extraction_method && <span className="muted"> · {f.extraction_method === "OCR" ? "OCR" : "Text"}</span>}
                 {f.confidence !== null && <span className="muted"> · OCR {Math.round(f.confidence * 100)}%</span>}
+                {f.engine && <p className="muted small">{ENGINE_TEXT[f.engine] ?? humanize(f.engine)}</p>}
               </td>
             </tr>
           ))}
@@ -141,9 +215,41 @@ function JobResult({ job, canCheckReadiness, documentId }: { job: JobDetail; can
     <>
       <div className="card-head">
         <MetaBadge meta={meta} />
-        {job.detected_document_type && <span className="muted small">Detected type: {humanize(job.detected_document_type)}</span>}
+        {job.detected_document_type && (
+          <span className="muted small">
+            Detected type: {humanize(job.detected_document_type)}
+            {confidenceText(job.classification_confidence) && <> · confidence {confidenceText(job.classification_confidence)}</>}
+          </span>
+        )}
+        {job.quality_status && <MetaBadge meta={QUALITY_STATUS_META[job.quality_status]} />}
       </div>
       <p className="muted small">{meta.help}</p>
+      {job.detected_document_type === "UNRECOGNIZED" && job.status !== "FAILED" && (
+        <p className="small">The type of this document wasn't clear enough to decide, so a person will need to check it.</p>
+      )}
+      {(job.classification_signals?.length ?? 0) > 0 && (
+        <details className="section">
+          <summary>Why this type</summary>
+          <ul className="small">
+            {job.classification_signals!.map((sig) => (
+              <li key={sig}>{sig}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {(job.quality_checks?.length ?? 0) > 0 && job.quality_status && (
+        <details className="section" open={job.quality_status !== "GOOD"}>
+          <summary>Quality checks · {QUALITY_STATUS_META[job.quality_status].help}</summary>
+          <ul className="small plain-list">
+            {job.quality_checks!.map((c) => (
+              <li key={c.code}>
+                <MetaBadge meta={QUALITY_CHECK_META[c.status]} />{" "}
+                {CHECK_TEXT[c.code] ?? humanize(c.code)}: <span className="muted">{c.detail}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {job.status === "FAILED" && (
         <Alert tone="danger" title="No results">
           {job.error_detail ?? "The analysis failed."} No fields were extracted, so nothing is reported as present or missing.
@@ -181,10 +287,18 @@ function JobResult({ job, canCheckReadiness, documentId }: { job: JobDetail; can
         <>
           <Alert tone="info" title="Check every value">
             Values are copied from the document and checked for format only. They aren't verified as correct, and a
-            missing or unreadable value isn't guessed.
+            missing or unreadable value isn't guessed. Confidence is an estimate of how reliably a value was read, not a
+            probability that it is correct.
           </Alert>
           <ReadText documentId={documentId} jobId={job.job_id} />
-          <FieldTable fields={job.fields} />
+          <FieldTable fields={job.fields} reviews={job.review_items} />
+          {(job.open_review_items ?? 0) > 0 && (
+            <p className="muted small">
+              {job.open_review_items} value{job.open_review_items === 1 ? " is" : "s are"} waiting for a staff check. Support staff see
+              them when this document is part of a support case. A staff check records what a person saw; it isn't an approval
+              or a denial.
+            </p>
+          )}
           {job.warnings.length > 0 && (
             <details className="section">
               <summary>Warnings ({job.warnings.length})</summary>

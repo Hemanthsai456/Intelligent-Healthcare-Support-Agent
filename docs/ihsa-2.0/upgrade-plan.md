@@ -63,6 +63,10 @@ Design (typed state machine, no new framework — the roadmap recommends this ov
 
 ## Phase 3 — Document AI 2.0
 
+**Done** (2026-12-16): see [phase-3-document-ai.md](phase-3-document-ai.md). Differences from the plan below: the
+review screen shows the page *text* (read on request, never stored) next to the value instead of a page image, and OCR
+line boxes are not stored (character offsets into the page text are).
+
 - Classification into categories (medical report, prescription, lab report, discharge summary, referral letter, insurance form, clinical note, other) with a confidence score and the signals used.
 - Per-category field schemas; each field stores confidence, page, text span (and OCR line box where available) and the engine that read it.
 - Quality checks: low resolution / blur score, cropped or blank pages, duplicate upload (content hash), unreadable handwriting share, corrupted files.

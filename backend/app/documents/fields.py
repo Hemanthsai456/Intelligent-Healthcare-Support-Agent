@@ -16,10 +16,17 @@ from datetime import date, datetime
 
 from app.documents.extraction import PageText
 
-SCHEMA_VERSION = "1.0"
-PIPELINE_VERSION = "6.0.0"
+SCHEMA_VERSION = "2.0"
+PIPELINE_VERSION = "7.0.0"
 
-PATTERN, PROCEDURE, DATE, TEXT, DURATION = "pattern", "procedure", "date", "text", "duration"
+PATTERN, PROCEDURE, DATE, TEXT, DURATION, AMOUNT = "pattern", "procedure", "date", "text", "duration", "amount"
+
+# How a value was found (IHSA 2.0 Phase 3 provenance) and the starting confidence for that engine. The
+# field confidence is a documented heuristic (engine x OCR word confidence x validation), not a
+# calibrated probability; it decides what goes to the review queue.
+LABEL_RULE, PATTERN_RULE, LLM_GROUNDED = "LABEL_RULE", "PATTERN_RULE", "LLM_GROUNDED"
+_ENGINE_BASE = {LABEL_RULE: 0.95, PATTERN_RULE: 0.8, LLM_GROUNDED: 0.7}
+_STATUS_FACTOR = {"VALID": 1.0, "LOW_CONFIDENCE": 0.8, "INVALID_FORMAT": 0.5, "INCONSISTENT": 0.3, "ILLEGIBLE": 0.3}
 
 
 @dataclass(frozen=True)
@@ -66,15 +73,45 @@ SCHEMAS: dict[str, tuple[FieldSpec, ...]] = {
         FieldSpec("claim_number", ("claim number",), PATTERN, r"SYN-CLM-\d{4}-\d{6}", search_whole_text=True),
         FieldSpec("letter_date", ("letter date", "date of letter"), DATE),
     ),
+    "ITEMIZED_BILL": (
+        _MEMBER,
+        FieldSpec("claim_number", ("claim number",), PATTERN, r"SYN-CLM-\d{4}-\d{6}", search_whole_text=True),
+        FieldSpec("provider_name", ("billing provider", "provider name", "provider"), TEXT, max_len=150),
+        FieldSpec("service_date", ("service date", "date of service"), DATE),
+        FieldSpec("total_amount", ("total amount", "amount due", "total charges", "total", "amount"), AMOUNT),
+    ),
+    "PRESCRIPTION": (
+        _MEMBER,
+        FieldSpec("prescriber_name", ("prescriber name", "prescriber", "prescribing provider"), TEXT, max_len=120),
+        FieldSpec("prescription_date", ("prescription date", "date written", "date"), DATE),
+        FieldSpec("medication", ("medication", "drug"), TEXT, max_len=150),
+    ),
+    "LAB_REPORT": (
+        _MEMBER,
+        FieldSpec("collection_date", ("collection date", "date collected", "specimen collected"), DATE),
+        FieldSpec("ordering_provider_name", ("ordering provider", "ordered by"), TEXT, max_len=120),
+        FieldSpec("report_date", ("report date", "date reported"), DATE),
+    ),
+    "DISCHARGE_SUMMARY": (
+        _MEMBER,
+        FieldSpec("admission_date", ("admission date", "date of admission", "admitted"), DATE),
+        FieldSpec("discharge_date", ("discharge date", "date of discharge", "discharged"), DATE),
+        FieldSpec("attending_name", ("attending physician", "attending provider", "attending"), TEXT, max_len=120),
+    ),
+    "MEDICAL_REPORT": (
+        _MEMBER,
+        FieldSpec("report_date", ("report date", "date of exam", "exam date", "date of service"), DATE),
+        FieldSpec("author_name", ("reporting physician", "radiologist", "physician", "author"), TEXT, max_len=120),
+    ),
+    "INSURANCE_FORM": (
+        _MEMBER,
+        FieldSpec("claim_number", ("claim number",), PATTERN, r"SYN-CLM-\d{4}-\d{6}", search_whole_text=True),
+        FieldSpec("signature_date", ("date signed", "signature date", "date"), DATE),
+    ),
     "UNRECOGNIZED": (),
 }
 
-_TITLES = {
-    "PA_REQUEST_FORM": re.compile(r"\bprior\s+authori[sz]ation\s+request\b", re.I),
-    "REFERRAL_LETTER": re.compile(r"\breferral\s+letter\b", re.I),
-    "CLINICAL_NOTE_SUMMARY": re.compile(r"\bclinical\s+note\s+summary\b", re.I),
-    "CLAIM_SUPPORT_LETTER": re.compile(r"\bclaim\s+support\s+letter\b", re.I),
-}
+_AMOUNT = re.compile(r"(?<![\d.])\$?\s?(\d{1,3}(?:,\d{3})*|\d+)(\.\d{2})?(?![\d.])")
 _DURATION = re.compile(r"\b\d+(?:\.\d+)?\s*(?:weeks?|wks?|days?|months?)\b", re.I)
 _DATE_FORMATS = ("%Y-%m-%d", "%m/%d/%Y", "%B %d, %Y", "%b %d, %Y", "%B %d %Y", "%d %B %Y", "%d %b %Y")
 
@@ -89,17 +126,17 @@ class FieldResult:
     source_page: int | None
     extraction_method: str | None
     confidence: float | None
+    engine: str | None = None
+    span_start: int | None = None  # character offsets of raw_value in the page text (not stored text)
+    span_end: int | None = None
+    field_confidence: float | None = None
 
 
 def classify(pages: list[PageText]) -> str:
-    """Keyword rule on the title area (first lines of the first page with text). LLM classification
-    from doc 07 §5.2 step 4 is not used in this build (D6-06)."""
-    first = next((p for p in pages if p.text.strip()), None)
-    if first is None:
-        return "UNRECOGNIZED"
-    head = "\n".join(first.text.splitlines()[:5])
-    hits = [doc_type for doc_type, rx in _TITLES.items() if rx.search(head)]
-    return hits[0] if len(hits) == 1 else "UNRECOGNIZED"
+    """The document type only; see app.documents.classifier for the confidence and signals."""
+    from app.documents.classifier import classify as classify_document
+
+    return classify_document(pages).document_type
 
 
 def _label_regex(labels: tuple[str, ...]) -> re.Pattern[str]:
@@ -111,6 +148,9 @@ def _label_regex(labels: tuple[str, ...]) -> re.Pattern[str]:
 class _Hit:
     raw: str
     page: PageText
+    engine: str = LABEL_RULE
+    start: int | None = None
+    end: int | None = None
 
 
 def _find(spec: FieldSpec, pages: list[PageText]) -> tuple[list[_Hit], bool]:
@@ -122,13 +162,14 @@ def _find(spec: FieldSpec, pages: list[PageText]) -> tuple[list[_Hit], bool]:
         for m in rx.finditer(page.text):
             value = m.group("value").strip()
             if value:
-                hits.append(_Hit(value, page))
+                start = m.start("value") + (len(m.group("value")) - len(m.group("value").lstrip()))
+                hits.append(_Hit(value, page, LABEL_RULE, start, start + len(value)))
             else:
                 empty_label = True
     if not hits and spec.search_whole_text and spec.pattern:
         token = re.compile(rf"(?<![A-Za-z0-9-]){spec.pattern}(?![A-Za-z0-9-])")
         for page in pages:
-            hits.extend(_Hit(m.group(0), page) for m in token.finditer(page.text))
+            hits.extend(_Hit(m.group(0), page, PATTERN_RULE, m.start(), m.end()) for m in token.finditer(page.text))
     return hits, empty_label
 
 
@@ -156,6 +197,11 @@ def _format_check(spec: FieldSpec, raw: str, active_codes: set[str]) -> tuple[st
     if spec.kind == DATE:
         parsed = _parse_date(value)
         return (parsed.isoformat(), None) if parsed else (None, "Not a valid date (expected e.g. 2026-11-04)")
+    if spec.kind == AMOUNT:
+        m = _AMOUNT.search(value)
+        if not m:
+            return None, "No amount was found"
+        return f"{m.group(1).replace(',', '')}{m.group(2) or '.00'}", None
     if spec.kind == DURATION:
         m = _DURATION.search(value)
         return (m.group(0), None) if m else (None, "No duration with a unit (days/weeks/months) was found")
@@ -195,7 +241,9 @@ def extract_fields(
         if not hits and llm_spans and spec.name in llm_spans:
             raw, page_number = llm_spans[spec.name]
             if page_number in by_number:
-                hits = [_Hit(raw, by_number[page_number])]
+                at = by_number[page_number].text.find(raw)
+                hits = [_Hit(raw, by_number[page_number], LLM_GROUNDED, at if at >= 0 else None,
+                             at + len(raw) if at >= 0 else None)]
         if not hits:
             if unreadable:
                 pages_txt = ", ".join(map(str, unreadable))
@@ -208,6 +256,7 @@ def extract_fields(
             continue
 
         first = hits[0]
+        before = len(results)
         normalized, problem = _format_check(spec, first.raw, active_codes)
         distinct = {(_format_check(spec, h.raw, active_codes)[0] or h.raw.strip().lower()) for h in hits}
         confidence, illegible = _ocr_signal(first.raw, first.page)
@@ -231,4 +280,15 @@ def extract_fields(
         else:
             results.append(FieldResult(spec.name, first.raw, normalized, "VALID", None, first.page.page_number,
                                        method, confidence))
+        for r in results[before:]:
+            r.engine, r.span_start, r.span_end = first.engine, first.start, first.end
+            r.field_confidence = field_confidence(first.engine, r.validation_status, confidence, method)
     return results
+
+
+def field_confidence(engine: str, status: str, ocr_confidence: float | None, method: str | None) -> float:
+    """Heuristic confidence that the stored value is the document's value for this field (see module notes)."""
+    score = _ENGINE_BASE.get(engine, 0.7) * _STATUS_FACTOR.get(status, 0.5)
+    if method == "OCR":
+        score *= ocr_confidence if ocr_confidence is not None else 0.8
+    return round(max(0.0, min(score, 1.0)), 3)

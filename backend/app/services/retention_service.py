@@ -23,6 +23,7 @@ from app.documents.storage import FileStorage, StorageError
 from app.models import (
     ConversationSession,
     DocumentProcessingJob,
+    DocumentReviewItem,
     ExtractedField,
     RevokedToken,
     SupportCase,
@@ -87,6 +88,8 @@ def run(db: Session, storage: FileStorage, *, now: datetime | None = None, dry_r
     for batch in _chunks(doc_ids):
         job_ids = select(DocumentProcessingJob.id).where(DocumentProcessingJob.uploaded_document_id.in_(batch))
         report.fields_deleted += db.execute(delete(ExtractedField).where(ExtractedField.job_id.in_(job_ids))).rowcount
+        # Review items copy field values (IHSA 2.0 Phase 3), so they go with the fields.
+        db.execute(delete(DocumentReviewItem).where(DocumentReviewItem.uploaded_document_id.in_(batch)))
     for doc in docs:
         doc.deleted_at = now
     for batch in _chunks(token_ids):

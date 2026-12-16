@@ -4,6 +4,8 @@ contents are never part of any response."""
 from typing import Literal
 from uuid import UUID
 
+from pydantic import Field, model_validator
+
 from app.schemas.common import DATA_ENVIRONMENT, ApiModel, DataEnvironment, UtcDatetime
 
 JobStatus = Literal["QUEUED", "RUNNING", "COMPLETED", "COMPLETED_WITH_WARNINGS", "FAILED"]
@@ -31,12 +33,73 @@ class DocumentField(ApiModel):
     extraction_method: Literal["TEXT_LAYER", "OCR"] | None
     # OCR word confidence (0–1) for OCR'd values; not a calibrated probability. None for text-layer values.
     confidence: float | None
+    # IHSA 2.0 Phase 3 provenance: the rule that found the value, its character offsets in the page text
+    # and a heuristic confidence (engine × OCR confidence × validation; not a calibrated probability).
+    engine: Literal["LABEL_RULE", "PATTERN_RULE", "LLM_GROUNDED"] | None = None
+    span_start: int | None = None
+    span_end: int | None = None
+    field_confidence: float | None = None
+
+
+class QualityCheck(ApiModel):
+    code: str
+    status: Literal["PASS", "WARN", "FAIL"]
+    detail: str
+
+
+ReviewDecision = Literal["CONFIRMED", "CORRECTED", "REJECTED"]
+
+
+class ReviewItem(ApiModel):
+    """A value a person should check. ai_value is what the pipeline produced and never changes; the
+    reviewer's decision sits next to it."""
+
+    item_id: UUID
+    document_id: UUID
+    item_type: Literal["FIELD", "DOCUMENT_TYPE", "QUALITY"]
+    field_name: str
+    reason: str
+    ai_value: str | None
+    ai_confidence: float | None
+    source_page: int | None
+    status: Literal["OPEN", "RESOLVED"]
+    decision: ReviewDecision | None
+    reviewer_value: str | None
+    reviewer_note: str | None
+    reviewed_at: UtcDatetime | None
+    created_at: UtcDatetime
+
+
+class ReviewQueueItem(ReviewItem):
+    filename: str
+    detected_document_type: str | None
+    case_numbers: list[str]
+
+
+class ReviewQueue(ApiModel):
+    items: list[ReviewQueueItem]
+    open_count: int
+
+
+class ReviewDecisionRequest(ApiModel):
+    decision: ReviewDecision
+    reviewer_value: str | None = Field(default=None, max_length=500)
+    note: str | None = Field(default=None, max_length=500)
+
+    @model_validator(mode="after")
+    def _corrected_needs_value(self) -> "ReviewDecisionRequest":
+        if self.decision == "CORRECTED" and not (self.reviewer_value or "").strip():
+            raise ValueError("A corrected value is required when the decision is CORRECTED")
+        return self
 
 
 class JobSummary(ApiModel):
     job_id: UUID
     status: JobStatus
     detected_document_type: str | None
+    classification_confidence: float | None = None
+    quality_status: Literal["GOOD", "NEEDS_ATTENTION", "POOR"] | None = None
+    open_review_items: int = 0
     pages_text_layer: int
     pages_ocr: int
     ocr_mean_confidence: float | None
@@ -54,6 +117,9 @@ class JobDetail(JobSummary):
     warnings: list[str]
     pages: list[PageDetail]
     fields: list[DocumentField]
+    classification_signals: list[str] = []
+    quality_checks: list[QualityCheck] = []
+    review_items: list[ReviewItem] = []
 
 
 class DocumentSummary(ApiModel):

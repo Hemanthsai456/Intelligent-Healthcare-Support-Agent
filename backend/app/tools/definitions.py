@@ -110,6 +110,8 @@ class UploadedDocumentText(_Strict):
     document_id: UUID
     filename: str
     pages: list[DocumentPage]
+    # Type from the latest completed analysis (IHSA 2.0 Phase 3), None if never analyzed or unrecognized.
+    document_type: str | None = None
 
 
 class ReadMyDocumentsOutput(_Strict):

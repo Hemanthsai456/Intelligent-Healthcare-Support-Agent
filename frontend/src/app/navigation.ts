@@ -21,6 +21,7 @@ export const NAV_ITEMS: NavItem[] = [
   { path: "/readiness", label: "PA readiness", anyOf: ["readiness:create"] },
   { path: "/cases", label: "Support cases", anyOf: ["cases:read:own"] },
   { path: "/agent", label: "Case queue", anyOf: ["cases:read:queue"] },
+  { path: "/document-reviews", label: "Document review", anyOf: ["documents:review:case_linked"] },
   { path: "/admin", label: "Admin dashboard", anyOf: ["metrics:read"] },
   { path: "/users", label: "Users", anyOf: ["users:manage"] },
 ];

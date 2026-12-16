@@ -134,6 +134,18 @@ def test_flagship_finds_the_requested_item_in_an_upload(env):
     assert "office-visit-bill" not in summary and "1 uploaded document" in summary  # codes and counts only
 
 
+def test_requested_item_recognised_by_its_analyzed_type(env):
+    # IHSA 2.0 Phase 3: no "itemized bill" wording, but the document AI classified it as an itemized bill.
+    lines = [BANNER, "Statement of charges (synthetic)", "Service date: 2026-08-14", "Amount due: 412.50",
+             "Total: 412.50"]
+    env.upload(MEMBER_A, lines, "charges.pdf")
+    body = env.chat(MEMBER_A, FLAGSHIP)
+    docs = body["workflow"]["steps"][2]
+    assert docs["status"] == "COMPLETED" and docs["evidence"] == 1
+    assert "classified as that document type" in docs["action"]
+    assert "charges.pdf" in body["answer_text"]
+
+
 def test_upload_without_the_requested_item(env):
     env.upload(MEMBER_A, OTHER_LINES, "receipt.pdf")
     body = env.chat(MEMBER_A, FLAGSHIP)

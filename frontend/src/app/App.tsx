@@ -15,6 +15,7 @@ import { AdminPage } from "../pages/AdminPage";
 import { AgentPage } from "../pages/AgentPage";
 import { ProviderWorkspacePage } from "../pages/PreparedPages";
 import { ReadinessPage } from "../pages/ReadinessPage";
+import { ReviewQueuePage } from "../pages/ReviewQueuePage";
 import { NotFoundPage } from "../pages/StatusPages";
 import { RequirePermission, RequireSession } from "./guards";
 import { HOME_BY_ROLE, NAV_ITEMS } from "./navigation";
@@ -50,6 +51,7 @@ export function AppRoutes() {
         {guarded("/readiness", <ReadinessPage />)}
         {guarded("/cases", <CasesPage />)}
         {guarded("/agent", <AgentPage />)}
+        {guarded("/document-reviews", <ReviewQueuePage />)}
         {guarded("/admin", <AdminPage />)}
         {guarded("/users", <UsersPage />)}
         <Route path="*" element={<NotFoundPage />} />

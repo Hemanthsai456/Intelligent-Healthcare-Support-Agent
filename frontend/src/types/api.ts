@@ -512,12 +512,60 @@ export interface DocumentField {
   extraction_method: "TEXT_LAYER" | "OCR" | null;
   /** OCR word confidence 0–1; not a calibrated probability. null for text-layer values. */
   confidence: number | null;
+  /** IHSA 2.0 Phase 3 provenance: the rule that found the value and its character offsets in the page text. */
+  engine?: "LABEL_RULE" | "PATTERN_RULE" | "LLM_GROUNDED" | null;
+  span_start?: number | null;
+  span_end?: number | null;
+  /** Heuristic 0–1 (engine × OCR confidence × validation); not a calibrated probability. */
+  field_confidence?: number | null;
+}
+
+export type QualityStatus = "GOOD" | "NEEDS_ATTENTION" | "POOR";
+
+export interface QualityCheck {
+  code: string;
+  status: "PASS" | "WARN" | "FAIL";
+  detail: string;
+}
+
+export type ReviewDecision = "CONFIRMED" | "CORRECTED" | "REJECTED";
+
+/** A value a person should check. ai_value never changes; the reviewer's decision sits next to it. */
+export interface ReviewItem {
+  item_id: string;
+  document_id: string;
+  item_type: "FIELD" | "DOCUMENT_TYPE" | "QUALITY";
+  field_name: string;
+  reason: string;
+  ai_value: string | null;
+  ai_confidence: number | null;
+  source_page: number | null;
+  status: "OPEN" | "RESOLVED";
+  decision: ReviewDecision | null;
+  reviewer_value: string | null;
+  reviewer_note: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+}
+
+export interface ReviewQueueItem extends ReviewItem {
+  filename: string;
+  detected_document_type: string | null;
+  case_numbers: string[];
+}
+
+export interface ReviewQueue {
+  items: ReviewQueueItem[];
+  open_count: number;
 }
 
 export interface JobSummary {
   job_id: string;
   status: JobStatus;
   detected_document_type: string | null;
+  classification_confidence?: number | null;
+  quality_status?: QualityStatus | null;
+  open_review_items?: number;
   pages_text_layer: number;
   pages_ocr: number;
   ocr_mean_confidence: number | null;
@@ -535,6 +583,9 @@ export interface JobDetail extends JobSummary {
   warnings: string[];
   pages: PageDetail[];
   fields: DocumentField[];
+  classification_signals?: string[];
+  quality_checks?: QualityCheck[];
+  review_items?: ReviewItem[];
 }
 
 export interface DocumentSummary {

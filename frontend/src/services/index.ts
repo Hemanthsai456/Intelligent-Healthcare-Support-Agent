@@ -9,6 +9,8 @@ import {
   isChecklistDetail,
   isChecklistPage,
   isDocumentDetail,
+  isReviewQueue,
+  isReviewQueueItem,
   isDocumentText,
   isDocumentPage,
   isDocumentSummary,
@@ -32,6 +34,9 @@ import {
   isUserFormOptions,
 } from "../lib/validators";
 import type {
+  ReviewDecision,
+  ReviewQueue,
+  ReviewQueueItem,
   CreateUserRequest,
   ManagedUser,
   UserFormOptions,
@@ -201,6 +206,19 @@ export const documentsService = {
       method: "POST",
       body: {},
       validate: isAnalyzeResponse,
+    }),
+};
+
+// IHSA 2.0 Phase 3 document review queue: the support agent assigned to a case that links the document
+// confirms, corrects or rejects a value the pipeline wasn't sure about. The AI value is never overwritten.
+export const documentReviewsService = {
+  queue: (status: "OPEN" | "RESOLVED" = "OPEN", signal?: AbortSignal) =>
+    apiRequest<ReviewQueue>(`/document-reviews?status=${status}`, { signal, validate: isReviewQueue }),
+  decide: (itemId: string, body: { decision: ReviewDecision; reviewer_value?: string | null; note?: string | null }) =>
+    apiRequest<ReviewQueueItem>(`/document-reviews/${encodeURIComponent(itemId)}/decision`, {
+      method: "POST",
+      body,
+      validate: isReviewQueueItem,
     }),
 };
 

@@ -32,7 +32,14 @@ MIME_TYPES = ("application/pdf", "image/png", "image/jpeg")
 DECLARED_PURPOSES = ("PA_REQUEST", "SUPPORTING_DOCUMENT", "OTHER")
 JOB_STATUSES = ("QUEUED", "RUNNING", "COMPLETED", "COMPLETED_WITH_WARNINGS", "FAILED")
 TERMINAL_JOB_STATUSES = ("COMPLETED", "COMPLETED_WITH_WARNINGS", "FAILED")
-DOCUMENT_TYPES = ("PA_REQUEST_FORM", "CLINICAL_NOTE_SUMMARY", "REFERRAL_LETTER", "CLAIM_SUPPORT_LETTER", "UNRECOGNIZED")
+DOCUMENT_TYPES = ("PA_REQUEST_FORM", "CLINICAL_NOTE_SUMMARY", "REFERRAL_LETTER", "CLAIM_SUPPORT_LETTER",
+                  "ITEMIZED_BILL", "PRESCRIPTION", "LAB_REPORT", "DISCHARGE_SUMMARY", "MEDICAL_REPORT",
+                  "INSURANCE_FORM", "UNRECOGNIZED")  # IHSA 2.0 Phase 3 adds the six after CLAIM_SUPPORT_LETTER
+QUALITY_STATUSES = ("GOOD", "NEEDS_ATTENTION", "POOR")
+FIELD_ENGINES = ("LABEL_RULE", "PATTERN_RULE", "LLM_GROUNDED")
+REVIEW_ITEM_TYPES = ("FIELD", "DOCUMENT_TYPE", "QUALITY")
+REVIEW_ITEM_STATUSES = ("OPEN", "RESOLVED")
+REVIEW_DECISIONS = ("CONFIRMED", "CORRECTED", "REJECTED")
 JOB_ERROR_CODES = ("PDF_PARSE_ERROR", "OCR_FAILED", "PAGE_LIMIT_EXCEEDED", "TIMEOUT", "INTERNAL_ERROR")
 FIELD_STATUSES = ("VALID", "ABSENT", "ILLEGIBLE", "INVALID_FORMAT", "INCONSISTENT", "LOW_CONFIDENCE")
 EXTRACTION_METHODS = ("TEXT_LAYER", "OCR")
@@ -92,6 +99,13 @@ class DocumentProcessingJob(UUIDPrimaryKey, CreatedAt, Base):
             "ocr_mean_confidence IS NULL OR (ocr_mean_confidence >= 0 AND ocr_mean_confidence <= 100)",
             name="ocr_confidence_range",
         ),
+        CheckConstraint(
+            "classification_confidence IS NULL OR (classification_confidence >= 0 AND classification_confidence <= 1)",
+            name="classification_confidence_range",
+        ),
+        CheckConstraint(f"quality_status IS NULL OR quality_status IN ({_in(QUALITY_STATUSES)})",
+                        name="quality_status_valid"),
+        CheckConstraint("text_sha256 IS NULL OR text_sha256 ~ '^[0-9a-f]{64}$'", name="text_sha256_format"),
         Index("ix_document_processing_jobs_document_created", "uploaded_document_id", text("created_at DESC")),
         Index("ix_document_processing_jobs_status", "status"),
     )
@@ -109,6 +123,13 @@ class DocumentProcessingJob(UUIDPrimaryKey, CreatedAt, Base):
     # D6-01: per-page method/length/status and job-level warning codes; never document text.
     page_details: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
     warnings: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=text("'{}'"))
+    # IHSA 2.0 Phase 3: classification confidence and the names of the signals used (never document text),
+    # quality checks ({code, status, detail}) and a hash of the normalized text for duplicate detection.
+    classification_confidence: Mapped[float | None] = mapped_column(Numeric(4, 3))
+    classification_signals: Mapped[list[str]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    quality_status: Mapped[str | None] = mapped_column(Text)
+    quality_checks: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    text_sha256: Mapped[str | None] = mapped_column(String(64), index=True)
     error_code: Mapped[str | None] = mapped_column(String(50))
     error_detail: Mapped[str | None] = mapped_column(String(200))  # D6-03: safe, user-presentable
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -142,6 +163,10 @@ class ExtractedField(UUIDPrimaryKey, CreatedAt, Base):
         ),
         CheckConstraint("confidence IS NULL OR (confidence >= 0 AND confidence <= 1)", name="confidence_range"),
         CheckConstraint("source_page IS NULL OR source_page >= 1", name="source_page_positive"),
+        CheckConstraint(f"engine IS NULL OR engine IN ({_in(FIELD_ENGINES)})", name="engine_valid"),
+        CheckConstraint("field_confidence IS NULL OR (field_confidence >= 0 AND field_confidence <= 1)",
+                        name="field_confidence_range"),
+        CheckConstraint("span_start IS NULL OR (span_start >= 0 AND span_end >= span_start)", name="span_valid"),
     )
 
     job_id: Mapped[UUID] = mapped_column(ForeignKey("document_processing_jobs.id", ondelete="CASCADE"))
@@ -153,6 +178,48 @@ class ExtractedField(UUIDPrimaryKey, CreatedAt, Base):
     source_page: Mapped[int | None]
     extraction_method: Mapped[str | None] = mapped_column(Text)
     confidence: Mapped[float | None] = mapped_column(Numeric(4, 3))
+    # IHSA 2.0 Phase 3 provenance: which rule found the value, where it sits in the page text (offsets only)
+    # and a heuristic confidence that decides whether a person should check it.
+    engine: Mapped[str | None] = mapped_column(Text)
+    span_start: Mapped[int | None]
+    span_end: Mapped[int | None]
+    field_confidence: Mapped[float | None] = mapped_column(Numeric(4, 3))
+
+
+class DocumentReviewItem(UUIDPrimaryKey, Timestamps, Base):
+    """A value the pipeline isn't sure about, for a person to check (IHSA 2.0 Phase 3). The AI output is
+    copied here when the item is created and never changed; the reviewer's decision is stored next to it,
+    so both stay visible. Reviewing never edits the extracted field itself."""
+
+    __tablename__ = "document_review_items"
+    __table_args__ = (
+        UniqueConstraint("job_id", "item_type", "field_name"),
+        CheckConstraint(f"item_type IN ({_in(REVIEW_ITEM_TYPES)})", name="item_type_valid"),
+        CheckConstraint(f"status IN ({_in(REVIEW_ITEM_STATUSES)})", name="status_valid"),
+        CheckConstraint(f"decision IS NULL OR decision IN ({_in(REVIEW_DECISIONS)})", name="decision_valid"),
+        CheckConstraint("(status = 'RESOLVED') = (decision IS NOT NULL)", name="decision_iff_resolved"),
+        CheckConstraint("(status = 'RESOLVED') = (reviewed_by_user_id IS NOT NULL AND reviewed_at IS NOT NULL)",
+                        name="reviewer_iff_resolved"),
+        CheckConstraint("decision <> 'CORRECTED' OR reviewer_value IS NOT NULL", name="correction_has_value"),
+        CheckConstraint("ai_confidence IS NULL OR (ai_confidence >= 0 AND ai_confidence <= 1)",
+                        name="ai_confidence_range"),
+        Index("ix_document_review_items_document_status", "uploaded_document_id", "status"),
+    )
+
+    job_id: Mapped[UUID] = mapped_column(ForeignKey("document_processing_jobs.id", ondelete="CASCADE"))
+    uploaded_document_id: Mapped[UUID] = mapped_column(ForeignKey("uploaded_documents.id", ondelete="CASCADE"))
+    item_type: Mapped[str] = mapped_column(Text)
+    field_name: Mapped[str] = mapped_column(String(60))  # "document_type" / "quality" for non-field items
+    reason: Mapped[str] = mapped_column(String(60))
+    ai_value: Mapped[str | None] = mapped_column(Text)
+    ai_confidence: Mapped[float | None] = mapped_column(Numeric(4, 3))
+    source_page: Mapped[int | None]
+    status: Mapped[str] = mapped_column(Text, server_default=text("'OPEN'"))
+    decision: Mapped[str | None] = mapped_column(Text)
+    reviewer_value: Mapped[str | None] = mapped_column(Text)
+    reviewer_note: Mapped[str | None] = mapped_column(String(500))
+    reviewed_by_user_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class AuthorizationChecklist(UUIDPrimaryKey, Timestamps, Base):

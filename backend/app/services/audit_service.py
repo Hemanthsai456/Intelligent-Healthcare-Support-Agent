@@ -37,6 +37,8 @@ ALLOWED_METADATA_KEYS = frozenset({
     "from_status", "to_status",
     # Phase 8 (feedback): the rating only, never the comment.
     "rating",
+    # IHSA 2.0 Phase 3 (document AI): counts, enums and field names only, never values or document content.
+    "review_count", "quality_status", "decision", "item_type", "field_name",
 })
 
 

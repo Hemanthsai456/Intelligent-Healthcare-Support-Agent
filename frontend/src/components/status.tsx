@@ -1,5 +1,5 @@
 // Domain status → badge mappings (values from doc 02 §3).
-import type { ChecklistItemStatus, ClaimStatus, EvidenceStatus, FieldValidationStatus, JobStatus, ReadinessStatus } from "../types/api";
+import type { ChecklistItemStatus, QualityStatus, ClaimStatus, EvidenceStatus, FieldValidationStatus, JobStatus, ReadinessStatus } from "../types/api";
 import { StatusBadge, type BadgeTone } from "./ui";
 
 type Meta = { label: string; tone: BadgeTone; icon: string; help?: string };
@@ -53,3 +53,23 @@ export const READINESS_STATUS_META: Record<ReadinessStatus, Meta> = {
 export function MetaBadge({ meta }: { meta: Meta }) {
   return <StatusBadge label={meta.label} tone={meta.tone} icon={meta.icon} />;
 }
+
+// IHSA 2.0 Phase 3 document AI.
+export const QUALITY_STATUS_META: Record<QualityStatus, Meta> = {
+  GOOD: { label: "Quality: good", tone: "success", icon: "✔", help: "Every quality check passed." },
+  NEEDS_ATTENTION: { label: "Quality: check", tone: "warning", icon: "⚠", help: "Some checks found something to look at. A clearer copy may help." },
+  POOR: { label: "Quality: poor", tone: "danger", icon: "✖", help: "The file couldn't be read well. Please upload a clearer copy." },
+};
+
+export const QUALITY_CHECK_META: Record<"PASS" | "WARN" | "FAIL", Meta> = {
+  PASS: { label: "OK", tone: "success", icon: "✔" },
+  WARN: { label: "Check", tone: "warning", icon: "⚠" },
+  FAIL: { label: "Problem", tone: "danger", icon: "✖" },
+};
+
+export const REVIEW_DECISION_META: Record<"OPEN" | "CONFIRMED" | "CORRECTED" | "REJECTED", Meta> = {
+  OPEN: { label: "Waiting for staff review", tone: "warning", icon: "👤" },
+  CONFIRMED: { label: "Confirmed by staff", tone: "success", icon: "✔" },
+  CORRECTED: { label: "Corrected by staff", tone: "info", icon: "✎" },
+  REJECTED: { label: "Rejected by staff", tone: "danger", icon: "✖" },
+};

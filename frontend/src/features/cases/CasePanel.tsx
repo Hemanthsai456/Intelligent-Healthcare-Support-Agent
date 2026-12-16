@@ -201,7 +201,7 @@ function LinkedDocument({ id, name }: { id: string; name: string }) {
       {open && req.state.status === "loading" && <LoadingState label="Loading fields…" />}
       {open && req.state.status === "error" && <ErrorState error={req.state.error} />}
       {open && req.state.status === "success" &&
-        (req.state.data.latest_job ? <FieldTable fields={req.state.data.latest_job.fields} /> : <p className="muted small">Not analyzed.</p>)}
+        (req.state.data.latest_job ? <FieldTable fields={req.state.data.latest_job.fields} reviews={req.state.data.latest_job.review_items} /> : <p className="muted small">Not analyzed.</p>)}
     </li>
   );
 }

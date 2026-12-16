@@ -19,12 +19,20 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.db.session import get_session_factory
+from app.documents import classifier, quality
 from app.documents import fields as field_rules
 from app.documents.extraction import JobTimeoutError, PdfParseError, extract_pages
 from app.documents.llm_extraction import AnthropicFieldExtractor, LlmUnavailableError
 from app.documents.ocr import OcrEngine, get_ocr_engine
 from app.documents.storage import FileStorage, StorageError, get_storage
-from app.models import DocumentProcessingJob, ExtractedField, PaRequirementSet, UploadedDocument, User
+from app.models import (
+    DocumentProcessingJob,
+    DocumentReviewItem,
+    ExtractedField,
+    PaRequirementSet,
+    UploadedDocument,
+    User,
+)
 from app.models.document import TERMINAL_JOB_STATUSES
 from app.models.enums import AuditOutcome
 from app.services.audit_service import AuditService
@@ -144,7 +152,8 @@ def _run(job_id: UUID, storage: FileStorage, ocr: OcrEngine, settings: Settings,
             job.page_details = [p.detail() for p in pages]
             return _finish_failed(db, job, "OCR_FAILED", detail)
 
-        doc_type = field_rules.classify(pages)
+        classification = classifier.classify(pages)
+        doc_type = classification.document_type
         active = set(db.scalars(select(PaRequirementSet.procedure_code).where(PaRequirementSet.is_active)))
         warnings: list[str] = []
         llm_spans: dict[str, tuple[str, int]] | None = None
@@ -169,8 +178,18 @@ def _run(job_id: UUID, storage: FileStorage, ocr: OcrEngine, settings: Settings,
         warnings += [f"PAGE_{p.page_number}_{p.warning}" for p in pages if p.warning]
         warnings += [f"FIELD_{r.field_name}_{r.validation_status}" for r in results if r.validation_status != "VALID"]
 
+        fingerprint = quality.text_fingerprint(pages)
+        duplicate = _duplicate_of(db, job.uploaded_document_id, fingerprint)
+        quality_status, checks = quality.run(pages, data, mime_type, duplicate)
+        warnings += [f"QUALITY_{c.code}" for c in checks if c.status != quality.PASS]
+
         ocr_confs = [p.ocr_confidence for p in pages if p.method == "OCR" and p.ocr_confidence is not None]
         job.detected_document_type = doc_type
+        job.classification_confidence = classification.confidence
+        job.classification_signals = classification.signals[:12]
+        job.quality_status = quality_status
+        job.quality_checks = [c.as_dict() for c in checks]
+        job.text_sha256 = fingerprint
         job.pages_text_layer = sum(p.method == "TEXT_LAYER" for p in pages)
         job.pages_ocr = sum(p.method == "OCR" for p in pages)
         job.ocr_mean_confidence = round(sum(ocr_confs) / len(ocr_confs), 2) if ocr_confs else None
@@ -189,14 +208,66 @@ def _run(job_id: UUID, storage: FileStorage, ocr: OcrEngine, settings: Settings,
                 source_page=r.source_page,
                 extraction_method=r.extraction_method,
                 confidence=r.confidence,
+                engine=r.engine,
+                span_start=r.span_start,
+                span_end=r.span_end,
+                field_confidence=r.field_confidence,
             )
             for r in results
         ]
+        db.flush()
+        reviews = review_items(job, classification, quality_status, settings.document_review_below)
+        db.add_all(reviews)
         transition(job, "COMPLETED_WITH_WARNINGS" if warnings else "COMPLETED")
         job.completed_at = datetime.now(UTC)
         _audit(db, job, "DOCUMENT_ANALYSIS_COMPLETED", AuditOutcome.SUCCESS, job_status=job.status,
-               document_type=doc_type, result_count=len(results))
+               document_type=doc_type, result_count=len(results), review_count=len(reviews),
+               quality_status=quality_status)
         db.commit()
+
+
+_REVIEW_STATUSES = {"LOW_CONFIDENCE", "INCONSISTENT", "ILLEGIBLE", "INVALID_FORMAT"}
+
+
+def review_items(job: DocumentProcessingJob, classification: classifier.Classification, quality_status: str,
+                 review_below: float) -> list[DocumentReviewItem]:
+    """Values a person should check. ABSENT fields aren't here: a missing value is for the uploader to add."""
+    items = []
+    for f in job.fields:
+        conf = float(f.field_confidence) if f.field_confidence is not None else None
+        if f.raw_value is None and f.validation_status != "INCONSISTENT":
+            continue
+        if f.validation_status in _REVIEW_STATUSES or (conf is not None and conf < review_below):
+            items.append(DocumentReviewItem(
+                job_id=job.id, uploaded_document_id=job.uploaded_document_id, item_type="FIELD",
+                field_name=f.field_name, reason=f.validation_status if f.validation_status in _REVIEW_STATUSES
+                else "LOW_FIELD_CONFIDENCE", ai_value=f.raw_value, ai_confidence=conf, source_page=f.source_page))
+    if classification.document_type == "UNRECOGNIZED" and classification.runner_up:
+        items.append(DocumentReviewItem(
+            job_id=job.id, uploaded_document_id=job.uploaded_document_id, item_type="DOCUMENT_TYPE",
+            field_name="document_type", reason="LOW_TYPE_CONFIDENCE", ai_value=classification.runner_up,
+            ai_confidence=classification.confidence))
+    if quality_status == "POOR":
+        items.append(DocumentReviewItem(
+            job_id=job.id, uploaded_document_id=job.uploaded_document_id, item_type="QUALITY",
+            field_name="quality", reason="QUALITY_POOR", ai_value=quality_status))
+    return items
+
+
+def _duplicate_of(db: Session, document_id: UUID, fingerprint: str | None) -> str | None:
+    """File name of another current upload of the same owner with the same text, if any."""
+    owner = db.scalar(select(UploadedDocument.owner_user_id).where(UploadedDocument.id == document_id))
+    if fingerprint is None or owner is None:
+        return None
+    other = db.execute(
+        select(UploadedDocument.original_filename)
+        .join(DocumentProcessingJob, DocumentProcessingJob.uploaded_document_id == UploadedDocument.id)
+        .where(DocumentProcessingJob.text_sha256 == fingerprint, UploadedDocument.owner_user_id == owner,
+               UploadedDocument.id != document_id, UploadedDocument.deleted_at.is_(None),
+               UploadedDocument.expires_at > datetime.now(UTC))
+        .limit(1)
+    ).scalar()
+    return other
 
 
 def _finish_failed(db: Session, job: DocumentProcessingJob, code: str, detail: str) -> None:

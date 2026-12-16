@@ -14,6 +14,8 @@ import {
   type DocumentText,
   type DocumentSummary,
   type RequirementSetSummary,
+  type ReviewQueue,
+  type ReviewQueueItem,
   CASE_CATEGORIES,
   CASE_STATUSES,
   CLAIM_STATUSES,
@@ -167,6 +169,17 @@ export const isDocumentText = (v: unknown): v is DocumentText =>
 
 export const isDocumentPage = (v: unknown): v is { items: DocumentSummary[]; next_cursor: string | null } =>
   isObj(v) && Array.isArray(v.items) && v.items.every(isDocumentSummary) && isStrOrNull(v.next_cursor ?? null);
+
+const REVIEW_TYPES = ["FIELD", "DOCUMENT_TYPE", "QUALITY"] as const;
+const isReviewItem = (v: unknown) =>
+  isObj(v) && isStr(v.item_id) && isStr(v.document_id) && inList(REVIEW_TYPES, v.item_type) && isStr(v.field_name) &&
+  inList(["OPEN", "RESOLVED"], v.status) && isStrOrNull(v.ai_value);
+
+export const isReviewQueueItem = (v: unknown): v is ReviewQueueItem =>
+  isReviewItem(v) && isObj(v) && isStr(v.filename) && Array.isArray(v.case_numbers);
+
+export const isReviewQueue = (v: unknown): v is ReviewQueue =>
+  isObj(v) && Array.isArray(v.items) && v.items.every(isReviewQueueItem) && typeof v.open_count === "number";
 
 export const isAnalyzeResponse = (v: unknown): v is { job_id: string; status: string } =>
   isObj(v) && isStr(v.job_id) && inList(JOB_STATUSES, v.status);

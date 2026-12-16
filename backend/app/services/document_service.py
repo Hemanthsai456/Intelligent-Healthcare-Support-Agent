@@ -25,7 +25,7 @@ from app.documents.extraction import JobTimeoutError, PdfParseError, extract_pag
 from app.documents.ocr import OcrEngine, get_ocr_engine
 from app.documents.storage import FileStorage, StorageError, get_storage
 from app.documents.validation import validate_upload
-from app.models import DocumentProcessingJob, UploadedDocument
+from app.models import DocumentProcessingJob, DocumentReviewItem, UploadedDocument
 from app.models.document import TERMINAL_JOB_STATUSES
 from app.models.enums import AuditOutcome
 from app.schemas.document import (
@@ -42,6 +42,9 @@ from app.schemas.document import (
     JobStatus,
     JobSummary,
     PageDetail,
+    QualityCheck,
+    ReviewDecision,
+    ReviewItem,
 )
 from app.services.audit_service import AuditService
 
@@ -63,11 +66,40 @@ class UploadFailedError(AppError):
 # --- mapping --------------------------------------------------------------------------------------
 
 
-def _job_summary(job: DocumentProcessingJob) -> JobSummary:
+def _num(value: float | None) -> float | None:
+    return float(value) if value is not None else None  # Numeric columns load as Decimal
+
+
+def _open_reviews(db: Session, job_ids: list[UUID]) -> dict[UUID, int]:
+    if not job_ids:
+        return {}
+    rows = db.execute(
+        select(DocumentReviewItem.job_id, func.count())
+        .where(DocumentReviewItem.job_id.in_(job_ids), DocumentReviewItem.status == "OPEN")
+        .group_by(DocumentReviewItem.job_id)
+    ).all()
+    return {job_id: count for job_id, count in rows}
+
+
+def review_item(item: DocumentReviewItem) -> ReviewItem:
+    return ReviewItem(
+        item_id=item.id, document_id=item.uploaded_document_id,
+        item_type=cast(Literal["FIELD", "DOCUMENT_TYPE", "QUALITY"], item.item_type), field_name=item.field_name,
+        reason=item.reason, ai_value=item.ai_value, ai_confidence=_num(item.ai_confidence),
+        source_page=item.source_page, status=cast(Literal["OPEN", "RESOLVED"], item.status),
+        decision=cast(ReviewDecision | None, item.decision), reviewer_value=item.reviewer_value,
+        reviewer_note=item.reviewer_note, reviewed_at=item.reviewed_at, created_at=item.created_at,
+    )
+
+
+def _job_summary(job: DocumentProcessingJob, open_reviews: int = 0) -> JobSummary:
     return JobSummary(
         job_id=job.id,
         status=cast(JobStatus, job.status),
         detected_document_type=job.detected_document_type,
+        classification_confidence=_num(job.classification_confidence),
+        quality_status=cast(Literal["GOOD", "NEEDS_ATTENTION", "POOR"] | None, job.quality_status),
+        open_review_items=open_reviews,
         pages_text_layer=job.pages_text_layer,
         pages_ocr=job.pages_ocr,
         ocr_mean_confidence=float(job.ocr_mean_confidence) if job.ocr_mean_confidence is not None else None,
@@ -80,9 +112,14 @@ def _job_summary(job: DocumentProcessingJob) -> JobSummary:
     )
 
 
-def _job_detail(job: DocumentProcessingJob) -> JobDetail:
+def _job_detail(db: Session, job: DocumentProcessingJob) -> JobDetail:
+    items = db.scalars(select(DocumentReviewItem).where(DocumentReviewItem.job_id == job.id)
+                       .order_by(DocumentReviewItem.created_at, DocumentReviewItem.field_name)).all()
     return JobDetail(
-        **_job_summary(job).model_dump(),
+        **_job_summary(job, sum(i.status == "OPEN" for i in items)).model_dump(),
+        classification_signals=list(job.classification_signals or []),
+        quality_checks=[QualityCheck(**c) for c in job.quality_checks or []],
+        review_items=[review_item(i) for i in items],
         extraction_schema_version=job.extraction_schema_version,
         pipeline_version=job.pipeline_version,
         warnings=list(job.warnings or []),
@@ -98,6 +135,10 @@ def _job_detail(job: DocumentProcessingJob) -> JobDetail:
                 source_page=f.source_page,
                 extraction_method=cast(Literal["TEXT_LAYER", "OCR"] | None, f.extraction_method),
                 confidence=float(f.confidence) if f.confidence is not None else None,
+                engine=cast(Literal["LABEL_RULE", "PATTERN_RULE", "LLM_GROUNDED"] | None, f.engine),
+                span_start=f.span_start,
+                span_end=f.span_end,
+                field_confidence=_num(f.field_confidence),
             )
             for f in job.fields
         ],
@@ -113,7 +154,7 @@ def latest_job(db: Session, document_id: UUID) -> DocumentProcessingJob | None:
     ).first()
 
 
-def _latest_jobs_for(db: Session, document_ids: list[UUID]) -> dict[UUID, DocumentProcessingJob]:
+def latest_jobs_for(db: Session, document_ids: list[UUID]) -> dict[UUID, DocumentProcessingJob]:
     if not document_ids:
         return {}
     rows = db.scalars(
@@ -130,9 +171,11 @@ def _latest_jobs_for(db: Session, document_ids: list[UUID]) -> dict[UUID, Docume
 
 
 def _summary(db: Session, doc: UploadedDocument, *, job: DocumentProcessingJob | None = None,
-             job_loaded: bool = False) -> DocumentSummary:
+             job_loaded: bool = False, open_reviews: int | None = None) -> DocumentSummary:
     if not job_loaded:
         job = latest_job(db, doc.id)
+    if job is not None and open_reviews is None:
+        open_reviews = _open_reviews(db, [job.id]).get(job.id, 0)
     return DocumentSummary(
         document_id=doc.id,
         original_filename=doc.original_filename,
@@ -142,14 +185,14 @@ def _summary(db: Session, doc: UploadedDocument, *, job: DocumentProcessingJob |
         declared_purpose=cast(DeclaredPurpose | None, doc.declared_purpose),
         created_at=doc.created_at,
         expires_at=doc.expires_at,
-        latest_job=_job_summary(job) if job else None,
+        latest_job=_job_summary(job, open_reviews or 0) if job else None,
     )
 
 
 def detail(db: Session, doc: UploadedDocument) -> DocumentDetail:
     job = latest_job(db, doc.id)
     summary = _summary(db, doc).model_dump(exclude={"latest_job"})
-    return DocumentDetail(**summary, latest_job=_job_detail(job) if job else None)
+    return DocumentDetail(**summary, latest_job=_job_detail(db, job) if job else None)
 
 
 # --- operations -----------------------------------------------------------------------------------
@@ -204,9 +247,13 @@ def read_own_documents(db: Session, principal: Principal, filename_contains: str
     engine = ocr or get_ocr_engine()
     deadline = time.monotonic() + settings.job_timeout_seconds
     documents = []
-    for doc in db.scalars(query):
-        if (wanted and wanted not in doc.original_filename.lower()) or (document_ids and doc.id not in document_ids):
-            continue
+    candidates = [doc for doc in db.scalars(query)
+                  if not (wanted and wanted not in doc.original_filename.lower())
+                  and not (document_ids and doc.id not in document_ids)]
+    jobs = latest_jobs_for(db, [doc.id for doc in candidates])
+    for doc in candidates:
+        job = jobs.get(doc.id)
+        doc_type = job.detected_document_type if job is not None and job.status in TERMINAL_JOB_STATUSES else None
         try:
             pages = extract_pages(files.read(doc.storage_key), doc.mime_type, settings, engine, deadline)
         except (StorageError, PdfParseError, JobTimeoutError):
@@ -214,6 +261,7 @@ def read_own_documents(db: Session, principal: Principal, filename_contains: str
         documents.append({
             "document_id": doc.id,
             "filename": doc.original_filename,
+            "document_type": None if doc_type == "UNRECOGNIZED" else doc_type,
             "pages": [{"page_number": p.page_number, "readable": p.readable, "text": p.text,
                        "handwritten": p.handwritten, "unclear_words": p.unclear_words} for p in pages],
         })
@@ -323,8 +371,13 @@ def list_documents(db: Session, principal: Principal, limit: int = 50) -> Docume
         .order_by(UploadedDocument.created_at.desc())
         .limit(limit)
     ).all()
-    jobs = _latest_jobs_for(db, [d.id for d in docs])
-    return DocumentPage(items=[_summary(db, d, job=jobs.get(d.id), job_loaded=True) for d in docs])
+    jobs = latest_jobs_for(db, [d.id for d in docs])
+    reviews = _open_reviews(db, [j.id for j in jobs.values()])
+    return DocumentPage(items=[
+        _summary(db, d, job=jobs.get(d.id), job_loaded=True,
+                 open_reviews=reviews.get(jobs[d.id].id, 0) if d.id in jobs else 0)
+        for d in docs
+    ])
 
 
 def _authorize_read(db: Session, audit: AuditService, principal: Principal,

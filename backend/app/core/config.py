@@ -100,6 +100,8 @@ class Settings(BaseSettings):
     ocr_min_text_chars_per_page: int = Field(default=50, ge=0, le=5000)
     ocr_min_word_confidence: float = Field(default=60.0, ge=0, le=100)  # provisional (doc 07 §5.2)
     extraction_low_confidence: float = Field(default=0.70, ge=0, le=1)  # provisional (doc 07 §5.4)
+    # IHSA 2.0 Phase 3: fields below this heuristic confidence go to the document review queue.
+    document_review_below: float = Field(default=0.6, ge=0, le=1)
 
     @model_validator(mode="before")
     @classmethod

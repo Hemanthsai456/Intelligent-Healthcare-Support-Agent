@@ -1,0 +1,862 @@
+{
+  "summary": {
+    "run_at": "2026-12-16T17:30:34+00:00",
+    "set_version": "2.0",
+    "documents": 20,
+    "labelled_fields": 45,
+    "classification_accuracy": [
+      20,
+      20
+    ],
+    "field_precision": 1.0,
+    "field_recall": 1.0,
+    "field_f1": 1.0,
+    "field_exact_match": [
+      45,
+      45
+    ],
+    "page_reference_accuracy": [
+      45,
+      45
+    ],
+    "quality_check_agreement": [
+      10,
+      10
+    ],
+    "duplicate_detection": [
+      3,
+      3
+    ]
+  },
+  "types": [
+    {
+      "id": "pa-01",
+      "expected": "PA_REQUEST_FORM",
+      "actual": "PA_REQUEST_FORM",
+      "confidence": 0.95,
+      "ok": true
+    },
+    {
+      "id": "pa-02",
+      "expected": "PA_REQUEST_FORM",
+      "actual": "PA_REQUEST_FORM",
+      "confidence": 0.95,
+      "ok": true
+    },
+    {
+      "id": "ref-01",
+      "expected": "REFERRAL_LETTER",
+      "actual": "REFERRAL_LETTER",
+      "confidence": 0.95,
+      "ok": true
+    },
+    {
+      "id": "note-01",
+      "expected": "CLINICAL_NOTE_SUMMARY",
+      "actual": "CLINICAL_NOTE_SUMMARY",
+      "confidence": 0.95,
+      "ok": true
+    },
+    {
+      "id": "csl-01",
+      "expected": "CLAIM_SUPPORT_LETTER",
+      "actual": "CLAIM_SUPPORT_LETTER",
+      "confidence": 0.95,
+      "ok": true
+    },
+    {
+      "id": "bill-01",
+      "expected": "ITEMIZED_BILL",
+      "actual": "ITEMIZED_BILL",
+      "confidence": 0.99,
+      "ok": true
+    },
+    {
+      "id": "bill-02",
+      "expected": "ITEMIZED_BILL",
+      "actual": "ITEMIZED_BILL",
+      "confidence": 0.99,
+      "ok": true
+    },
+    {
+      "id": "bill-03",
+      "expected": "ITEMIZED_BILL",
+      "actual": "ITEMIZED_BILL",
+      "confidence": 0.89,
+      "ok": true
+    },
+    {
+      "id": "rx-01",
+      "expected": "PRESCRIPTION",
+      "actual": "PRESCRIPTION",
+      "confidence": 0.99,
+      "ok": true
+    },
+    {
+      "id": "rx-02",
+      "expected": "PRESCRIPTION",
+      "actual": "PRESCRIPTION",
+      "confidence": 0.99,
+      "ok": true
+    },
+    {
+      "id": "lab-01",
+      "expected": "LAB_REPORT",
+      "actual": "LAB_REPORT",
+      "confidence": 0.93,
+      "ok": true
+    },
+    {
+      "id": "lab-02",
+      "expected": "LAB_REPORT",
+      "actual": "LAB_REPORT",
+      "confidence": 0.99,
+      "ok": true
+    },
+    {
+      "id": "dis-01",
+      "expected": "DISCHARGE_SUMMARY",
+      "actual": "DISCHARGE_SUMMARY",
+      "confidence": 0.99,
+      "ok": true
+    },
+    {
+      "id": "med-01",
+      "expected": "MEDICAL_REPORT",
+      "actual": "MEDICAL_REPORT",
+      "confidence": 0.99,
+      "ok": true
+    },
+    {
+      "id": "med-02",
+      "expected": "MEDICAL_REPORT",
+      "actual": "MEDICAL_REPORT",
+      "confidence": 0.99,
+      "ok": true
+    },
+    {
+      "id": "ins-01",
+      "expected": "INSURANCE_FORM",
+      "actual": "INSURANCE_FORM",
+      "confidence": 0.91,
+      "ok": true
+    },
+    {
+      "id": "neg-01",
+      "expected": "UNRECOGNIZED",
+      "actual": "UNRECOGNIZED",
+      "confidence": 0.0,
+      "ok": true
+    },
+    {
+      "id": "neg-02",
+      "expected": "UNRECOGNIZED",
+      "actual": "UNRECOGNIZED",
+      "confidence": 0.24,
+      "ok": true
+    },
+    {
+      "id": "neg-03",
+      "expected": "UNRECOGNIZED",
+      "actual": "UNRECOGNIZED",
+      "confidence": 0.0,
+      "ok": true
+    },
+    {
+      "id": "neg-04",
+      "expected": "UNRECOGNIZED",
+      "actual": "UNRECOGNIZED",
+      "confidence": 0.0,
+      "ok": true
+    }
+  ],
+  "fields": [
+    {
+      "id": "pa-01",
+      "field": "member_number",
+      "expected": "SYN-M-000002",
+      "expected_page": 1,
+      "actual": "SYN-M-000002",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "pa-01",
+      "field": "procedure_code",
+      "expected": "SYN-PROC-MRI-LUMBAR",
+      "expected_page": 1,
+      "actual": "SYN-PROC-MRI-LUMBAR",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "pa-01",
+      "field": "requested_service_date",
+      "expected": "2026-12-01",
+      "expected_page": 1,
+      "actual": "2026-12-01",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "pa-01",
+      "field": "ordering_provider_npi",
+      "expected": "1098765432",
+      "expected_page": 1,
+      "actual": "1098765432",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "pa-01",
+      "field": "request_date",
+      "expected": "2026-11-20",
+      "expected_page": 1,
+      "actual": "2026-11-20",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "pa-02",
+      "field": "member_number",
+      "expected": "SYN-M-000003",
+      "expected_page": 1,
+      "actual": "SYN-M-000003",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "pa-02",
+      "field": "procedure_code",
+      "expected": "SYN-PROC-MRI-LUMBAR",
+      "expected_page": 2,
+      "actual": "SYN-PROC-MRI-LUMBAR",
+      "status": "VALID",
+      "actual_page": 2,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "pa-02",
+      "field": "requested_service_date",
+      "expected": "2027-01-15",
+      "expected_page": 2,
+      "actual": "2027-01-15",
+      "status": "VALID",
+      "actual_page": 2,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "ref-01",
+      "field": "member_number",
+      "expected": "SYN-M-000004",
+      "expected_page": 1,
+      "actual": "SYN-M-000004",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "ref-01",
+      "field": "referral_date",
+      "expected": "2026-11-02",
+      "expected_page": 1,
+      "actual": "2026-11-02",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "note-01",
+      "field": "member_number",
+      "expected": "SYN-M-000005",
+      "expected_page": 1,
+      "actual": "SYN-M-000005",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "csl-01",
+      "field": "member_number",
+      "expected": "SYN-M-000001",
+      "expected_page": 1,
+      "actual": "SYN-M-000001",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "csl-01",
+      "field": "claim_number",
+      "expected": "SYN-CLM-2026-000101",
+      "expected_page": 1,
+      "actual": "SYN-CLM-2026-000101",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "bill-01",
+      "field": "member_number",
+      "expected": "SYN-M-000001",
+      "expected_page": 1,
+      "actual": "SYN-M-000001",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "bill-01",
+      "field": "service_date",
+      "expected": "2026-08-14",
+      "expected_page": 1,
+      "actual": "2026-08-14",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "bill-01",
+      "field": "total_amount",
+      "expected": "412.50",
+      "expected_page": 1,
+      "actual": "412.50",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "bill-02",
+      "field": "service_date",
+      "expected": "2026-07-02",
+      "expected_page": 1,
+      "actual": "2026-07-02",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "bill-02",
+      "field": "total_amount",
+      "expected": "1180.00",
+      "expected_page": 1,
+      "actual": "1180.00",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "bill-03",
+      "field": "claim_number",
+      "expected": "SYN-CLM-2026-000102",
+      "expected_page": 1,
+      "actual": "SYN-CLM-2026-000102",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "bill-03",
+      "field": "service_date",
+      "expected": "2026-06-11",
+      "expected_page": 1,
+      "actual": "2026-06-11",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "bill-03",
+      "field": "total_amount",
+      "expected": "95.00",
+      "expected_page": 1,
+      "actual": "95.00",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "rx-01",
+      "field": "member_number",
+      "expected": "SYN-M-000002",
+      "expected_page": 1,
+      "actual": "SYN-M-000002",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "rx-01",
+      "field": "prescriber_name",
+      "expected": "Dr. Avery Example",
+      "expected_page": 1,
+      "actual": "Dr. Avery Example",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "rx-01",
+      "field": "prescription_date",
+      "expected": "2026-11-11",
+      "expected_page": 1,
+      "actual": "2026-11-11",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "rx-01",
+      "field": "medication",
+      "expected": "Examplemycin 250 mg capsules",
+      "expected_page": 1,
+      "actual": "Examplemycin 250 mg capsules",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "rx-02",
+      "field": "prescriber_name",
+      "expected": "Dr. Quinn Example",
+      "expected_page": 1,
+      "actual": "Dr. Quinn Example",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "rx-02",
+      "field": "medication",
+      "expected": "Sampleprofen 200 mg",
+      "expected_page": 1,
+      "actual": "Sampleprofen 200 mg",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "lab-01",
+      "field": "member_number",
+      "expected": "SYN-M-000003",
+      "expected_page": 1,
+      "actual": "SYN-M-000003",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "lab-01",
+      "field": "collection_date",
+      "expected": "2026-10-05",
+      "expected_page": 1,
+      "actual": "2026-10-05",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "lab-01",
+      "field": "ordering_provider_name",
+      "expected": "Dr. Reese Example",
+      "expected_page": 1,
+      "actual": "Dr. Reese Example",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "lab-01",
+      "field": "report_date",
+      "expected": "2026-10-06",
+      "expected_page": 1,
+      "actual": "2026-10-06",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "lab-02",
+      "field": "collection_date",
+      "expected": "2026-09-09",
+      "expected_page": 1,
+      "actual": "2026-09-09",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "lab-02",
+      "field": "report_date",
+      "expected": "2026-09-10",
+      "expected_page": 2,
+      "actual": "2026-09-10",
+      "status": "VALID",
+      "actual_page": 2,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "dis-01",
+      "field": "member_number",
+      "expected": "SYN-M-000004",
+      "expected_page": 1,
+      "actual": "SYN-M-000004",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "dis-01",
+      "field": "admission_date",
+      "expected": "2026-08-01",
+      "expected_page": 1,
+      "actual": "2026-08-01",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "dis-01",
+      "field": "discharge_date",
+      "expected": "2026-08-04",
+      "expected_page": 1,
+      "actual": "2026-08-04",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "dis-01",
+      "field": "attending_name",
+      "expected": "Dr. Parker Example",
+      "expected_page": 1,
+      "actual": "Dr. Parker Example",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "med-01",
+      "field": "member_number",
+      "expected": "SYN-M-000005",
+      "expected_page": 1,
+      "actual": "SYN-M-000005",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "med-01",
+      "field": "report_date",
+      "expected": "2026-11-03",
+      "expected_page": 1,
+      "actual": "2026-11-03",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "med-01",
+      "field": "author_name",
+      "expected": "Dr. Sky Example",
+      "expected_page": 1,
+      "actual": "Dr. Sky Example",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "med-02",
+      "field": "report_date",
+      "expected": "2026-10-21",
+      "expected_page": 1,
+      "actual": "2026-10-21",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "med-02",
+      "field": "author_name",
+      "expected": "Dr. Rowan Example",
+      "expected_page": 1,
+      "actual": "Dr. Rowan Example",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "ins-01",
+      "field": "member_number",
+      "expected": "SYN-M-000001",
+      "expected_page": 1,
+      "actual": "SYN-M-000001",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "ins-01",
+      "field": "claim_number",
+      "expected": "SYN-CLM-2026-000101",
+      "expected_page": 1,
+      "actual": "SYN-CLM-2026-000101",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    },
+    {
+      "id": "ins-01",
+      "field": "signature_date",
+      "expected": "2026-09-15",
+      "expected_page": 1,
+      "actual": "2026-09-15",
+      "status": "VALID",
+      "actual_page": 1,
+      "confidence": 0.95,
+      "found": true,
+      "exact": true,
+      "page_ok": true
+    }
+  ],
+  "quality": [
+    {
+      "id": "q-blank-page",
+      "check": "BLANK_PAGES",
+      "expected": "WARN",
+      "actual": "WARN",
+      "detail": "Blank page(s): 2",
+      "ok": true
+    },
+    {
+      "id": "q-clean",
+      "check": "BLANK_PAGES",
+      "expected": "PASS",
+      "actual": "PASS",
+      "detail": "No blank pages",
+      "ok": true
+    },
+    {
+      "id": "q-clean",
+      "check": "UNREADABLE_PAGES",
+      "expected": "PASS",
+      "actual": "PASS",
+      "detail": "Every page was read",
+      "ok": true
+    },
+    {
+      "id": "q-sharp-scan",
+      "check": "LOW_RESOLUTION",
+      "expected": "PASS",
+      "actual": "PASS",
+      "detail": "Image is 1240\u00d71754 px",
+      "ok": true
+    },
+    {
+      "id": "q-sharp-scan",
+      "check": "BLUR",
+      "expected": "PASS",
+      "actual": "PASS",
+      "detail": "Edge variance 2210",
+      "ok": true
+    },
+    {
+      "id": "q-sharp-scan",
+      "check": "CROPPED",
+      "expected": "PASS",
+      "actual": "PASS",
+      "detail": "0% of the border is dark",
+      "ok": true
+    },
+    {
+      "id": "q-small-photo",
+      "check": "LOW_RESOLUTION",
+      "expected": "WARN",
+      "actual": "WARN",
+      "detail": "Image is 420\u00d7300 px; under 600 px on the short side",
+      "ok": true
+    },
+    {
+      "id": "q-blurred-photo",
+      "check": "BLUR",
+      "expected": "WARN",
+      "actual": "WARN",
+      "detail": "Edge variance 4 (looks blurry)",
+      "ok": true
+    },
+    {
+      "id": "q-slightly-soft",
+      "check": "BLUR",
+      "expected": "PASS",
+      "actual": "PASS",
+      "detail": "Edge variance 782",
+      "ok": true
+    },
+    {
+      "id": "q-cut-off",
+      "check": "CROPPED",
+      "expected": "WARN",
+      "actual": "WARN",
+      "detail": "100% of the border is dark (the page may be cut off)",
+      "ok": true
+    }
+  ],
+  "duplicates": [
+    {
+      "id": "dup-resaved-copy",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "dup-different-reference",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "dup-different-total",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    }
+  ]
+}

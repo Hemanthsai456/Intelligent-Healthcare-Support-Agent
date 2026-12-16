@@ -30,13 +30,15 @@ from app.tools.executor import ToolResult
 
 MAX_STEPS = 5
 
-# What the claim's reason code asks for, and how to recognise it in an upload. Mirrors the reason codes
-# in the synthetic claims status guide (data/knowledge/claims-status-guide.md). A code that isn't listed
-# here is never guessed: the document step is skipped and the claim's own description is shown.
+# What the claim's reason code asks for, and how to recognise it in an upload: the document type from
+# its analysis (IHSA 2.0 Phase 3) or, for uploads not analyzed yet, a phrase in the text. Mirrors the
+# reason codes in the synthetic claims status guide (data/knowledge/claims-status-guide.md). A code that
+# isn't listed here is never guessed: the document step is skipped and the claim's own description is shown.
 REQUESTED_ITEMS: dict[str, tuple[str, re.Pattern[str]]] = {
     "PI-01": ("an itemized bill", re.compile(r"\bitemi[sz]ed\s+(bill|statement|invoice)\b", re.I)),
     "PI-02": ("referral documentation", re.compile(r"\breferral\b", re.I)),
 }
+REQUESTED_TYPES = {"PI-01": "ITEMIZED_BILL", "PI-02": "REFERRAL_LETTER"}
 
 _PENDING = re.compile(
     r"\b(pending|still\s+(waiting|processing|open|not\s+(done|processed|paid))|stuck|delay(ed)?|on\s+hold|"
@@ -284,18 +286,29 @@ class WorkflowRunner:
                                      duration_ms=read.latency_ms))
             else:
                 documents = (read.data or {}).get("documents", [])
+                wanted_type = REQUESTED_TYPES.get(code or "")
+                typed = 0
                 for d in documents:
+                    found = []
                     for page in d["pages"]:
                         if page["readable"] and page["text"]:
-                            matches += [s for s in uploaded.statements(str(d["document_id"]), d["filename"],
-                                                                       page["page_number"], page["text"])
-                                        if requested[1].search(s.text)]
+                            found += [s for s in uploaded.statements(str(d["document_id"]), d["filename"],
+                                                                     page["page_number"], page["text"])
+                                      if requested[1].search(s.text)]
+                    if not found and wanted_type and d.get("document_type") == wanted_type:
+                        # Classified as the requested type without the exact phrase: cite its first statement.
+                        first = next((p for p in d["pages"] if p["readable"] and p["text"]), None)
+                        found = uploaded.statements(str(d["document_id"]), d["filename"], first["page_number"],
+                                                    first["text"])[:1] if first else []
+                    typed += bool(found and wanted_type and d.get("document_type") == wanted_type)
+                    matches += found
                 matches = matches[:3]
                 doc_state = "found" if matches else "not_found"
                 files = len({m.document_id for m in matches})
                 steps.append(StepRun(
                     "documents",
                     f"Read {len(documents)} uploaded document(s); {files} mention {requested[0]}"
+                    + (f" ({typed} classified as that document type)" if typed else "")
                     if matches else f"Read {len(documents)} uploaded document(s); none mention "
                                     f"{requested[0]}",
                     "COMPLETED" if matches else "NO_RESULT", [read], evidence=len(matches),
