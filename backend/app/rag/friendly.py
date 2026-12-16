@@ -150,9 +150,16 @@ def _readiness(result: PipelineResult, data: dict) -> Presented:
         if incomplete:
             steps = (f"{_w('readiness_next_heading', lang)}\n- {_w('readiness_next_1', lang)}\n"
                      f"- {_w('readiness_next_2', lang)}")
+        # IHSA 2.0 Phase 4: one concrete step per open item (English; built from the requirement text).
+        concrete = [f"- {i['requirement_code']}: {i['next_step']}" for i in data["items"] if i.get("next_step")]
+        per_item = f"{_w('readiness_steps_heading', lang)}\n" + "\n".join(concrete) if concrete else ""
+        conflicts = data.get("contradictions") or []
+        conflict_block = (f"{_w('readiness_conflicts', lang)}\n" + "\n".join(f"- {c}" for c in conflicts)
+                          if conflicts else "")
         closing = _w("readiness_not_rejected", lang) if incomplete else _w("not_approval", lang)
         checked = _w("readiness_checked", lang, files=", ".join(data["document_names"]), name=name)
-        return _join(_w(headline, lang), checked, *groups, steps, closing, *data["warnings"])
+        return _join(_w(headline, lang), checked, *groups, conflict_block, per_item, steps, closing,
+                     *data["warnings"])
 
     return Presented(_each(render))
 

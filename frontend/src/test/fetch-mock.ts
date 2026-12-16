@@ -54,7 +54,7 @@ export const ME = {
     role: "SUPPORT_AGENT",
     organization: { id: "o2", name: "IHSA Synthetic Support Center" },
     member: null,
-    permissions: ["benefits:read:any", "cases:assign:self", "cases:read:assigned", "cases:read:queue", "cases:update:assigned", "chat:use", "claims:read:case_linked", "documents:read:case_linked", "documents:review:case_linked", "feedback:create", "knowledge:read", "readiness:read:case_linked", "requirements:read"],
+    permissions: ["benefits:read:any", "cases:assign:self", "cases:read:assigned", "cases:read:queue", "cases:update:assigned", "chat:use", "claims:read:case_linked", "documents:read:case_linked", "documents:review:case_linked", "feedback:create", "knowledge:read", "readiness:read:case_linked", "readiness:review:case_linked", "requirements:read"],
   },
   ADMIN: {
     id: "u-admin",

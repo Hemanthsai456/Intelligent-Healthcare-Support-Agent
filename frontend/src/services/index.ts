@@ -9,6 +9,7 @@ import {
   isChecklistDetail,
   isChecklistPage,
   isDocumentDetail,
+  isReadinessReviewQueue,
   isReviewQueue,
   isReviewQueueItem,
   isDocumentText,
@@ -70,6 +71,8 @@ import type {
   MeResponse,
   SessionDetail,
   SessionSummary,
+  ItemReviewDecision,
+  ReadinessReviewQueueItem,
 } from "../types/api";
 
 export const healthService = {
@@ -232,6 +235,14 @@ export const readinessService = {
     apiRequest<{ items: ChecklistSummary[]; next_cursor: string | null }>("/authorization/checklists", { signal, validate: isChecklistPage }),
   get: (id: string, signal?: AbortSignal) =>
     apiRequest<ChecklistDetail>(`/authorization/checklists/${encodeURIComponent(id)}`, { signal, validate: isChecklistDetail }),
+  // IHSA 2.0 Phase 4: support reviewers' item checks, stored next to the computed status.
+  reviewQueue: (signal?: AbortSignal) =>
+    apiRequest<{ items: ReadinessReviewQueueItem[] }>("/authorization/review-queue", { signal, validate: isReadinessReviewQueue }),
+  reviewItem: (checklistId: string, requirementCode: string, body: { decision: ItemReviewDecision; note?: string | null }) =>
+    apiRequest<ChecklistDetail>(
+      `/authorization/checklists/${encodeURIComponent(checklistId)}/items/${encodeURIComponent(requirementCode)}/review`,
+      { method: "POST", body, validate: isChecklistDetail },
+    ),
 };
 
 // Phase 7 administration (doc 06 section 3.9). Read-only views of persisted data.

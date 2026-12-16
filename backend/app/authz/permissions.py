@@ -20,6 +20,7 @@ class Permission(StrEnum):
     READINESS_CREATE = "readiness:create"
     READINESS_READ_OWN = "readiness:read:own"
     READINESS_READ_CASE_LINKED = "readiness:read:case_linked"
+    READINESS_REVIEW_CASE_LINKED = "readiness:review:case_linked"  # IHSA 2.0 Phase 4 item review
     CASES_CREATE = "cases:create"
     CASES_READ_OWN = "cases:read:own"
     CASES_UPDATE_OWN = "cases:update:own"
@@ -53,6 +54,7 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
     Role.SUPPORT_AGENT: frozenset({
         P.CHAT_USE, P.KNOWLEDGE_READ, P.CLAIMS_READ_CASE_LINKED, P.BENEFITS_READ_ANY, P.REQUIREMENTS_READ,
         P.DOCUMENTS_READ_CASE_LINKED, P.DOCUMENTS_REVIEW_CASE_LINKED, P.READINESS_READ_CASE_LINKED,
+        P.READINESS_REVIEW_CASE_LINKED,
         P.CASES_READ_QUEUE,
         P.CASES_READ_ASSIGNED, P.CASES_UPDATE_ASSIGNED, P.CASES_ASSIGN_SELF, P.FEEDBACK_CREATE,
     }),

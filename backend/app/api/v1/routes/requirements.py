@@ -8,7 +8,14 @@ from app.authz.dependencies import Principal, require_any_permission
 from app.authz.permissions import Permission
 from app.db.session import get_db
 from app.schemas.common import ErrorResponse
-from app.schemas.readiness import ChecklistDetail, ChecklistPage, ReadinessRequest, RequirementSetSummary
+from app.schemas.readiness import (
+    ChecklistDetail,
+    ChecklistPage,
+    ItemReviewRequest,
+    ReadinessRequest,
+    ReadinessReviewQueue,
+    RequirementSetSummary,
+)
 from app.schemas.requirements import RequirementSetResponse
 from app.services import readiness_service, requirements_service
 from app.services.audit_service import AuditService, get_audit_service
@@ -80,3 +87,24 @@ def list_checklists(db: Db, principal: Reader) -> ChecklistPage:
             summary="One of my readiness checklists")
 def get_checklist(checklist_id: UUID, db: Db, audit: Audit, principal: LinkedReader) -> ChecklistDetail:
     return readiness_service.get_checklist(db, audit, principal, checklist_id)
+
+ItemReviewer = Annotated[Principal, Depends(require_any_permission(Permission.READINESS_REVIEW_CASE_LINKED))]
+
+
+@router.get("/review-queue", response_model=ReadinessReviewQueue, responses=_ERRORS,
+            summary="Checklist items on my assigned cases that a person still has to check")
+def readiness_review_queue(db: Db, principal: ItemReviewer) -> ReadinessReviewQueue:
+    return readiness_service.review_queue(db, principal)
+
+
+@router.post("/checklists/{checklist_id}/items/{requirement_code}/review", response_model=ChecklistDetail,
+             responses=_ERRORS, summary="Record my check of one checklist item; the computed status is unchanged")
+def review_checklist_item(
+    checklist_id: UUID,
+    requirement_code: Annotated[str, Path(pattern=r"^REQ-[A-Z0-9-]{2,30}$")],
+    body: ItemReviewRequest,
+    db: Db,
+    audit: Audit,
+    principal: ItemReviewer,
+) -> ChecklistDetail:
+    return readiness_service.review_item(db, audit, principal, checklist_id, requirement_code, body)

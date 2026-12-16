@@ -4,13 +4,84 @@
 // approval or a denial of anything.
 import { useEffect, useState } from "react";
 
-import { MetaBadge, REVIEW_DECISION_META } from "../components/status";
+import { CHECKLIST_STATUS_META, MetaBadge, REVIEW_DECISION_META } from "../components/status";
 import { Alert, Button, EmptyState, ErrorState, LoadingState, PageHeader } from "../components/ui";
 import { useRequest } from "../hooks/useRequest";
 import { formatDateTime, humanize } from "../lib/format";
-import { documentReviewsService, documentsService } from "../services";
+import { documentReviewsService, documentsService, readinessService } from "../services";
 import type { ReviewDecision, ReviewQueueItem } from "../types/api";
 import { REVIEW_REASON_TEXT, confidenceText } from "./DocumentsPage";
+import { ChecklistReport } from "./ReadinessPage";
+
+/** IHSA 2.0 Phase 4: readiness checklist items on assigned cases that a person still has to check. */
+function ReadinessItems() {
+  const queue = useRequest((signal) => readinessService.reviewQueue(signal));
+  const [open, setOpen] = useState<string | null>(null);
+  const checklist = useRequest((signal) => readinessService.get(open ?? "", signal));
+  useEffect(() => {
+    void queue.run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once
+  }, []);
+  useEffect(() => {
+    if (open) void checklist.run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load the chosen checklist
+  }, [open]);
+  const items = queue.state.status === "success" ? queue.state.data.items : [];
+  return (
+    <section className="section" aria-label="Readiness items to check">
+      <h2>Readiness checklist items</h2>
+      <p className="muted small">
+        Items the readiness rules couldn't settle on checklists linked to your assigned cases. Your check is saved next to the
+        computed status, which doesn't change.
+      </p>
+      {queue.state.status === "loading" && <LoadingState label="Loading checklist items…" />}
+      {queue.state.status === "error" && <ErrorState error={queue.state.error} onRetry={() => void queue.run()} />}
+      {queue.state.status === "success" && items.length === 0 && (
+        <EmptyState title="No checklist items to check">Items appear here when a checklist is sent for review on one of your cases.</EmptyState>
+      )}
+      {items.length > 0 && (
+        <div className="table-wrap">
+          <table aria-label="Checklist items to check">
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">Status</th>
+                <th scope="col">What to do</th>
+                <th scope="col">Case</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((i) => (
+                <tr key={`${i.checklist_id}-${i.requirement_code}`} aria-current={i.checklist_id === open ? "true" : undefined}>
+                  <td>
+                    <button type="button" className="link-button" onClick={() => setOpen(i.checklist_id)}>
+                      {i.requirement_code}
+                    </button>
+                    <span className="muted small"> {i.description}</span>
+                    {i.contradiction_count > 0 && <span className="muted small"> · {i.contradiction_count} contradiction(s) in the packet</span>}
+                  </td>
+                  <td>
+                    <MetaBadge meta={CHECKLIST_STATUS_META[i.item_status]} />
+                  </td>
+                  <td className="small">{i.next_step ?? "—"}</td>
+                  <td>{i.case_numbers.join(", ")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {open && checklist.state.status === "loading" && <LoadingState label="Loading checklist…" />}
+      {open && checklist.state.status === "error" && <ErrorState error={checklist.state.error} />}
+      {open && checklist.state.status === "success" && <ChecklistReport checklist={checklist.state.data} />}
+      {open && (
+        <Button variant="secondary" onClick={() => { setOpen(null); void queue.refresh(); }}>
+          Close checklist and refresh the list
+        </Button>
+      )}
+    </section>
+  );
+}
 
 function Highlighted({ text, value }: { text: string; value: string | null }) {
   const at = value ? text.indexOf(value) : -1;
@@ -170,7 +241,7 @@ export function ReviewQueuePage() {
     <>
       <PageHeader
         title="Document review"
-        description="Values the document reader wasn't sure about, on documents linked to your assigned cases. Compare each one with the page."
+        description="Values the document reader wasn't sure about, and readiness items a person has to check, on your assigned cases."
       />
       <Alert tone="info">
         Your check is saved next to the AI value; neither replaces the other. It records what you saw on the page and is not an
@@ -237,6 +308,7 @@ export function ReviewQueuePage() {
           </table>
         </div>
       )}
+      <ReadinessItems />
     </>
   );
 }

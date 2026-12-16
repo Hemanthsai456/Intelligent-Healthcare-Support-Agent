@@ -32,6 +32,7 @@ import {
   type MeResponse,
   type SessionDetail,
   type SessionSummary,
+  ReadinessReviewQueueItem,
 } from "../types/api";
 
 type Obj = Record<string, unknown>;
@@ -188,6 +189,11 @@ const isCounts = (v: unknown) => isObj(v) && CHECKLIST_STATUSES.every((s) => typ
 
 const isChecklistSummary = (v: unknown): v is ChecklistSummary =>
   isObj(v) && isStr(v.checklist_id) && isStr(v.procedure_code) && inList(READINESS_STATUSES, v.readiness_status) && isCounts(v.counts);
+
+export const isReadinessReviewQueue = (v: unknown): v is { items: ReadinessReviewQueueItem[] } =>
+  isObj(v) &&
+  Array.isArray(v.items) &&
+  v.items.every((i) => isObj(i) && isStr(i.checklist_id) && isStr(i.requirement_code) && inList(CHECKLIST_STATUSES, i.item_status));
 
 export const isChecklistDetail = (v: unknown): v is ChecklistDetail => {
   if (!isChecklistSummary(v) || !isObj(v) || !Array.isArray(v.items) || !isStr(v.reviewer_summary) || !isStr(v.disclaimer)) return false;

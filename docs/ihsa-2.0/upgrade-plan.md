@@ -75,6 +75,12 @@ line boxes are not stored (character offsets into the page text are).
 
 ## Phase 4 — Prior authorization 2.0
 
+**Done** (2026-12-17): see [phase-4-evidence-linked-readiness.md](phase-4-evidence-linked-readiness.md). Differences
+from the plan below: evidence links quote the extracted value (with its offsets in the page text), not a longer
+passage; names are not compared across documents, because the forms name different people (ordering vs.
+referring provider), so the check covers member number, procedure code, requested service date, ordering
+provider identifier and the order of dates.
+
 - Requirement-to-evidence mapping: each checklist item links to document, page and quoted text span.
 - Multi-document consistency: names, member IDs, dates and procedure codes compared across the packet; contradictions flagged, never resolved automatically.
 - Readiness report with satisfied / missing / unreadable / manual-review items and concrete next steps ("upload the imaging order signed by the ordering provider").

@@ -1,0 +1,231 @@
+{
+  "set": "data\\evaluation\\readiness_packets_v1.json",
+  "set_version": "1.0",
+  "rules_version": "2.0",
+  "run_at": "2026-12-16T20:43:25+00:00",
+  "packets": 17,
+  "metrics": {
+    "item_accuracy": "100.0% (97/97)",
+    "missing_item_recall": "100.0% (8/8)",
+    "missing_item_precision": "100.0% (8/8)",
+    "contradiction_precision": "100.0% (8/8)",
+    "contradiction_recall": "100.0% (8/8)",
+    "evidence_link_correctness": "100.0% (98/98)",
+    "next_step_coverage": "100.0% (32/32)",
+    "satisfied_items_without_step": "100.0% (65/65)",
+    "overall_status_accuracy": "100.0% (17/17)"
+  },
+  "counts": {
+    "items": 97,
+    "items_ok": 97,
+    "missing_expected": 8,
+    "missing_found": 8,
+    "missing_predicted": 8,
+    "missing_correct": 8,
+    "contra_expected": 8,
+    "contra_predicted": 8,
+    "contra_tp": 8,
+    "links": 98,
+    "links_ok": 98,
+    "steps_needed": 32,
+    "steps_ok": 32,
+    "satisfied_without_step": 65,
+    "satisfied": 65,
+    "status_ok": 17
+  },
+  "per_packet": [
+    {
+      "packet": "mri_clean",
+      "documents": 2,
+      "overall": "MANUAL_REVIEW_REQUIRED",
+      "expected_overall": "MANUAL_REVIEW_REQUIRED",
+      "contradictions": [],
+      "items_correct": 6,
+      "items": 6
+    },
+    {
+      "packet": "mri_member_number_conflict",
+      "documents": 2,
+      "overall": "MANUAL_REVIEW_REQUIRED",
+      "expected_overall": "MANUAL_REVIEW_REQUIRED",
+      "contradictions": [
+        [
+          "VALUES_DIFFER",
+          "member_number"
+        ]
+      ],
+      "items_correct": 6,
+      "items": 6
+    },
+    {
+      "packet": "mri_missing_npi_and_referral",
+      "documents": 1,
+      "overall": "DOCUMENTATION_INCOMPLETE",
+      "expected_overall": "DOCUMENTATION_INCOMPLETE",
+      "contradictions": [],
+      "items_correct": 6,
+      "items": 6
+    },
+    {
+      "packet": "mri_missing_therapy_duration",
+      "documents": 2,
+      "overall": "DOCUMENTATION_INCOMPLETE",
+      "expected_overall": "DOCUMENTATION_INCOMPLETE",
+      "contradictions": [],
+      "items_correct": 6,
+      "items": 6
+    },
+    {
+      "packet": "mri_referral_dated_after_request",
+      "documents": 2,
+      "overall": "MANUAL_REVIEW_REQUIRED",
+      "expected_overall": "MANUAL_REVIEW_REQUIRED",
+      "contradictions": [
+        [
+          "DATE_ORDER",
+          "referral_date"
+        ]
+      ],
+      "items_correct": 6,
+      "items": 6
+    },
+    {
+      "packet": "mri_service_date_before_request",
+      "documents": 2,
+      "overall": "MANUAL_REVIEW_REQUIRED",
+      "expected_overall": "MANUAL_REVIEW_REQUIRED",
+      "contradictions": [
+        [
+          "DATE_ORDER",
+          "request_date"
+        ]
+      ],
+      "items_correct": 6,
+      "items": 6
+    },
+    {
+      "packet": "mri_form_names_another_procedure",
+      "documents": 2,
+      "overall": "MANUAL_REVIEW_REQUIRED",
+      "expected_overall": "MANUAL_REVIEW_REQUIRED",
+      "contradictions": [
+        [
+          "PROCEDURE_MISMATCH",
+          "procedure_code"
+        ]
+      ],
+      "items_correct": 6,
+      "items": 6
+    },
+    {
+      "packet": "mri_npi_wrong_length",
+      "documents": 2,
+      "overall": "MANUAL_REVIEW_REQUIRED",
+      "expected_overall": "MANUAL_REVIEW_REQUIRED",
+      "contradictions": [],
+      "items_correct": 6,
+      "items": 6
+    },
+    {
+      "packet": "mri_unrecognized_letter_instead_of_referral",
+      "documents": 2,
+      "overall": "MANUAL_REVIEW_REQUIRED",
+      "expected_overall": "MANUAL_REVIEW_REQUIRED",
+      "contradictions": [],
+      "items_correct": 6,
+      "items": 6
+    },
+    {
+      "packet": "mri_two_forms_disagree_on_service_date",
+      "documents": 3,
+      "overall": "MANUAL_REVIEW_REQUIRED",
+      "expected_overall": "MANUAL_REVIEW_REQUIRED",
+      "contradictions": [
+        [
+          "VALUES_DIFFER",
+          "requested_service_date"
+        ]
+      ],
+      "items_correct": 6,
+      "items": 6
+    },
+    {
+      "packet": "pt_clean",
+      "documents": 3,
+      "overall": "MANUAL_REVIEW_REQUIRED",
+      "expected_overall": "MANUAL_REVIEW_REQUIRED",
+      "contradictions": [],
+      "items_correct": 4,
+      "items": 4
+    },
+    {
+      "packet": "pt_note_for_another_member",
+      "documents": 3,
+      "overall": "MANUAL_REVIEW_REQUIRED",
+      "expected_overall": "MANUAL_REVIEW_REQUIRED",
+      "contradictions": [
+        [
+          "VALUES_DIFFER",
+          "member_number"
+        ]
+      ],
+      "items_correct": 4,
+      "items": 4
+    },
+    {
+      "packet": "pt_late_referral_no_note",
+      "documents": 2,
+      "overall": "DOCUMENTATION_INCOMPLETE",
+      "expected_overall": "DOCUMENTATION_INCOMPLETE",
+      "contradictions": [],
+      "items_correct": 4,
+      "items": 4
+    },
+    {
+      "packet": "pt_request_only",
+      "documents": 1,
+      "overall": "DOCUMENTATION_INCOMPLETE",
+      "expected_overall": "DOCUMENTATION_INCOMPLETE",
+      "contradictions": [],
+      "items_correct": 4,
+      "items": 4
+    },
+    {
+      "packet": "cabg_clean",
+      "documents": 3,
+      "overall": "MANUAL_REVIEW_REQUIRED",
+      "expected_overall": "MANUAL_REVIEW_REQUIRED",
+      "contradictions": [],
+      "items_correct": 7,
+      "items": 7
+    },
+    {
+      "packet": "cabg_missing_note_and_therapy",
+      "documents": 2,
+      "overall": "DOCUMENTATION_INCOMPLETE",
+      "expected_overall": "DOCUMENTATION_INCOMPLETE",
+      "contradictions": [],
+      "items_correct": 7,
+      "items": 7
+    },
+    {
+      "packet": "cabg_two_planted_conflicts",
+      "documents": 3,
+      "overall": "MANUAL_REVIEW_REQUIRED",
+      "expected_overall": "MANUAL_REVIEW_REQUIRED",
+      "contradictions": [
+        [
+          "DATE_ORDER",
+          "referral_date"
+        ],
+        [
+          "VALUES_DIFFER",
+          "member_number"
+        ]
+      ],
+      "items_correct": 7,
+      "items": 7
+    }
+  ],
+  "failures": []
+}

@@ -192,6 +192,9 @@ def test_a_standard_form_uses_the_same_result_as_the_checklist_rules(docs):
     answer = docs.ask(PROVIDER_A, "Is standard_form.pdf complete enough for lumbar MRI prior authorization?")
     found, missing = answer["answer_text"].split("Already there:")[1].split("Still needed:")
     assert "A referral letter" in missing and "Your member number" in found
+    # IHSA 2.0 Phase 4: a concrete step per open item, from the requirement's own wording.
+    steps = answer["answer_text"].split("What to do for each item:")[1]
+    assert "REQ-MRI-05: Upload a referral letter from the referring provider." in steps
 
 
 def test_reads_are_audited_and_no_document_text_is_stored_in_tool_logs(docs):

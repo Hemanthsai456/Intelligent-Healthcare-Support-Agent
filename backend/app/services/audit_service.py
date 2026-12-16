@@ -39,6 +39,8 @@ ALLOWED_METADATA_KEYS = frozenset({
     "rating",
     # IHSA 2.0 Phase 3 (document AI): counts, enums and field names only, never values or document content.
     "review_count", "quality_status", "decision", "item_type", "field_name",
+    # IHSA 2.0 Phase 4 (evidence-linked readiness): counts and codes only.
+    "contradiction_count", "requirement_code",
 })
 
 

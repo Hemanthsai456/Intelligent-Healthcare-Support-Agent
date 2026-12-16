@@ -43,6 +43,58 @@ class ItemEvidence(ApiModel):
     source_page: int | None
 
 
+LinkRole = Literal["SUPPORTS", "CONFLICTS", "UNREADABLE", "NOT_MATCHING", "DOCUMENT", "UNCLASSIFIED"]
+ItemReviewDecision = Literal["EVIDENCE_CONFIRMED", "EVIDENCE_INSUFFICIENT", "MORE_INFORMATION_NEEDED"]
+
+
+class FieldReviewNote(ApiModel):
+    """A staff check of the linked value from the document review queue (Phase 3), shown next to it."""
+
+    decision: Literal["CONFIRMED", "CORRECTED", "REJECTED"]
+    reviewer_value: str | None
+
+
+class EvidenceLink(ApiModel):
+    """IHSA 2.0 Phase 4: the document, page and value an item rests on. quote is the extracted value as
+    it appears on the page; span_start/span_end locate it in that page's text."""
+
+    document_id: UUID
+    original_filename: str
+    role: LinkRole
+    page: int | None
+    field_name: str | None
+    quote: str | None
+    span_start: int | None
+    span_end: int | None
+    basis: str | None
+    field_review: FieldReviewNote | None = None
+
+
+class ItemReview(ApiModel):
+    decision: ItemReviewDecision
+    note: str | None
+    reviewed_at: UtcDatetime
+
+
+class ConsistencyStatement(ApiModel):
+    value: str
+    document_id: UUID
+    filename: str
+    page: int | None
+
+
+class ConsistencyFinding(ApiModel):
+    kind: Literal["VALUES_DIFFER", "DATE_ORDER", "PROCEDURE_MISMATCH"]
+    field_name: str
+    statements: list[ConsistencyStatement]
+    detail: str
+
+
+class ItemReviewRequest(RequestModel):
+    decision: ItemReviewDecision
+    note: str | None = Field(default=None, max_length=1000)
+
+
 class ChecklistItem(ApiModel):
     requirement_code: str
     description: str
@@ -52,6 +104,9 @@ class ChecklistItem(ApiModel):
     explanation: str
     evidence: list[ItemEvidence]
     requirement_source: RequirementSource | None
+    next_step: str | None = None
+    links: list[EvidenceLink] = []
+    review: ItemReview | None = None
 
 
 class ChecklistDocumentRef(ApiModel):
@@ -99,6 +154,7 @@ class ChecklistDetail(ChecklistSummary):
     provider_note: str | None
     reviewer_summary: str
     escalation_offer: EscalationOffer | None = None
+    consistency_findings: list[ConsistencyFinding] = []
     disclaimer: str = DISCLAIMER
     data_environment: DataEnvironment = DATA_ENVIRONMENT
 
@@ -113,3 +169,21 @@ class RequirementSetSummary(ApiModel):
     display_name: str
     version: str
     data_environment: DataEnvironment = DATA_ENVIRONMENT
+
+
+class ReviewQueueItem(ApiModel):
+    """A checklist item that isn't satisfied and hasn't been checked by a person yet (IHSA 2.0 Phase 4)."""
+
+    checklist_id: UUID
+    procedure_code: str
+    case_numbers: list[str]
+    requirement_code: str
+    description: str
+    item_status: ItemStatus
+    next_step: str | None
+    contradiction_count: int
+    created_at: UtcDatetime
+
+
+class ReadinessReviewQueue(ApiModel):
+    items: list[ReviewQueueItem]

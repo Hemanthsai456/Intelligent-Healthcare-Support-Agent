@@ -3,7 +3,7 @@ from app.models.enums import Role
 
 
 def test_catalogue_matches_phase1_doc03():
-    assert len(Permission) == 29  # 28 from doc 03 + documents:review:case_linked (IHSA 2.0 Phase 3)
+    assert len(Permission) == 30  # 28 from doc 03 + document review (IHSA 2.0 Phase 3) + item review (Phase 4)
 
 
 def test_every_role_has_a_permission_set():

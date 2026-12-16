@@ -5,13 +5,21 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import { ChecklistLegend, READINESS_DISCLAIMER } from "../components/Checklist";
 import { ConfirmDialog } from "../components/ConfirmDialog";
-import { CHECKLIST_STATUS_META, JOB_STATUS_META, MetaBadge, READINESS_STATUS_META } from "../components/status";
+import {
+  CHECKLIST_STATUS_META,
+  ITEM_REVIEW_META,
+  JOB_STATUS_META,
+  LINK_ROLE_TEXT,
+  MetaBadge,
+  READINESS_STATUS_META,
+  REVIEW_DECISION_META,
+} from "../components/status";
 import { Alert, Button, EmptyState, ErrorState, LoadingState, PageHeader } from "../components/ui";
 import { useSession } from "../features/auth/session";
 import { useRequest } from "../hooks/useRequest";
 import { formatDateTime, humanize } from "../lib/format";
 import { documentsService, readinessService, supportCasesService } from "../services";
-import type { CaseDetail, ChecklistDetail } from "../types/api";
+import type { CaseDetail, ChecklistDetail, ChecklistItem, EvidenceLink, ItemReviewDecision } from "../types/api";
 
 const USABLE = new Set(["COMPLETED", "COMPLETED_WITH_WARNINGS"]);
 
@@ -62,8 +70,90 @@ function SendForReview({ checklist }: { checklist: ChecklistDetail }) {
   );
 }
 
-export function ChecklistReport({ checklist }: { checklist: ChecklistDetail }) {
+/** IHSA 2.0 Phase 4: one line per evidence link — document, page, the value as it appears on the page. */
+function EvidenceLinks({ links }: { links: EvidenceLink[] }) {
+  return (
+    <ul className="plain-list small evidence-links" aria-label="Evidence">
+      {links.map((lk, n) => (
+        <li key={n} data-role={lk.role}>
+          <span className={lk.role === "SUPPORTS" || lk.role === "DOCUMENT" ? "" : "evidence-flag"}>{LINK_ROLE_TEXT[lk.role]}</span>
+          {": "}
+          {lk.field_name && <>{humanize(lk.field_name)} </>}
+          {lk.quote && <q className="mono">{lk.quote}</q>}
+          {lk.basis && <>{lk.basis}</>}
+          <span className="muted">
+            {" "}
+            · {lk.original_filename}
+            {lk.page ? `, page ${lk.page}` : ""}
+            {lk.span_start != null && lk.span_end != null ? `, characters ${lk.span_start + 1}–${lk.span_end}` : ""}
+          </span>
+          {lk.field_review && (
+            <span className="muted">
+              {" "}
+              · staff: {REVIEW_DECISION_META[lk.field_review.decision].label.toLowerCase()}
+              {lk.field_review.reviewer_value ? ` (${lk.field_review.reviewer_value})` : ""}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const ITEM_DECISIONS: { value: ItemReviewDecision; text: string }[] = [
+  { value: "EVIDENCE_CONFIRMED", text: "The linked evidence meets this item" },
+  { value: "EVIDENCE_INSUFFICIENT", text: "The evidence doesn't meet this item" },
+  { value: "MORE_INFORMATION_NEEDED", text: "More information is needed from the member or provider" },
+];
+
+/** A support reviewer's check of one item. Saved next to the computed status, which doesn't change. */
+function ItemReviewForm({ checklistId, item, onSaved }: { checklistId: string; item: ChecklistItem; onSaved: (c: ChecklistDetail) => void }) {
+  const [decision, setDecision] = useState<ItemReviewDecision | "">("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const name = `decision-${item.requirement_code}`;
+  return (
+    <form
+      className="item-review"
+      aria-label={`Check ${item.requirement_code}`}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!decision) return;
+        setBusy(true);
+        setError(null);
+        readinessService
+          .reviewItem(checklistId, item.requirement_code, { decision, note: note.trim() || null })
+          .then(onSaved, setError)
+          .finally(() => setBusy(false));
+      }}
+    >
+      <fieldset>
+        <legend className="small">Your check (not an approval or a denial)</legend>
+        {ITEM_DECISIONS.map((d) => (
+          <label key={d.value} className="row small">
+            <input type="radio" name={name} value={d.value} checked={decision === d.value} onChange={() => setDecision(d.value)} /> {d.text}
+          </label>
+        ))}
+        <label className="small">
+          Note (optional)
+          <textarea value={note} maxLength={1000} rows={2} onChange={(e) => setNote(e.target.value)} />
+        </label>
+      </fieldset>
+      {error != null && <ErrorState error={error} />}
+      <Button type="submit" disabled={!decision || busy}>
+        {busy ? "Saving…" : "Save check"}
+      </Button>
+    </form>
+  );
+}
+
+export function ChecklistReport({ checklist: initial }: { checklist: ChecklistDetail }) {
   const { can } = useSession();
+  const [checklist, setChecklist] = useState(initial);
+  useEffect(() => setChecklist(initial), [initial]);
+  const canReview = can("readiness:review:case_linked");
+  const findings = checklist.consistency_findings ?? [];
   const docName = new Map(checklist.documents.map((d) => [d.document_id, d.original_filename]));
   return (
     <section className="card section" aria-label="Readiness checklist">
@@ -97,6 +187,16 @@ export function ChecklistReport({ checklist }: { checklist: ChecklistDetail }) {
           </ul>
         </Alert>
       )}
+      {findings.length > 0 && (
+        <Alert tone="warning" title="The documents don't agree">
+          <p>These were flagged and not resolved automatically. A person decides which value is right.</p>
+          <ul>
+            {findings.map((f, n) => (
+              <li key={n}>{f.detail}</li>
+            ))}
+          </ul>
+        </Alert>
+      )}
       <ul className="checklist" aria-label="Checklist items">
         {checklist.items.map((item) => (
           <li key={item.requirement_code} className="checklist-item">
@@ -107,7 +207,14 @@ export function ChecklistReport({ checklist }: { checklist: ChecklistDetail }) {
                 {!item.is_mandatory && <span className="muted"> (if applicable)</span>}
               </p>
               <p className="muted small">{item.explanation}</p>
-              {item.evidence.length > 0 && (
+              {item.next_step && (
+                <p className="small next-step">
+                  <strong>What to do:</strong> {item.next_step}
+                </p>
+              )}
+              {item.links && item.links.length > 0 ? (
+                <EvidenceLinks links={item.links} />
+              ) : item.evidence.length > 0 && (
                 <p className="small">
                   Evidence:{" "}
                   {item.evidence
@@ -121,6 +228,15 @@ export function ChecklistReport({ checklist }: { checklist: ChecklistDetail }) {
                   ? `${item.requirement_source.document_title} v${item.requirement_source.document_version}${item.requirement_source.section_heading ? `, ${item.requirement_source.section_heading}` : ""}`
                   : "not verified"}
               </p>
+              {item.review && (
+                <p className="small">
+                  <MetaBadge meta={ITEM_REVIEW_META[item.review.decision]} /> {formatDateTime(item.review.reviewed_at)}
+                  {item.review.note ? ` — ${item.review.note}` : ""}
+                </p>
+              )}
+              {canReview && !item.review && item.item_status !== "SATISFIED" && (
+                <ItemReviewForm checklistId={checklist.checklist_id} item={item} onSaved={setChecklist} />
+              )}
             </div>
           </li>
         ))}

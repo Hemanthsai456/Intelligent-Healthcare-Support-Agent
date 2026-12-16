@@ -119,6 +119,13 @@ WORDS: dict[str, dict[str, str]] = {
         "te": "అవి లభించాక Documents స్క్రీన్‌లో అప్‌లోడ్ చేసి, మళ్లీ చెక్ చేయమని నన్ను అడగండి.",
         "hi": "जानकारी मिलने पर उसे Documents स्क्रीन पर अपलोड करें और मुझे दोबारा जाँचने को कहें।",
     },
+    "readiness_steps_heading": {"en": "What to do for each item:", "te": "ప్రతి అంశానికి ఏమి చేయాలి (ఇంగ్లీష్‌లో):",
+                                "hi": "हर आइटम के लिए क्या करें (अंग्रेज़ी में):"},
+    "readiness_conflicts": {
+        "en": "These documents don't agree with each other. I haven't picked a value; please check them:",
+        "te": "ఈ డాక్యుమెంట్లు ఒకదానితో ఒకటి సరిపోలడం లేదు. నేను ఏ విలువనూ ఎంచుకోలేదు; దయచేసి వాటిని చెక్ చేయండి:",
+        "hi": "ये दस्तावेज़ आपस में मेल नहीं खाते। मैंने कोई मान नहीं चुना है; कृपया इन्हें जाँचें:",
+    },
     "readiness_not_rejected": {
         "en": "Please note: missing information does not mean your request was rejected.",
         "te": "గమనిక: సమాచారం లేకపోవడం అంటే మీ అభ్యర్థన తిరస్కరించబడిందని కాదు.",

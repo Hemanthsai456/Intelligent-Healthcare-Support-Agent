@@ -1,5 +1,5 @@
 // Domain status → badge mappings (values from doc 02 §3).
-import type { ChecklistItemStatus, QualityStatus, ClaimStatus, EvidenceStatus, FieldValidationStatus, JobStatus, ReadinessStatus } from "../types/api";
+import type { ChecklistItemStatus, EvidenceLinkRole, ItemReviewDecision, QualityStatus, ClaimStatus, EvidenceStatus, FieldValidationStatus, JobStatus, ReadinessStatus } from "../types/api";
 import { StatusBadge, type BadgeTone } from "./ui";
 
 type Meta = { label: string; tone: BadgeTone; icon: string; help?: string };
@@ -17,6 +17,22 @@ export const CHECKLIST_STATUS_META: Record<ChecklistItemStatus, Meta> = {
   MISSING: { label: "Missing", tone: "danger", icon: "✖", help: "No evidence for this requirement was found." },
   UNREADABLE: { label: "Unreadable", tone: "warning", icon: "?", help: "Evidence exists but couldn't be read reliably." },
   NEEDS_MANUAL_REVIEW: { label: "Needs manual review", tone: "info", icon: "👤", help: "A person must check this item (manual rule or conflicting values)." },
+};
+
+// IHSA 2.0 Phase 4
+export const LINK_ROLE_TEXT: Record<EvidenceLinkRole, string> = {
+  SUPPORTS: "Supports this item",
+  CONFLICTS: "Conflicts",
+  UNREADABLE: "Couldn't be read reliably",
+  NOT_MATCHING: "Doesn't match the required format",
+  DOCUMENT: "Document found",
+  UNCLASSIFIED: "Type not recognised",
+};
+
+export const ITEM_REVIEW_META: Record<ItemReviewDecision, Meta> = {
+  EVIDENCE_CONFIRMED: { label: "Evidence confirmed by staff", tone: "success", icon: "✔" },
+  EVIDENCE_INSUFFICIENT: { label: "Evidence not sufficient (staff)", tone: "warning", icon: "!" },
+  MORE_INFORMATION_NEEDED: { label: "More information needed (staff)", tone: "info", icon: "?" },
 };
 
 export const FIELD_STATUS_META: Record<FieldValidationStatus, Meta> = {

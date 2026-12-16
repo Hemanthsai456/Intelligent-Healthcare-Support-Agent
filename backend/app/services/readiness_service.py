@@ -12,6 +12,7 @@ from datetime import date
 from uuid import UUID, uuid4
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.authz.dependencies import Principal
@@ -19,6 +20,7 @@ from app.cases import escalation
 from app.core.config import get_settings
 from app.core.exceptions import AppError, ForbiddenError, NotFoundError
 from app.documents import fields as field_rules
+from app.documents import packet
 from app.documents import readiness_rules as rules
 from app.documents.extraction import OK as PAGE_OK
 from app.documents.extraction import UNREADABLE as PAGE_UNREADABLE
@@ -27,11 +29,15 @@ from app.models import (
     AuthorizationChecklist,
     AuthorizationChecklistItem,
     ChecklistDocument,
+    ChecklistEvidenceLink,
+    ChecklistItemReview,
     DocumentProcessingJob,
+    DocumentReviewItem,
     ExtractedField,
     KnowledgeDocument,
     PaRequirement,
     PaRequirementSet,
+    SupportCase,
     UploadedDocument,
 )
 from app.models.enums import AuditOutcome
@@ -44,11 +50,18 @@ from app.schemas.readiness import (
     ChecklistItem,
     ChecklistPage,
     ChecklistSummary,
+    ConsistencyFinding,
     Counts,
     EscalationOffer,
+    EvidenceLink,
+    FieldReviewNote,
     ItemEvidence,
+    ItemReview,
+    ItemReviewRequest,
     ReadinessRequest,
+    ReadinessReviewQueue,
     RequirementSetSummary,
+    ReviewQueueItem,
 )
 from app.services import document_service, requirements_service
 from app.services.audit_service import AuditService
@@ -97,12 +110,15 @@ def create_checklist(db: Session, audit: AuditService, principal: Principal, bod
         raise NoApplicableRequirementsError()
 
     evidence_docs = [_evidence(doc, jobs[doc.id]) for doc in docs]
-    results = [
-        (req, rules.evaluate(rules.Requirement(req.requirement_code, req.rule_type, req.rule_params,
-                                               source_verified=source is not None), evidence_docs))
-        for req, source in verified.items
-    ]
-    statuses = [r.item_status for _, r in results]
+    results = []
+    for req, source in verified.items:
+        rule = rules.Requirement(req.requirement_code, req.rule_type, req.rule_params,
+                                 source_verified=source is not None)
+        result = rules.evaluate(rule, evidence_docs)
+        item_links = packet.links(rule, result, evidence_docs)
+        results.append((req, result, item_links, packet.next_step(rule, req.source_phrase, result, item_links)))
+    contradictions = packet.consistency(evidence_docs, verified.req_set.procedure_code)
+    statuses = [r.item_status for _, r, _, _ in results]
     counts = {s: statuses.count(s) for s in (rules.SATISFIED, rules.MISSING, rules.UNREADABLE, rules.MANUAL)}
     warnings = _warnings(body.procedure_code, evidence_docs, jobs, verified)
 
@@ -111,7 +127,7 @@ def create_checklist(db: Session, audit: AuditService, principal: Principal, bod
         organization_id=principal.organization_id,
         requirement_set_id=verified.req_set.id,
         requirement_source_document_id=verified.source_doc.id,
-        readiness_status=rules.overall(statuses),
+        readiness_status=rules.overall(statuses, len(contradictions)),
         review_state="NOT_SUBMITTED",
         satisfied_count=counts[rules.SATISFIED],
         missing_count=counts[rules.MISSING],
@@ -121,11 +137,17 @@ def create_checklist(db: Session, audit: AuditService, principal: Principal, bod
         disclaimer_version=DISCLAIMER_VERSION,
         warnings=warnings,
         rules_version=rules.RULES_VERSION,
+        consistency_findings=[c.as_dict() for c in contradictions],
     )
     checklist.items = [
-        AuthorizationChecklistItem(requirement_id=req.id, item_status=r.item_status,
-                                   evidence_field_ids=r.evidence_field_ids, explanation=r.explanation[:500])
-        for req, r in results
+        AuthorizationChecklistItem(
+            requirement_id=req.id, item_status=r.item_status, evidence_field_ids=r.evidence_field_ids,
+            explanation=r.explanation[:500], next_step=(step or None) and step[:500],
+            links=[ChecklistEvidenceLink(
+                uploaded_document_id=lk.document_id, field_id=lk.field_id, role=lk.role, field_name=lk.field_name,
+                page=lk.page, quote=(lk.quote or None) and lk.quote[:300], span_start=lk.span_start,
+                span_end=lk.span_end, basis=lk.basis, display_order=n) for n, lk in enumerate(item_links)])
+        for req, r, item_links, step in results
     ]
     checklist.documents = [
         ChecklistDocument(uploaded_document_id=doc.id, job_id=jobs[doc.id].id) for doc in docs
@@ -140,7 +162,8 @@ def create_checklist(db: Session, audit: AuditService, principal: Principal, bod
         metadata={"procedure_code": verified.req_set.procedure_code, "readiness_status": checklist.readiness_status,
                   "satisfied_count": checklist.satisfied_count, "missing_count": checklist.missing_count,
                   "unreadable_count": checklist.unreadable_count,
-                  "manual_review_count": checklist.manual_review_count, "document_count": len(docs)},
+                  "manual_review_count": checklist.manual_review_count, "document_count": len(docs),
+                  "contradiction_count": len(contradictions)},
     )
     db.commit()
     return detail
@@ -166,7 +189,8 @@ def _read_evidence(document: dict, active_codes: set[str]) -> list[rules.Documen
     return [
         rules.DocumentEvidence(document_id, filename, kind, {
             r.field_name: rules.FieldEvidence(uuid4(), document_id, filename, r.field_name, r.validation_status,
-                                              r.normalized_value, r.raw_value, r.source_page)
+                                              r.normalized_value, r.raw_value, r.source_page, r.span_start,
+                                              r.span_end, r.field_confidence)
             for r in field_rules.extract_fields(kind, source, active_codes, low)
         })
         for kind in types or ["UNRECOGNIZED"]
@@ -186,22 +210,27 @@ def preview(db: Session, audit: AuditService, principal: Principal, procedure_co
     items = []
     statuses = []
     for req, source in verified.items:
-        result = rules.evaluate(rules.Requirement(req.requirement_code, req.rule_type, req.rule_params,
-                                                  source_verified=source is not None), evidence)
+        rule = rules.Requirement(req.requirement_code, req.rule_type, req.rule_params,
+                                 source_verified=source is not None)
+        result = rules.evaluate(rule, evidence)
         statuses.append(result.item_status)
         first = result.evidence[0] if result.evidence else None
+        item_links = packet.links(rule, result, evidence)
         items.append({
             "requirement_code": req.requirement_code, "description": req.description, "status": result.item_status,
             "found": first.raw_value if first else None, "document_id": first.document_id if first else None,
             "filename": first.filename if first else None, "page": first.source_page if first else None,
+            "next_step": packet.next_step(rule, req.source_phrase, result, item_links),
         })
+    contradictions = packet.consistency(evidence, verified.req_set.procedure_code)
     stated = {e.fields["procedure_code"].normalized_value for e in evidence
               if "procedure_code" in e.fields and e.fields["procedure_code"].validation_status == "VALID"}
     warnings = [f"The document states {code}, not {verified.req_set.procedure_code}."
                 for code in sorted(c for c in stated if c and c != verified.req_set.procedure_code)]
     return {"procedure_code": verified.req_set.procedure_code, "display_name": verified.req_set.display_name,
-            "readiness_status": rules.overall(statuses), "items": items,
-            "document_names": [d["filename"] for d in documents], "warnings": warnings, "disclaimer": DISCLAIMER}
+            "readiness_status": rules.overall(statuses, len(contradictions)), "items": items,
+            "document_names": [d["filename"] for d in documents], "warnings": warnings, "disclaimer": DISCLAIMER,
+            "contradictions": [c.detail for c in contradictions if c.kind != "PROCEDURE_MISMATCH"]}
 
 
 def _evidence(doc: UploadedDocument, job: DocumentProcessingJob) -> rules.DocumentEvidence:
@@ -211,7 +240,9 @@ def _evidence(doc: UploadedDocument, job: DocumentProcessingJob) -> rules.Docume
         detected_type=job.detected_document_type or "UNRECOGNIZED",
         fields={
             f.field_name: rules.FieldEvidence(f.id, doc.id, doc.original_filename, f.field_name, f.validation_status,
-                                              f.normalized_value, f.raw_value, f.source_page)
+                                              f.normalized_value, f.raw_value, f.source_page, f.span_start,
+                                              f.span_end, float(f.field_confidence)
+                                              if f.field_confidence is not None else None)
             for f in job.fields
         },
     )
@@ -253,6 +284,9 @@ def _detail(db: Session, c: AuthorizationChecklist) -> ChecklistDetail:
         UploadedDocument.id.in_(list(job_doc.values()))))}
 
     ordered_items = sorted(c.items, key=lambda i: reqs[i.requirement_id].display_order)
+    reviews = {r.checklist_item_id: r for r in db.scalars(select(ChecklistItemReview).where(
+        ChecklistItemReview.checklist_id == c.id))}
+    field_reviews = _field_reviews(db, [lk.field_id for i in ordered_items for lk in i.links if lk.field_id])
     sources = (
         requirements_service.locate_many(db, source_doc, [reqs[i.requirement_id].source_phrase for i in ordered_items])
         if source_doc
@@ -276,6 +310,18 @@ def _detail(db: Session, c: AuthorizationChecklist) -> ChecklistDetail:
             ],
             # Located in the exact source-document version recorded when the checklist was created.
             requirement_source=sources.get(req.source_phrase) if source_doc else None,
+            next_step=item.next_step,
+            links=[
+                EvidenceLink(document_id=lk.uploaded_document_id,
+                             original_filename=docs[lk.uploaded_document_id].original_filename
+                             if lk.uploaded_document_id in docs else "document",
+                             role=lk.role, page=lk.page,  # type: ignore[arg-type]
+                             field_name=lk.field_name, quote=lk.quote,
+                             span_start=lk.span_start, span_end=lk.span_end, basis=lk.basis,
+                             field_review=field_reviews.get(lk.field_id) if lk.field_id else None)
+                for lk in sorted(item.links, key=lambda x: x.display_order)
+            ],
+            review=_item_review(reviews.get(item.id)),
         ))
     documents = [
         ChecklistDocumentRef(document_id=cd.uploaded_document_id, original_filename=docs[cd.uploaded_document_id]
@@ -299,6 +345,7 @@ def _detail(db: Session, c: AuthorizationChecklist) -> ChecklistDetail:
         provider_note=c.provider_note,
         reviewer_summary=c.reviewer_summary or "",
         created_at=c.created_at,
+        consistency_findings=[ConsistencyFinding(**f) for f in c.consistency_findings or []],
     )
     if not c.reviewer_summary:
         detail.reviewer_summary = reviewer_summary(detail, source_doc.effective_date if source_doc else None)
@@ -312,6 +359,28 @@ def _detail(db: Session, c: AuthorizationChecklist) -> ChecklistDetail:
             related_checklist_id=c.id, document_ids=[d.document_id for d in documents],
         )
     return detail
+
+
+def _item_review(r: ChecklistItemReview | None) -> ItemReview | None:
+    if r is None:
+        return None
+    return ItemReview(decision=r.decision, note=r.note, reviewed_at=r.created_at)  # type: ignore[arg-type]
+
+
+def _field_reviews(db: Session, field_ids: list[UUID]) -> dict[UUID, FieldReviewNote]:
+    """Resolved document-review decisions (Phase 3) for the linked values, keyed by extracted field id."""
+    if not field_ids:
+        return {}
+    pairs = {(f.job_id, f.field_name): f.id for f in db.scalars(select(ExtractedField).where(
+        ExtractedField.id.in_(field_ids)))}
+    if not pairs:
+        return {}
+    rows = db.scalars(select(DocumentReviewItem).where(
+        DocumentReviewItem.job_id.in_({job for job, _ in pairs}), DocumentReviewItem.item_type == "FIELD",
+        DocumentReviewItem.status == "RESOLVED"))
+    return {pairs[(r.job_id, r.field_name)]: FieldReviewNote(decision=r.decision,  # type: ignore[arg-type]
+                                                             reviewer_value=r.reviewer_value)
+            for r in rows if (r.job_id, r.field_name) in pairs}
 
 
 def reviewer_summary(d: ChecklistDetail, effective: date | None) -> str:
@@ -330,6 +399,13 @@ def reviewer_summary(d: ChecklistDetail, effective: date | None) -> str:
     if attention:
         lines.append("Items needing attention:")
         lines += [f" - {i.requirement_code} {i.description}: {i.item_status} — {i.explanation}" for i in attention]
+    if d.consistency_findings:
+        lines.append("Contradictions across the documents (not resolved automatically):")
+        lines += [f" - {f.detail}" for f in d.consistency_findings]
+    steps = [f" - {i.requirement_code}: {i.next_step}" for i in attention if i.next_step]
+    if steps:
+        lines.append("Next steps:")
+        lines += steps
     if d.warnings:
         lines.append("Warnings: " + "; ".join(d.warnings))
     lines.append(f"Requirement source: {d.requirement_source_document or 'not available'}, effective "
@@ -368,4 +444,85 @@ def get_checklist(db: Session, audit: AuditService, principal: Principal, checkl
         audit.record("ACCESS_DENIED", AuditOutcome.DENIED, actor=principal, resource_type="authorization_checklist",
                      resource_ref=str(checklist_id), reason_code="NOT_EXISTS" if c is None else "NOT_OWNER")
         raise NotFoundError()
+    return _detail(db, c)
+
+
+# --- staff review of checklist items (IHSA 2.0 Phase 4) ----------------------------------------------
+
+
+class ItemAlreadyReviewedError(AppError):
+    status_code = 409
+    code = "ITEM_ALREADY_REVIEWED"
+    message = "This checklist item has already been reviewed."
+
+
+def _assigned_checklists(db: Session, principal: Principal) -> dict[UUID, list[str]]:
+    """Checklist id → case numbers, for the caller's assigned, non-cancelled cases."""
+    if principal.role != "SUPPORT_AGENT":
+        return {}
+    rows = db.execute(select(SupportCase.related_checklist_id, SupportCase.case_number).where(
+        SupportCase.assigned_to_user_id == principal.user_id, SupportCase.status != "CANCELLED",
+        SupportCase.related_checklist_id.is_not(None))).all()
+    out: dict[UUID, list[str]] = {}
+    for checklist_id, number in rows:
+        if checklist_id is not None:
+            out.setdefault(checklist_id, []).append(number)
+    return out
+
+
+def review_queue(db: Session, principal: Principal) -> ReadinessReviewQueue:
+    """Items that aren't satisfied and that no person has checked yet, on checklists linked to the
+    caller's assigned cases."""
+    linked = _assigned_checklists(db, principal)
+    if not linked:
+        return ReadinessReviewQueue(items=[])
+    checklists = db.scalars(select(AuthorizationChecklist).where(AuthorizationChecklist.id.in_(list(linked)))
+                            .order_by(AuthorizationChecklist.created_at)).all()
+    reviewed = set(db.scalars(select(ChecklistItemReview.checklist_item_id).where(
+        ChecklistItemReview.checklist_id.in_(list(linked)))))
+    reqs = {r.id: r for r in db.scalars(select(PaRequirement).where(
+        PaRequirement.requirement_set_id.in_({c.requirement_set_id for c in checklists})))}
+    sets = {r.id: r.procedure_code for r in db.scalars(select(PaRequirementSet).where(
+        PaRequirementSet.id.in_({c.requirement_set_id for c in checklists})))}
+    items = []
+    for c in checklists:
+        for item in sorted(c.items, key=lambda i: reqs[i.requirement_id].display_order):
+            if item.item_status == rules.SATISFIED or item.id in reviewed:
+                continue
+            req = reqs[item.requirement_id]
+            items.append(ReviewQueueItem(
+                checklist_id=c.id, procedure_code=sets[c.requirement_set_id], case_numbers=sorted(linked[c.id]),
+                requirement_code=req.requirement_code, description=req.description,
+                item_status=item.item_status,  # type: ignore[arg-type]
+                next_step=item.next_step, contradiction_count=len(c.consistency_findings or []),
+                created_at=c.created_at))
+    return ReadinessReviewQueue(items=items)
+
+
+def review_item(db: Session, audit: AuditService, principal: Principal, checklist_id: UUID, requirement_code: str,
+                body: ItemReviewRequest) -> ChecklistDetail:
+    """Records a support reviewer's check of one item. The engine's status stays as computed; the
+    decision is shown next to it. It is not an approval or a denial."""
+    c = db.get(AuthorizationChecklist, checklist_id)
+    if c is None or checklist_id not in _assigned_checklists(db, principal):
+        audit.record("ACCESS_DENIED", AuditOutcome.DENIED, actor=principal, resource_type="authorization_checklist",
+                     resource_ref=str(checklist_id), reason_code="NOT_CASE_LINKED")
+        raise NotFoundError()
+    reqs = {r.id: r.requirement_code for r in db.scalars(select(PaRequirement).where(
+        PaRequirement.requirement_set_id == c.requirement_set_id))}
+    item = next((i for i in c.items if reqs.get(i.requirement_id) == requirement_code), None)
+    if item is None:
+        raise NotFoundError()
+    if db.scalar(select(ChecklistItemReview.id).where(ChecklistItemReview.checklist_item_id == item.id)):
+        raise ItemAlreadyReviewedError()
+    db.add(ChecklistItemReview(checklist_item_id=item.id, checklist_id=c.id, reviewer_user_id=principal.user_id,
+                               decision=body.decision, note=(body.note or "").strip() or None))
+    audit.add_to_transaction(db, "READINESS_ITEM_REVIEWED", AuditOutcome.SUCCESS, actor=principal,
+                             resource_type="authorization_checklist", resource_ref=str(c.id),
+                             metadata={"requirement_code": requirement_code, "decision": body.decision})
+    try:
+        db.commit()
+    except IntegrityError:  # a concurrent review of the same item won
+        db.rollback()
+        raise ItemAlreadyReviewedError() from None
     return _detail(db, c)

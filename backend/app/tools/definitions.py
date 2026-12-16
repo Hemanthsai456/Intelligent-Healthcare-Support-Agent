@@ -128,6 +128,7 @@ class ReadinessPreviewItem(_Strict):
     document_id: UUID | None = None
     filename: str | None = None
     page: int | None = None
+    next_step: str | None = None  # IHSA 2.0 Phase 4
 
 
 class CheckDocumentReadinessOutput(_Strict):
@@ -140,6 +141,7 @@ class CheckDocumentReadinessOutput(_Strict):
     document_names: list[str]
     warnings: list[str]
     disclaimer: str
+    contradictions: list[str] = []  # IHSA 2.0 Phase 4: flagged, never resolved
 
 
 class SupportCaseProposal(_Strict):

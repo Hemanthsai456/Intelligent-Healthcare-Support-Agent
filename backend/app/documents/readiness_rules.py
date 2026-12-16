@@ -19,7 +19,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-RULES_VERSION = "1.0"
+RULES_VERSION = "2.0"  # 2.0 (IHSA 2.0 Phase 4): contradictions across the packet block "appears complete"
 SATISFIED, MISSING, UNREADABLE, MANUAL = "SATISFIED", "MISSING", "UNREADABLE", "NEEDS_MANUAL_REVIEW"
 _UNREADABLE = {"ILLEGIBLE", "LOW_CONFIDENCE"}
 _CONTRADICTION = {"INCONSISTENT", "INVALID_FORMAT"}
@@ -35,6 +35,10 @@ class FieldEvidence:
     normalized_value: str | None
     raw_value: str | None
     source_page: int | None
+    # IHSA 2.0 Phase 4: where the value sits in the page text (offsets only) and its Phase 3 confidence.
+    span_start: int | None = None
+    span_end: int | None = None
+    field_confidence: float | None = None
 
 
 @dataclass(frozen=True)
@@ -194,10 +198,11 @@ def _evaluate(rule_type: str, params, docs: list[DocumentEvidence]) -> ItemResul
     return ItemResult(resolved.status, resolved.reason[:500], resolved.evidence)
 
 
-def overall(statuses: list[str]) -> str:
-    """doc 02 §3.5."""
+def overall(statuses: list[str], contradictions: int = 0) -> str:
+    """doc 02 §3.5. A contradiction anywhere in the packet (IHSA 2.0 Phase 4) means a person has to look,
+    even when every requirement passed on its own."""
     if any(s in (MISSING, UNREADABLE) for s in statuses):
         return "DOCUMENTATION_INCOMPLETE"
-    if any(s == MANUAL for s in statuses):
+    if any(s == MANUAL for s in statuses) or contradictions:
         return "MANUAL_REVIEW_REQUIRED"
     return "DOCUMENTATION_APPEARS_COMPLETE"

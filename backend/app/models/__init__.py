@@ -7,6 +7,8 @@ from app.models.document import (
     AuthorizationChecklist,
     AuthorizationChecklistItem,
     ChecklistDocument,
+    ChecklistEvidenceLink,
+    ChecklistItemReview,
     DocumentProcessingJob,
     DocumentReviewItem,
     ExtractedField,
@@ -27,7 +29,8 @@ from app.models.support import (
 from app.models.user import User
 
 __all__ = [
-    "AuditLog", "AuthorizationChecklist", "AuthorizationChecklistItem", "ChecklistDocument", "Claim",
+    "AuditLog", "AuthorizationChecklist", "AuthorizationChecklistItem", "ChecklistDocument",
+    "ChecklistEvidenceLink", "ChecklistItemReview", "Claim",
     "ConversationMessage", "ConversationSession", "DocumentChunk", "DocumentProcessingJob", "DocumentReviewItem",
     "ExtractedField",
     "KnowledgeDocument", "Member", "MessageCitation", "Organization", "PaRequirement", "PaRequirementSet", "Plan",

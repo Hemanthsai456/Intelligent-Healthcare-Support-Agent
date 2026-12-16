@@ -40,6 +40,8 @@ FIELD_ENGINES = ("LABEL_RULE", "PATTERN_RULE", "LLM_GROUNDED")
 REVIEW_ITEM_TYPES = ("FIELD", "DOCUMENT_TYPE", "QUALITY")
 REVIEW_ITEM_STATUSES = ("OPEN", "RESOLVED")
 REVIEW_DECISIONS = ("CONFIRMED", "CORRECTED", "REJECTED")
+EVIDENCE_LINK_ROLES = ("SUPPORTS", "CONFLICTS", "UNREADABLE", "NOT_MATCHING", "DOCUMENT", "UNCLASSIFIED")
+ITEM_REVIEW_DECISIONS = ("EVIDENCE_CONFIRMED", "EVIDENCE_INSUFFICIENT", "MORE_INFORMATION_NEEDED")
 JOB_ERROR_CODES = ("PDF_PARSE_ERROR", "OCR_FAILED", "PAGE_LIMIT_EXCEEDED", "TIMEOUT", "INTERNAL_ERROR")
 FIELD_STATUSES = ("VALID", "ABSENT", "ILLEGIBLE", "INVALID_FORMAT", "INCONSISTENT", "LOW_CONFIDENCE")
 EXTRACTION_METHODS = ("TEXT_LAYER", "OCR")
@@ -252,6 +254,8 @@ class AuthorizationChecklist(UUIDPrimaryKey, Timestamps, Base):
     disclaimer_version: Mapped[str] = mapped_column(String(10))
     warnings: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=text("'{}'"))  # D6-05
     rules_version: Mapped[str] = mapped_column(String(20))  # D6-02: evaluator version
+    # IHSA 2.0 Phase 4: the same fact stated differently across the packet, flagged and never resolved.
+    consistency_findings: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
 
     items: Mapped[list["AuthorizationChecklistItem"]] = relationship(cascade="all, delete-orphan")
     documents: Mapped[list["ChecklistDocument"]] = relationship(cascade="all, delete-orphan")
@@ -272,6 +276,53 @@ class AuthorizationChecklistItem(UUIDPrimaryKey, Base):
     # extracted_fields.id values the rule used; validated in the service (arrays can't carry FKs).
     evidence_field_ids: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid), server_default=text("'{}'"))
     explanation: Mapped[str] = mapped_column(String(500))
+    next_step: Mapped[str | None] = mapped_column(String(500))  # IHSA 2.0 Phase 4: what to do about it
+    links: Mapped[list["ChecklistEvidenceLink"]] = relationship(cascade="all, delete-orphan")
+
+
+class ChecklistEvidenceLink(UUIDPrimaryKey, Base):
+    """Which document, page and value a checklist item rests on (IHSA 2.0 Phase 4). The quote is the
+    extracted value exactly as it appears on the page and the offsets locate it; no other document text
+    is stored. Deleted with the document's fields when the document expires."""
+
+    __tablename__ = "checklist_evidence_links"
+    __table_args__ = (
+        CheckConstraint(f"role IN ({_in(EVIDENCE_LINK_ROLES)})", name="role_valid"),
+        CheckConstraint("page IS NULL OR page >= 1", name="page_positive"),
+        CheckConstraint("span_start IS NULL OR (span_start >= 0 AND span_end >= span_start)", name="span_valid"),
+        Index("ix_checklist_evidence_links_document", "uploaded_document_id"),
+    )
+
+    checklist_item_id: Mapped[UUID] = mapped_column(
+        ForeignKey("authorization_checklist_items.id", ondelete="CASCADE"), index=True)
+    uploaded_document_id: Mapped[UUID] = mapped_column(ForeignKey("uploaded_documents.id", ondelete="CASCADE"))
+    field_id: Mapped[UUID | None] = mapped_column(ForeignKey("extracted_fields.id", ondelete="CASCADE"))
+    role: Mapped[str] = mapped_column(Text)
+    field_name: Mapped[str | None] = mapped_column(String(60))
+    page: Mapped[int | None]
+    quote: Mapped[str | None] = mapped_column(String(300))
+    span_start: Mapped[int | None]
+    span_end: Mapped[int | None]
+    basis: Mapped[str | None] = mapped_column(String(200))
+    display_order: Mapped[int] = mapped_column(server_default=text("0"))
+
+
+class ChecklistItemReview(UUIDPrimaryKey, CreatedAt, Base):
+    """A support reviewer's check of one checklist item (IHSA 2.0 Phase 4). Stored outside the readiness
+    engine: the item's computed status never changes. Once per item. Not an approval or a denial."""
+
+    __tablename__ = "checklist_item_reviews"
+    __table_args__ = (
+        CheckConstraint(f"decision IN ({_in(ITEM_REVIEW_DECISIONS)})", name="decision_valid"),
+    )
+
+    checklist_item_id: Mapped[UUID] = mapped_column(
+        ForeignKey("authorization_checklist_items.id", ondelete="CASCADE"), unique=True)
+    checklist_id: Mapped[UUID] = mapped_column(ForeignKey("authorization_checklists.id", ondelete="CASCADE"),
+                                               index=True)
+    reviewer_user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    decision: Mapped[str] = mapped_column(Text)
+    note: Mapped[str | None] = mapped_column(String(1000))
 
 
 class ChecklistDocument(Base):

@@ -649,6 +649,49 @@ export interface ItemEvidence {
   source_page: number | null;
 }
 
+// IHSA 2.0 Phase 4: evidence-linked readiness.
+export type EvidenceLinkRole = "SUPPORTS" | "CONFLICTS" | "UNREADABLE" | "NOT_MATCHING" | "DOCUMENT" | "UNCLASSIFIED";
+export type ItemReviewDecision = "EVIDENCE_CONFIRMED" | "EVIDENCE_INSUFFICIENT" | "MORE_INFORMATION_NEEDED";
+
+export interface EvidenceLink {
+  document_id: string;
+  original_filename: string;
+  role: EvidenceLinkRole;
+  page: number | null;
+  field_name: string | null;
+  /** The extracted value exactly as it appears on the page. */
+  quote: string | null;
+  span_start: number | null;
+  span_end: number | null;
+  basis: string | null;
+  field_review?: { decision: ReviewDecision; reviewer_value: string | null } | null;
+}
+
+export interface ItemReview {
+  decision: ItemReviewDecision;
+  note: string | null;
+  reviewed_at: string;
+}
+
+export interface ConsistencyFinding {
+  kind: "VALUES_DIFFER" | "DATE_ORDER" | "PROCEDURE_MISMATCH";
+  field_name: string;
+  statements: { value: string; document_id: string; filename: string; page: number | null }[];
+  detail: string;
+}
+
+export interface ReadinessReviewQueueItem {
+  checklist_id: string;
+  procedure_code: string;
+  case_numbers: string[];
+  requirement_code: string;
+  description: string;
+  item_status: ChecklistItemStatus;
+  next_step: string | null;
+  contradiction_count: number;
+  created_at: string;
+}
+
 export interface ChecklistItem {
   requirement_code: string;
   description: string;
@@ -658,6 +701,9 @@ export interface ChecklistItem {
   explanation: string;
   evidence: ItemEvidence[];
   requirement_source: RequirementSource | null;
+  next_step?: string | null;
+  links?: EvidenceLink[];
+  review?: ItemReview | null;
 }
 
 export type ChecklistCounts = Record<ChecklistItemStatus, number>;
@@ -682,6 +728,7 @@ export interface ChecklistDetail extends ChecklistSummary {
   provider_note: string | null;
   reviewer_summary: string;
   /** Server-decided offer to send the checklist for human review (created only on confirmation). */
+  consistency_findings?: ConsistencyFinding[];
   escalation_offer?: { category: CaseCategory; escalation_reason: string; summary: string; related_checklist_id: string; document_ids: string[] } | null;
   disclaimer: string;
   data_environment: DataEnvironment;
