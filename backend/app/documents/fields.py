@@ -17,7 +17,7 @@ from datetime import date, datetime
 from app.documents.extraction import PageText
 
 SCHEMA_VERSION = "2.0"
-PIPELINE_VERSION = "7.0.0"
+PIPELINE_VERSION = "7.1.0"
 
 PATTERN, PROCEDURE, DATE, TEXT, DURATION, AMOUNT = "pattern", "procedure", "date", "text", "duration", "amount"
 
@@ -37,6 +37,10 @@ class FieldSpec:
     pattern: str | None = None
     max_len: int = 200
     search_whole_text: bool = False  # distinctive patterns may be found without a label
+    # IHSA 2.0 Phase 8: when no listed label matches, a short "label: value" line whose label contains one of
+    # these words and whose value has this field's format (e.g. a duration) is used, with lower confidence.
+    # Forms word the same field differently ("Medical therapy tried: 5 months").
+    label_keywords: tuple[str, ...] = ()
 
 
 _MEMBER = FieldSpec("member_number", ("member number", "member id", "member no"), PATTERN, r"SYN-M-\d{6}",
@@ -53,7 +57,7 @@ SCHEMAS: dict[str, tuple[FieldSpec, ...]] = {
         FieldSpec("ordering_provider_npi", ("ordering provider npi", "provider npi", "npi"), PATTERN, r"\d{10}"),
         FieldSpec("facility_name", ("facility name", "facility"), TEXT, max_len=150),
         FieldSpec("conservative_therapy_duration", ("conservative therapy duration", "conservative therapy"),
-                  DURATION),
+                  DURATION, label_keywords=("therapy", "treatment", "care")),
         FieldSpec("supporting_rationale", ("supporting rationale", "rationale"), TEXT, max_len=500),
         FieldSpec("request_date", ("request date", "date of request"), DATE),
     ),
@@ -166,11 +170,37 @@ def _find(spec: FieldSpec, pages: list[PageText]) -> tuple[list[_Hit], bool]:
                 hits.append(_Hit(value, page, LABEL_RULE, start, start + len(value)))
             else:
                 empty_label = True
+    if not hits and spec.label_keywords:
+        hits = _keyword_hits(spec, pages)
     if not hits and spec.search_whole_text and spec.pattern:
         token = re.compile(rf"(?<![A-Za-z0-9-]){spec.pattern}(?![A-Za-z0-9-])")
         for page in pages:
             hits.extend(_Hit(m.group(0), page, PATTERN_RULE, m.start(), m.end()) for m in token.finditer(page.text))
     return hits, empty_label
+
+
+_LABELED_LINE = re.compile(r"^[ \t]*(?P<label>[A-Za-z][A-Za-z /'-]{2,60}?)[ \t]*[:\-–][ \t]*(?P<value>[^\n]+)$", re.M)
+_MAX_LABEL_WORDS = 6
+
+
+def _keyword_hits(spec: FieldSpec, pages: list[PageText]) -> list[_Hit]:
+    """Labeled lines whose label names the field by a keyword and whose value has the field's format. Only
+    the formatted part of the value is taken (e.g. "5 months" from "5 months of optimized medication")."""
+    words = re.compile(r"\b(" + "|".join(map(re.escape, spec.label_keywords)) + r")\b", re.I)
+    value_format = _DURATION if spec.kind == DURATION else None
+    hits: list[_Hit] = []
+    if value_format is None:
+        return hits
+    for page in pages:
+        for m in _LABELED_LINE.finditer(page.text):
+            label = m.group("label")
+            if len(label.split()) > _MAX_LABEL_WORDS or not words.search(label):
+                continue
+            found = value_format.search(m.group("value"))
+            if found:
+                start = m.start("value") + found.start()
+                hits.append(_Hit(found.group(0), page, PATTERN_RULE, start, start + len(found.group(0))))
+    return hits
 
 
 def _parse_date(raw: str) -> date | None:

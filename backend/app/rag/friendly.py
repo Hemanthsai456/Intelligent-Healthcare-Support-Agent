@@ -54,6 +54,7 @@ def _join(*blocks: str) -> str:
 def _claims(result: PipelineResult, data: dict) -> Presented:
     claims = data["claims"]
     cited = re.findall(r"\[C\d+\]", " ".join(f"[{i.marker}]" for i in result.cited))
+    entry = re.search(r"What this status means \(claims guide\):\n- [^:\n]+: (.+\[C\d+\])", result.answer_text)
 
     def one(lang: str) -> str:
         c = claims[0]
@@ -63,19 +64,27 @@ def _claims(result: PipelineResult, data: dict) -> Presented:
         if c.get("status_description"):
             facts.append(f"{_w('note', lang)}: {c['status_description']}")
         more = f"{_w('more', lang)} {' '.join(cited)}" if cited else ""
+        # The guide's own entry for this status, with its timing (e.g. "within 3 business days"), quoted.
+        guide = f"{_w('guide_says', lang)}: {entry.group(1)}" if entry else ""
         return _join(_w("claim_heading", lang, number=c["claim_number"]), "\n".join(facts),
-                     f"{_w('means', lang)}: {meaning}", f"{_w('next', lang)}: {action}", more)
+                     f"{_w('means', lang)}: {meaning}", guide, f"{_w('next', lang)}: {action}",
+                     "" if entry else more)
 
     def many(lang: str) -> str:
         lines = []
         for c in claims:
             label, meaning, _ = CLAIM_STATUS[c["status"]][lang]
-            lines.append(f"- {c['claim_number']}: {label}. {meaning}")
-        return _join(_w("claims_heading", lang, count=len(claims)), "\n".join(lines))
+            lines.append(f"- {c['claim_number']}: {label} ({c['service_date']}). {meaning}")
+        if data.get("filter"):  # claims picked by status or visit date (the filter text is English)
+            heading = _w("claims_filtered" if data.get("matched") else "claims_none", lang, what=data["filter"])
+        else:
+            heading = _w("claims_heading", lang, count=len(claims))
+        return _join(heading, "\n".join(lines))
 
     # One claim asked by number shows the full explanation; a list stays short.
-    return Presented(_each(one if len(claims) == 1 else many),
-                     partial=any(c.get("status_description") for c in claims) and len(claims) == 1)
+    single = len(claims) == 1 and not (data.get("filter") and not data.get("matched"))
+    return Presented(_each(one if single else many),
+                     partial=any(c.get("status_description") for c in claims) and single)
 
 
 def _benefits(data: dict, for_member: bool = True) -> Presented:
@@ -121,7 +130,12 @@ def _requirements(result: PipelineResult, data: dict) -> Presented:
         lines = []
         for r in data["requirements"]:
             m = marker[r["requirement_code"]]
-            lines.append(f"- {_plain(r['description'], lang)}" + (f" [{m.group(1)}]" if m else ""))
+            line = f"- {_plain(r['description'], lang)}"
+            source = r.get("source") or {}
+            if r.get("rule_type") == "DOCUMENT_TYPE_PRESENT" and source.get("excerpt"):
+                # Which document, and from whom, matters: quote the guide's own wording for document items.
+                line += f" ({_w('guide_wording', lang)}: \u201c{source['excerpt']}\u201d)"
+            lines.append(line + (f" [{m.group(1)}]" if m else ""))
         return _join(_w("requirements_heading", lang, name=name), "\n".join(lines), _w("requirements_why", lang),
                      f"{_w('next', lang)}: {_w('requirements_next', lang)}", _w("not_approval", lang))
 

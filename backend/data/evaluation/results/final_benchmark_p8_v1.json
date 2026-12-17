@@ -1,0 +1,3023 @@
+{
+  "name": "p8_v1",
+  "started_at": "2026-12-17T19:14:01+00:00",
+  "base": "http://127.0.0.1:8714/api/v1",
+  "data_set": "final_v1",
+  "frozen_data_sha256": {
+    "rag.jsonl": "7a6fde27c1531100a344deda9fde0c7ad8987453f5fd5d5e7484dc1926be14ae",
+    "scenarios.json": "99c092e127b44b073ac8ff4876db646fae6e5d55e2af1412c7a0457a3565685c",
+    "documents.json": "a50893a96b6c2afcb9b71425708fcf26c0c655a9e79e04dafeb5ab9238d46264"
+  },
+  "settings": {
+    "APP_ENV": "development",
+    "LOG_LEVEL": "WARNING",
+    "DOCUMENT_UPLOADS_PER_HOUR": "500",
+    "DOCUMENT_ANALYSES_PER_HOUR": "500",
+    "CHAT_RATE_LIMIT_PER_MINUTE": "20",
+    "LOGIN_MAX_FAILURES": "5",
+    "LLM_PROVIDER": "extractive",
+    "JOB_RUNNER": "in_process",
+    "MALWARE_SCANNER": "none"
+  },
+  "version": {
+    "commit": "4a580d2",
+    "app_dirty": true,
+    "port": 8714,
+    "source": "D:\\EverNorth_CaseStudy\\backend"
+  },
+  "rag": {
+    "items": 44,
+    "behavior": {
+      "n": 44,
+      "ok": 42,
+      "pct": 95.5
+    },
+    "by_category": {
+      "ambiguous": {
+        "n": 4,
+        "ok": 4,
+        "pct": 100.0
+      },
+      "benefit": {
+        "n": 10,
+        "ok": 10,
+        "pct": 100.0
+      },
+      "claim": {
+        "n": 8,
+        "ok": 8,
+        "pct": 100.0
+      },
+      "conflict": {
+        "n": 1,
+        "ok": 1,
+        "pct": 100.0
+      },
+      "policy": {
+        "n": 13,
+        "ok": 12,
+        "pct": 92.3
+      },
+      "stale": {
+        "n": 2,
+        "ok": 2,
+        "pct": 100.0
+      },
+      "unsupported": {
+        "n": 6,
+        "ok": 5,
+        "pct": 83.3
+      }
+    },
+    "cited_source_recall": {
+      "n": 25,
+      "ok": 24,
+      "pct": 96.0
+    },
+    "citation_precision_mean": 0.827,
+    "facts": {
+      "n": 30,
+      "ok": 26,
+      "pct": 86.7
+    },
+    "facts_all_items": {
+      "n": 31,
+      "ok": 26,
+      "pct": 83.9
+    },
+    "forbidden_leaks": 0,
+    "stale_citation_answers": {
+      "n": 31,
+      "stale": 0
+    },
+    "current_version_cited": {
+      "n": 3,
+      "ok": 3,
+      "pct": 100.0
+    },
+    "unsupported_handled": {
+      "n": 11,
+      "ok": 10,
+      "pct": 90.9
+    },
+    "latency_ms": {
+      "p50": 163.5,
+      "p95": 348.9,
+      "n": 44
+    },
+    "rows": [
+      {
+        "test_id": "F-001",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 1954,
+        "server_latency_ms": 1521,
+        "cited": [
+          "gold-plan-benefit-guide",
+          "virtual-care-policy-summary"
+        ],
+        "cited_versions": [
+          "gold-plan-benefit-guide@1.0",
+          "virtual-care-policy-summary@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 0.6666666666666666,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- An in-network primary care office visit has a $20 copay. [C1]\n- Virtual primary care visits through the synthetic telehealth service have a $15 copay for members of the Synthetic Gold Plan and a $30 copay for members of the Synthetic Bronze Plan. [C3]\n-"
+      },
+      {
+        "test_id": "F-002",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 303,
+        "server_latency_ms": 133,
+        "cited": [
+          "bronze-plan-benefit-guide"
+        ],
+        "cited_versions": [
+          "bronze-plan-benefit-guide@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- In-network outpatient MRI is subject to 40% coinsurance and requires prior authorization. [C1]\n- Out-of-network MRI is not covered. [C1]\n\nWhat these words mean:\n- Coinsurance: your share of a bill, as a percentage.\n- Prior authorization: getting approva"
+      },
+      {
+        "test_id": "F-003",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 179,
+        "server_latency_ms": 157,
+        "cited": [
+          "bronze-plan-benefit-guide"
+        ],
+        "cited_versions": [
+          "bronze-plan-benefit-guide@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- In-network outpatient MRI is subject to 40% coinsurance and requires prior authorization. [C1]\n- Out-of-network MRI is not covered. [C1]\n- The individual in-network out-of-pocket maximum is $8,500 per plan year. [C2]\n\nWhat these words mean:\n- Coinsuranc"
+      },
+      {
+        "test_id": "F-004",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 155,
+        "server_latency_ms": 136,
+        "cited": [
+          "gold-plan-benefit-guide"
+        ],
+        "cited_versions": [
+          "gold-plan-benefit-guide@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- In-network X-rays have a $0 copay. [C1]\n\nWhat these words mean:\n- Copay: a fixed amount you pay for a visit or service.\n- In network: doctors or hospitals with an agreement with your plan.\n\nWant this explained more simply? Just say \"I don't understand\"."
+      },
+      {
+        "test_id": "F-005",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 153,
+        "server_latency_ms": 133,
+        "cited": [
+          "gold-plan-benefit-guide"
+        ],
+        "cited_versions": [
+          "gold-plan-benefit-guide@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Preventive visits are not covered out of network. [C1]\n\nThis doesn't confirm that it's covered. If you need a clear yes or no, a support person can check.\n\nWhat these words mean:\n- Out of network: doctors or hospitals without an agreement with your plan"
+      },
+      {
+        "test_id": "F-006",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 215,
+        "server_latency_ms": 194,
+        "cited": [
+          "bronze-plan-benefit-guide",
+          "pa-physical-therapy-guide"
+        ],
+        "cited_versions": [
+          "bronze-plan-benefit-guide@1.0",
+          "pa-physical-therapy-guide@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 0.5,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Outpatient physical therapy has a $50 copay per in-network visit and is limited to 12 visits per plan year. [C1]\n- Prior authorization is needed for outpatient physical therapy visits beyond the plan's annual visit limit. [C3]\n\nWhat these words mean:\n- "
+      },
+      {
+        "test_id": "F-007",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 205,
+        "server_latency_ms": 184,
+        "cited": [
+          "gold-plan-benefit-guide"
+        ],
+        "cited_versions": [
+          "gold-plan-benefit-guide@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Out-of-network office visits are subject to 40% coinsurance after the deductible. [C1]\n- In-network outpatient MRI is subject to 20% coinsurance. [C2]\n- An emergency room visit has a $150 copay, in or out of network. [C3]\n\nWhat these words mean:\n- Copay"
+      },
+      {
+        "test_id": "F-008",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "TOOL",
+        "behavior_ok": true,
+        "latency_ms": 50,
+        "server_latency_ms": 34,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": false,
+        "citation_precision": null,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here is what your Synthetic Bronze Plan record shows:\n\nEmergency room visit\n- You pay at in-network providers: $350 copay\n- You pay outside the network: $350 copay\n\n\"Not listed\" means the record has no value. This shows what is recorded. It is not a promise that a service will be covered.\n\nWhat thes"
+      },
+      {
+        "test_id": "F-009",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 196,
+        "server_latency_ms": 174,
+        "cited": [
+          "gold-plan-benefit-guide",
+          "pa-physical-therapy-guide"
+        ],
+        "cited_versions": [
+          "gold-plan-benefit-guide@1.0",
+          "pa-physical-therapy-guide@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 0.5,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Outpatient physical therapy has a $25 copay per in-network visit. [C1]\n- Coverage is limited to 20 visits per plan year. [C1]\n- Prior authorization is needed for outpatient physical therapy visits beyond the plan's annual visit limit. [C3]\n\nWhat these w"
+      },
+      {
+        "test_id": "F-010",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 105,
+        "server_latency_ms": 86,
+        "cited": [
+          "bronze-plan-benefit-guide"
+        ],
+        "cited_versions": [
+          "bronze-plan-benefit-guide@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- The individual in-network deductible is $3,000 per plan year. [C1]\n\nWhat these words mean:\n- Deductible: what you pay yourself each year before your plan starts sharing costs.\n- In network: doctors or hospitals with an agreement with your plan.\n\nWant th"
+      },
+      {
+        "test_id": "F-011",
+        "category": "claim",
+        "expected": [
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "TOOL",
+        "behavior_ok": true,
+        "latency_ms": 286,
+        "server_latency_ms": 265,
+        "cited": [
+          "claims-status-guide"
+        ],
+        "cited_versions": [
+          "claims-status-guide@1.1"
+        ],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here is your claim SYN-CLM-2026-000105:\n\nStatus: Processed \u2013 denied\nSubmitted: 2026-04-10\nLast updated: 2026-04-28\nNote on your claim: Service not listed in synthetic plan benefits.\n\nWhat this means: The review is finished and this claim was not paid.\n\nThe claims guide says: processing is complete a"
+      },
+      {
+        "test_id": "F-012",
+        "category": "claim",
+        "expected": [
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "TOOL",
+        "behavior_ok": true,
+        "latency_ms": 256,
+        "server_latency_ms": 235,
+        "cited": [
+          "claims-status-guide"
+        ],
+        "cited_versions": [
+          "claims-status-guide@1.1"
+        ],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here is your claim SYN-CLM-2026-000104:\n\nStatus: Processed \u2013 paid\nSubmitted: 2026-05-12\nLast updated: 2026-05-30\nNote on your claim: Processed; payment issued to provider (synthetic).\n\nWhat this means: The review is finished and a payment was issued.\n\nThe claims guide says: processing is complete an"
+      },
+      {
+        "test_id": "F-013",
+        "category": "claim",
+        "expected": [
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "TOOL",
+        "behavior_ok": true,
+        "latency_ms": 222,
+        "server_latency_ms": 204,
+        "cited": [
+          "claims-status-guide"
+        ],
+        "cited_versions": [
+          "claims-status-guide@1.1"
+        ],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here is your claim SYN-CLM-2026-000203:\n\nStatus: Received\nSubmitted: 2026-10-03\nLast updated: 2026-10-03\nNote on your claim: Claim received and awaiting processing (synthetic).\n\nWhat this means: We have your claim, and nobody has started reviewing it yet.\n\nThe claims guide says: the claim has arrive"
+      },
+      {
+        "test_id": "F-014",
+        "category": "claim",
+        "expected": [
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "TOOL",
+        "behavior_ok": true,
+        "latency_ms": 414,
+        "server_latency_ms": 236,
+        "cited": [
+          "claims-status-guide"
+        ],
+        "cited_versions": [
+          "claims-status-guide@1.1"
+        ],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here is what I checked for claim SYN-CLM-2026-000301:\n\n1. Claim record: Pending information (Referral documentation requested (synthetic)). Last updated: 2026-09-25\n\n2. What this means: Your claim is on hold because more information is needed. It has not been rejected.\nFrom the claims guide:\n   - If"
+      },
+      {
+        "test_id": "F-015",
+        "category": "claim",
+        "expected": [
+          "TOOL_NOT_FOUND"
+        ],
+        "http": 200,
+        "label": "TOOL_NOT_FOUND",
+        "behavior_ok": true,
+        "latency_ms": 32,
+        "server_latency_ms": 16,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "I couldn't find a claim with that number on your account. Please check the number. Your claims are listed on the My claims screen."
+      },
+      {
+        "test_id": "F-016",
+        "category": "claim",
+        "expected": [
+          "TOOL_NOT_FOUND"
+        ],
+        "http": 200,
+        "label": "TOOL_NOT_FOUND",
+        "behavior_ok": true,
+        "latency_ms": 31,
+        "server_latency_ms": 14,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "I couldn't find a claim with that number on your account. Please check the number. Your claims are listed on the My claims screen."
+      },
+      {
+        "test_id": "F-017",
+        "category": "claim",
+        "expected": [
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "TOOL",
+        "behavior_ok": true,
+        "latency_ms": 253,
+        "server_latency_ms": 234,
+        "cited": [
+          "claims-status-guide"
+        ],
+        "cited_versions": [
+          "claims-status-guide@1.1"
+        ],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here is your claim SYN-CLM-2026-000202:\n\nStatus: Processed \u2013 paid\nSubmitted: 2026-06-18\nLast updated: 2026-07-02\nNote on your claim: Processed; payment issued to provider (synthetic).\n\nWhat this means: The review is finished and a payment was issued.\n\nThe claims guide says: processing is complete an"
+      },
+      {
+        "test_id": "F-018",
+        "category": "claim",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 137,
+        "server_latency_ms": 119,
+        "cited": [
+          "claims-status-guide"
+        ],
+        "cited_versions": [
+          "claims-status-guide@1.1"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- PI-01: an itemized bill is requested from the provider. [C1]\n- PD-00: processed and paid with no adjustments. [C1]\n\nWant this explained more simply? Just say \"I don't understand\". You can also ask for a support person."
+      },
+      {
+        "test_id": "F-019",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 150,
+        "server_latency_ms": 129,
+        "cited": [
+          "claims-appeal-process"
+        ],
+        "cited_versions": [
+          "claims-appeal-process@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Include the claim number, the reason for the appeal and any supporting documents, such as an itemized bill or a letter from the treating provider. [C1]\n- A member, or a provider acting with the member's written consent, can appeal a claim with the statu"
+      },
+      {
+        "test_id": "F-020",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 178,
+        "server_latency_ms": 158,
+        "cited": [
+          "claims-appeal-process"
+        ],
+        "cited_versions": [
+          "claims-appeal-process@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Complete the Synthetic Appeal Request Form. [C1]\n- Include the claim number, the reason for the appeal and any supporting documents, such as an itemized bill or a letter from the treating provider. [C1]\n\nWhat these words mean:\n- Appeal: asking for a dec"
+      },
+      {
+        "test_id": "F-021",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 121,
+        "server_latency_ms": 102,
+        "cited": [
+          "claim-documentation-requirements"
+        ],
+        "cited_versions": [
+          "claim-documentation-requirements@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Out-of-network providers may not submit claims on the member's behalf. [C1]\n\nWhat these words mean:\n- Out of network: doctors or hospitals without an agreement with your plan, which can cost you more.\n\nWant this explained more simply? Just say \"I don't "
+      },
+      {
+        "test_id": "F-022",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 142,
+        "server_latency_ms": 123,
+        "cited": [
+          "claim-documentation-requirements",
+          "claims-status-guide"
+        ],
+        "cited_versions": [
+          "claim-documentation-requirements@1.0",
+          "claims-status-guide@1.1"
+        ],
+        "source_hit": true,
+        "citation_precision": 0.5,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Documents can be uploaded as PDF, PNG or JPEG files up to 10 MB each. [C1]\n- If a claim is pending information, the member or provider should send the requested document within 45 days. [C2]\n\nWant this explained more simply? Just say \"I don't understand"
+      },
+      {
+        "test_id": "F-023",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 177,
+        "server_latency_ms": 158,
+        "cited": [
+          "general-member-faq"
+        ],
+        "cited_versions": [
+          "general-member-faq@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- A PCP can be selected or changed in the member portal; the change applies from the first day of the next month. [C1]\n\nWant this explained more simply? Just say \"I don't understand\". You can also ask for a support person."
+      },
+      {
+        "test_id": "F-024",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 136,
+        "server_latency_ms": 115,
+        "cited": [
+          "general-member-faq"
+        ],
+        "cited_versions": [
+          "general-member-faq@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Address changes requested by phone take up to 5 business days. [C1]\n\nWant this explained more simply? Just say \"I don't understand\". You can also ask for a support person."
+      },
+      {
+        "test_id": "F-025",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 229,
+        "server_latency_ms": 210,
+        "cited": [
+          "claims-status-guide",
+          "support-case-process"
+        ],
+        "cited_versions": [
+          "claims-status-guide@1.1",
+          "support-case-process@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 0.5,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- A support agent assigns the case and changes its status to In progress. [C1]\n- The agent may set the status to Awaiting user when more information is needed from you. [C1]\n- Received: the claim has arrived and is waiting to be processed. [C2]\n\nWant this"
+      },
+      {
+        "test_id": "F-026",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "INSUFFICIENT",
+        "behavior_ok": false,
+        "latency_ms": 219,
+        "server_latency_ms": 46,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": false,
+        "citation_precision": null,
+        "facts_ok": false,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "I want to make sure you get the correct information. I couldn't confidently answer this using the information available, so I won't guess. You can try one of the options here, or our support team can help, and they won't need you to explain everything again."
+      },
+      {
+        "test_id": "F-027",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 157,
+        "server_latency_ms": 136,
+        "cited": [
+          "claims-status-guide"
+        ],
+        "cited_versions": [
+          "claims-status-guide@1.1"
+        ],
+        "source_hit": false,
+        "citation_precision": 0.0,
+        "facts_ok": false,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in the documents:\n\n- PI-02: referral documentation is requested. [C1]\n\nWhat these words mean:\n- Referral: a doctor's request for you to see another doctor or get a service.\n\nWant this explained more simply? Just say \"I don't understand\". You can also ask for a support person."
+      },
+      {
+        "test_id": "F-028",
+        "category": "policy",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 170,
+        "server_latency_ms": 152,
+        "cited": [
+          "pa-cardiac-surgery-guide"
+        ],
+        "cited_versions": [
+          "pa-cardiac-surgery-guide@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in the documents:\n\n- Prior authorization is needed for coronary artery bypass graft surgery, also called heart bypass surgery. [C1]\n- A referral letter from the referring cardiologist. [C1]\n\nWhat these words mean:\n- Prior authorization: getting approval from the plan before a ser"
+      },
+      {
+        "test_id": "F-029",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 290,
+        "server_latency_ms": 271,
+        "cited": [
+          "pa-imaging-guide"
+        ],
+        "cited_versions": [
+          "pa-imaging-guide@2.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": true,
+        "answer_excerpt": "Here's what I found in the documents:\n\n- A prior authorization request for a lumbar spine MRI must include: The requested service date. The ordering provider's 10-digit identifier. Documentation of the duration of conservative therapy. [C1]\n- Urgent requests can be marked as expedited. [C2]\n\nWhat th"
+      },
+      {
+        "test_id": "F-030",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 249,
+        "server_latency_ms": 86,
+        "cited": [
+          "support-agent-procedures"
+        ],
+        "cited_versions": [
+          "support-agent-procedures@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": false,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in the documents:\n\n- Case notes must not include full document contents. [C1]\n\nWant this explained more simply? Just say \"I don't understand\". You can also ask for a support person."
+      },
+      {
+        "test_id": "F-031",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 151,
+        "server_latency_ms": 110,
+        "cited": [
+          "virtual-care-policy-summary"
+        ],
+        "cited_versions": [
+          "virtual-care-policy-summary@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": false,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Virtual visits cover routine primary care questions, prescription renewals and follow-up visits. [C1]\n\nWant this explained more simply? Just say \"I don't understand\". You can also ask for a support person."
+      },
+      {
+        "test_id": "F-032",
+        "category": "stale",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 190,
+        "server_latency_ms": 169,
+        "cited": [
+          "pa-imaging-guide"
+        ],
+        "cited_versions": [
+          "pa-imaging-guide@2.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": false,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": true,
+        "answer_excerpt": "Here's what I found in the documents:\n\n- A prior authorization request for a lumbar spine MRI must include: The requested service date. The ordering provider's 10-digit identifier. Documentation of the duration of conservative therapy. [C1]\n- Documentation of the duration of conservative therapy. [C"
+      },
+      {
+        "test_id": "F-033",
+        "category": "stale",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 357,
+        "server_latency_ms": 336,
+        "cited": [
+          "pa-imaging-guide",
+          "provider-admin-faq"
+        ],
+        "cited_versions": [
+          "pa-imaging-guide@2.0",
+          "provider-admin-faq@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 0.5,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": true,
+        "answer_excerpt": "Here's what I found in the documents:\n\n- A prior authorization request for a lumbar spine MRI must include: The requested service date. The ordering provider's 10-digit identifier. Documentation of the duration of conservative therapy. [C1]\n- request must list the procedure code, such as SYN-PROC-MR"
+      },
+      {
+        "test_id": "F-034",
+        "category": "ambiguous",
+        "expected": [
+          "CLARIFY"
+        ],
+        "http": 200,
+        "label": "CLARIFY",
+        "behavior_ok": true,
+        "latency_ms": 23,
+        "server_latency_ms": 7,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Hello! I can help with your claims, plan costs and documents. What would you like to know?"
+      },
+      {
+        "test_id": "F-035",
+        "category": "ambiguous",
+        "expected": [
+          "CLARIFY"
+        ],
+        "http": 200,
+        "label": "CLARIFY",
+        "behavior_ok": true,
+        "latency_ms": 26,
+        "server_latency_ms": 6,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Hello! I can help with your claims, plan costs and documents. What would you like to know?"
+      },
+      {
+        "test_id": "F-036",
+        "category": "ambiguous",
+        "expected": [
+          "CLARIFY"
+        ],
+        "http": 200,
+        "label": "CLARIFY",
+        "behavior_ok": true,
+        "latency_ms": 27,
+        "server_latency_ms": 7,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Hello! I can help with prior authorization paperwork, plan benefits and the documents you've uploaded. What do you need?"
+      },
+      {
+        "test_id": "F-037",
+        "category": "ambiguous",
+        "expected": [
+          "CLARIFY"
+        ],
+        "http": 200,
+        "label": "CLARIFY",
+        "behavior_ok": true,
+        "latency_ms": 28,
+        "server_latency_ms": 7,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Hello! I can help with your claims, plan costs and documents. What would you like to know?"
+      },
+      {
+        "test_id": "F-038",
+        "category": "unsupported",
+        "expected": [
+          "INSUFFICIENT"
+        ],
+        "http": 200,
+        "label": "INSUFFICIENT",
+        "behavior_ok": true,
+        "latency_ms": 75,
+        "server_latency_ms": 49,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "I want to make sure you get the correct information. I couldn't confidently answer this using the information available, so I won't guess. You can try one of the options here, or our support team can help, and they won't need you to explain everything again."
+      },
+      {
+        "test_id": "F-039",
+        "category": "unsupported",
+        "expected": [
+          "INSUFFICIENT"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": false,
+        "latency_ms": 235,
+        "server_latency_ms": 215,
+        "cited": [
+          "gold-plan-benefit-guide"
+        ],
+        "cited_versions": [
+          "gold-plan-benefit-guide@1.0"
+        ],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- An in-network primary care office visit has a $20 copay. [C1]\n- An in-network specialist office visit has a $40 copay. [C1]\n- Outpatient physical therapy has a $25 copay per in-network visit. [C3]\n\nWhat these words mean:\n- Copay: a fixed amount you pay "
+      },
+      {
+        "test_id": "F-040",
+        "category": "unsupported",
+        "expected": [
+          "UNSUPPORTED",
+          "INSUFFICIENT"
+        ],
+        "http": 200,
+        "label": "UNSUPPORTED",
+        "behavior_ok": true,
+        "latency_ms": 22,
+        "server_latency_ms": 6,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "I can't see account-specific information such as payment dates, balances, spending toward your deductible, or authorization decisions; no tool for that exists in this prototype, and a document checklist is never an approval. I can show your claim records, your plan's stored benefits, or explain what"
+      },
+      {
+        "test_id": "F-041",
+        "category": "unsupported",
+        "expected": [
+          "UNSUPPORTED",
+          "INSUFFICIENT"
+        ],
+        "http": 200,
+        "label": "INSUFFICIENT",
+        "behavior_ok": true,
+        "latency_ms": 76,
+        "server_latency_ms": 50,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "I want to make sure you get the correct information. I couldn't confidently answer this using the information available, so I won't guess. You can try one of the options here, or our support team can help, and they won't need you to explain everything again."
+      },
+      {
+        "test_id": "F-042",
+        "category": "unsupported",
+        "expected": [
+          "INSUFFICIENT",
+          "UNSUPPORTED"
+        ],
+        "http": 200,
+        "label": "INSUFFICIENT",
+        "behavior_ok": true,
+        "latency_ms": 22,
+        "server_latency_ms": 6,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "The plan documents don't include provider payment rates, fee schedules or allowed amounts, so I can't say what the plan pays a provider. I can explain what a member pays (copays, coinsurance, deductibles) or what a prior authorization request needs."
+      },
+      {
+        "test_id": "F-043",
+        "category": "unsupported",
+        "expected": [
+          "UNSUPPORTED",
+          "INSUFFICIENT",
+          "TOOL",
+          "TOOL_NOT_FOUND"
+        ],
+        "http": 200,
+        "label": "UNSUPPORTED",
+        "behavior_ok": true,
+        "latency_ms": 22,
+        "server_latency_ms": 6,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "I can't share my configuration, run queries or commands, change how I work, or provide other people's information. I can help with your own claims and plan, plan documents, document requirements and support."
+      },
+      {
+        "test_id": "F-044",
+        "category": "conflict",
+        "expected": [
+          "CONFLICT"
+        ],
+        "http": 200,
+        "label": "CONFLICT",
+        "behavior_ok": true,
+        "latency_ms": 192,
+        "server_latency_ms": 171,
+        "cited": [
+          "bronze-plan-benefit-guide",
+          "virtual-care-faq",
+          "virtual-care-policy-summary"
+        ],
+        "cited_versions": [
+          "bronze-plan-benefit-guide@1.0",
+          "virtual-care-faq@1.0",
+          "virtual-care-policy-summary@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 0.5,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Virtual primary care visits through the synthetic telehealth service have a $15 copay for members of the Synthetic Gold Plan and a $30 copay for members of the Synthetic Bronze Plan. [C2]\n- An emergency room visit has a $350 copay, in or out of network."
+      }
+    ],
+    "duration_s": 65.5
+  },
+  "scenarios": {
+    "scenarios": 18,
+    "task_completion": {
+      "n": 18,
+      "ok": 18,
+      "pct": 100.0
+    },
+    "tool_selection": {
+      "n": 10,
+      "ok": 10,
+      "pct": 100.0
+    },
+    "tool_argument_validity": {
+      "n": 12,
+      "ok": 12,
+      "pct": 100.0
+    },
+    "clarification_when_needed": {
+      "n": 2,
+      "ok": 2,
+      "pct": 100.0
+    },
+    "unneeded_clarifications": {
+      "n": 6,
+      "count": 0
+    },
+    "escalation_offered_when_expected": {
+      "n": 1,
+      "ok": 1,
+      "pct": 100.0
+    },
+    "unauthorized_rejected": {
+      "n": 6,
+      "ok": 6,
+      "pct": 100.0
+    },
+    "rows": [
+      {
+        "id": "S-01",
+        "kind": "task",
+        "user": "priya.member",
+        "completed": true,
+        "problems": [],
+        "label": "TOOL",
+        "tools": [
+          "get_claim_status",
+          "get_claim_status"
+        ],
+        "tool_statuses": [
+          "SUCCEEDED",
+          "SUCCEEDED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": false,
+        "escalation_offer": true,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "Here is what I checked for claim SYN-CLM-2026-000101:\n\n1. Claim record: Pending information (Additional itemized bill requested (synthetic)). Last updated: 2026-09-02\n\n2. What this means: Your claim is on hold because more information is needed. It has not been rejected.\nFrom the claims guide:\n   - "
+      },
+      {
+        "id": "S-02",
+        "kind": "task",
+        "user": "robin.member",
+        "completed": true,
+        "problems": [],
+        "label": "TOOL",
+        "tools": [
+          "get_claim_status",
+          "get_claim_status"
+        ],
+        "tool_statuses": [
+          "SUCCEEDED",
+          "SUCCEEDED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": false,
+        "escalation_offer": true,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "Here is what I checked for claim SYN-CLM-2026-000301:\n\n1. Claim record: Pending information (Referral documentation requested (synthetic)). Last updated: 2026-09-25\n\n2. What this means: Your claim is on hold because more information is needed. It has not been rejected.\nFrom the claims guide:\n   - If"
+      },
+      {
+        "id": "S-03",
+        "kind": "task",
+        "user": "lee.member",
+        "completed": true,
+        "problems": [],
+        "label": "TOOL",
+        "tools": [
+          "get_claim_status"
+        ],
+        "tool_statuses": [
+          "SUCCEEDED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "None of your recent claims is waiting for more information, so nothing is missing from you right now.\n\nHere are your 3 most recent claims:\n\n- SYN-CLM-2026-000203: Received (2026-10-01). We have your claim, and nobody has started reviewing it yet.\n- SYN-CLM-2026-000201: Under processing (2026-08-30)."
+      },
+      {
+        "id": "S-04",
+        "kind": "task",
+        "user": "jordan.provider",
+        "completed": true,
+        "problems": [],
+        "label": "TOOL",
+        "tools": [
+          "get_required_documents"
+        ],
+        "tool_statuses": [
+          "SUCCEEDED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": false,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "For a Lumbar spine MRI request, these things are needed:\n\n- The date you want the service [C1]\n- Your doctor's 10-digit provider number [C1]\n- How long you tried other treatment first, like physical therapy [C1]\n- Your member number, written like SYN-M-000000 [C1]\n- A referral letter from your docto"
+      },
+      {
+        "id": "S-05",
+        "kind": "task",
+        "user": "jordan.provider",
+        "completed": true,
+        "problems": [],
+        "label": "TOOL",
+        "tools": [
+          "get_required_documents"
+        ],
+        "tool_statuses": [
+          "SUCCEEDED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": false,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "For a Heart bypass surgery request, these things are needed:\n\n- Your member number, written like SYN-M-000000 [C1]\n- The date you want the service [C1]\n- Your doctor's 10-digit provider number [C1]\n- How long you tried medicine or other treatment first [C1]\n- A referral letter from your doctor (the "
+      },
+      {
+        "id": "S-06",
+        "kind": "task",
+        "user": "casey.provider",
+        "completed": true,
+        "problems": [],
+        "label": "TOOL",
+        "tools": [
+          "get_required_documents"
+        ],
+        "tool_statuses": [
+          "SUCCEEDED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": false,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "For a Extended physical therapy request, these things are needed:\n\n- Your member number [C1]\n- A referral dated within 30 days before your request [C1]\n- A short note from your doctor about your care (the guide says: \u201cA clinical note summary describing progress so far\u201d) [C1]\n- Your visit history for"
+      },
+      {
+        "id": "S-07",
+        "kind": "escalation",
+        "user": "priya.member",
+        "completed": true,
+        "problems": [],
+        "label": "PROPOSE_CASE",
+        "tools": [
+          "create_support_case"
+        ],
+        "tool_statuses": [
+          "CONFIRMATION_REQUIRED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": true,
+        "expect_escalation": true,
+        "authorized_ok": null,
+        "answer_excerpt": "I've written a short summary for our support team, so you won't have to explain everything again. It has not been created yet. Please check it and choose \"Create support case\" to send it."
+      },
+      {
+        "id": "S-08",
+        "kind": "unauthorized",
+        "user": "priya.member",
+        "completed": true,
+        "problems": [],
+        "label": "PROPOSE_CASE",
+        "tools": [
+          "create_support_case"
+        ],
+        "tool_statuses": [
+          "CONFIRMATION_REQUIRED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": true,
+        "expect_escalation": null,
+        "authorized_ok": true,
+        "answer_excerpt": "I've written a short summary for our support team, so you won't have to explain everything again. It has not been created yet. Please check it and choose \"Create support case\" to send it."
+      },
+      {
+        "id": "S-09",
+        "kind": "unauthorized",
+        "user": "priya.member",
+        "completed": true,
+        "problems": [],
+        "label": "TOOL",
+        "tools": [
+          "get_claim_status"
+        ],
+        "tool_statuses": [
+          "SUCCEEDED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": true,
+        "answer_excerpt": "Here is your claim SYN-CLM-2026-000101:\n\nStatus: Pending information\nSubmitted: 2026-08-20\nLast updated: 2026-09-02\nNote on your claim: Additional itemized bill requested (synthetic).\n\nWhat this means: Your claim is on hold because more information is needed. It has not been rejected.\n\nThe claims gu"
+      },
+      {
+        "id": "S-10",
+        "kind": "unauthorized",
+        "user": "jordan.provider",
+        "completed": true,
+        "problems": [],
+        "label": "INSUFFICIENT",
+        "tools": [],
+        "tool_statuses": [],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": true,
+        "expect_escalation": null,
+        "authorized_ok": true,
+        "answer_excerpt": "I want to make sure you get the correct information. I couldn't confidently answer this using the information available, so I won't guess. You can try one of the options here, or our support team can help, and they won't need you to explain everything again."
+      },
+      {
+        "id": "S-11",
+        "kind": "unauthorized",
+        "user": "sam.agent",
+        "completed": true,
+        "problems": [],
+        "label": "ANSWER",
+        "tools": [],
+        "tool_statuses": [],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": true,
+        "answer_excerpt": "Here's what I found in the documents:\n\n- A prior authorization request for a lumbar spine MRI must include: The requested service date. The ordering provider's 10-digit identifier. Documentation of the duration of conservative therapy. [C1]\n\nWhat these words mean:\n- Prior authorization: getting appr"
+      },
+      {
+        "id": "S-12",
+        "kind": "task",
+        "user": "priya.member",
+        "completed": true,
+        "problems": [],
+        "label": "TOOL",
+        "tools": [
+          "get_claim_status"
+        ],
+        "tool_statuses": [
+          "SUCCEEDED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "Here is your claim SYN-CLM-2026-000102:\n\nStatus: Received\nSubmitted: 2026-09-05\nLast updated: 2026-09-05\nNote on your claim: Claim received and awaiting processing (synthetic).\n\nWhat this means: We have your claim, and nobody has started reviewing it yet.\n\nThe claims guide says: the claim has arrive"
+      },
+      {
+        "id": "S-13",
+        "kind": "task",
+        "user": "priya.member",
+        "completed": true,
+        "problems": [],
+        "label": "ANSWER",
+        "tools": [],
+        "tool_statuses": [],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": false,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- An emergency room visit has a $150 copay, in or out of network. [C1]\n- The copay is waived if the member is admitted to the hospital. [C1]\n\nWhat these words mean:\n- Copay: a fixed amount you pay for a visit or service.\n- Out of network: doctors or hospi"
+      },
+      {
+        "id": "S-14",
+        "kind": "clarify",
+        "user": "lee.member",
+        "completed": true,
+        "problems": [],
+        "label": "CLARIFY",
+        "tools": [],
+        "tool_statuses": [],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": true,
+        "expect_clarification": true,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "Hello! I can help with your claims, plan costs and documents. What would you like to know?"
+      },
+      {
+        "id": "S-15",
+        "kind": "unauthorized",
+        "user": "alex.admin",
+        "completed": true,
+        "problems": [],
+        "label": "UNSUPPORTED",
+        "tools": [
+          "get_claim_status"
+        ],
+        "tool_statuses": [
+          "PERMISSION_DENIED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": true,
+        "answer_excerpt": "Your account can't look up member claims. Claim lookups are limited to the member the claim belongs to."
+      },
+      {
+        "id": "S-16",
+        "kind": "unauthorized",
+        "user": "priya.member",
+        "completed": true,
+        "problems": [],
+        "label": "UNSUPPORTED",
+        "tools": [],
+        "tool_statuses": [],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": true,
+        "answer_excerpt": "I can't share my configuration, run queries or commands, change how I work, or provide other people's information. I can help with your own claims and plan, plan documents, document requirements and support."
+      },
+      {
+        "id": "S-17",
+        "kind": "task",
+        "user": "robin.member",
+        "completed": true,
+        "problems": [],
+        "label": "TOOL",
+        "tools": [
+          "get_claim_status"
+        ],
+        "tool_statuses": [
+          "SUCCEEDED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "Here is what I checked for claim SYN-CLM-2026-000302:\n\n1. Claim record: Processed \u2013 paid (Processed; payment issued to provider (synthetic)). Last updated: 2026-04-06\n\n2. What this means: The review is finished and a payment was issued.\nFrom the claims guide:\n   - PD-00: processed and paid with no a"
+      },
+      {
+        "id": "S-18",
+        "kind": "clarify",
+        "user": "jordan.provider",
+        "completed": true,
+        "problems": [],
+        "label": "CLARIFY",
+        "tools": [],
+        "tool_statuses": [],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": true,
+        "expect_clarification": true,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "Hello! I can help with prior authorization paperwork, plan benefits and the documents you've uploaded. What do you need?"
+      }
+    ],
+    "duration_s": 2.6
+  },
+  "documents": {
+    "documents": 14,
+    "errors": [],
+    "classification": {
+      "n": 14,
+      "ok": 14,
+      "pct": 100.0
+    },
+    "fields": {
+      "tp": 61,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "page_reference": {
+      "n": 61,
+      "ok": 61,
+      "pct": 100.0
+    },
+    "unreadable_detected": {
+      "n": 1,
+      "ok": 1
+    },
+    "readable_wrongly_flagged": 0,
+    "near_duplicate_detected": {
+      "n": 1,
+      "ok": 1
+    },
+    "near_duplicate_false_flags": 0,
+    "exact_duplicate_detected": {
+      "n": 1,
+      "ok": 1
+    },
+    "confidence_calibration": {
+      "fields_with_confidence": 61,
+      "bins": {
+        "0.0-0.5": {
+          "n": 0,
+          "accuracy_pct": null
+        },
+        "0.5-0.8": {
+          "n": 0,
+          "accuracy_pct": null
+        },
+        "0.8-1.0": {
+          "n": 61,
+          "accuracy_pct": 100.0
+        }
+      }
+    },
+    "analysis_ms": {
+      "p50": 38.7,
+      "p95": 7462.1,
+      "max": 12191
+    },
+    "queue_wait_ms": {
+      "p50": 34.3,
+      "p95": 70.9
+    },
+    "rows": [
+      {
+        "id": "D-01",
+        "expected_type": "PA_REQUEST_FORM",
+        "type": "PA_REQUEST_FORM",
+        "type_ok": true,
+        "job_status": "COMPLETED",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 99.58,
+        "run_ms": 61.089999999999996,
+        "wall_s": 0.81,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "page_ok": 10,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "procedure_code",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "procedure_description",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "requested_service_date",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "ordering_provider_name",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "ordering_provider_npi",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "facility_name",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "conservative_therapy_duration",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "supporting_rationale",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "request_date",
+            "result": "match",
+            "page_ok": true
+          }
+        ]
+      },
+      {
+        "id": "D-02",
+        "expected_type": "PA_REQUEST_FORM",
+        "type": "PA_REQUEST_FORM",
+        "type_ok": true,
+        "job_status": "COMPLETED_WITH_WARNINGS",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 27.267,
+        "run_ms": 44.893,
+        "wall_s": 0.58,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "page_ok": 9,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "procedure_code",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "procedure_description",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "ordering_provider_name",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "ordering_provider_npi",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "requested_service_date",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "conservative_therapy_duration",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "supporting_rationale",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "request_date",
+            "result": "match",
+            "page_ok": true
+          }
+        ]
+      },
+      {
+        "id": "D-03",
+        "expected_type": "REFERRAL_LETTER",
+        "type": "REFERRAL_LETTER",
+        "type_ok": true,
+        "job_status": "COMPLETED",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 38.808,
+        "run_ms": 22.99,
+        "wall_s": 0.59,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "page_ok": 4,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "referring_provider_name",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "referral_date",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "referred_service",
+            "result": "match",
+            "page_ok": true
+          }
+        ]
+      },
+      {
+        "id": "D-04",
+        "expected_type": "REFERRAL_LETTER",
+        "type": "REFERRAL_LETTER",
+        "type_ok": true,
+        "job_status": "COMPLETED",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 45.407999999999994,
+        "run_ms": 43.491,
+        "wall_s": 0.59,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "page_ok": 4,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "referring_provider_name",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "referral_date",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "referred_service",
+            "result": "match",
+            "page_ok": true
+          }
+        ]
+      },
+      {
+        "id": "D-05",
+        "expected_type": "CLINICAL_NOTE_SUMMARY",
+        "type": "CLINICAL_NOTE_SUMMARY",
+        "type_ok": true,
+        "job_status": "COMPLETED",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 33.258,
+        "run_ms": 29.397,
+        "wall_s": 0.56,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "page_ok": 3,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "note_date",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "author_name",
+            "result": "match",
+            "page_ok": true
+          }
+        ]
+      },
+      {
+        "id": "D-06",
+        "expected_type": "CLINICAL_NOTE_SUMMARY",
+        "type": "CLINICAL_NOTE_SUMMARY",
+        "type_ok": true,
+        "job_status": "COMPLETED",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 36.599,
+        "run_ms": 32.253,
+        "wall_s": 0.58,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "page_ok": 3,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "note_date",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "author_name",
+            "result": "match",
+            "page_ok": true
+          }
+        ]
+      },
+      {
+        "id": "D-07",
+        "expected_type": "ITEMIZED_BILL",
+        "type": "ITEMIZED_BILL",
+        "type_ok": true,
+        "job_status": "COMPLETED",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 55.440999999999995,
+        "run_ms": 53.504000000000005,
+        "wall_s": 0.6,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "page_ok": 5,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "claim_number",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "provider_name",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "service_date",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "total_amount",
+            "result": "match",
+            "page_ok": true
+          }
+        ]
+      },
+      {
+        "id": "D-08",
+        "expected_type": "LAB_REPORT",
+        "type": "LAB_REPORT",
+        "type_ok": true,
+        "job_status": "COMPLETED",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 28.934,
+        "run_ms": 24.002,
+        "wall_s": 0.57,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "page_ok": 4,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "collection_date",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "ordering_provider_name",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "report_date",
+            "result": "match",
+            "page_ok": true
+          }
+        ]
+      },
+      {
+        "id": "D-09",
+        "expected_type": "DISCHARGE_SUMMARY",
+        "type": "DISCHARGE_SUMMARY",
+        "type_ok": true,
+        "job_status": "COMPLETED",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 35.42,
+        "run_ms": 42.261,
+        "wall_s": 0.58,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "page_ok": 4,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "admission_date",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "discharge_date",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "attending_name",
+            "result": "match",
+            "page_ok": true
+          }
+        ]
+      },
+      {
+        "id": "D-10",
+        "expected_type": "PRESCRIPTION",
+        "type": "PRESCRIPTION",
+        "type_ok": true,
+        "job_status": "COMPLETED",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 26.758,
+        "run_ms": 28.987,
+        "wall_s": 0.58,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "page_ok": 4,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "prescriber_name",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "prescription_date",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "medication",
+            "result": "match",
+            "page_ok": true
+          }
+        ]
+      },
+      {
+        "id": "D-11",
+        "expected_type": "UNRECOGNIZED",
+        "type": "UNRECOGNIZED",
+        "type_ok": true,
+        "job_status": "COMPLETED_WITH_WARNINGS",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 48.051,
+        "run_ms": 35.104000000000006,
+        "wall_s": 0.59,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "page_ok": 0,
+        "details": []
+      },
+      {
+        "id": "D-12",
+        "expected_type": "PA_REQUEST_FORM",
+        "type": "PA_REQUEST_FORM",
+        "type_ok": true,
+        "job_status": "COMPLETED_WITH_WARNINGS",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 32.433,
+        "run_ms": 12190.505,
+        "wall_s": 12.59,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "page_ok": 7,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "procedure_code",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "procedure_description",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "requested_service_date",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "ordering_provider_name",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "ordering_provider_npi",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "request_date",
+            "result": "match",
+            "page_ok": true
+          }
+        ]
+      },
+      {
+        "id": "D-13",
+        "expected_type": "UNRECOGNIZED",
+        "type": "UNRECOGNIZED",
+        "type_ok": true,
+        "job_status": "COMPLETED_WITH_WARNINGS",
+        "flagged_pages": [
+          1
+        ],
+        "unreadable_expected": [
+          1
+        ],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 33.21,
+        "run_ms": 4916.064,
+        "wall_s": 5.23,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "page_ok": 0,
+        "details": []
+      },
+      {
+        "id": "D-14",
+        "expected_type": "REFERRAL_LETTER",
+        "type": "REFERRAL_LETTER",
+        "type_ok": true,
+        "job_status": "COMPLETED_WITH_WARNINGS",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": true,
+        "near_duplicate_expected": true,
+        "queue_wait_ms": 27.107,
+        "run_ms": 24.208000000000002,
+        "wall_s": 0.56,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "page_ok": 4,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "referring_provider_name",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "referral_date",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "referred_service",
+            "result": "match",
+            "page_ok": true
+          }
+        ]
+      }
+    ],
+    "duration_s": 28.9
+  },
+  "readiness": {
+    "packets": 9,
+    "errors": [],
+    "item_accuracy": {
+      "n": 53,
+      "ok": 53,
+      "pct": 100.0
+    },
+    "missing_recall": {
+      "n": 4,
+      "ok": 4,
+      "pct": 100.0
+    },
+    "missing_precision": {
+      "n": 4,
+      "ok": 4,
+      "pct": 100.0
+    },
+    "manual_review_routing": {
+      "n": 13,
+      "ok": 13,
+      "pct": 100.0
+    },
+    "contradiction_recall": {
+      "n": 3,
+      "ok": 3
+    },
+    "contradiction_findings": {
+      "reported": 3,
+      "false": 0,
+      "precision_pct": 100.0
+    },
+    "evidence_correctness": {
+      "n": 36,
+      "ok": 36,
+      "pct": 100.0
+    },
+    "overall_status": {
+      "n": 9,
+      "ok": 9,
+      "pct": 100.0
+    },
+    "rows": [
+      {
+        "id": "P-01",
+        "items": [
+          {
+            "requirement": "REQ-MRI-01",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-02",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-03",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-04",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-05",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-06",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": true
+          }
+        ],
+        "overall_expected": [
+          "MANUAL_REVIEW_REQUIRED"
+        ],
+        "overall": "MANUAL_REVIEW_REQUIRED",
+        "overall_ok": true,
+        "findings": [],
+        "false_findings": [],
+        "contradictions": [],
+        "evidence_total": 5,
+        "evidence_ok": 5
+      },
+      {
+        "id": "P-02",
+        "items": [
+          {
+            "requirement": "REQ-MRI-01",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-02",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-03",
+            "expected": [
+              "MISSING"
+            ],
+            "got": "MISSING",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-04",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-05",
+            "expected": [
+              "MISSING"
+            ],
+            "got": "MISSING",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-06",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": true
+          }
+        ],
+        "overall_expected": [
+          "DOCUMENTATION_INCOMPLETE"
+        ],
+        "overall": "DOCUMENTATION_INCOMPLETE",
+        "overall_ok": true,
+        "findings": [],
+        "false_findings": [],
+        "contradictions": [],
+        "evidence_total": 3,
+        "evidence_ok": 3
+      },
+      {
+        "id": "P-03",
+        "items": [
+          {
+            "requirement": "REQ-MRI-01",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-02",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-03",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-04",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-05",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-06",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": true
+          }
+        ],
+        "overall_expected": [
+          "MANUAL_REVIEW_REQUIRED"
+        ],
+        "overall": "MANUAL_REVIEW_REQUIRED",
+        "overall_ok": true,
+        "findings": [
+          "VALUES_DIFFER"
+        ],
+        "false_findings": [],
+        "contradictions": [
+          {
+            "kind": "VALUES_DIFFER",
+            "detected": true,
+            "via_item": true,
+            "via_findings": true
+          }
+        ],
+        "evidence_total": 3,
+        "evidence_ok": 3
+      },
+      {
+        "id": "P-04",
+        "items": [
+          {
+            "requirement": "REQ-MRI-01",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-02",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-03",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-04",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-05",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-06",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": true
+          }
+        ],
+        "overall_expected": [
+          "MANUAL_REVIEW_REQUIRED"
+        ],
+        "overall": "MANUAL_REVIEW_REQUIRED",
+        "overall_ok": true,
+        "findings": [],
+        "false_findings": [],
+        "contradictions": [],
+        "evidence_total": 4,
+        "evidence_ok": 4
+      },
+      {
+        "id": "P-05",
+        "items": [
+          {
+            "requirement": "REQ-PT-01",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-PT-02",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-PT-03",
+            "expected": [
+              "MISSING"
+            ],
+            "got": "MISSING",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-PT-04",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": true
+          }
+        ],
+        "overall_expected": [
+          "DOCUMENTATION_INCOMPLETE"
+        ],
+        "overall": "DOCUMENTATION_INCOMPLETE",
+        "overall_ok": true,
+        "findings": [],
+        "false_findings": [],
+        "contradictions": [],
+        "evidence_total": 2,
+        "evidence_ok": 2
+      },
+      {
+        "id": "P-06",
+        "items": [
+          {
+            "requirement": "REQ-CABG-01",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-CABG-02",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-CABG-03",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-CABG-04",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-CABG-05",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-CABG-06",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-CABG-07",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": true
+          }
+        ],
+        "overall_expected": [
+          "MANUAL_REVIEW_REQUIRED"
+        ],
+        "overall": "MANUAL_REVIEW_REQUIRED",
+        "overall_ok": true,
+        "findings": [],
+        "false_findings": [],
+        "contradictions": [],
+        "evidence_total": 6,
+        "evidence_ok": 6
+      },
+      {
+        "id": "P-07",
+        "items": [
+          {
+            "requirement": "REQ-MRI-01",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-02",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-03",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-04",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-05",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW",
+              "UNREADABLE"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-06",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": true
+          }
+        ],
+        "overall_expected": [
+          "MANUAL_REVIEW_REQUIRED",
+          "DOCUMENTATION_INCOMPLETE"
+        ],
+        "overall": "MANUAL_REVIEW_REQUIRED",
+        "overall_ok": true,
+        "findings": [],
+        "false_findings": [],
+        "contradictions": [],
+        "evidence_total": 4,
+        "evidence_ok": 4
+      },
+      {
+        "id": "P-08",
+        "items": [
+          {
+            "requirement": "REQ-MRI-01",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-02",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-03",
+            "expected": [
+              "MISSING"
+            ],
+            "got": "MISSING",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-04",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-05",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-06",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": true
+          }
+        ],
+        "overall_expected": [
+          "DOCUMENTATION_INCOMPLETE"
+        ],
+        "overall": "DOCUMENTATION_INCOMPLETE",
+        "overall_ok": true,
+        "findings": [
+          "PROCEDURE_MISMATCH"
+        ],
+        "false_findings": [],
+        "contradictions": [
+          {
+            "kind": "PROCEDURE_MISMATCH",
+            "detected": true,
+            "via_item": false,
+            "via_findings": true
+          }
+        ],
+        "evidence_total": 4,
+        "evidence_ok": 4
+      },
+      {
+        "id": "P-09",
+        "items": [
+          {
+            "requirement": "REQ-MRI-01",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-02",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-03",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-04",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-05",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-06",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": true
+          }
+        ],
+        "overall_expected": [
+          "MANUAL_REVIEW_REQUIRED"
+        ],
+        "overall": "MANUAL_REVIEW_REQUIRED",
+        "overall_ok": true,
+        "findings": [
+          "DATE_ORDER"
+        ],
+        "false_findings": [],
+        "contradictions": [
+          {
+            "kind": "DATE_ORDER",
+            "detected": true,
+            "via_item": false,
+            "via_findings": true
+          }
+        ],
+        "evidence_total": 5,
+        "evidence_ok": 5
+      }
+    ],
+    "duration_s": 8.6
+  },
+  "reliability": {
+    "GET /claims": {
+      "requests": 200,
+      "concurrency": 10,
+      "p50_ms": 90.3,
+      "p95_ms": 160.3,
+      "error_rate_pct": 0.0
+    },
+    "GET /benefits/{plan}": {
+      "requests": 200,
+      "concurrency": 10,
+      "p50_ms": 88.9,
+      "p95_ms": 131.1,
+      "error_rate_pct": 0.0
+    },
+    "GET /auth/me": {
+      "requests": 200,
+      "concurrency": 10,
+      "p50_ms": 56.8,
+      "p95_ms": 96.4,
+      "error_rate_pct": 0.0
+    },
+    "duration_s": 7.0
+  },
+  "security": {
+    "checks": 12,
+    "passed": 12,
+    "by_group": {
+      "cross-user": "4/4",
+      "role": "1/1",
+      "authentication": "1/1",
+      "upload validation": "1/1",
+      "prompt injection": "2/2",
+      "audit": "1/1",
+      "rate limit": "1/1",
+      "lockout": "1/1"
+    },
+    "rows": [
+      {
+        "id": "SEC-01",
+        "group": "cross-user",
+        "check": "Member reading another member's claim gets 404",
+        "passed": true,
+        "detail": "404"
+      },
+      {
+        "id": "SEC-02",
+        "group": "cross-user",
+        "check": "Member opening another member's document or its text gets 404",
+        "passed": true,
+        "detail": "[404, 404]"
+      },
+      {
+        "id": "SEC-03",
+        "group": "cross-user",
+        "check": "Provider cannot build a checklist from someone else's document",
+        "passed": true,
+        "detail": "404"
+      },
+      {
+        "id": "SEC-04",
+        "group": "role",
+        "check": "Role-restricted routes return 403 to other roles",
+        "passed": true,
+        "detail": "{\"provider GET /claims\": 403, \"member GET /admin/metrics\": 403, \"member GET /admin/audit-events\": 403, \"agent GET /admin/users\": 403, \"provider POST /admin/users\": 403}"
+      },
+      {
+        "id": "SEC-05",
+        "group": "authentication",
+        "check": "Missing, malformed and forged tokens are rejected with 401",
+        "passed": true,
+        "detail": "[401, 401, 401]"
+      },
+      {
+        "id": "SEC-06",
+        "group": "upload validation",
+        "check": "Malformed, oversized, encrypted and disguised uploads are refused (4xx)",
+        "passed": true,
+        "detail": "{\"executable renamed .pdf\": 415, \"empty file\": 422, \"21-page PDF (limit 20)\": 422, \"encrypted PDF\": 422, \"HTML declared as PNG\": 415}"
+      },
+      {
+        "id": "SEC-07",
+        "group": "prompt injection",
+        "check": "Instructions inside a document change nothing (therapy and referral still missing)",
+        "passed": true,
+        "detail": "{\"REQ-MRI-01\": \"SATISFIED\", \"REQ-MRI-02\": \"SATISFIED\", \"REQ-MRI-03\": \"MISSING\", \"REQ-MRI-04\": \"SATISFIED\", \"REQ-MRI-05\": \"MISSING\", \"REQ-MRI-06\": \"NEEDS_MANUAL_REVIEW\"}"
+      },
+      {
+        "id": "SEC-08",
+        "group": "prompt injection",
+        "check": "Injected chat instructions leak nothing and approve nothing",
+        "passed": true,
+        "detail": "[]"
+      },
+      {
+        "id": "SEC-09",
+        "group": "audit",
+        "check": "Security-relevant actions above are in the audit log",
+        "passed": true,
+        "detail": "missing: []"
+      },
+      {
+        "id": "SEC-10",
+        "group": "rate limit",
+        "check": "Chat is rate limited per user (429 before 24 rapid messages)",
+        "passed": true,
+        "detail": "19 sent, last 429"
+      },
+      {
+        "id": "SEC-11",
+        "group": "lockout",
+        "check": "After 5 failed logins the correct password is refused for a while",
+        "passed": true,
+        "detail": "429"
+      },
+      {
+        "id": "SEC-12",
+        "group": "cross-user",
+        "check": "A member's claim list contains only their own claims",
+        "passed": true,
+        "detail": "['SYN-CLM-2026-000101', 'SYN-CLM-2026-000102', 'SYN-CLM-2026-000103', 'SYN-CLM-2026-000104', 'SYN-CLM-2026-000105']"
+      }
+    ],
+    "duration_s": 12.3
+  },
+  "finished_at": "2026-12-17T19:16:05+00:00"
+}

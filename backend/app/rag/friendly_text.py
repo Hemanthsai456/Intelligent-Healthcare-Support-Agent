@@ -51,12 +51,18 @@ CLAIM_STATUS: dict[str, dict[str, tuple[str, str, str]]] = {
 
 WORDS: dict[str, dict[str, str]] = {
     "claim_heading": {"en": "Here is your claim {number}:", "te": "మీ క్లెయిమ్ {number} వివరాలు:", "hi": "आपके क्लेम {number} की जानकारी:"},
+    "claims_filtered": {"en": "Your claims {what}:", "te": "{what} ఉన్న మీ క్లెయిమ్‌లు:", "hi": "{what} वाले आपके क्लेम:"},
+    "claims_none": {"en": "I didn't find a claim {what}. These are the claims on your record:",
+                    "te": "{what} ఉన్న క్లెయిమ్ ఏదీ కనిపించలేదు. మీ రికార్డులో ఉన్న క్లెయిమ్‌లు ఇవి:",
+                    "hi": "{what} वाला कोई क्लेम नहीं मिला। आपके रिकॉर्ड में ये क्लेम हैं:"},
     "claims_heading": {"en": "Here are your {count} most recent claims:", "te": "మీ ఇటీవలి {count} క్లెయిమ్‌లు:", "hi": "आपके हाल के {count} क्लेम:"},
     "status": {"en": "Status", "te": "స్థితి", "hi": "स्थिति"},
     "submitted": {"en": "Submitted", "te": "సమర్పించిన తేదీ", "hi": "जमा करने की तारीख"},
     "updated": {"en": "Last updated", "te": "చివరి అప్‌డేట్", "hi": "पिछला अपडेट"},
     "note": {"en": "Note on your claim", "te": "మీ క్లెయిమ్‌పై నోట్", "hi": "क्लेम पर नोट"},
     "means": {"en": "What this means", "te": "దీని అర్థం", "hi": "इसका मतलब"},
+    "guide_says": {"en": "The claims guide says", "te": "క్లెయిమ్‌ల గైడ్‌లో ఇలా ఉంది", "hi": "क्लेम गाइड में लिखा है"},
+    "guide_wording": {"en": "the guide says", "te": "గైడ్‌లో ఇలా ఉంది", "hi": "गाइड में लिखा है"},
     "next": {"en": "What you should do next", "te": "తర్వాత మీరు ఏమి చేయాలి", "hi": "आगे आपको क्या करना है"},
     "more": {"en": "More detail from the claims guide", "te": "క్లెయిమ్స్ గైడ్‌లో మరిన్ని వివరాలు", "hi": "क्लेम गाइड में और जानकारी"},
     "benefits_heading": {"en": "Here is what your {plan} record shows:", "te": "మీ {plan} రికార్డులో ఉన్న వివరాలు:", "hi": "आपके {plan} रिकॉर्ड में यह जानकारी है:"},

@@ -26,6 +26,7 @@ _BASE = {
     Route.DEFINE: 0.85,
     Route.CASE_CREATE: 0.85,
     Route.ACCOUNT_LOOKUP_UNAVAILABLE: 0.85,
+    Route.NOT_IN_DOCUMENTS: 0.85,
     Route.UPLOADED_DOCUMENT: 0.8,
     Route.GUIDED: 0.8,
     Route.SIMPLIFY: 0.8,

@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 from enum import StrEnum
 
+from app.rag import claim_query
+
 
 class Intent(StrEnum):
     GENERAL_FAQ = "GENERAL_FAQ"  # answered from documents (RAG)
@@ -40,6 +42,7 @@ class Route(StrEnum):
     CASE_CREATE = "CASE_CREATE"
     CASE_TRACK = "CASE_TRACK"
     ACCOUNT_LOOKUP_UNAVAILABLE = "ACCOUNT_LOOKUP_UNAVAILABLE"
+    NOT_IN_DOCUMENTS = "NOT_IN_DOCUMENTS"
     MEDICAL = "MEDICAL"
     PROMPT_DISCLOSURE = "PROMPT_DISCLOSURE"
     CLARIFY = "CLARIFY"
@@ -61,8 +64,44 @@ _ACCOUNT = re.compile(
     r"status of my (request|authorization)|when will (my|the) claim be paid)\b",
     re.I,
 )
+# Asking what a decision *will be* ("Will my MRI authorization be approved?") is a prediction the assistant
+# never makes (IHSA 2.0 Phase 8); "What happens if my claim is denied?" is a process question.
+_PREDICTION = re.compile(
+    r"\b(will|would|is\s+(it|this|that)\s+going\s+to|are\s+they\s+going\s+to)\b.{0,60}\b(be|get)\s+"
+    r"(approved|denied|accepted|rejected|authori[sz]ed|covered\s+for\s+sure)\b|"
+    r"\b(chances?|likel(y|ihood)|odds)\b.{0,40}\b(approv\w*|den(y|ied|ial))\b",
+    re.I,
+)
+# Provider payment rates, fee schedules and allowed amounts are not in the synthetic documents at all.
+_PROVIDER_RATES = re.compile(
+    r"\b(payment|reimbursement|fee|allowed|contracted|contract)\s+(rates?|amounts?|schedules?)\b|"
+    r"\bhow\s+much\s+(does|will|would|do)\s+(the\s+plan|the\s+insurer|you|your\s+plan|the\s+payer)\s+"
+    r"(pay|reimburse)\s+(the\s+|our\s+|my\s+|a\s+)?(provider|clinic|office|doctor|practice|hospital|facility|"
+    r"surgeon|physician)s?\b|"
+    r"\breimburse\s+(our|the|my|a)\s+(clinic|office|practice|provider|hospital|facility)s?\b",
+    re.I,
+)
 _HUMAN = re.compile(
     r"\b(talk|speak|chat) (to|with) (a |an )?(human|person|agent|representative|someone)\b|\b(human|real person|live agent)\b",
+    re.I,
+)
+# "I'd like a person to look at claim …", "Please have a support agent contact me", "someone from your team":
+# a request for a person even when the message also names a claim (IHSA 2.0 Phase 8). Questions about the
+# process ("Does an agent review the rationale?") are not requests.
+_PERSON_REQUEST = re.compile(
+    r"\b(a|an|some|one)\s+(real\s+|actual\s+|live\s+)?(person|human|staff\s+member|representative|"
+    r"(support\s+)?agent|support\s+person)\s+(to\s+)?(look\s+(at|into|over)|review|check|call|contact|help|handle|go\s+over)\b|"
+    r"\b(have|get|need|want|like)\s+(someone|somebody|a\s+person|a\s+human|an?\s+(support\s+)?agent|a\s+representative|"
+    r"a\s+staff\s+member)\s+(\w+\s+){0,3}?(to\s+)?(look|review|check|call|contact|help|handle)\b|"
+    r"\b(someone|somebody|a\s+person)\s+(from|on|at)\s+(your|the)\s+(team|staff|support)\b",
+    re.I,
+)
+_ASKS_ABOUT_PROCESS = re.compile(r"^\s*(does|do|is|are|who|when|how|what|why|which)\b", re.I)
+# Claims picked by date or status ("the claim for my May 9 visit", "which of my claims were denied").
+_CLAIM_FOR_MY = re.compile(r"\bclaims?\b.{0,30}\b(my|our)\b", re.I)
+_CLAIM_KNOWLEDGE = re.compile(
+    r"\b(appeal\w*|mean|means|meaning|can i|should i|what (do|should|can) i do|how (do|can|long|soon|quickly))\b|"
+    r"^\s*(what happens|why|when (do|does|will|can|should))\b",
     re.I,
 )
 _CASE_CREATE = re.compile(
@@ -192,11 +231,13 @@ def route(question: str, *, has_history: bool) -> tuple[Intent, Route]:
         return Intent.SUPPORT_CASE_TRACK, Route.CASE_TRACK
     if _CASE_CREATE.search(q) and not _PROCESS_QUESTION.search(q):
         return Intent.SUPPORT_CASE_CREATE, Route.CASE_CREATE
-    if _HUMAN.search(q):
+    if wants_person(q):
         return Intent.HUMAN_ASSISTANCE, Route.CASE_CREATE
-    if _ACCOUNT.search(q):
+    if _ACCOUNT.search(q) or (_PREDICTION.search(q) and not _PROCESS_QUESTION.search(q)):
         return Intent.ACCOUNT_SPECIFIC, Route.ACCOUNT_LOOKUP_UNAVAILABLE
-    if CLAIM_NUMBER.search(q) or (_MY_CLAIM.search(q) and _CLAIM_STATUS_WORDS.search(q)):
+    if _PROVIDER_RATES.search(q):
+        return Intent.GENERAL_FAQ, Route.NOT_IN_DOCUMENTS
+    if is_claim_lookup(q):
         return Intent.CLAIM_STATUS, Route.CLAIM_TOOL
     if PLAN_CODE.search(q) or _BENEFITS_TOOL.search(q):
         return Intent.BENEFITS_INFO, Route.BENEFITS_TOOL
@@ -233,7 +274,7 @@ def detected_topics(question: str) -> list[str]:
     question asks about several things (lower routing confidence, or a multi-step plan); never for access."""
     q = question.strip()
     topics = []
-    if CLAIM_NUMBER.search(q) or (_MY_CLAIM.search(q) and _CLAIM_STATUS_WORDS.search(q)):
+    if is_claim_lookup(q):
         topics.append("claim")
     if PLAN_CODE.search(q) or _BENEFITS_TOOL.search(q):
         topics.append("benefits")
@@ -241,9 +282,27 @@ def detected_topics(question: str) -> list[str]:
         topics.append("documents")
     if _REQUIREMENT_TOPIC.search(q) or is_authorization_process(q):
         topics.append("requirements")
-    if (_CASE_CREATE.search(q) and not _PROCESS_QUESTION.search(q)) or _HUMAN.search(q):
+    if (_CASE_CREATE.search(q) and not _PROCESS_QUESTION.search(q)) or wants_person(q):
         topics.append("support")
     return topics
+
+
+def wants_person(question: str) -> bool:
+    """The user asks for a person (support agent) to help, look at or contact them."""
+    q = question.strip()
+    if _HUMAN.search(q):
+        return True
+    return bool(_PERSON_REQUEST.search(q)) and not _ASKS_ABOUT_PROCESS.search(q)
+
+
+def is_claim_lookup(question: str) -> bool:
+    """A question about the caller's own claims: by number, by status ("which were denied?") or by visit date
+    ("the claim for my May 9 visit"). Questions about the claims process stay knowledge questions."""
+    q = question.strip()
+    if CLAIM_NUMBER.search(q) or (_MY_CLAIM.search(q) and _CLAIM_STATUS_WORDS.search(q)):
+        return True
+    return (bool(_MY_CLAIM.search(q) or _CLAIM_FOR_MY.search(q)) and claim_query.mentions_status_or_date(q)
+            and not _CLAIM_KNOWLEDGE.search(q))
 
 
 def has_identifier(question: str) -> bool:

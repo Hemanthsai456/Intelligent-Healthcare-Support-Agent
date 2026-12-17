@@ -17,7 +17,7 @@ import {
 import { Alert, Button, EmptyState, ErrorState, LoadingState, PageHeader } from "../components/ui";
 import { useSession } from "../features/auth/session";
 import { useRequest } from "../hooks/useRequest";
-import { formatBytes, formatDateTime, humanize } from "../lib/format";
+import { documentTypeLabel, formatBytes, formatDateTime, humanize } from "../lib/format";
 import { documentsService } from "../services";
 import type {
   DeclaredPurpose,
@@ -218,7 +218,7 @@ function JobResult({ job, canCheckReadiness, documentId }: { job: JobDetail; can
         <MetaBadge meta={meta} />
         {job.detected_document_type && (
           <span className="muted small">
-            Detected type: {humanize(job.detected_document_type)}
+            Detected type: {documentTypeLabel(job.detected_document_type)}
             {confidenceText(job.classification_confidence) && <> · confidence {confidenceText(job.classification_confidence)}</>}
           </span>
         )}

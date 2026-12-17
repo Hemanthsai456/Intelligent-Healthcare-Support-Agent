@@ -5,3 +5,6 @@ coverage/
 .env
 .env.*
 !.env.example
+e2e-report/
+test-results/
+playwright/.cache/

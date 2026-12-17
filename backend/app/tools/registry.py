@@ -60,7 +60,8 @@ def _claim_status(ctx: ToolContext, args: GetClaimStatusInput):
         return "SUCCEEDED", GetClaimStatusOutput(claims=[record])
     if not ctx.principal.has(Permission.CLAIMS_READ_OWN):
         raise ToolInputError("a claim number is required")
-    page = claim_service.list_claims(ctx.db, ctx.audit, ctx.principal, statuses=None, limit=5, cursor=None)
+    page = claim_service.list_claims(ctx.db, ctx.audit, ctx.principal, statuses=None, limit=args.max_results or 5,
+                                     cursor=None)
     return "SUCCEEDED", GetClaimStatusOutput(claims=[c.model_dump() for c in page.items])
 
 

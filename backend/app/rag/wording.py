@@ -27,7 +27,12 @@ _REPLACEMENTS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
         (r"\bpaperwork\b", "documents"),
         (r"\b(proves?|proof)\b.{0,12}\bpaid\b", "itemized bill or receipt for a reimbursement claim"),
         (r"\b(main|family|regular|usual) doctor\b", "primary care provider"),
-        (r"\b(how (do|can) i )?(find|choose|pick|select|change)( a| my)? (primary care provider|doctor)\b",
+        (r"\b(outside|out)\s+(of\s+)?(the|my|your)\s+network\b|\bnot\s+in\s+(the|my|your)\s+network\b|"
+         r"\bout\s+of\s+network\b", "out-of-network"),
+        (r"\b(inside|within)\s+(the|my|your)\s+network\b", "in-network"),
+        (r"\b(what'?s|what\s+is)\s+my\s+share\b|\b(what|which)\s+(part|portion|share|percentage)\s+of\s+the\s+"
+         r"(bill|cost)\b", "what coinsurance"),
+        (r"\b(how (do|can) i )?(find|choose|pick|select|change|switch)( a| my)? (primary care provider|doctor)\b",
          "a primary care provider can be selected or changed in the member portal"),
         (r"\b(how (do|can) i )?(file|submit|send in|make) a claim\b",
          "when a member paid a provider directly and asks for reimbursement, the claim must include"),

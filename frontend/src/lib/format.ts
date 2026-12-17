@@ -22,3 +22,8 @@ export function formatBytes(bytes: number): string {
 export function humanize(code: string): string {
   return code.charAt(0) + code.slice(1).toLowerCase().replace(/_/g, " ");
 }
+
+/** A document type for people: abbreviations spelled out ("PA_REQUEST_FORM" is not "Pa request form"). */
+export function documentTypeLabel(code: string): string {
+  return code === "PA_REQUEST_FORM" ? "Prior authorization request form" : humanize(code);
+}

@@ -257,6 +257,10 @@ checks. From `backend/`, this builds an isolated demo database and API, then run
 .\.venv\Scripts\python -m scripts.benchmark_final stop --name demo
 ```
 
+The same demo also runs in a real browser (Chrome) as a Playwright suite, with an axe-core accessibility scan on
+each screen. Prepare a backend on port 8720 with `--cors-origin http://localhost:5173`, then run `npm run e2e` from
+`frontend/`. See [frontend/e2e/README.md](frontend/e2e/README.md).
+
 For the click-by-click live version and presentation notes, see
 [docs/ihsa-2.0/phase-7-integration-and-evaluation.md](docs/ihsa-2.0/phase-7-integration-and-evaluation.md).
 
@@ -307,6 +311,20 @@ secret scan.
 These describe behaviour on small synthetic data written by the team. They are not clinical or real-world accuracy.
 The report lists the failures found and the limits of the evaluation.
 
+**Phase 8 fixes** on a second held-out set (`final_v2`), frozen before the fixes, same protocol
+([report](docs/ihsa-2.0/phase-8-benchmark-fixes.md)):
+
+| Metric | Before Phase 8 | After Phase 8 |
+|---|---|---|
+| RAG expected behaviour (45 questions) | 35/45 | 42/45 |
+| Agent task completion (20 scenarios) | 14/20 | 19/20 |
+| Escalation offered when expected | 2/3 | 3/3 |
+| Document classification (11 documents, new label styles) | 8/11 | 8/11 |
+| Readiness overall status (5 packets) | 2/5 | 2/5 |
+
+`final_v2` was written by the same team that made the fixes, knowing the kinds of failure; the remaining failures
+are listed in the report. `final_v1` was used to develop the fixes and is no longer held out.
+
 Other evaluation scripts in `backend/scripts/`:
 - `evaluate_rag.py`
 - `evaluate_document_ai.py`
@@ -323,8 +341,9 @@ Other evaluation scripts in `backend/scripts/`:
 | Backend setup, environment variables, API overview, troubleshooting | [backend/README.md](backend/README.md) |
 | Frontend | [frontend/README.md](frontend/README.md), [docs/phase-3/](docs/phase-3/) |
 | IHSA 1.0 phases: RAG, tools, Document AI, escalation and audit, verification and deployment | [docs/phase-4/](docs/phase-4/) … [docs/phase-8/](docs/phase-8/) |
-| IHSA 2.0 upgrade plan and phases 1–7 | [docs/ihsa-2.0/upgrade-plan.md](docs/ihsa-2.0/upgrade-plan.md) |
+| IHSA 2.0 upgrade plan and phases 1–8 | [docs/ihsa-2.0/upgrade-plan.md](docs/ihsa-2.0/upgrade-plan.md) |
 | Final benchmark and release checklist | [docs/ihsa-2.0/phase-7-benchmark-report.md](docs/ihsa-2.0/phase-7-benchmark-report.md), [docs/ihsa-2.0/phase-7-integration-and-evaluation.md](docs/ihsa-2.0/phase-7-integration-and-evaluation.md) |
+| Phase 8 fixes, second held-out set, browser suite | [docs/ihsa-2.0/phase-8-benchmark-fixes.md](docs/ihsa-2.0/phase-8-benchmark-fixes.md), [frontend/e2e/README.md](frontend/e2e/README.md) |
 
 ## 10. Limitations and responsible use
 

@@ -31,6 +31,13 @@ class GetClaimStatusInput(_Strict):
         pattern=r"^SYN-CLM-\d{4}-\d{6}$",
         description="Claim number such as SYN-CLM-2026-000101. Omit to list the caller's most recent claims.",
     )
+    max_results: int | None = Field(
+        default=None,
+        ge=1,
+        le=20,
+        description="When listing (no claim number): how many of the caller's most recent claims to return "
+        "(default 5).",
+    )
 
 
 class GetPlanBenefitsInput(_Strict):

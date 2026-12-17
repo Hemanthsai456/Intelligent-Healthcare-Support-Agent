@@ -1057,7 +1057,7 @@ def run_reliability(api: Api, clients: int = 10, per_client: int = 20) -> dict:
 
 
 # -------------------------------------------------------------------------------------------- commands
-def _env(name: str, source: Path, port: int) -> dict:
+def _env(name: str, source: Path, port: int, cors_origin: str | None = None) -> dict:
     from dotenv import dotenv_values
     from sqlalchemy.engine import make_url
 
@@ -1074,17 +1074,18 @@ def _env(name: str, source: Path, port: int) -> dict:
         "OCR_HANDWRITING_MODEL_DIR": str(
             (BACKEND / base.get("OCR_HANDWRITING_MODEL_DIR", ".models/trocr-base-handwritten")).resolve()
         ),
-        "CORS_ORIGINS": f"http://127.0.0.1:{port}",
+        # A browser front end (the Playwright suite) may be allowed in addition to the API's own origin.
+        "CORS_ORIGINS": f"http://127.0.0.1:{port}" + (f",{cors_origin}" if cors_origin else ""),
     }
     env.pop("TEST_DATABASE_URL", None)
     return env
 
 
-def prepare(name: str, source: Path, port: int) -> None:
+def prepare(name: str, source: Path, port: int, cors_origin: str | None = None) -> None:
     from sqlalchemy import create_engine, text
     from sqlalchemy.engine import make_url
 
-    env = _env(name, source, port)
+    env = _env(name, source, port, cors_origin)
     admin_url = make_url(env["DATABASE_URL"]).set(database="postgres")
     engine = create_engine(admin_url, isolation_level="AUTOCOMMIT")
     with engine.connect() as conn:
@@ -1281,6 +1282,7 @@ def main() -> None:
     a.add_argument("--name", required=True)
     a.add_argument("--source", type=Path, default=BACKEND)
     a.add_argument("--port", type=int, required=True)
+    a.add_argument("--cors-origin", help="also allow this browser origin, e.g. http://localhost:5173")
     b = sub.add_parser("run")
     b.add_argument("--name", required=True)
     b.add_argument("--base", required=True)
@@ -1296,7 +1298,7 @@ def main() -> None:
     c2.add_argument("--title", default="IHSA final benchmark: IHSA 1.0 baseline vs IHSA 2.0 (same held-out protocol)")
     args = p.parse_args()
     if args.cmd == "prepare":
-        prepare(args.name, args.source.resolve(), args.port)
+        prepare(args.name, args.source.resolve(), args.port, args.cors_origin)
     elif args.cmd == "run":
         use_set(args.set)
         run(args.name, args.base, args.sections.split(","))

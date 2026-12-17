@@ -126,6 +126,29 @@ API level (`scripts/demo_flagship.py`). A committed Playwright suite moves to Ph
 - Held-out evaluation sets for RAG, agent workflow, Document AI, readiness and security; benchmark report with baseline vs. upgrade on the same protocol, failure examples and limitations.
 - End-to-end browser test of the demo, accessibility re-check, dependency and secret scans recorded; demo script and presentation notes.
 
-## Phase 8+ — Remaining roadmap items
+## Phase 8 — Benchmark fixes and browser suite
 
-Planned after Phase 7, in this order unless redirected: fixes for the failures the Phase 7 benchmark found (claim lookup by status or date, escalation on a request for a person, requirement follow-ups, unfamiliar field labels), measured on a new held-out set so that `final_v1` stays held out; a committed Playwright browser suite for the flagship demo; case handoff summarization (source-linked), operations analytics (backlog ageing, workload, time-to-resolution, document metrics), semantic similar-case suggestions for staff, explainability view, private object storage with short-lived links, PII detection helper, CI migration checks and verified Docker build. Deferred per the roadmap: voice, knowledge graph, predictive workload analytics, cloud deployment.
+**Done** (2026-12-17): see [phase-8-benchmark-fixes.md](phase-8-benchmark-fixes.md). A second held-out set,
+`final_v2`, was frozen before any fix. The fixes cover claim lookup by status or date, escalation when a person is
+asked for, no approval predictions, requirement follow-ups, everyday wording, conflicts that apply to the question,
+and unseen duration labels. On `final_v2`: RAG behaviour 35/45 → 42/45, agent task completion 14/20 → 19/20.
+Document classification (8/11) and readiness overall status (2/5) did not improve on the new label styles. A
+committed Playwright suite (`frontend/e2e/`) runs the flagship demo in Chrome with axe scans (5/5). `final_v1` is now
+a development set.
+
+## Phase 9+ — Remaining roadmap items
+
+Planned next, in this order unless redirected:
+
+- The `final_v2` failures listed in the Phase 8 report: document classification and field reading for new label
+  styles, readiness status on packets with unrecognised documents, "any claims" routing, and nearest-passage answers
+  (urgent care vs. emergency room). These should be measured on a new held-out set, `final_v3`.
+- Case handoff summarization (source-linked).
+- Operations analytics: backlog ageing, workload, time-to-resolution, document metrics.
+- Semantic similar-case suggestions for staff.
+- Explainability view.
+- Private object storage with short-lived links.
+- PII detection helper.
+- CI migration checks, and a verified Docker build.
+
+Deferred per the roadmap: voice, knowledge graph, predictive workload analytics, cloud deployment.

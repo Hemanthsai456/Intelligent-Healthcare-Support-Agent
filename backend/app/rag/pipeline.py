@@ -25,16 +25,17 @@ from app.cases import escalation
 from app.core.config import Settings
 from app.models import DocumentChunk, KnowledgeDocument
 from app.rag import citations as citation_check
+from app.rag import claim_query, uploaded
 from app.rag import query as query_rewrite
-from app.rag import uploaded
 from app.rag.embeddings import Embedder
-from app.rag.evidence import EvidenceState, assess, money_conflicts
+from app.rag.evidence import EvidenceState, assess, conflict_applies, money_conflicts
 from app.rag.generation import Generation, Generator
 from app.rag.intent import (
     CLAIM_NUMBER,
     PLAN_CODE,
     Intent,
     benefit_category,
+    is_follow_up,
     wants_readiness,
     wants_summary,
 )
@@ -133,8 +134,9 @@ def gap_topic(question: str) -> str:
     return " ".join(words)[:120] or "unspecified"
 
 
-def _case_category(intent: str, history: list[tuple[str, str]]) -> str:
-    text = " ".join(t for r, t in history[-4:] if r == "user").lower()
+def _case_category(intent: str, history: list[tuple[str, str]], question: str = "") -> str:
+    # The request itself counts too ("I'd like a person to look at claim …" is a claim inquiry).
+    text = " ".join([*(t for r, t in history[-4:] if r == "user"), question]).lower()
     if intent == Intent.CLAIM_STATUS or "claim" in text:
         return "CLAIM_INQUIRY"
     if "benefit" in text or "cover" in text or "copay" in text:
@@ -241,9 +243,18 @@ def _tool_failure(ctx: TurnContext, intent: str, result: ToolResult, what: str) 
     )
 
 
+# How many recent claims are searched when a question picks claims by status or visit date.
+CLAIM_FILTER_WINDOW = 20
+
+
 def _claim_turn(db, settings, embedder, generator, ctx: TurnContext, intent: str) -> PipelineResult:
     number = CLAIM_NUMBER.search(ctx.question)
-    result = ctx.executor.execute("get_claim_status", {"claim_number": number.group(0).upper()} if number else {})
+    wanted = None if number else claim_query.parse(ctx.question)
+    if number:
+        args: dict[str, Any] = {"claim_number": number.group(0).upper()}
+    else:
+        args = {"max_results": CLAIM_FILTER_WINDOW} if wanted else {}
+    result = ctx.executor.execute("get_claim_status", args)
     view = [Action("VIEW_CLAIM", "Open My claims", False, True)] if ctx.can_view_claims else []
     if result.status == "PERMISSION_DENIED":
         return PipelineResult(
@@ -296,13 +307,15 @@ def _claim_turn(db, settings, embedder, generator, ctx: TurnContext, intent: str
             actions=view,
             disclaimers=[RECORD_NOTE],
         )
-    lines = [
-        f"- {c['claim_number']}: {STATUS_LABELS.get(c['status'], c['status'])} (submitted "
-        f"{c['submission_date']}, last updated {c['last_status_change_at'][:10]})"
-        for c in claims
-    ]
+    if wanted is not None:
+        return _filtered_claims(db, settings, embedder, generator, ctx, intent, wanted, result, view)
+    lines = [_claim_line(c) for c in claims]
     heading = "From your claim record:" if number else f"Your {len(claims)} most recent claims (from your records):"
     text = heading + "\n" + "\n".join(lines)
+    if number and claims and claims[0].get("status_description"):
+        reason = claims[0]["status_description"]
+        code = claims[0].get("status_reason_code")
+        text += f"\nNote on the record: {reason}" + (f" (code {code})" if code else "")
     cited: list[EvidenceItem] = []
     check = "NOT_APPLICABLE"
     if number and claims:
@@ -312,12 +325,19 @@ def _claim_turn(db, settings, embedder, generator, ctx: TurnContext, intent: str
             db, settings, embedder, generator, _with_question(ctx, f"What does the claim status {label} mean?"), intent
         )
         if explain.answer_type == "DOCUMENT_GROUNDED":
-            # Keep only sentences about this status (the guide lists every status) and their sources.
-            body = [ln.replace("**", "") for ln in explain.answer_text.split("\n")[1:] if ln.strip()]
-            body = [ln for ln in body if label.lower() in ln.lower()] or body
-            used = set(re.findall(r"\[(C\d+)\]", "\n".join(body)))
-            text += "\n\nWhat this status means (claims guide):\n" + "\n".join(body)
-            cited, check = [e for e in explain.cited if e.marker in used], explain.citation_check
+            entry = _status_entry(explain.cited, label)
+            if entry is not None:
+                # The guide's whole entry for this status, including its timing ("within 3 business days").
+                item, definition = entry
+                text += f"\n\nWhat this status means (claims guide):\n- {label}: {definition} [{item.marker}]"
+                cited, check = [item], explain.citation_check
+            else:
+                # Keep only sentences about this status (the guide lists every status) and their sources.
+                body = [ln.replace("**", "") for ln in explain.answer_text.split("\n")[1:] if ln.strip()]
+                body = [ln for ln in body if label.lower() in ln.lower()] or body
+                used = set(re.findall(r"\[(C\d+)\]", "\n".join(body)))
+                text += "\n\nWhat this status means (claims guide):\n" + "\n".join(body)
+                cited, check = [e for e in explain.cited if e.marker in used], explain.citation_check
     return PipelineResult(
         intent,
         "TOOL_RESULT",
@@ -329,6 +349,56 @@ def _claim_turn(db, settings, embedder, generator, ctx: TurnContext, intent: str
         records=[{"kind": "claims", "data": result.data}],
         actions=view,
         disclaimers=[RECORD_NOTE] + ([SYNTHETIC_NOTE] if cited else []),
+    )
+
+
+def _claim_line(c: dict) -> str:
+    return (f"- {c['claim_number']}: {STATUS_LABELS.get(c['status'], c['status'])} (service date "
+            f"{c['service_date']}, submitted {c['submission_date']}, last updated {c['last_status_change_at'][:10]})")
+
+
+def _status_entry(items: list[EvidenceItem], label: str) -> tuple[EvidenceItem, str] | None:
+    """The claims guide's definition line for one status ("**Received**: … within 3 business days."), quoted
+    whole from a cited passage, or None when no cited passage has it."""
+    pattern = re.compile(rf"^\s*[-*]?\s*\*\*{re.escape(label)}\*\*\s*:\s*(.+)$", re.M | re.I)
+    for item in items:
+        m = pattern.search(item.candidate.content)
+        if m:
+            return item, m.group(1).strip()
+    return None
+
+
+def _filtered_claims(db, settings, embedder, generator, ctx: TurnContext, intent: str,
+                     wanted: claim_query.ClaimFilter, result: ToolResult, view: list[Action]) -> PipelineResult:
+    """Claims picked by status or visit date from the caller's own verified claim list. One match is shown in
+    full (with what its status means); several are listed; none is said plainly, with the claims that exist."""
+    claims = result.data["claims"]
+    what = wanted.describe(STATUS_LABELS)
+    window = (f"your {len(claims)} most recent claims" if len(claims) >= CLAIM_FILTER_WINDOW else "your claims")
+    matching = [c for c in claims if wanted.matches(c)]
+    if len(matching) == 1:
+        detail = _claim_turn(db, settings, embedder, generator,
+                             _with_question(ctx, f"What is the status of claim {matching[0]['claim_number']}?"),
+                             intent)
+        if detail.answer_type == "TOOL_RESULT":
+            detail.answer_text = f"I found one claim {what}.\n\n" + detail.answer_text
+            detail.tool_results = [result, *detail.tool_results]
+            return detail
+    if matching:
+        text = f"Claims {what} (from your records):\n" + "\n".join(_claim_line(c) for c in matching)
+    else:
+        text = (f"I didn't find a claim {what} among {window}. These are the claims on your record:\n"
+                + "\n".join(_claim_line(c) for c in claims))
+    return PipelineResult(
+        intent,
+        "TOOL_RESULT",
+        "VERIFIED_RECORD",
+        text,
+        tool_results=[result],
+        records=[{"kind": "claims", "data": {"claims": matching or claims, "filter": what,
+                                             "matched": bool(matching)}}],
+        actions=view,
+        disclaimers=[RECORD_NOTE],
     )
 
 
@@ -489,7 +559,7 @@ def _case_turn(ctx: TurnContext, intent: str) -> PipelineResult:
     result = ctx.executor.execute(
         "create_support_case",
         {
-            "category": _case_category(intent, ctx.history),
+            "category": _case_category(intent, ctx.history, ctx.question),
             "summary": _case_summary(ctx.question, ctx.history),
             "escalation_reason": "USER_REQUESTED_HUMAN",
         },
@@ -956,7 +1026,11 @@ def _finish(
         pa, pb = by_marker[m_a].candidate.plan_id, by_marker[m_b].candidate.plan_id
         return pa is not None and pb is not None and pa != pb
 
-    pairs = [p for p in pairs if (p[0] in cited_markers or p[2] in cited_markers) and not different_plans(p[0], p[2])]
+    asked = plain_words(ctx.question)
+    if ctx.history and is_follow_up(ctx.question):
+        asked += " " + next((t for r, t in reversed(ctx.history) if r == "user"), "")
+    pairs = [p for p in pairs if (p[0] in cited_markers or p[2] in cited_markers) and not different_plans(p[0], p[2])
+             and conflict_applies(asked, p[1], p[3])]
     conflict = llm_conflict or bool(pairs)
     for m_a, s_a, m_b, s_b in pairs[:1]:
         for marker, sentence in ((m_a, s_a), (m_b, s_b)):

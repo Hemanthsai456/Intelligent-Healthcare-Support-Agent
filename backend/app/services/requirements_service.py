@@ -68,8 +68,46 @@ def match_procedures(db: Session, text: str) -> list[Match]:
     if code:
         wanted = code.group(0).upper()
         return [Match(s.procedure_code, s.display_name) for s in sets if s.procedure_code == wanted]
-    lowered = " ".join(text.lower().split())
-    return [Match(s.procedure_code, s.display_name) for s in sets if any(alias in lowered for alias in s.aliases)]
+    words = procedure_words(text)
+    return [Match(s.procedure_code, s.display_name) for s in sets
+            if any(_alias_in(procedure_words(alias), words) for alias in s.aliases)]
+
+
+# Everyday words for the same procedure, mapped to one form before aliases are compared (IHSA 2.0 Phase 8):
+# "extra PT sessions" and "additional physical therapy visits" then match the same configured alias. Only
+# words that mean the same thing belong here.
+_PROCEDURE_SYNONYMS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
+    (re.compile(pattern, re.I), plain) for pattern, plain in (
+        (r"\b(pt|physio|physiotherapy|rehab(ilitation)?\s+therapy)\b", "physical therapy"),
+        (r"\b(extra|additional|more|further|extended|extension)\b", "additional"),
+        (r"\b(sessions?|visits?|appointments?)\b", "visits"),
+        (r"\b(lower|low)\s+back\b|\blumbar\s+spine\b", "lumbar"),
+        (r"\bmagnetic\s+resonance\s+imaging\b", "mri"),
+        (r"\bcoronary\s+artery\s+bypass(\s+graft(ing)?)?\b|\bcabg\b", "heart bypass"),
+    )
+)
+_ALIAS_WINDOW = 7  # an alias's words must all appear within this many words of each other
+
+
+def procedure_words(text: str) -> list[str]:
+    text = " ".join(text.lower().split())
+    for pattern, plain in _PROCEDURE_SYNONYMS:
+        text = pattern.sub(plain, text)
+    return re.findall(r"[a-z0-9]+", text)
+
+
+def _alias_in(alias: list[str], words: list[str]) -> bool:
+    """Every alias word appears in the text, either as the same phrase or close together in any order
+    ("MRI of the lumbar spine" matches "lumbar mri"). Single-word aliases must appear as a word."""
+    if not alias:
+        return False
+    n = len(alias)
+    if any(words[i:i + n] == alias for i in range(len(words) - n + 1)):
+        return True
+    if n == 1:
+        return False
+    needed = set(alias)
+    return any(needed <= set(words[i:i + _ALIAS_WINDOW]) for i in range(max(1, len(words) - _ALIAS_WINDOW + 1)))
 
 
 def load_verified_set(db: Session, audit: AuditService, principal: Principal, procedure_code: str) -> VerifiedSet:

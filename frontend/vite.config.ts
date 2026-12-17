@@ -9,6 +9,8 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
+    // e2e/ holds the Playwright browser suite (npm run e2e), which needs a running backend.
+    exclude: ["node_modules", "dist", "e2e"],
     css: false,
     // Tests never touch a real backend: fetch is stubbed per test against this fake origin.
     env: { VITE_API_BASE_URL: "http://api.test/api/v1", VITE_API_TIMEOUT_MS: "2000" },

@@ -10,6 +10,7 @@
     },
     "devDependencies": {
         "@eslint/js": "9.39.5",
+        "@playwright/test": "1.66.0",
         "@testing-library/dom": "10.4.0",
         "@testing-library/jest-dom": "6.6.3",
         "@testing-library/react": "16.1.0",
@@ -35,7 +36,8 @@
         "typecheck": "tsc --noEmit",
         "lint": "eslint .",
         "test": "vitest run",
-        "test:watch": "vitest"
+        "test:watch": "vitest",
+        "e2e": "playwright test"
     },
     "engines": {
         "node": ">=20"

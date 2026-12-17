@@ -86,5 +86,28 @@ def money_conflicts(passages: list[tuple[str, str, str]]) -> list[tuple[str, str
     return pairs
 
 
+# What a cost sentence is about. Two sources that disagree about virtual visits do not make an answer about
+# an office visit uncertain (IHSA 2.0 Phase 8): a disagreement counts only when the question is about the
+# same kind of service, or when the two sentences name no particular kind.
+_QUALIFIERS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\b(virtual|telehealth|video)\b", re.I), "virtual"),
+    (re.compile(r"\b(emergency|er)\b", re.I), "emergency"),
+    (re.compile(r"\bout[- ]of[- ]network\b", re.I), "out-of-network"),
+    (re.compile(r"\b(preventive|wellness|check-?ups?)\b", re.I), "preventive"),
+    (re.compile(r"\bspecialists?\b", re.I), "specialist"),
+    (re.compile(r"\b(mri|imaging|x-?rays?)\b", re.I), "imaging"),
+    (re.compile(r"\b(physical therapy|pt)\b", re.I), "physical therapy"),
+)
+
+
+def qualifiers(text: str) -> set[str]:
+    return {name for pattern, name in _QUALIFIERS if pattern.search(text)}
+
+
+def conflict_applies(question: str, sentence_a: str, sentence_b: str) -> bool:
+    shared = qualifiers(sentence_a) & qualifiers(sentence_b)
+    return not shared or bool(shared & qualifiers(question))
+
+
 def money_conflict(passages: list[tuple[str, str]]) -> bool:
     return bool(money_conflicts([(f"C{i}", doc, text) for i, (doc, text) in enumerate(passages)]))

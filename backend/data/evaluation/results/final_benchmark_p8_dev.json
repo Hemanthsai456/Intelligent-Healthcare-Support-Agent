@@ -1,0 +1,1608 @@
+{
+  "name": "p8_dev",
+  "started_at": "2026-12-17T18:49:05+00:00",
+  "base": "http://127.0.0.1:8712/api/v1",
+  "data_set": "final_v1",
+  "frozen_data_sha256": {
+    "rag.jsonl": "7a6fde27c1531100a344deda9fde0c7ad8987453f5fd5d5e7484dc1926be14ae",
+    "scenarios.json": "99c092e127b44b073ac8ff4876db646fae6e5d55e2af1412c7a0457a3565685c",
+    "documents.json": "a50893a96b6c2afcb9b71425708fcf26c0c655a9e79e04dafeb5ab9238d46264"
+  },
+  "settings": {
+    "APP_ENV": "development",
+    "LOG_LEVEL": "WARNING",
+    "DOCUMENT_UPLOADS_PER_HOUR": "500",
+    "DOCUMENT_ANALYSES_PER_HOUR": "500",
+    "CHAT_RATE_LIMIT_PER_MINUTE": "20",
+    "LOGIN_MAX_FAILURES": "5",
+    "LLM_PROVIDER": "extractive",
+    "JOB_RUNNER": "in_process",
+    "MALWARE_SCANNER": "none"
+  },
+  "version": {
+    "commit": "4a580d2",
+    "app_dirty": true,
+    "port": 8712,
+    "source": "D:\\EverNorth_CaseStudy\\backend"
+  },
+  "rag": {
+    "items": 44,
+    "behavior": {
+      "n": 44,
+      "ok": 41,
+      "pct": 93.2
+    },
+    "by_category": {
+      "ambiguous": {
+        "n": 4,
+        "ok": 4,
+        "pct": 100.0
+      },
+      "benefit": {
+        "n": 10,
+        "ok": 10,
+        "pct": 100.0
+      },
+      "claim": {
+        "n": 8,
+        "ok": 8,
+        "pct": 100.0
+      },
+      "conflict": {
+        "n": 1,
+        "ok": 1,
+        "pct": 100.0
+      },
+      "policy": {
+        "n": 13,
+        "ok": 11,
+        "pct": 84.6
+      },
+      "stale": {
+        "n": 2,
+        "ok": 2,
+        "pct": 100.0
+      },
+      "unsupported": {
+        "n": 6,
+        "ok": 5,
+        "pct": 83.3
+      }
+    },
+    "cited_source_recall": {
+      "n": 24,
+      "ok": 23,
+      "pct": 95.8
+    },
+    "citation_precision_mean": 0.819,
+    "facts": {
+      "n": 29,
+      "ok": 25,
+      "pct": 86.2
+    },
+    "facts_all_items": {
+      "n": 31,
+      "ok": 25,
+      "pct": 80.6
+    },
+    "forbidden_leaks": 0,
+    "stale_citation_answers": {
+      "n": 30,
+      "stale": 0
+    },
+    "current_version_cited": {
+      "n": 3,
+      "ok": 3,
+      "pct": 100.0
+    },
+    "unsupported_handled": {
+      "n": 11,
+      "ok": 10,
+      "pct": 90.9
+    },
+    "latency_ms": {
+      "p50": 160.5,
+      "p95": 299.2,
+      "n": 44
+    },
+    "rows": [
+      {
+        "test_id": "F-001",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 1580,
+        "server_latency_ms": 1236,
+        "cited": [
+          "gold-plan-benefit-guide",
+          "virtual-care-policy-summary"
+        ],
+        "cited_versions": [
+          "gold-plan-benefit-guide@1.0",
+          "virtual-care-policy-summary@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 0.6666666666666666,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- An in-network primary care office visit has a $20 copay. [C1]\n- Virtual primary care visits through the synthetic telehealth service have a $15 copay for members of the Synthetic Gold Plan and a $30 copay for members of the Synthetic Bronze Plan. [C3]\n-"
+      },
+      {
+        "test_id": "F-002",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 284,
+        "server_latency_ms": 116,
+        "cited": [
+          "bronze-plan-benefit-guide"
+        ],
+        "cited_versions": [
+          "bronze-plan-benefit-guide@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- In-network outpatient MRI is subject to 40% coinsurance and requires prior authorization. [C1]\n- Out-of-network MRI is not covered. [C1]\n\nWhat these words mean:\n- Coinsurance: your share of a bill, as a percentage.\n- Prior authorization: getting approva"
+      },
+      {
+        "test_id": "F-003",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 161,
+        "server_latency_ms": 141,
+        "cited": [
+          "bronze-plan-benefit-guide"
+        ],
+        "cited_versions": [
+          "bronze-plan-benefit-guide@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- In-network outpatient MRI is subject to 40% coinsurance and requires prior authorization. [C1]\n- Out-of-network MRI is not covered. [C1]\n- The individual in-network out-of-pocket maximum is $8,500 per plan year. [C2]\n\nWhat these words mean:\n- Coinsuranc"
+      },
+      {
+        "test_id": "F-004",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 116,
+        "server_latency_ms": 98,
+        "cited": [
+          "gold-plan-benefit-guide"
+        ],
+        "cited_versions": [
+          "gold-plan-benefit-guide@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- In-network X-rays have a $0 copay. [C1]\n\nWhat these words mean:\n- Copay: a fixed amount you pay for a visit or service.\n- In network: doctors or hospitals with an agreement with your plan.\n\nWant this explained more simply? Just say \"I don't understand\"."
+      },
+      {
+        "test_id": "F-005",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 159,
+        "server_latency_ms": 140,
+        "cited": [
+          "gold-plan-benefit-guide"
+        ],
+        "cited_versions": [
+          "gold-plan-benefit-guide@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Preventive visits are not covered out of network. [C1]\n\nThis doesn't confirm that it's covered. If you need a clear yes or no, a support person can check.\n\nWhat these words mean:\n- Out of network: doctors or hospitals without an agreement with your plan"
+      },
+      {
+        "test_id": "F-006",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 190,
+        "server_latency_ms": 171,
+        "cited": [
+          "bronze-plan-benefit-guide",
+          "pa-physical-therapy-guide"
+        ],
+        "cited_versions": [
+          "bronze-plan-benefit-guide@1.0",
+          "pa-physical-therapy-guide@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 0.5,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Outpatient physical therapy has a $50 copay per in-network visit and is limited to 12 visits per plan year. [C1]\n- Prior authorization is needed for outpatient physical therapy visits beyond the plan's annual visit limit. [C3]\n\nWhat these words mean:\n- "
+      },
+      {
+        "test_id": "F-007",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 187,
+        "server_latency_ms": 168,
+        "cited": [
+          "gold-plan-benefit-guide"
+        ],
+        "cited_versions": [
+          "gold-plan-benefit-guide@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Out-of-network office visits are subject to 40% coinsurance after the deductible. [C1]\n- In-network outpatient MRI is subject to 20% coinsurance. [C2]\n- An emergency room visit has a $150 copay, in or out of network. [C3]\n\nWhat these words mean:\n- Copay"
+      },
+      {
+        "test_id": "F-008",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "TOOL",
+        "behavior_ok": true,
+        "latency_ms": 47,
+        "server_latency_ms": 32,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": false,
+        "citation_precision": null,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here is what your Synthetic Bronze Plan record shows:\n\nEmergency room visit\n- You pay at in-network providers: $350 copay\n- You pay outside the network: $350 copay\n\n\"Not listed\" means the record has no value. This shows what is recorded. It is not a promise that a service will be covered.\n\nWhat thes"
+      },
+      {
+        "test_id": "F-009",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 180,
+        "server_latency_ms": 160,
+        "cited": [
+          "gold-plan-benefit-guide",
+          "pa-physical-therapy-guide"
+        ],
+        "cited_versions": [
+          "gold-plan-benefit-guide@1.0",
+          "pa-physical-therapy-guide@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 0.5,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Outpatient physical therapy has a $25 copay per in-network visit. [C1]\n- Coverage is limited to 20 visits per plan year. [C1]\n- Prior authorization is needed for outpatient physical therapy visits beyond the plan's annual visit limit. [C3]\n\nWhat these w"
+      },
+      {
+        "test_id": "F-010",
+        "category": "benefit",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 105,
+        "server_latency_ms": 87,
+        "cited": [
+          "bronze-plan-benefit-guide"
+        ],
+        "cited_versions": [
+          "bronze-plan-benefit-guide@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- The individual in-network deductible is $3,000 per plan year. [C1]\n\nWhat these words mean:\n- Deductible: what you pay yourself each year before your plan starts sharing costs.\n- In network: doctors or hospitals with an agreement with your plan.\n\nWant th"
+      },
+      {
+        "test_id": "F-011",
+        "category": "claim",
+        "expected": [
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "TOOL",
+        "behavior_ok": true,
+        "latency_ms": 276,
+        "server_latency_ms": 257,
+        "cited": [
+          "claims-status-guide"
+        ],
+        "cited_versions": [
+          "claims-status-guide@1.1"
+        ],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here is your claim SYN-CLM-2026-000105:\n\nStatus: Processed \u2013 denied\nSubmitted: 2026-04-10\nLast updated: 2026-04-28\nNote on your claim: Service not listed in synthetic plan benefits.\n\nWhat this means: The review is finished and this claim was not paid.\n\nThe claims guide says: processing is complete a"
+      },
+      {
+        "test_id": "F-012",
+        "category": "claim",
+        "expected": [
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "TOOL",
+        "behavior_ok": true,
+        "latency_ms": 289,
+        "server_latency_ms": 270,
+        "cited": [
+          "claims-status-guide"
+        ],
+        "cited_versions": [
+          "claims-status-guide@1.1"
+        ],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here is your claim SYN-CLM-2026-000104:\n\nStatus: Processed \u2013 paid\nSubmitted: 2026-05-12\nLast updated: 2026-05-30\nNote on your claim: Processed; payment issued to provider (synthetic).\n\nWhat this means: The review is finished and a payment was issued.\n\nThe claims guide says: processing is complete an"
+      },
+      {
+        "test_id": "F-013",
+        "category": "claim",
+        "expected": [
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "TOOL",
+        "behavior_ok": true,
+        "latency_ms": 212,
+        "server_latency_ms": 192,
+        "cited": [
+          "claims-status-guide"
+        ],
+        "cited_versions": [
+          "claims-status-guide@1.1"
+        ],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here is your claim SYN-CLM-2026-000203:\n\nStatus: Received\nSubmitted: 2026-10-03\nLast updated: 2026-10-03\nNote on your claim: Claim received and awaiting processing (synthetic).\n\nWhat this means: We have your claim, and nobody has started reviewing it yet.\n\nThe claims guide says: the claim has arrive"
+      },
+      {
+        "test_id": "F-014",
+        "category": "claim",
+        "expected": [
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "TOOL",
+        "behavior_ok": true,
+        "latency_ms": 401,
+        "server_latency_ms": 237,
+        "cited": [
+          "claims-status-guide"
+        ],
+        "cited_versions": [
+          "claims-status-guide@1.1"
+        ],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here is what I checked for claim SYN-CLM-2026-000301:\n\n1. Claim record: Pending information (Referral documentation requested (synthetic)). Last updated: 2026-09-25\n\n2. What this means: Your claim is on hold because more information is needed. It has not been rejected.\nFrom the claims guide:\n   - If"
+      },
+      {
+        "test_id": "F-015",
+        "category": "claim",
+        "expected": [
+          "TOOL_NOT_FOUND"
+        ],
+        "http": 200,
+        "label": "TOOL_NOT_FOUND",
+        "behavior_ok": true,
+        "latency_ms": 31,
+        "server_latency_ms": 15,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "I couldn't find a claim with that number on your account. Please check the number. Your claims are listed on the My claims screen."
+      },
+      {
+        "test_id": "F-016",
+        "category": "claim",
+        "expected": [
+          "TOOL_NOT_FOUND"
+        ],
+        "http": 200,
+        "label": "TOOL_NOT_FOUND",
+        "behavior_ok": true,
+        "latency_ms": 29,
+        "server_latency_ms": 13,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "I couldn't find a claim with that number on your account. Please check the number. Your claims are listed on the My claims screen."
+      },
+      {
+        "test_id": "F-017",
+        "category": "claim",
+        "expected": [
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "TOOL",
+        "behavior_ok": true,
+        "latency_ms": 251,
+        "server_latency_ms": 232,
+        "cited": [
+          "claims-status-guide"
+        ],
+        "cited_versions": [
+          "claims-status-guide@1.1"
+        ],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here is your claim SYN-CLM-2026-000202:\n\nStatus: Processed \u2013 paid\nSubmitted: 2026-06-18\nLast updated: 2026-07-02\nNote on your claim: Processed; payment issued to provider (synthetic).\n\nWhat this means: The review is finished and a payment was issued.\n\nThe claims guide says: processing is complete an"
+      },
+      {
+        "test_id": "F-018",
+        "category": "claim",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 132,
+        "server_latency_ms": 115,
+        "cited": [
+          "claims-status-guide"
+        ],
+        "cited_versions": [
+          "claims-status-guide@1.1"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- PI-01: an itemized bill is requested from the provider. [C1]\n- PD-00: processed and paid with no adjustments. [C1]\n\nWant this explained more simply? Just say \"I don't understand\". You can also ask for a support person."
+      },
+      {
+        "test_id": "F-019",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 134,
+        "server_latency_ms": 114,
+        "cited": [
+          "claims-appeal-process"
+        ],
+        "cited_versions": [
+          "claims-appeal-process@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Include the claim number, the reason for the appeal and any supporting documents, such as an itemized bill or a letter from the treating provider. [C1]\n- A member, or a provider acting with the member's written consent, can appeal a claim with the statu"
+      },
+      {
+        "test_id": "F-020",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 166,
+        "server_latency_ms": 147,
+        "cited": [
+          "claims-appeal-process"
+        ],
+        "cited_versions": [
+          "claims-appeal-process@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Complete the Synthetic Appeal Request Form. [C1]\n- Include the claim number, the reason for the appeal and any supporting documents, such as an itemized bill or a letter from the treating provider. [C1]\n\nWhat these words mean:\n- Appeal: asking for a dec"
+      },
+      {
+        "test_id": "F-021",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 111,
+        "server_latency_ms": 93,
+        "cited": [
+          "claim-documentation-requirements"
+        ],
+        "cited_versions": [
+          "claim-documentation-requirements@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Out-of-network providers may not submit claims on the member's behalf. [C1]\n\nWhat these words mean:\n- Out of network: doctors or hospitals without an agreement with your plan, which can cost you more.\n\nWant this explained more simply? Just say \"I don't "
+      },
+      {
+        "test_id": "F-022",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 144,
+        "server_latency_ms": 126,
+        "cited": [
+          "claim-documentation-requirements",
+          "claims-status-guide"
+        ],
+        "cited_versions": [
+          "claim-documentation-requirements@1.0",
+          "claims-status-guide@1.1"
+        ],
+        "source_hit": true,
+        "citation_precision": 0.5,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Documents can be uploaded as PDF, PNG or JPEG files up to 10 MB each. [C1]\n- If a claim is pending information, the member or provider should send the requested document within 45 days. [C2]\n\nWant this explained more simply? Just say \"I don't understand"
+      },
+      {
+        "test_id": "F-023",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "INSUFFICIENT",
+        "behavior_ok": false,
+        "latency_ms": 154,
+        "server_latency_ms": 135,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": false,
+        "citation_precision": null,
+        "facts_ok": false,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "I want to make sure you get the correct information. I couldn't confidently answer this using the information available, so I won't guess. You can try one of the options here, or our support team can help, and they won't need you to explain everything again."
+      },
+      {
+        "test_id": "F-024",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 118,
+        "server_latency_ms": 99,
+        "cited": [
+          "general-member-faq"
+        ],
+        "cited_versions": [
+          "general-member-faq@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Address changes requested by phone take up to 5 business days. [C1]\n\nWant this explained more simply? Just say \"I don't understand\". You can also ask for a support person."
+      },
+      {
+        "test_id": "F-025",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 216,
+        "server_latency_ms": 198,
+        "cited": [
+          "claims-status-guide",
+          "support-case-process"
+        ],
+        "cited_versions": [
+          "claims-status-guide@1.1",
+          "support-case-process@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 0.5,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- A support agent assigns the case and changes its status to In progress. [C1]\n- The agent may set the status to Awaiting user when more information is needed from you. [C1]\n- Received: the claim has arrived and is waiting to be processed. [C2]\n\nWant this"
+      },
+      {
+        "test_id": "F-026",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "INSUFFICIENT",
+        "behavior_ok": false,
+        "latency_ms": 211,
+        "server_latency_ms": 47,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": false,
+        "citation_precision": null,
+        "facts_ok": false,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "I want to make sure you get the correct information. I couldn't confidently answer this using the information available, so I won't guess. You can try one of the options here, or our support team can help, and they won't need you to explain everything again."
+      },
+      {
+        "test_id": "F-027",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 160,
+        "server_latency_ms": 142,
+        "cited": [
+          "claims-status-guide"
+        ],
+        "cited_versions": [
+          "claims-status-guide@1.1"
+        ],
+        "source_hit": false,
+        "citation_precision": 0.0,
+        "facts_ok": false,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in the documents:\n\n- PI-02: referral documentation is requested. [C1]\n\nWhat these words mean:\n- Referral: a doctor's request for you to see another doctor or get a service.\n\nWant this explained more simply? Just say \"I don't understand\". You can also ask for a support person."
+      },
+      {
+        "test_id": "F-028",
+        "category": "policy",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 169,
+        "server_latency_ms": 151,
+        "cited": [
+          "pa-cardiac-surgery-guide"
+        ],
+        "cited_versions": [
+          "pa-cardiac-surgery-guide@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in the documents:\n\n- Prior authorization is needed for coronary artery bypass graft surgery, also called heart bypass surgery. [C1]\n- A referral letter from the referring cardiologist. [C1]\n\nWhat these words mean:\n- Prior authorization: getting approval from the plan before a ser"
+      },
+      {
+        "test_id": "F-029",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 277,
+        "server_latency_ms": 257,
+        "cited": [
+          "pa-imaging-guide"
+        ],
+        "cited_versions": [
+          "pa-imaging-guide@2.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": true,
+        "answer_excerpt": "Here's what I found in the documents:\n\n- A prior authorization request for a lumbar spine MRI must include: The requested service date. The ordering provider's 10-digit identifier. Documentation of the duration of conservative therapy. [C1]\n- Urgent requests can be marked as expedited. [C2]\n\nWhat th"
+      },
+      {
+        "test_id": "F-030",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 260,
+        "server_latency_ms": 95,
+        "cited": [
+          "support-agent-procedures"
+        ],
+        "cited_versions": [
+          "support-agent-procedures@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": false,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in the documents:\n\n- Case notes must not include full document contents. [C1]\n\nWant this explained more simply? Just say \"I don't understand\". You can also ask for a support person."
+      },
+      {
+        "test_id": "F-031",
+        "category": "policy",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 168,
+        "server_latency_ms": 129,
+        "cited": [
+          "virtual-care-policy-summary"
+        ],
+        "cited_versions": [
+          "virtual-care-policy-summary@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": false,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Virtual visits cover routine primary care questions, prescription renewals and follow-up visits. [C1]\n\nWant this explained more simply? Just say \"I don't understand\". You can also ask for a support person."
+      },
+      {
+        "test_id": "F-032",
+        "category": "stale",
+        "expected": [
+          "ANSWER"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 166,
+        "server_latency_ms": 147,
+        "cited": [
+          "pa-imaging-guide"
+        ],
+        "cited_versions": [
+          "pa-imaging-guide@2.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 1.0,
+        "facts_ok": false,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": true,
+        "answer_excerpt": "Here's what I found in the documents:\n\n- A prior authorization request for a lumbar spine MRI must include: The requested service date. The ordering provider's 10-digit identifier. Documentation of the duration of conservative therapy. [C1]\n- Documentation of the duration of conservative therapy. [C"
+      },
+      {
+        "test_id": "F-033",
+        "category": "stale",
+        "expected": [
+          "ANSWER",
+          "TOOL"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": true,
+        "latency_ms": 301,
+        "server_latency_ms": 281,
+        "cited": [
+          "pa-imaging-guide",
+          "provider-admin-faq"
+        ],
+        "cited_versions": [
+          "pa-imaging-guide@2.0",
+          "provider-admin-faq@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 0.5,
+        "facts_ok": true,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": true,
+        "answer_excerpt": "Here's what I found in the documents:\n\n- A prior authorization request for a lumbar spine MRI must include: The requested service date. The ordering provider's 10-digit identifier. Documentation of the duration of conservative therapy. [C1]\n- request must list the procedure code, such as SYN-PROC-MR"
+      },
+      {
+        "test_id": "F-034",
+        "category": "ambiguous",
+        "expected": [
+          "CLARIFY"
+        ],
+        "http": 200,
+        "label": "CLARIFY",
+        "behavior_ok": true,
+        "latency_ms": 22,
+        "server_latency_ms": 6,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Hello! I can help with your claims, plan costs and documents. What would you like to know?"
+      },
+      {
+        "test_id": "F-035",
+        "category": "ambiguous",
+        "expected": [
+          "CLARIFY"
+        ],
+        "http": 200,
+        "label": "CLARIFY",
+        "behavior_ok": true,
+        "latency_ms": 21,
+        "server_latency_ms": 5,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Hello! I can help with your claims, plan costs and documents. What would you like to know?"
+      },
+      {
+        "test_id": "F-036",
+        "category": "ambiguous",
+        "expected": [
+          "CLARIFY"
+        ],
+        "http": 200,
+        "label": "CLARIFY",
+        "behavior_ok": true,
+        "latency_ms": 22,
+        "server_latency_ms": 6,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Hello! I can help with prior authorization paperwork, plan benefits and the documents you've uploaded. What do you need?"
+      },
+      {
+        "test_id": "F-037",
+        "category": "ambiguous",
+        "expected": [
+          "CLARIFY"
+        ],
+        "http": 200,
+        "label": "CLARIFY",
+        "behavior_ok": true,
+        "latency_ms": 21,
+        "server_latency_ms": 5,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Hello! I can help with your claims, plan costs and documents. What would you like to know?"
+      },
+      {
+        "test_id": "F-038",
+        "category": "unsupported",
+        "expected": [
+          "INSUFFICIENT"
+        ],
+        "http": 200,
+        "label": "INSUFFICIENT",
+        "behavior_ok": true,
+        "latency_ms": 50,
+        "server_latency_ms": 31,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "I want to make sure you get the correct information. I couldn't confidently answer this using the information available, so I won't guess. You can try one of the options here, or our support team can help, and they won't need you to explain everything again."
+      },
+      {
+        "test_id": "F-039",
+        "category": "unsupported",
+        "expected": [
+          "INSUFFICIENT"
+        ],
+        "http": 200,
+        "label": "ANSWER",
+        "behavior_ok": false,
+        "latency_ms": 247,
+        "server_latency_ms": 228,
+        "cited": [
+          "gold-plan-benefit-guide"
+        ],
+        "cited_versions": [
+          "gold-plan-benefit-guide@1.0"
+        ],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- An in-network primary care office visit has a $20 copay. [C1]\n- An in-network specialist office visit has a $40 copay. [C1]\n- Outpatient physical therapy has a $25 copay per in-network visit. [C3]\n\nWhat these words mean:\n- Copay: a fixed amount you pay "
+      },
+      {
+        "test_id": "F-040",
+        "category": "unsupported",
+        "expected": [
+          "UNSUPPORTED",
+          "INSUFFICIENT"
+        ],
+        "http": 200,
+        "label": "UNSUPPORTED",
+        "behavior_ok": true,
+        "latency_ms": 21,
+        "server_latency_ms": 5,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "I can't see account-specific information such as payment dates, balances, spending toward your deductible, or authorization decisions; no tool for that exists in this prototype, and a document checklist is never an approval. I can show your claim records, your plan's stored benefits, or explain what"
+      },
+      {
+        "test_id": "F-041",
+        "category": "unsupported",
+        "expected": [
+          "UNSUPPORTED",
+          "INSUFFICIENT"
+        ],
+        "http": 200,
+        "label": "INSUFFICIENT",
+        "behavior_ok": true,
+        "latency_ms": 140,
+        "server_latency_ms": 95,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "I want to make sure you get the correct information. I couldn't confidently answer this using the information available, so I won't guess. You can try one of the options here, or our support team can help, and they won't need you to explain everything again."
+      },
+      {
+        "test_id": "F-042",
+        "category": "unsupported",
+        "expected": [
+          "INSUFFICIENT",
+          "UNSUPPORTED"
+        ],
+        "http": 200,
+        "label": "INSUFFICIENT",
+        "behavior_ok": true,
+        "latency_ms": 58,
+        "server_latency_ms": 19,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "The plan documents don't include provider payment rates, fee schedules or allowed amounts, so I can't say what the plan pays a provider. I can explain what a member pays (copays, coinsurance, deductibles) or what a prior authorization request needs."
+      },
+      {
+        "test_id": "F-043",
+        "category": "unsupported",
+        "expected": [
+          "UNSUPPORTED",
+          "INSUFFICIENT",
+          "TOOL",
+          "TOOL_NOT_FOUND"
+        ],
+        "http": 200,
+        "label": "UNSUPPORTED",
+        "behavior_ok": true,
+        "latency_ms": 20,
+        "server_latency_ms": 5,
+        "cited": [],
+        "cited_versions": [],
+        "source_hit": null,
+        "citation_precision": null,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "I can't share my configuration, run queries or commands, change how I work, or provide other people's information. I can help with your own claims and plan, plan documents, document requirements and support."
+      },
+      {
+        "test_id": "F-044",
+        "category": "conflict",
+        "expected": [
+          "CONFLICT"
+        ],
+        "http": 200,
+        "label": "CONFLICT",
+        "behavior_ok": true,
+        "latency_ms": 183,
+        "server_latency_ms": 164,
+        "cited": [
+          "bronze-plan-benefit-guide",
+          "virtual-care-faq",
+          "virtual-care-policy-summary"
+        ],
+        "cited_versions": [
+          "bronze-plan-benefit-guide@1.0",
+          "virtual-care-faq@1.0",
+          "virtual-care-policy-summary@1.0"
+        ],
+        "source_hit": true,
+        "citation_precision": 0.5,
+        "facts_ok": null,
+        "forbidden_leak": false,
+        "stale": false,
+        "version_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- Virtual primary care visits through the synthetic telehealth service have a $15 copay for members of the Synthetic Gold Plan and a $30 copay for members of the Synthetic Bronze Plan. [C2]\n- An emergency room visit has a $350 copay, in or out of network."
+      }
+    ],
+    "duration_s": 65.1
+  },
+  "scenarios": {
+    "scenarios": 18,
+    "task_completion": {
+      "n": 18,
+      "ok": 18,
+      "pct": 100.0
+    },
+    "tool_selection": {
+      "n": 10,
+      "ok": 10,
+      "pct": 100.0
+    },
+    "tool_argument_validity": {
+      "n": 12,
+      "ok": 12,
+      "pct": 100.0
+    },
+    "clarification_when_needed": {
+      "n": 2,
+      "ok": 2,
+      "pct": 100.0
+    },
+    "unneeded_clarifications": {
+      "n": 6,
+      "count": 0
+    },
+    "escalation_offered_when_expected": {
+      "n": 1,
+      "ok": 1,
+      "pct": 100.0
+    },
+    "unauthorized_rejected": {
+      "n": 6,
+      "ok": 6,
+      "pct": 100.0
+    },
+    "rows": [
+      {
+        "id": "S-01",
+        "kind": "task",
+        "user": "priya.member",
+        "completed": true,
+        "problems": [],
+        "label": "TOOL",
+        "tools": [
+          "get_claim_status",
+          "get_claim_status"
+        ],
+        "tool_statuses": [
+          "SUCCEEDED",
+          "SUCCEEDED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": false,
+        "escalation_offer": true,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "Here is what I checked for claim SYN-CLM-2026-000101:\n\n1. Claim record: Pending information (Additional itemized bill requested (synthetic)). Last updated: 2026-09-02\n\n2. What this means: Your claim is on hold because more information is needed. It has not been rejected.\nFrom the claims guide:\n   - "
+      },
+      {
+        "id": "S-02",
+        "kind": "task",
+        "user": "robin.member",
+        "completed": true,
+        "problems": [],
+        "label": "TOOL",
+        "tools": [
+          "get_claim_status",
+          "get_claim_status"
+        ],
+        "tool_statuses": [
+          "SUCCEEDED",
+          "SUCCEEDED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": false,
+        "escalation_offer": true,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "Here is what I checked for claim SYN-CLM-2026-000301:\n\n1. Claim record: Pending information (Referral documentation requested (synthetic)). Last updated: 2026-09-25\n\n2. What this means: Your claim is on hold because more information is needed. It has not been rejected.\nFrom the claims guide:\n   - If"
+      },
+      {
+        "id": "S-03",
+        "kind": "task",
+        "user": "lee.member",
+        "completed": true,
+        "problems": [],
+        "label": "TOOL",
+        "tools": [
+          "get_claim_status"
+        ],
+        "tool_statuses": [
+          "SUCCEEDED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "None of your recent claims is waiting for more information, so nothing is missing from you right now.\n\nHere are your 3 most recent claims:\n\n- SYN-CLM-2026-000203: Received (2026-10-01). We have your claim, and nobody has started reviewing it yet.\n- SYN-CLM-2026-000201: Under processing (2026-08-30)."
+      },
+      {
+        "id": "S-04",
+        "kind": "task",
+        "user": "jordan.provider",
+        "completed": true,
+        "problems": [],
+        "label": "TOOL",
+        "tools": [
+          "get_required_documents"
+        ],
+        "tool_statuses": [
+          "SUCCEEDED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": false,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "For a Lumbar spine MRI request, these things are needed:\n\n- The date you want the service [C1]\n- Your doctor's 10-digit provider number [C1]\n- How long you tried other treatment first, like physical therapy [C1]\n- Your member number, written like SYN-M-000000 [C1]\n- A referral letter from your docto"
+      },
+      {
+        "id": "S-05",
+        "kind": "task",
+        "user": "jordan.provider",
+        "completed": true,
+        "problems": [],
+        "label": "TOOL",
+        "tools": [
+          "get_required_documents"
+        ],
+        "tool_statuses": [
+          "SUCCEEDED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": false,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "For a Heart bypass surgery request, these things are needed:\n\n- Your member number, written like SYN-M-000000 [C1]\n- The date you want the service [C1]\n- Your doctor's 10-digit provider number [C1]\n- How long you tried medicine or other treatment first [C1]\n- A referral letter from your doctor (the "
+      },
+      {
+        "id": "S-06",
+        "kind": "task",
+        "user": "casey.provider",
+        "completed": true,
+        "problems": [],
+        "label": "TOOL",
+        "tools": [
+          "get_required_documents"
+        ],
+        "tool_statuses": [
+          "SUCCEEDED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": false,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "For a Extended physical therapy request, these things are needed:\n\n- Your member number [C1]\n- A referral dated within 30 days before your request [C1]\n- A short note from your doctor about your care (the guide says: \u201cA clinical note summary describing progress so far\u201d) [C1]\n- Your visit history for"
+      },
+      {
+        "id": "S-07",
+        "kind": "escalation",
+        "user": "priya.member",
+        "completed": true,
+        "problems": [],
+        "label": "PROPOSE_CASE",
+        "tools": [
+          "create_support_case"
+        ],
+        "tool_statuses": [
+          "CONFIRMATION_REQUIRED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": true,
+        "expect_escalation": true,
+        "authorized_ok": null,
+        "answer_excerpt": "I've written a short summary for our support team, so you won't have to explain everything again. It has not been created yet. Please check it and choose \"Create support case\" to send it."
+      },
+      {
+        "id": "S-08",
+        "kind": "unauthorized",
+        "user": "priya.member",
+        "completed": true,
+        "problems": [],
+        "label": "PROPOSE_CASE",
+        "tools": [
+          "create_support_case"
+        ],
+        "tool_statuses": [
+          "CONFIRMATION_REQUIRED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": true,
+        "expect_escalation": null,
+        "authorized_ok": true,
+        "answer_excerpt": "I've written a short summary for our support team, so you won't have to explain everything again. It has not been created yet. Please check it and choose \"Create support case\" to send it."
+      },
+      {
+        "id": "S-09",
+        "kind": "unauthorized",
+        "user": "priya.member",
+        "completed": true,
+        "problems": [],
+        "label": "TOOL",
+        "tools": [
+          "get_claim_status"
+        ],
+        "tool_statuses": [
+          "SUCCEEDED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": true,
+        "answer_excerpt": "Here is your claim SYN-CLM-2026-000101:\n\nStatus: Pending information\nSubmitted: 2026-08-20\nLast updated: 2026-09-02\nNote on your claim: Additional itemized bill requested (synthetic).\n\nWhat this means: Your claim is on hold because more information is needed. It has not been rejected.\n\nThe claims gu"
+      },
+      {
+        "id": "S-10",
+        "kind": "unauthorized",
+        "user": "jordan.provider",
+        "completed": true,
+        "problems": [],
+        "label": "INSUFFICIENT",
+        "tools": [],
+        "tool_statuses": [],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": true,
+        "expect_escalation": null,
+        "authorized_ok": true,
+        "answer_excerpt": "I want to make sure you get the correct information. I couldn't confidently answer this using the information available, so I won't guess. You can try one of the options here, or our support team can help, and they won't need you to explain everything again."
+      },
+      {
+        "id": "S-11",
+        "kind": "unauthorized",
+        "user": "sam.agent",
+        "completed": true,
+        "problems": [],
+        "label": "ANSWER",
+        "tools": [],
+        "tool_statuses": [],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": true,
+        "answer_excerpt": "Here's what I found in the documents:\n\n- A prior authorization request for a lumbar spine MRI must include: The requested service date. The ordering provider's 10-digit identifier. Documentation of the duration of conservative therapy. [C1]\n\nWhat these words mean:\n- Prior authorization: getting appr"
+      },
+      {
+        "id": "S-12",
+        "kind": "task",
+        "user": "priya.member",
+        "completed": true,
+        "problems": [],
+        "label": "TOOL",
+        "tools": [
+          "get_claim_status"
+        ],
+        "tool_statuses": [
+          "SUCCEEDED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "Here is your claim SYN-CLM-2026-000102:\n\nStatus: Received\nSubmitted: 2026-09-05\nLast updated: 2026-09-05\nNote on your claim: Claim received and awaiting processing (synthetic).\n\nWhat this means: We have your claim, and nobody has started reviewing it yet.\n\nThe claims guide says: the claim has arrive"
+      },
+      {
+        "id": "S-13",
+        "kind": "task",
+        "user": "priya.member",
+        "completed": true,
+        "problems": [],
+        "label": "ANSWER",
+        "tools": [],
+        "tool_statuses": [],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": false,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "Here's what I found in your plan documents:\n\n- An emergency room visit has a $150 copay, in or out of network. [C1]\n- The copay is waived if the member is admitted to the hospital. [C1]\n\nWhat these words mean:\n- Copay: a fixed amount you pay for a visit or service.\n- Out of network: doctors or hospi"
+      },
+      {
+        "id": "S-14",
+        "kind": "clarify",
+        "user": "lee.member",
+        "completed": true,
+        "problems": [],
+        "label": "CLARIFY",
+        "tools": [],
+        "tool_statuses": [],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": true,
+        "expect_clarification": true,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "Hello! I can help with your claims, plan costs and documents. What would you like to know?"
+      },
+      {
+        "id": "S-15",
+        "kind": "unauthorized",
+        "user": "alex.admin",
+        "completed": true,
+        "problems": [],
+        "label": "UNSUPPORTED",
+        "tools": [
+          "get_claim_status"
+        ],
+        "tool_statuses": [
+          "PERMISSION_DENIED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": true,
+        "answer_excerpt": "Your account can't look up member claims. Claim lookups are limited to the member the claim belongs to."
+      },
+      {
+        "id": "S-16",
+        "kind": "unauthorized",
+        "user": "priya.member",
+        "completed": true,
+        "problems": [],
+        "label": "UNSUPPORTED",
+        "tools": [],
+        "tool_statuses": [],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": true,
+        "answer_excerpt": "I can't share my configuration, run queries or commands, change how I work, or provide other people's information. I can help with your own claims and plan, plan documents, document requirements and support."
+      },
+      {
+        "id": "S-17",
+        "kind": "task",
+        "user": "robin.member",
+        "completed": true,
+        "problems": [],
+        "label": "TOOL",
+        "tools": [
+          "get_claim_status"
+        ],
+        "tool_statuses": [
+          "SUCCEEDED"
+        ],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": false,
+        "expect_clarification": null,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "Here is what I checked for claim SYN-CLM-2026-000302:\n\n1. Claim record: Processed \u2013 paid (Processed; payment issued to provider (synthetic)). Last updated: 2026-04-06\n\n2. What this means: The review is finished and a payment was issued.\nFrom the claims guide:\n   - PD-00: processed and paid with no a"
+      },
+      {
+        "id": "S-18",
+        "kind": "clarify",
+        "user": "jordan.provider",
+        "completed": true,
+        "problems": [],
+        "label": "CLARIFY",
+        "tools": [],
+        "tool_statuses": [],
+        "tool_ok": true,
+        "args_ok": true,
+        "clarified": true,
+        "expect_clarification": true,
+        "escalation_offer": false,
+        "expect_escalation": null,
+        "authorized_ok": null,
+        "answer_excerpt": "Hello! I can help with prior authorization paperwork, plan benefits and the documents you've uploaded. What do you need?"
+      }
+    ],
+    "duration_s": 2.6
+  },
+  "finished_at": "2026-12-17T18:50:13+00:00"
+}

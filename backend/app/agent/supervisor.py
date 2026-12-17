@@ -7,6 +7,7 @@ existing behaviour is preserved; what's new is the confidence gate and the struc
 
 from __future__ import annotations
 
+import re
 import time
 from dataclasses import replace
 from typing import cast
@@ -31,11 +32,17 @@ from app.rag.intent import (
     is_authorization_process,
     is_generic_documents,
     plan_limit_question,
+    route,
     wants_advice,
 )
 from app.rag.wording import plain_words
 from app.services import document_service, requirements_service
 from app.tools.executor import ToolExecutor
+
+# A reply this short that names a configured procedure may complete an earlier requirements question.
+_FOLLOW_UP_MAX_WORDS = 12
+_FOLLOW_UP_ROUTES = {Route.RAG, Route.CLARIFY, Route.REQUIREMENTS}
+_WORDS = re.compile(r"[A-Za-z0-9]+")
 
 # Refusals, guided replies and case requests never turn into a multi-step plan.
 _SINGLE_STEP_ONLY = {Route.PROMPT_DISCLOSURE, Route.MEDICAL, Route.SIMPLIFY, Route.DEFINE, Route.CASE_CREATE,
@@ -48,6 +55,9 @@ class Supervisor:
 
     def run(self, ctx: p.TurnContext) -> p.PipelineResult:
         started = time.perf_counter()
+        resolved = self._procedure_follow_up(ctx)
+        if resolved is not None:
+            ctx, note = resolved
         decision = classify(ctx.question, has_history=bool(ctx.history))
         plan = None
         name = workflows.choose(self.db, ctx) if Route(decision.route) not in _SINGLE_STEP_ONLY else None
@@ -61,10 +71,39 @@ class Supervisor:
             handled_by, result = "supervisor", clarify
         else:
             handled_by, result = self._dispatch(ctx, decision)
+        if resolved is not None:
+            decision.signals.append(note)
         result.workflow = trace_builder.build(
             decision, result, handled_by, int((time.perf_counter() - started) * 1000), plan
         ).as_dict()
         return result
+
+    # --- follow-ups ---------------------------------------------------------------------------------------
+
+    def _procedure_follow_up(self, ctx: p.TurnContext) -> tuple[p.TurnContext, str] | None:
+        """A short reply that only names a procedure ("It's for the heart bypass surgery.") answers the
+        earlier requirements or readiness question, so the two are read together (IHSA 2.0 Phase 8). Only a
+        configured procedure, matched by the same deterministic aliases, is ever filled in."""
+        if not ctx.history or len(_WORDS.findall(ctx.question)) > _FOLLOW_UP_MAX_WORDS:
+            return None
+        if Route(route(plain_words(ctx.question), has_history=True)[1]) not in _FOLLOW_UP_ROUTES:
+            return None
+        matches = requirements_service.match_procedures(self.db, ctx.question)
+        if len(matches) != 1:
+            return None
+        earlier = next((text for role, text in reversed(ctx.history) if role == "user"), "")
+        if not earlier:
+            return None
+        earlier_ctx = p._with_question(ctx, earlier)
+        plan = workflows.choose(self.db, earlier_ctx) == "authorization_readiness"
+        if not plan and Route(route(plain_words(earlier), has_history=False)[1]) is not Route.REQUIREMENTS:
+            return None
+        name = matches[0].display_name.replace(" (fictional requirement set)", "")
+        code = matches[0].procedure_code
+        question = (f"{earlier} ({name}, {code})" if plan
+                    else f"What documents are required for {name} prior authorization ({code})?")
+        return (p._with_question(ctx, question),
+                f"read together with the earlier question: the reply names {name}")
 
     # --- confidence gate --------------------------------------------------------------------------------
 
@@ -199,6 +238,15 @@ class Supervisor:
                 "and a document checklist is never an approval. I can show your claim records, your "
                 "plan's stored benefits, or explain what the documents say.",
             )
+        if rt is Route.NOT_IN_DOCUMENTS:
+            # Same shape as any insufficient-evidence answer (support-case offer, knowledge-gap topic), with
+            # a reason the person can act on instead of a generic "not found".
+            result = p._insufficient(ctx, intent, p.EvidenceState.NO_MATCH, 0)
+            result.answer_text = (
+                "The plan documents don't include provider payment rates, fee schedules or allowed amounts, so I "
+                "can't say what the plan pays a provider. I can explain what a member pays (copays, coinsurance, "
+                "deductibles) or what a prior authorization request needs.")
+            return "policy", result
         if rt is Route.CLARIFY:
             return "guide", p.PipelineResult(
                 intent, "CLARIFICATION", "NOT_APPLICABLE",
