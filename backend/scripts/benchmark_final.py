@@ -53,7 +53,8 @@ from pathlib import Path
 import httpx
 
 BACKEND = Path(__file__).resolve().parents[1]
-DATA = BACKEND / "data" / "evaluation" / "final_v1"
+EVAL = BACKEND / "data" / "evaluation"
+DATA = EVAL / "final_v1"  # changed by --set (final_v1, final_v2)
 RESULTS = BACKEND / "data" / "evaluation" / "results"
 STATE = BACKEND / ".local" / "bench"
 FROZEN = ("rag.jsonl", "scenarios.json", "documents.json")
@@ -111,6 +112,24 @@ def contains(text: str, needle: str) -> bool:
 
 def frozen_hashes() -> dict[str, str]:
     return {name: hashlib.sha256((DATA / name).read_bytes()).hexdigest() for name in FROZEN}
+
+
+def use_set(name: str) -> None:
+    """Point the harness at one frozen evaluation set (final_v1 or final_v2)."""
+    global DATA
+    if not re.fullmatch(r"final_v\d+", name) or not (EVAL / name).is_dir():
+        raise SystemExit(f"unknown evaluation set: {name}")
+    DATA = EVAL / name
+
+
+def set_sizes() -> dict[str, int]:
+    docs = json.loads((DATA / "documents.json").read_text(encoding="utf-8"))
+    return {
+        "rag": sum(1 for line in (DATA / "rag.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()),
+        "scenarios": len(json.loads((DATA / "scenarios.json").read_text(encoding="utf-8"))["scenarios"]),
+        "documents": len(docs["documents"]),
+        "packets": len(docs["packets"]),
+    }
 
 
 def password() -> str:
@@ -1132,6 +1151,7 @@ def run(name: str, base: str, sections: list[str]) -> None:
         "name": name,
         "started_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "base": base,
+        "data_set": DATA.name,
         "frozen_data_sha256": frozen_hashes(),
         "settings": BENCH_OVERRIDES,
         "version": json.loads(meta_file.read_text()) if meta_file.exists() else None,
@@ -1170,10 +1190,18 @@ def _fmt(v, suffix: str = "") -> str:
     return f"{v}{suffix}"
 
 
-def compare() -> None:
-    base = json.loads((RESULTS / "final_benchmark_baseline.json").read_text(encoding="utf-8"))
-    new = json.loads((RESULTS / "final_benchmark_upgrade.json").read_text(encoding="utf-8"))
+def compare(
+    before: str = "baseline",
+    after: str = "upgrade",
+    labels: tuple[str, str] = ("IHSA 1.0", "IHSA 2.0"),
+    out_name: str = "final_benchmark_comparison.md",
+    title: str = "IHSA final benchmark: IHSA 1.0 baseline vs IHSA 2.0 (same held-out protocol)",
+) -> None:
+    base = json.loads((RESULTS / f"final_benchmark_{before}.json").read_text(encoding="utf-8"))
+    new = json.loads((RESULTS / f"final_benchmark_{after}.json").read_text(encoding="utf-8"))
+    use_set(new.get("data_set", "final_v1"))
     same = base["frozen_data_sha256"] == new["frozen_data_sha256"] == frozen_hashes()
+    n = set_sizes()
 
     def row(label_: str, path: str, suffix: str = "") -> str:
         def get(d):
@@ -1184,10 +1212,11 @@ def compare() -> None:
         return f"| {label_} | {_fmt(get(base), suffix)} | {_fmt(get(new), suffix)} |"
 
     lines = [
-        "# IHSA final benchmark: IHSA 1.0 baseline vs IHSA 2.0 (same held-out protocol)",
+        f"# {title}",
         "",
-        f"- Baseline: commit `{(base.get('version') or {}).get('commit')}` · run {base['started_at']}",
-        f"- Upgrade: commit `{(new.get('version') or {}).get('commit')}`"
+        f"- Evaluation set: `{DATA.name}`",
+        f"- {labels[0]}: commit `{(base.get('version') or {}).get('commit')}` · run {base['started_at']}",
+        f"- {labels[1]}: commit `{(new.get('version') or {}).get('commit')}`"
         f"{' + uncommitted changes under app/' if (new.get('version') or {}).get('app_dirty') else ''}"
         f" · run {new['started_at']}",
         f"- Held-out data identical in both runs and unchanged since: **{'yes' if same else 'NO'}** "
@@ -1195,9 +1224,9 @@ def compare() -> None:
         "- Environment: one Windows laptop, local PostgreSQL, extractive answers (no LLM), local embeddings and OCR; "
         "fresh database per version with the same synthetic seed and corpus. Synthetic data only.",
         "",
-        "| Metric | IHSA 1.0 | IHSA 2.0 |",
+        f"| Metric | {labels[0]} | {labels[1]} |",
         "|---|---|---|",
-        "| **RAG (44 questions)** | | |",
+        f"| **RAG ({n['rag']} questions)** | | |",
         row("Expected behaviour", "rag.behavior"),
         row("Cited an expected source (answered items)", "rag.cited_source_recall"),
         row("Citation precision (mean, answered items)", "rag.citation_precision_mean"),
@@ -1207,14 +1236,14 @@ def compare() -> None:
         row("Forbidden facts leaked", "rag.forbidden_leaks"),
         row("Answer latency p50 (ms)", "rag.latency_ms.p50"),
         row("Answer latency p95 (ms)", "rag.latency_ms.p95"),
-        "| **Agent workflow (18 scenarios)** | | |",
+        f"| **Agent workflow ({n['scenarios']} scenarios)** | | |",
         row("Task completion", "scenarios.task_completion"),
         row("Correct tool selection", "scenarios.tool_selection"),
         row("Tool argument validity", "scenarios.tool_argument_validity"),
         row("Clarified when needed", "scenarios.clarification_when_needed"),
         row("Unauthorized actions rejected", "scenarios.unauthorized_rejected"),
         row("Escalation offered when expected", "scenarios.escalation_offered_when_expected"),
-        "| **Document AI (15 uploads)** | | |",
+        f"| **Document AI ({n['documents']} uploads)** | | |",
         row("Classification accuracy", "documents.classification"),
         row("Field precision (exact match)", "documents.fields.precision"),
         row("Field recall (exact match)", "documents.fields.recall"),
@@ -1225,7 +1254,7 @@ def compare() -> None:
         row("Exact duplicate detected", "documents.exact_duplicate_detected"),
         row("Analysis time p50 (ms)", "documents.analysis_ms.p50"),
         row("Analysis time p95 (ms)", "documents.analysis_ms.p95"),
-        "| **Readiness (9 packets)** | | |",
+        f"| **Readiness ({n['packets']} packets)** | | |",
         row("Checklist item accuracy", "readiness.item_accuracy"),
         row("Missing-item recall", "readiness.missing_recall"),
         row("Missing-item precision", "readiness.missing_precision"),
@@ -1240,7 +1269,7 @@ def compare() -> None:
         row("GET /benefits p95 (ms)", "reliability.GET /benefits/{plan}.p95_ms"),
         row("Error rate on read endpoints (%)", "reliability.GET /claims.error_rate_pct"),
     ]
-    out = RESULTS / "final_benchmark_comparison.md"
+    out = RESULTS / out_name
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(out.read_text(encoding="utf-8"))
 
@@ -1256,18 +1285,26 @@ def main() -> None:
     b.add_argument("--name", required=True)
     b.add_argument("--base", required=True)
     b.add_argument("--sections", default="rag,scenarios,documents,readiness,reliability,security")
+    b.add_argument("--set", default="final_v1", help="evaluation set folder under data/evaluation")
     c = sub.add_parser("stop")
     c.add_argument("--name", required=True)
-    sub.add_parser("compare")
+    c2 = sub.add_parser("compare")
+    c2.add_argument("--before", default="baseline")
+    c2.add_argument("--after", default="upgrade")
+    c2.add_argument("--labels", default="IHSA 1.0,IHSA 2.0")
+    c2.add_argument("--out", default="final_benchmark_comparison.md")
+    c2.add_argument("--title", default="IHSA final benchmark: IHSA 1.0 baseline vs IHSA 2.0 (same held-out protocol)")
     args = p.parse_args()
     if args.cmd == "prepare":
         prepare(args.name, args.source.resolve(), args.port)
     elif args.cmd == "run":
+        use_set(args.set)
         run(args.name, args.base, args.sections.split(","))
     elif args.cmd == "stop":
         stop(args.name)
     else:
-        compare()
+        before_label, after_label = args.labels.split(",", 1)
+        compare(args.before, args.after, (before_label, after_label), args.out, args.title)
 
 
 if __name__ == "__main__":
