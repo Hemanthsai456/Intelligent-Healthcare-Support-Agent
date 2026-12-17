@@ -48,6 +48,8 @@ EXTRACTION_METHODS = ("TEXT_LAYER", "OCR")
 ITEM_STATUSES = ("SATISFIED", "MISSING", "UNREADABLE", "NEEDS_MANUAL_REVIEW")
 READINESS_STATUSES = ("DOCUMENTATION_APPEARS_COMPLETE", "DOCUMENTATION_INCOMPLETE", "MANUAL_REVIEW_REQUIRED")
 REVIEW_STATES = ("NOT_SUBMITTED", "AWAITING_REVIEW", "UNDER_REVIEW", "REVIEW_COMPLETED")
+# IHSA 2.0 Phase 6: upload malware scan. NOT_SCANNED is reported honestly when no scanner is configured.
+SCAN_STATUSES = ("CLEAN", "NOT_SCANNED", "QUARANTINED")
 
 
 def _in(values: tuple[str, ...]) -> str:
@@ -61,7 +63,9 @@ class UploadedDocument(UUIDPrimaryKey, Synthetic, CreatedAt, Base):
         CheckConstraint("size_bytes > 0", name="size_positive"),
         CheckConstraint("page_count >= 1", name="page_count_positive"),
         CheckConstraint("content_sha256 ~ '^[0-9a-f]{64}$'", name="sha256_format"),
-        CheckConstraint("storage_key ~ '^uploads/[0-9a-f-]{36}$'", name="storage_key_format"),
+        CheckConstraint("storage_key ~ '^(uploads|quarantine)/[0-9a-f-]{36}$'", name="storage_key_format"),
+        CheckConstraint(f"scan_status IN ({_in(SCAN_STATUSES)})", name="scan_status_valid"),
+        CheckConstraint("(scan_status = 'QUARANTINED') = (storage_key LIKE 'quarantine/%')", name="quarantine_key"),
         CheckConstraint(
             f"declared_purpose IS NULL OR declared_purpose IN ({_in(DECLARED_PURPOSES)})", name="purpose_valid"
         ),
@@ -79,6 +83,11 @@ class UploadedDocument(UUIDPrimaryKey, Synthetic, CreatedAt, Base):
     declared_purpose: Mapped[str | None] = mapped_column(Text)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # IHSA 2.0 Phase 6: result of the upload malware scan (engine name and signature only, never content).
+    scan_status: Mapped[str] = mapped_column(Text, server_default=text("'NOT_SCANNED'"))
+    scan_engine: Mapped[str | None] = mapped_column(String(60))
+    scan_signature: Mapped[str | None] = mapped_column(String(120))
+    scanned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     jobs: Mapped[list["DocumentProcessingJob"]] = relationship(
         back_populates="document", order_by="DocumentProcessingJob.created_at.desc()"

@@ -16,6 +16,7 @@ from app.authz.dependencies import Principal
 from app.authz.permissions import Permission
 from app.core.config import Settings
 from app.core.exceptions import AppError, NotFoundError, RateLimitedError
+from app.core.metrics import CHAT_ANSWERS, ESCALATIONS, RAG_GENERATION, RAG_RETRIEVAL
 from app.models import ConversationMessage, ConversationSession, MessageCitation
 from app.models.enums import AuditOutcome
 from app.rag import friendly, language, pipeline
@@ -266,6 +267,14 @@ def handle_message(
             presented.text[reply_language], complete[reply_language] = translated, True
 
     latency_ms = int((time.perf_counter() - started) * 1000)
+    # IHSA 2.0 Phase 6 metrics: enums and timings only.
+    if result.retrieval_ms:
+        RAG_RETRIEVAL.observe(result.retrieval_ms / 1000)
+    if result.generation_ms:
+        RAG_GENERATION.observe(result.generation_ms / 1000)
+    CHAT_ANSWERS.inc(answer_type=result.answer_type, evidence_status=result.evidence_status)
+    if result.escalation_reason is not None:
+        ESCALATIONS.inc(reason=result.escalation_reason)
     user_msg.intent = result.intent
     reply = ConversationMessage(
         session_id=session.id,

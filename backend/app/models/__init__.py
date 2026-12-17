@@ -14,6 +14,7 @@ from app.models.document import (
     ExtractedField,
     UploadedDocument,
 )
+from app.models.jobs import BackgroundJob, WorkerHeartbeat
 from app.models.knowledge import DocumentChunk, KnowledgeDocument
 from app.models.member import Member
 from app.models.organization import Organization
@@ -29,7 +30,8 @@ from app.models.support import (
 from app.models.user import User
 
 __all__ = [
-    "AuditLog", "AuthorizationChecklist", "AuthorizationChecklistItem", "ChecklistDocument",
+    "AuditLog", "AuthorizationChecklist", "BackgroundJob", "WorkerHeartbeat", "AuthorizationChecklistItem",
+    "ChecklistDocument",
     "ChecklistEvidenceLink", "ChecklistItemReview", "Claim",
     "ConversationMessage", "ConversationSession", "DocumentChunk", "DocumentProcessingJob", "DocumentReviewItem",
     "ExtractedField",

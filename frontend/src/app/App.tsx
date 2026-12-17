@@ -13,6 +13,7 @@ import { DocumentsPage } from "../pages/DocumentsPage";
 import { LoginPage } from "../pages/LoginPage";
 import { CasesPage } from "../pages/CasesPage";
 import { AdminPage } from "../pages/AdminPage";
+import { OperationsPage } from "../pages/OperationsPage";
 import { AgentPage } from "../pages/AgentPage";
 import { ProviderWorkspacePage } from "../pages/PreparedPages";
 import { ReadinessPage } from "../pages/ReadinessPage";
@@ -55,6 +56,7 @@ export function AppRoutes() {
         {guarded("/agent", <AgentPage />)}
         {guarded("/document-reviews", <ReviewQueuePage />)}
         {guarded("/admin", <AdminPage />)}
+        {guarded("/operations", <OperationsPage />)}
         {guarded("/users", <UsersPage />)}
         <Route path="*" element={<NotFoundPage />} />
       </Route>

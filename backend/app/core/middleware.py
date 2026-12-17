@@ -12,6 +12,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from app.core.exceptions import error_body
+from app.core.metrics import HTTP_LATENCY, HTTP_REQUESTS
 from app.core.request_context import request_id_var, user_id_var
 
 logger = logging.getLogger("app.request")
@@ -43,6 +44,10 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             response.headers.setdefault("Cache-Control", "no-store")
             response.headers.setdefault("X-Content-Type-Options", "nosniff")
             route = request.scope.get("route")
+            template = getattr(route, "path", None) or "unmatched"  # never the raw path: bounded label values
+            elapsed = time.perf_counter() - started
+            HTTP_REQUESTS.inc(method=request.method, route=template, status=str(response.status_code))
+            HTTP_LATENCY.observe(elapsed, route=template)
             logger.info(
                 "request",
                 extra={

@@ -20,11 +20,14 @@ from sqlalchemy.orm import Session
 from app.authz.dependencies import Principal
 from app.core.config import Settings, get_settings
 from app.core.exceptions import AppError, NotFoundError, RateLimitedError
+from app.core.metrics import UPLOAD_SCANS
 from app.documents import pipeline
 from app.documents.extraction import JobTimeoutError, PdfParseError, extract_pages
 from app.documents.ocr import OcrEngine, get_ocr_engine
+from app.documents.scanning import build_scanner
 from app.documents.storage import FileStorage, StorageError, get_storage
 from app.documents.validation import validate_upload
+from app.jobs import queue as job_queue
 from app.models import DocumentProcessingJob, DocumentReviewItem, UploadedDocument
 from app.models.document import TERMINAL_JOB_STATUSES
 from app.models.enums import AuditOutcome
@@ -61,6 +64,25 @@ class UploadFailedError(AppError):
     status_code = 500
     code = "UPLOAD_FAILED"
     message = "The document couldn't be stored. Nothing was saved; please try again."
+
+
+# IHSA 2.0 Phase 6: upload malware scan.
+class FileQuarantinedError(AppError):
+    status_code = 422
+    code = "FILE_QUARANTINED"
+    message = "The security scan flagged this file. It was set aside and will not be processed."
+
+
+class DocumentQuarantinedError(AppError):
+    status_code = 409
+    code = "DOCUMENT_QUARANTINED"
+    message = "This file was blocked by the security scan, so it can't be analyzed or read."
+
+
+class ScanUnavailableError(AppError):
+    status_code = 503
+    code = "SCAN_UNAVAILABLE"
+    message = "Uploads are paused because the security scan isn't available. Nothing was saved; please try later."
 
 
 # --- mapping --------------------------------------------------------------------------------------
@@ -181,6 +203,8 @@ def _summary(db: Session, doc: UploadedDocument, *, job: DocumentProcessingJob |
         original_filename=doc.original_filename,
         mime_type=doc.mime_type,
         size_bytes=doc.size_bytes,
+        scan_status=cast(Literal["CLEAN", "NOT_SCANNED", "QUARANTINED"], doc.scan_status),
+        scan_engine=doc.scan_engine,
         page_count=doc.page_count,
         declared_purpose=cast(DeclaredPurpose | None, doc.declared_purpose),
         created_at=doc.created_at,
@@ -312,9 +336,26 @@ def upload(
         )
     ).first()
     if existing is not None:
+        if existing.scan_status == "QUARANTINED":
+            raise FileQuarantinedError(details=[{"field": "document_id", "issue": str(existing.id)}])
         return _summary(db, existing), False
 
-    key = storage.new_key()
+    scan = build_scanner(settings).scan(data)
+    UPLOAD_SCANS.inc(result=scan.verdict)
+    scan_status, scan_engine = "NOT_SCANNED", None
+    if scan.verdict == "ERROR":
+        logger.warning("upload_scan_failed", extra={"error_type": scan.error})
+        if settings.malware_scan_required:
+            audit.record("DOCUMENT_UPLOAD_REJECTED", AuditOutcome.FAILURE, actor=principal,
+                         resource_type="uploaded_document", reason_code="SCAN_UNAVAILABLE",
+                         metadata={"mime_type": checked.mime_type, "size_bytes": len(data)})
+            raise ScanUnavailableError()
+        scan_engine = scan.engine  # configured but unreachable, and not required: stored as NOT_SCANNED
+    elif scan.verdict in ("CLEAN", "INFECTED"):
+        scan_status, scan_engine = ("QUARANTINED" if scan.verdict == "INFECTED" else "CLEAN"), scan.engine
+    quarantined = scan_status == "QUARANTINED"
+
+    key = storage.new_key(quarantine=quarantined)
     try:
         storage.save(key, data)
     except StorageError as exc:
@@ -330,13 +371,22 @@ def upload(
         content_sha256=digest,
         declared_purpose=declared_purpose,
         expires_at=now + timedelta(days=settings.document_retention_days),
+        scan_status=scan_status,
+        scan_engine=scan_engine,
+        scan_signature=scan.signature if quarantined else None,
+        scanned_at=now if scan_status != "NOT_SCANNED" else None,
     )
     try:
         db.add(doc)
         db.flush()
-        audit.add_to_transaction(db, "DOCUMENT_UPLOADED", AuditOutcome.SUCCESS, actor=principal,
-                                 resource_type="uploaded_document", resource_ref=str(doc.id),
-                                 metadata={"mime_type": checked.mime_type, "size_bytes": len(data)})
+        meta = {"mime_type": checked.mime_type, "size_bytes": len(data), "scan_result": scan_status}
+        if quarantined:
+            audit.add_to_transaction(db, "DOCUMENT_QUARANTINED", AuditOutcome.DENIED, actor=principal,
+                                     resource_type="uploaded_document", resource_ref=str(doc.id),
+                                     reason_code="MALWARE_DETECTED", metadata=meta)
+        else:
+            audit.add_to_transaction(db, "DOCUMENT_UPLOADED", AuditOutcome.SUCCESS, actor=principal,
+                                     resource_type="uploaded_document", resource_ref=str(doc.id), metadata=meta)
         db.commit()
     except IntegrityError as exc:
         db.rollback()
@@ -359,6 +409,9 @@ def upload(
         logger.error("document_row_failed", extra={"error_type": type(exc).__name__})
         raise UploadFailedError() from None
     db.refresh(doc)
+    if quarantined:
+        logger.warning("upload_quarantined", extra={"document_id": str(doc.id), "scan_engine": scan.engine})
+        raise FileQuarantinedError(details=[{"field": "document_id", "issue": str(doc.id)}])
     return _summary(db, doc), True
 
 
@@ -405,6 +458,8 @@ def read_text(db: Session, audit: AuditService, settings: Settings, storage: Fil
               principal: Principal, document_id: UUID) -> DocumentText:
     """Same access rule as get_document. The text is held in memory for this response only."""
     doc, _ = _authorize_read(db, audit, principal, document_id)
+    if doc.scan_status == "QUARANTINED":
+        raise DocumentQuarantinedError()
     deadline = time.monotonic() + settings.job_timeout_seconds
     try:
         pages = extract_pages(storage.read(doc.storage_key), doc.mime_type, settings, ocr, deadline)
@@ -420,10 +475,14 @@ def read_text(db: Session, audit: AuditService, settings: Settings, storage: Fil
 
 
 def request_analysis(db: Session, audit: AuditService, settings: Settings, principal: Principal,
-                     document_id: UUID) -> AnalyzeResponse:
-    """Creates a QUEUED job; the caller schedules pipeline.run_job. The document row is locked so
-    concurrent requests can't both create a job."""
+                     document_id: UUID) -> tuple[AnalyzeResponse, UUID]:
+    """Creates a QUEUED processing job and, in the same transaction, a background job for it (IHSA 2.0
+    Phase 6). Returns (response, background job id). The document row is locked so concurrent requests
+    can't both create a job."""
     doc = owned_document(db, audit, principal, document_id, for_update=True)
+    if doc.scan_status == "QUARANTINED":
+        db.rollback()
+        raise DocumentQuarantinedError()
     job = latest_job(db, doc.id)
     now = datetime.now(UTC)
     if job is not None and job.status not in TERMINAL_JOB_STATUSES:
@@ -451,8 +510,11 @@ def request_analysis(db: Session, audit: AuditService, settings: Settings, princ
     new = DocumentProcessingJob(uploaded_document_id=doc.id, requested_by_user_id=principal.user_id, status="QUEUED")
     db.add(new)
     db.flush()
+    background_id = job_queue.enqueue(db, "document_analysis", {"processing_job_id": str(new.id)},
+                                      f"document_analysis:{new.id}", settings.job_max_attempts)
     audit.add_to_transaction(db, "DOCUMENT_ANALYSIS_REQUESTED", AuditOutcome.SUCCESS, actor=principal,
                              resource_type="uploaded_document", resource_ref=str(doc.id))
     db.commit()
     db.refresh(new)
-    return AnalyzeResponse(job_id=new.id, status=cast(JobStatus, new.status), created_at=new.created_at)
+    return (AnalyzeResponse(job_id=new.id, status=cast(JobStatus, new.status), created_at=new.created_at),
+            background_id)

@@ -8,6 +8,7 @@ import { FileDropzone, type FileCheck } from "../components/FileDropzone";
 import {
   FIELD_STATUS_META,
   JOB_STATUS_META,
+  SCAN_STATUS_META,
   MetaBadge,
   QUALITY_CHECK_META,
   QUALITY_STATUS_META,
@@ -390,7 +391,18 @@ function DocumentPanel({ documentId, onChanged }: { documentId: string; onChange
           {formatDateTime(doc.created_at)}
         </span>
       </div>
-      {!job && <p>Stored privately. It hasn't been analyzed yet.</p>}
+      {doc.scan_status === "QUARANTINED" && (
+        <Alert tone="danger" title="Quarantined">
+          The upload scanner flagged this file. It is held apart and can't be opened or analyzed.
+        </Alert>
+      )}
+      {doc.scan_status && doc.scan_status !== "QUARANTINED" && (
+        <p className="small">
+          <MetaBadge meta={SCAN_STATUS_META[doc.scan_status]} />
+          {doc.scan_engine && <span className="muted"> by {doc.scan_engine}</span>}
+        </p>
+      )}
+      {!job && doc.scan_status !== "QUARANTINED" && <p>Stored privately. It hasn't been analyzed yet.</p>}
       {job && active && (
         <p role="status">
           <MetaBadge meta={JOB_STATUS_META[job.status]} /> Checking again every few seconds…
@@ -403,7 +415,7 @@ function DocumentPanel({ documentId, onChanged }: { documentId: string; onChange
       )}
       {job && !active && <JobResult job={job} canCheckReadiness={can("readiness:create")} documentId={doc.document_id} />}
       {Boolean(startError) && <ErrorState error={startError} />}
-      {!active && (
+      {!active && doc.scan_status !== "QUARANTINED" && (
         <Button variant={job ? "secondary" : "primary"} busy={starting} onClick={() => void analyze()}>
           {job ? "Analyze again" : "Analyze document"}
         </Button>
@@ -522,6 +534,7 @@ export function DocumentsPage() {
                 <tr>
                   <th scope="col">Document</th>
                   <th scope="col">Uploaded</th>
+                  <th scope="col">Scan</th>
                   <th scope="col">Analysis</th>
                 </tr>
               </thead>
@@ -534,6 +547,7 @@ export function DocumentsPage() {
                       </button>
                     </td>
                     <td>{formatDateTime(d.created_at)}</td>
+                    <td>{d.scan_status ? <MetaBadge meta={SCAN_STATUS_META[d.scan_status]} /> : <span className="muted">—</span>}</td>
                     <td>{d.latest_job ? <MetaBadge meta={JOB_STATUS_META[d.latest_job.status]} /> : <span className="muted">Not analyzed</span>}</td>
                   </tr>
                 ))}

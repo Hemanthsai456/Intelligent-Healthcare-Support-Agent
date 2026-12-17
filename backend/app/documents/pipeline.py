@@ -1,8 +1,10 @@
-"""Runs one document-processing job (doc 02 Workflow C, doc 07 §5.2). Executed in-process through
-FastAPI BackgroundTasks (doc 04: MVP background work), at most MAX_CONCURRENT_DOCUMENT_JOBS at a time.
+"""Runs one document-processing job (doc 02 Workflow C, doc 07 §5.2), at most MAX_CONCURRENT_DOCUMENT_JOBS
+at a time per process. IHSA 2.0 Phase 6: called by the background-job worker (`app.jobs`), either in the
+API process or in a separate worker process (JOB_RUNNER).
 
 Status transitions are enforced here: QUEUED → RUNNING → {COMPLETED | COMPLETED_WITH_WARNINGS | FAILED}
-and QUEUED → FAILED. Terminal jobs are never modified; re-analysis creates a new job. Extracted text
+and QUEUED → FAILED. RUNNING → QUEUED happens only when the queue will retry a transient failure.
+Terminal jobs are never modified; re-analysis creates a new job. Extracted text
 exists only in memory during the run; only fields, page metadata and warning codes are stored."""
 
 from __future__ import annotations
@@ -25,6 +27,7 @@ from app.documents.extraction import JobTimeoutError, PdfParseError, extract_pag
 from app.documents.llm_extraction import AnthropicFieldExtractor, LlmUnavailableError
 from app.documents.ocr import OcrEngine, get_ocr_engine
 from app.documents.storage import FileStorage, StorageError, get_storage
+from app.jobs.errors import RetryableJobError
 from app.models import (
     DocumentProcessingJob,
     DocumentReviewItem,
@@ -39,7 +42,8 @@ from app.services.audit_service import AuditService
 
 logger = logging.getLogger(__name__)
 
-_ALLOWED = {"QUEUED": {"RUNNING", "FAILED"}, "RUNNING": {"COMPLETED", "COMPLETED_WITH_WARNINGS", "FAILED"}}
+_ALLOWED = {"QUEUED": {"RUNNING", "FAILED"},
+            "RUNNING": {"COMPLETED", "COMPLETED_WITH_WARNINGS", "FAILED", "QUEUED"}}
 _SAFE_DETAIL = {
     "PDF_PARSE_ERROR": "The PDF could not be read.",
     "TIMEOUT": "Processing took longer than the time limit.",
@@ -74,20 +78,44 @@ class _Actor:
 
 
 def run_job(job_id: UUID, *, storage: FileStorage | None = None, ocr: OcrEngine | None = None,
-            settings: Settings | None = None, llm_client=None) -> None:
-    """Entry point for BackgroundTasks. Never raises: every outcome is recorded on the job."""
+            settings: Settings | None = None, llm_client=None, final_attempt: bool = True) -> None:
+    """Every outcome is recorded on the job. On a transient failure that is not the final attempt it raises
+    RetryableJobError after putting the job back to QUEUED, so the queue can retry it; otherwise it never raises."""
     settings = settings or get_settings()
     slots = _semaphore(settings)
     if not slots.acquire(timeout=settings.job_timeout_seconds):
+        if not final_attempt:
+            raise RetryableJobError("WORKER_BUSY", "All processing slots were busy.")
         _fail(job_id, "TIMEOUT", "Processing could not start in time; please try again.")
         return
     try:
-        _run(job_id, storage or get_storage(), ocr or get_ocr_engine(), settings, llm_client)
+        _run(job_id, storage or get_storage(), ocr or get_ocr_engine(), settings, llm_client, final_attempt)
+    except RetryableJobError:
+        raise
     except Exception as exc:  # noqa: BLE001 - last-resort guard; details stay in the log
         logger.error("document_job_crashed", extra={"error_type": type(exc).__name__})
+        if not final_attempt and requeue(job_id):
+            raise RetryableJobError("INTERNAL_ERROR") from None
         _fail(job_id, "INTERNAL_ERROR", _SAFE_DETAIL["INTERNAL_ERROR"])
     finally:
         slots.release()
+
+
+def requeue(job_id: UUID) -> bool:
+    """Puts a RUNNING job back to QUEUED for a retry (its partial results were never committed)."""
+    with get_session_factory()() as db:
+        job = db.get(DocumentProcessingJob, job_id)
+        if job is None or job.status != "RUNNING":
+            return job is not None and job.status == "QUEUED"
+        transition(job, "QUEUED")
+        job.started_at = None
+        db.commit()
+        return True
+
+
+def fail_job(job_id: UUID, code: str, detail: str) -> None:
+    """Public: used by the queue when the background job is dead-lettered."""
+    _fail(job_id, code, detail)
 
 
 def _fail(job_id: UUID, code: str, detail: str) -> None:
@@ -115,7 +143,8 @@ def _audit(db: Session, job: DocumentProcessingJob, action: str, outcome: AuditO
     )
 
 
-def _run(job_id: UUID, storage: FileStorage, ocr: OcrEngine, settings: Settings, llm_client) -> None:
+def _run(job_id: UUID, storage: FileStorage, ocr: OcrEngine, settings: Settings, llm_client,
+         final_attempt: bool = True) -> None:
     deadline = time.monotonic() + settings.job_timeout_seconds
     with get_session_factory()() as db:
         job = db.get(DocumentProcessingJob, job_id)
@@ -136,6 +165,11 @@ def _run(job_id: UUID, storage: FileStorage, ocr: OcrEngine, settings: Settings,
             job = db.get(DocumentProcessingJob, job_id)
             if job is None:
                 return
+            if not final_attempt:  # e.g. the storage volume is briefly unavailable: let the queue retry
+                transition(job, "QUEUED")
+                job.started_at = None
+                db.commit()
+                raise RetryableJobError("STORAGE_UNAVAILABLE", "The stored file could not be read.") from None
             return _finish_failed(db, job, "INTERNAL_ERROR", _SAFE_DETAIL["INTERNAL_ERROR"])
         except PdfParseError:
             return _finish_failed(db, job, "PDF_PARSE_ERROR", _SAFE_DETAIL["PDF_PARSE_ERROR"])

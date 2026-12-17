@@ -662,6 +662,64 @@ export interface DocumentSummary {
   expires_at: string;
   latest_job: JobSummary | null;
   data_environment: DataEnvironment;
+  /** IHSA 2.0 Phase 6 upload scanning. NOT_SCANNED means no anti-virus engine checked the file. */
+  scan_status?: ScanStatus;
+  scan_engine?: string | null;
+}
+
+export type ScanStatus = "CLEAN" | "NOT_SCANNED" | "QUARANTINED";
+
+// --- IHSA 2.0 Phase 6 operations report (GET /admin/operations) ---------------------------------
+export interface OperationsAlert {
+  kind: string;
+  severity: "critical" | "high" | "medium" | "info";
+  message: string;
+  subject?: string;
+  count?: number;
+  last_at?: string;
+}
+
+export interface OperationsReport {
+  generated_at: string;
+  job_runner: "in_process" | "worker";
+  malware_scanner: "none" | "clamav" | "eicar-test";
+  queue: {
+    counts: Record<"QUEUED" | "RUNNING" | "SUCCEEDED" | "DEAD", number>;
+    retrying: number;
+    oldest_queued_seconds: number | null;
+    dead_jobs: { job_id: string; kind: string; attempts: number; error_code: string | null; finished_at: string | null }[];
+  };
+  workers: { worker_id: string; mode: string; last_seen_at: string; seconds_since_seen: number; jobs_succeeded: number; jobs_failed: number }[];
+  documents: {
+    scan_status: Record<ScanStatus, number>;
+    analysis_jobs_24h: Record<string, number>;
+    analysis_seconds_p50: number | null;
+    analysis_seconds_p95: number | null;
+    ocr_pages_24h: number;
+    quarantined: { document_id: string; engine: string | null; signature: string | null; uploaded_at: string; owner_role: string }[];
+  };
+  assistant: {
+    answers_24h: number;
+    by_evidence_status: Record<string, number>;
+    insufficient_or_conflicting_24h: number;
+    insufficient_or_conflicting_rate: number | null;
+    escalations_24h: number;
+    latency_ms_p50: number | null;
+    latency_ms_p95: number | null;
+    tool_results_24h: Record<string, number>;
+    tool_failures_24h: number;
+  };
+  http: { route: string; requests: number; mean_ms: number | null; p95_ms_upper_bound: number | null }[];
+  audit_chain: {
+    ok: boolean;
+    events_checked: number;
+    first_position: number | null;
+    last_position: number | null;
+    head_hash: string | null;
+    starts_after_purge: boolean;
+    problems: string[];
+  };
+  alerts: OperationsAlert[];
 }
 
 export interface DocumentDetail extends Omit<DocumentSummary, "latest_job"> {

@@ -90,7 +90,7 @@ describe("role-aware navigation", () => {
     ["MEMBER", ["Assistant", "My claims", "Plan benefits", "Plan documents", "Documents", "Support cases"], "Assistant"],
     ["PROVIDER", ["Workspace", "Assistant", "Plan benefits", "Plan documents", "Policy changes", "Documents", "PA readiness", "Support cases"], "Provider workspace"],
     ["SUPPORT_AGENT", ["Assistant", "Plan benefits", "Plan documents", "Policy changes", "Case queue", "Document review"], "Case queue"],
-    ["ADMIN", ["Plan benefits", "Plan documents", "Policy changes", "Admin dashboard", "Users"], "Admin dashboard"],
+    ["ADMIN", ["Plan benefits", "Plan documents", "Policy changes", "Admin dashboard", "Operations", "Users"], "Admin dashboard"],
   ] as const)("%s sees only its screens and lands on its home page", async (role, expected, home) => {
     mockApi(authRoutes(role));
     await renderSignedIn();
@@ -101,7 +101,7 @@ describe("role-aware navigation", () => {
   it("hides Assistant navigation exclusively for ADMIN while preserving other permitted items", () => {
     const adminNav = visibleNav(ME.ADMIN.permissions, "ADMIN").map((i) => i.label);
     expect(adminNav).not.toContain("Assistant");
-    expect(adminNav).toEqual(["Plan benefits", "Plan documents", "Policy changes", "Admin dashboard", "Users"]);
+    expect(adminNav).toEqual(["Plan benefits", "Plan documents", "Policy changes", "Admin dashboard", "Operations", "Users"]);
 
     expect(visibleNav(ME.MEMBER.permissions, "MEMBER").map((i) => i.label)).toContain("Assistant");
     expect(visibleNav(ME.PROVIDER.permissions, "PROVIDER").map((i) => i.label)).toContain("Assistant");

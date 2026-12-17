@@ -5,6 +5,7 @@ import {
   isAgents,
   isAuditPage,
   isKnowledgeGaps,
+  isOperationsReport,
   isAnalyzeResponse,
   isChecklistDetail,
   isChecklistPage,
@@ -275,6 +276,8 @@ export const readinessService = {
 export const adminService = {
   metrics: (range: { from?: string; to?: string }, signal?: AbortSignal) =>
     apiRequest<AdminMetrics>("/admin/metrics", { query: range, signal, validate: isAdminMetrics }),
+  operations: (signal?: AbortSignal) =>
+    apiRequest<import("../types/api").OperationsReport>("/admin/operations", { signal, validate: isOperationsReport }),
   knowledgeGaps: (range: { from?: string; to?: string }, signal?: AbortSignal) =>
     apiRequest<KnowledgeGaps>("/admin/knowledge-gaps", { query: range, signal, validate: isKnowledgeGaps }),
   auditEvents: (

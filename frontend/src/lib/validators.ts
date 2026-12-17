@@ -220,6 +220,14 @@ export const isAdminMetrics = (v: unknown): v is AdminMetrics =>
   typeof v.cases.created === "number" && isCounted(v.cases.created_by_status) && isCounted(v.cases.current_by_status) &&
   Array.isArray(v.cases.created_per_day) && isCounted(v.chat.by_evidence_status) && Array.isArray(v.unavailable);
 
+// IHSA 2.0 Phase 6
+export const isOperationsReport = (v: unknown): v is import("../types/api").OperationsReport =>
+  isObj(v) && isObj(v.queue) && isCounted(v.queue.counts) && Array.isArray(v.queue.dead_jobs) && Array.isArray(v.workers) &&
+  isObj(v.documents) && isCounted(v.documents.scan_status) && Array.isArray(v.documents.quarantined) &&
+  isObj(v.assistant) && typeof v.assistant.answers_24h === "number" && Array.isArray(v.http) &&
+  isObj(v.audit_chain) && typeof v.audit_chain.ok === "boolean" && Array.isArray(v.audit_chain.problems) &&
+  Array.isArray(v.alerts) && v.alerts.every((a) => isObj(a) && isStr(a.kind) && isStr(a.message) && isStr(a.severity));
+
 export const isKnowledgeGaps = (v: unknown): v is KnowledgeGaps =>
   isObj(v) && Array.isArray(v.items) && Array.isArray(v.by_intent) && Array.isArray(v.tool_failures) &&
   typeof v.suppressed_topics === "number";

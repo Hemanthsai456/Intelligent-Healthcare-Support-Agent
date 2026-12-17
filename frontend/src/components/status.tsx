@@ -1,5 +1,5 @@
 // Domain status → badge mappings (values from doc 02 §3).
-import type { ChecklistItemStatus, EvidenceLinkRole, ItemReviewDecision, QualityStatus, ClaimStatus, EvidenceStatus, FieldValidationStatus, JobStatus, ReadinessStatus } from "../types/api";
+import type { ChecklistItemStatus, EvidenceLinkRole, ItemReviewDecision, QualityStatus, ClaimStatus, EvidenceStatus, FieldValidationStatus, JobStatus, ReadinessStatus, ScanStatus } from "../types/api";
 import { StatusBadge, type BadgeTone } from "./ui";
 
 type Meta = { label: string; tone: BadgeTone; icon: string; help?: string };
@@ -58,6 +58,13 @@ export const JOB_STATUS_META: Record<JobStatus, Meta> = {
   COMPLETED: { label: "Analyzed", tone: "success", icon: "✔", help: "Finished; every field passed its checks." },
   COMPLETED_WITH_WARNINGS: { label: "Analyzed with warnings", tone: "warning", icon: "⚠", help: "Finished; some fields need your attention." },
   FAILED: { label: "Analysis failed", tone: "danger", icon: "✖", help: "The document could not be analyzed." },
+};
+
+// IHSA 2.0 Phase 6 upload scanning.
+export const SCAN_STATUS_META: Record<ScanStatus, Meta> = {
+  CLEAN: { label: "Scanned clean", tone: "success", icon: "✔", help: "The upload scanner found nothing." },
+  NOT_SCANNED: { label: "Not scanned", tone: "neutral", icon: "–", help: "No anti-virus engine checked this file." },
+  QUARANTINED: { label: "Quarantined", tone: "danger", icon: "⛔", help: "The upload scanner flagged this file; it can't be opened or analyzed." },
 };
 
 export const READINESS_STATUS_META: Record<ReadinessStatus, Meta> = {

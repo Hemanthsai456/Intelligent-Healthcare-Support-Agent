@@ -2,7 +2,18 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Identity, Index, String, func, text
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    FetchedValue,
+    ForeignKey,
+    Identity,
+    Index,
+    String,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -11,7 +22,11 @@ from app.models.enums import AuditOutcome, sql_in
 
 
 class AuditLog(Base):
-    """Append-only audit trail (doc 05 §2.24). Metadata keys are allowlisted by the audit service."""
+    """Append-only audit trail (doc 05 §2.24). Metadata keys are allowlisted by the audit service.
+
+    IHSA 2.0 Phase 6: hash-chained. A database trigger (migration 0010) sets chain_position, prev_hash and
+    entry_hash on insert, under a transaction-level advisory lock so the chain follows commit order. The
+    application never sets these columns. `scripts/verify_audit_chain.py` recomputes every hash."""
 
     __tablename__ = "audit_logs"
     __table_args__ = (
@@ -20,6 +35,7 @@ class AuditLog(Base):
         Index(None, "action", "occurred_at"),
         Index(None, "actor_user_id", "occurred_at"),
         Index(None, "outcome"),
+        CheckConstraint("entry_hash ~ '^[0-9a-f]{64}$'", name="entry_hash_format"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
@@ -34,6 +50,9 @@ class AuditLog(Base):
     reason_code: Mapped[str | None] = mapped_column(String(50))
     # "metadata" is reserved on declarative classes, so the attribute name differs from the column.
     event_metadata: Mapped[dict[str, Any]] = mapped_column("metadata", JSONB, server_default=text("'{}'::jsonb"))
+    chain_position: Mapped[int] = mapped_column(BigInteger, unique=True, server_default=FetchedValue())
+    prev_hash: Mapped[str | None] = mapped_column(String(64), server_default=FetchedValue())
+    entry_hash: Mapped[str] = mapped_column(String(64), server_default=FetchedValue())
 
 
 class RevokedToken(Base):

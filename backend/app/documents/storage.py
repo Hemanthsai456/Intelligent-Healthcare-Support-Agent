@@ -1,6 +1,7 @@
 """Private file storage behind a small interface (ADR-09).
 
-Keys are generated here (`uploads/{uuid}`) and validated on every access, so no user input ever
+Keys are generated here (`uploads/{uuid}`, or `quarantine/{uuid}` for files a malware scan flagged, IHSA 2.0
+Phase 6) and validated on every access, so no user input ever
 becomes part of a path. Files live outside any publicly served directory and are never returned by
 URL: the API exposes metadata and extracted fields only (doc 07 §5.5)."""
 
@@ -15,7 +16,7 @@ from uuid import uuid4
 
 from app.core.config import get_settings
 
-_KEY = re.compile(r"^uploads/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+_KEY = re.compile(r"^(?:uploads|quarantine)/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
 
 class StorageError(Exception):
@@ -23,7 +24,7 @@ class StorageError(Exception):
 
 
 class FileStorage(Protocol):
-    def new_key(self) -> str: ...
+    def new_key(self, quarantine: bool = False) -> str: ...
     def save(self, key: str, data: bytes) -> None: ...
     def read(self, key: str) -> bytes: ...
     def delete(self, key: str) -> None: ...
@@ -33,8 +34,8 @@ class LocalFileStorage:
     def __init__(self, root: str | Path) -> None:
         self.root = Path(root).resolve()
 
-    def new_key(self) -> str:
-        return f"uploads/{uuid4()}"
+    def new_key(self, quarantine: bool = False) -> str:
+        return f"{'quarantine' if quarantine else 'uploads'}/{uuid4()}"
 
     def _path(self, key: str) -> Path:
         if not _KEY.fullmatch(key):

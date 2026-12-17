@@ -62,6 +62,23 @@ export function describeError(error: unknown): { title: string; message: string;
     case "aborted":
       return { title: "Request cancelled", message: "The request was cancelled.", retryable: true };
   }
+  // IHSA 2.0 Phase 6: upload scanning outcomes need their own words, not the generic status text.
+  switch (error.code) {
+    case "FILE_QUARANTINED":
+      return {
+        title: "File held in quarantine",
+        message: "The upload scanner flagged this file, so it was set aside and can't be analyzed. Upload a different file.",
+        retryable: false,
+      };
+    case "DOCUMENT_QUARANTINED":
+      return { title: "Document is quarantined", message: "The upload scanner flagged this file, so it can't be opened or analyzed.", retryable: false };
+    case "SCAN_UNAVAILABLE":
+      return {
+        title: "Upload scanning is unavailable",
+        message: "Uploads must be scanned before they're stored, and the scanner can't be reached. Nothing was saved. Try again shortly.",
+        retryable: true,
+      };
+  }
   switch (error.status) {
     case 401:
       return { title: "Please sign in again", message: "Your session has ended.", retryable: false };

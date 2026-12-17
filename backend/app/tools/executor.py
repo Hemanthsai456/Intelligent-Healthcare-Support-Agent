@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.authz.dependencies import Principal
 from app.core.exceptions import AppError, NotFoundError
+from app.core.metrics import TOOL_CALLS
 from app.db.session import get_side_session_factory
 from app.models import ToolInvocation
 from app.models.enums import AuditOutcome
@@ -156,6 +157,7 @@ class ToolExecutor:
                 )
         except SQLAlchemyError as exc:
             logger.error("tool_invocation_log_failed", extra={"error_type": type(exc).__name__})
+        TOOL_CALLS.inc(tool=result.tool_name, result=result.status)
         outcome = (
             AuditOutcome.SUCCESS
             if result.status in ("SUCCEEDED", "CONFIRMATION_REQUIRED")

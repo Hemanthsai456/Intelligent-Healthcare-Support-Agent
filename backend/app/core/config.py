@@ -94,6 +94,25 @@ class Settings(BaseSettings):
     document_analyses_per_hour: int = Field(default=30, ge=1, le=1000)
     # Provisional default (A-07 / NFR-021); no organizational retention policy was provided.
     document_retention_days: int = Field(default=30, ge=1, le=365)
+
+    # --- IHSA 2.0 Phase 6: background jobs, upload scanning, monitoring ---------------------------
+    # in_process: the API process runs each queued job right after the request (single-command dev setup).
+    # worker: jobs wait in the queue for `python -m app.jobs.worker` (a separate process; API stays fast).
+    job_runner: Literal["in_process", "worker"] = "in_process"
+    job_max_attempts: int = Field(default=3, ge=1, le=10)
+    job_retry_base_seconds: int = Field(default=10, ge=1, le=3600)  # backoff: base * 2^(attempt-1)
+    worker_poll_seconds: float = Field(default=2.0, ge=0.1, le=60)
+    # none: uploads are stored as NOT_SCANNED (reported, never hidden). clamav: clamd INSTREAM over TCP.
+    # eicar-test: detects only the EICAR test string, to demonstrate quarantine without ClamAV. Never for real use.
+    malware_scanner: Literal["none", "clamav", "eicar-test"] = "none"
+    clamav_host: str = "127.0.0.1"
+    clamav_port: int = Field(default=3310, ge=1, le=65535)
+    clamav_timeout_seconds: float = Field(default=10.0, ge=0.5, le=120)
+    # When a scanner is configured but can't be reached: reject the upload (true) or store it as NOT_SCANNED.
+    malware_scan_required: bool = True
+    alert_denials_threshold: int = Field(default=5, ge=2, le=1000)
+    alert_denials_window_minutes: int = Field(default=15, ge=1, le=1440)
+    alert_queue_stalled_minutes: int = Field(default=10, ge=1, le=1440)
     ocr_engine: Literal["local", "tesseract", "disabled"] = "local"
     ocr_tesseract_path: str = "tesseract"  # executable name on PATH or an absolute path
     ocr_handwriting_model_dir: str = ".models/trocr-base-handwritten"

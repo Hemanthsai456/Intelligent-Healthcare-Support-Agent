@@ -8,9 +8,9 @@ from app.authz.dependencies import Principal, require_any_permission
 from app.authz.permissions import Permission
 from app.core.config import Settings, get_settings
 from app.db.session import get_db
-from app.documents import pipeline
 from app.documents.ocr import OcrEngine, get_ocr_engine
 from app.documents.storage import FileStorage, get_storage
+from app.jobs.worker import run_job_now
 from app.schemas.common import ErrorResponse
 from app.schemas.document import (
     AnalyzeResponse,
@@ -109,6 +109,7 @@ def analyze_document(
     ocr: Annotated[OcrEngine, Depends(get_ocr_engine)],
     principal: Uploader,
 ) -> AnalyzeResponse:
-    job = document_service.request_analysis(db, audit, settings, principal, document_id)
-    background.add_task(pipeline.run_job, job.job_id, storage=storage, ocr=ocr, settings=settings)
+    job, background_job_id = document_service.request_analysis(db, audit, settings, principal, document_id)
+    if settings.job_runner == "in_process":  # otherwise the separate worker process picks it up
+        background.add_task(run_job_now, background_job_id, storage=storage, ocr=ocr, settings=settings)
     return job

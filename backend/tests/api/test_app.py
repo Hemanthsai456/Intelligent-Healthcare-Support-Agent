@@ -5,7 +5,8 @@ from app.authz.dependencies import get_current_principal
 
 pytestmark = pytest.mark.postgres
 
-PUBLIC_ROUTES = {("GET", "/api/v1/health"), ("POST", "/api/v1/auth/login")}
+PUBLIC_ROUTES = {("GET", "/api/v1/health"), ("POST", "/api/v1/auth/login"),
+                 ("GET", "/api/v1/health/live"), ("GET", "/api/v1/health/ready")}  # IHSA 2.0 Phase 6 probes
 
 
 def _flatten(dependant):
@@ -61,6 +62,8 @@ def test_implemented_routes_match_the_contract(app):
         # IHSA 2.0 Phase 5 filtered search and policy version comparison
         ("GET", "/api/v1/knowledge/search"), ("GET", "/api/v1/knowledge/versions"),
         ("GET", "/api/v1/knowledge/versions/{document_key}/compare"),
+        # IHSA 2.0 Phase 6 monitoring
+        ("GET", "/api/v1/metrics"), ("GET", "/api/v1/admin/operations"),
     }
 
 
@@ -73,7 +76,7 @@ def test_every_non_public_route_requires_authentication(app):
                 continue
             assert get_current_principal in set(_flatten(route.dependant)), f"{method} {path} lacks auth"
             checked += 1
-    assert checked == 40
+    assert checked == 42
 
 
 def test_openapi_documents_the_response_schemas(client):

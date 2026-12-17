@@ -13,7 +13,9 @@ from uuid import UUID
 
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.core.config import get_settings
 from app.core.exceptions import AppError
+from app.core.metrics import ACCESS_DENIED
 from app.core.request_context import current_request_id
 from app.db.session import get_side_session_factory
 from app.models import AuditLog
@@ -43,6 +45,8 @@ ALLOWED_METADATA_KEYS = frozenset({
     "contradiction_count", "requirement_code",
     # IHSA 2.0 Phase 5 (search and version comparison): versions, counts and enums only, never query text.
     "from_version", "to_version", "changed_section_count", "affected_requirement_count", "rewritten",
+    # IHSA 2.0 Phase 6 (security and monitoring): scan verdicts and alert counts only.
+    "scan_result", "denial_count", "window_minutes",
 })
 
 
@@ -76,6 +80,8 @@ class AuditService:
         unknown = set(metadata) - ALLOWED_METADATA_KEYS
         if unknown:
             raise ValueError(f"audit metadata keys not allowlisted: {sorted(unknown)}")
+        if outcome is AuditOutcome.DENIED:
+            ACCESS_DENIED.inc(reason=(reason_code or action)[:50])
         return AuditLog(
             request_id=current_request_id(),
             actor_user_id=actor.user_id if actor else None,
@@ -112,6 +118,24 @@ class AuditService:
         except SQLAlchemyError as exc:
             logger.error("audit_write_failed", extra={"action": action, "error_type": type(exc).__name__})
             raise AuditWriteError() from None
+        if outcome is AuditOutcome.DENIED and actor is not None:
+            self._maybe_alert(actor)
+
+    def _maybe_alert(self, actor: AuditActor) -> None:
+        """IHSA 2.0 Phase 6: one SECURITY_ALERT_RAISED event when an account crosses the denial threshold."""
+        from app.services.security_alerts import check_after_denial  # local: avoids an import cycle
+
+        try:
+            with get_side_session_factory()() as session, session.begin():
+                count = check_after_denial(session, actor.user_id)
+                if count is not None:
+                    session.add(self.build("SECURITY_ALERT_RAISED", AuditOutcome.SUCCESS, actor=actor,
+                                           resource_type="user", resource_ref=str(actor.user_id),
+                                           reason_code="REPEATED_ACCESS_DENIED",
+                                           metadata={"denial_count": count,
+                                                     "window_minutes": get_settings().alert_denials_window_minutes}))
+        except SQLAlchemyError as exc:  # alerting must never break the request that was denied
+            logger.error("security_alert_failed", extra={"error_type": type(exc).__name__})
 
 
 def get_audit_service() -> AuditService:

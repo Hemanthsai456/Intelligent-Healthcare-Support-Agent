@@ -132,6 +132,9 @@ class DocumentSummary(ApiModel):
     created_at: UtcDatetime
     expires_at: UtcDatetime
     latest_job: JobSummary | None
+    # IHSA 2.0 Phase 6: upload malware scan. NOT_SCANNED means no scanner was configured or reachable.
+    scan_status: Literal["CLEAN", "NOT_SCANNED", "QUARANTINED"] = "NOT_SCANNED"
+    scan_engine: str | None = None
     data_environment: DataEnvironment = DATA_ENVIRONMENT
 
 

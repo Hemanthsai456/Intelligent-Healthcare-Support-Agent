@@ -103,6 +103,12 @@ person to review and never marks a checklist out of date by itself.
 
 ## Phase 6 — Security and monitoring
 
+**Done** (2026-12-17): see [phase-6-security-and-monitoring.md](phase-6-security-and-monitoring.md). Differences
+from the plan below: the Redis + Dramatiq adapter was not built (the PostgreSQL queue covers the workload).
+ClamAV is supported through its clamd protocol but was not run here; a demo-only `eicar-test` scanner shows the
+quarantine flow. `/metrics` needs the admin `metrics:read` permission rather than a separate scrape token, so every
+non-public route keeps the same authentication rule.
+
 - Background jobs: a job queue with retries, idempotency keys and dead-letter state; a separate worker process for OCR so API requests stay fast. Default backend: PostgreSQL-backed queue (no new service); Redis + Dramatiq as an optional adapter if it proves useful.
 - Upload malware-scan hook (ClamAV when installed; otherwise reported as "not scanned") with quarantine.
 - Audit integrity: hash-chained audit events plus a verification command; document the limits.

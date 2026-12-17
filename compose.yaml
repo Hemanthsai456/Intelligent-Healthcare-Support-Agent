@@ -2,7 +2,8 @@
 #   cp .env.example .env   # then set real values (never commit .env)
 #   docker compose up -d db && docker compose run --rm migrate
 #   docker compose --profile demo run --rm seed      # demo data, only when explicitly wanted
-#   docker compose up -d api frontend
+#   docker compose up -d api worker frontend
+#   docker compose --profile scan up -d clamav        # optional: ClamAV upload scanning (MALWARE_SCANNER=clamav)
 # See docs/phase-8/deployment-guide.md.
 name: ihsa
 
@@ -20,6 +21,11 @@ x-backend-env: &backend-env
   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
   EMBEDDING_PROVIDER: fastembed
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  # IHSA 2.0 Phase 6: document analysis runs in the separate worker service below.
+  JOB_RUNNER: worker
+  MALWARE_SCANNER: ${MALWARE_SCANNER:-none}
+  CLAMAV_HOST: clamav
+  MALWARE_SCAN_REQUIRED: ${MALWARE_SCAN_REQUIRED:-true}
 
 services:
   db:
@@ -78,6 +84,36 @@ services:
         condition: service_healthy
     mem_limit: 2g
     cpus: 2.0
+    restart: unless-stopped
+
+  # IHSA 2.0 Phase 6: claims queued document-analysis jobs (PostgreSQL SKIP LOCKED), retries with backoff and
+  # dead-letters after JOB_MAX_ATTEMPTS. Scale with `--scale worker=N`; each job runs once.
+  worker:
+    image: ihsa-backend:local
+    build: ./backend
+    command: ["python", "-m", "app.jobs.worker"]
+    environment: *backend-env
+    volumes:
+      - uploads:/data/uploads
+      - models:/data/models
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 2g
+    cpus: 2.0
+    stop_grace_period: 120s   # let a running analysis finish after SIGTERM
+    # The image's HTTP health check is for the API. A worker's liveness is its row in worker_heartbeats: the
+    # Operations page and /metrics raise WORKER_MISSING when none has reported for a minute.
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+  # Optional anti-virus daemon for upload scanning. Not started unless the "scan" profile is selected; the first
+  # start downloads signature databases and takes a few minutes. Not published outside the compose network.
+  clamav:
+    profiles: ["scan"]
+    image: clamav/clamav:stable
+    mem_limit: 3g
     restart: unless-stopped
 
   frontend:

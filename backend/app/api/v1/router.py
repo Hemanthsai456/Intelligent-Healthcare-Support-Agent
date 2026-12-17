@@ -10,6 +10,7 @@ from app.api.v1.routes import (
     documents,
     health,
     knowledge,
+    monitoring,
     requirements,
     support_cases,
 )
@@ -26,3 +27,4 @@ api_router.include_router(auth.router)
 api_router.include_router(claims.router)
 api_router.include_router(benefits.router)
 api_router.include_router(knowledge.router)
+api_router.include_router(monitoring.router)
