@@ -861,3 +861,116 @@ export interface RequirementSetSummary {
   version: string;
   data_environment?: DataEnvironment;
 }
+// --- IHSA 2.0 Phase 9: handoff summary, similar cases, support operations -----------------------------
+
+export type HandoffSourceKind =
+  | "CASE"
+  | "CASE_EVENT"
+  | "MESSAGE"
+  | "CITATION"
+  | "TOOL"
+  | "CLAIM"
+  | "CHECKLIST"
+  | "CHECKLIST_ITEM"
+  | "DOCUMENT";
+
+export interface HandoffSource {
+  kind: HandoffSourceKind;
+  ref: string;
+  label: string;
+  at: string | null;
+  page: number | null;
+  quote: string | null;
+}
+
+export interface HandoffSection {
+  key: "request" | "assistant" | "claims" | "readiness" | "documents" | "history" | "check";
+  heading: string;
+  statements: { text: string; sources: HandoffSource[] }[];
+}
+
+export interface CaseHandoff {
+  case_id: string;
+  case_number: string;
+  generated_at: string;
+  method: "TEMPLATE_FROM_RECORDS";
+  sections: HandoffSection[];
+  disclaimer: string;
+  data_environment: DataEnvironment;
+}
+
+export interface SimilarCase {
+  case_number: string;
+  category: CaseCategory;
+  status: CaseStatus;
+  summary_preview: string;
+  score: number;
+  reasons: string[];
+  created_at: string;
+}
+
+export interface SimilarCases {
+  case_number: string;
+  method: string;
+  items: SimilarCase[];
+  candidates_considered: number;
+  note: string;
+  data_environment: DataEnvironment;
+}
+
+export interface Percentiles {
+  sample_size: number;
+  p50: number | null;
+  p90: number | null;
+}
+
+export interface SupportOperations {
+  data_environment: DataEnvironment;
+  period: { from: string; to: string; timezone: "UTC" };
+  generated_at: string;
+  backlog: {
+    open_work: number;
+    unassigned: number;
+    by_age: Record<"under_1_day" | "1_to_3_days" | "3_to_7_days" | "7_to_14_days" | "over_14_days", number>;
+    age_hours_by_status: Record<string, Percentiles>;
+    oldest_open_hours: number | null;
+    idle_over_days: number;
+    idle: number;
+  };
+  workload: { agent: string; total: number; by_status: Record<string, number>; oldest_hours: number | null }[];
+  timing: {
+    hours_to_first_assignment: Percentiles;
+    hours_to_resolution: Percentiles;
+    hours_to_resolution_by_category: Record<string, Percentiles>;
+    reopened: number;
+  };
+  documents: {
+    finished_jobs: number;
+    failed: number;
+    failure_rate_pct: number | null;
+    analysed: number;
+    unreadable: number;
+    unreadable_rate_pct: number | null;
+    poor_quality: number;
+    poor_quality_rate_pct: number | null;
+    duplicate_text: number;
+    duplicate_text_rate_pct: number | null;
+    used_ocr: number;
+    processing_ms_text_layer: Percentiles;
+    processing_ms_ocr: Percentiles;
+    review_items: { open: number; resolved: number };
+    checklist_items_for_manual_review: number;
+  };
+  rework: {
+    uploads: number;
+    same_file_uploaded_again: number;
+    same_file_uploaders: number;
+    same_file_rate_pct: number | null;
+    repeated_questions: number;
+    repeated_question_users: number;
+    requesters_with_several_cases_same_category: number;
+    cases_from_those_requesters: number;
+    claims_with_several_cases: number;
+  };
+  limitations: string[];
+}

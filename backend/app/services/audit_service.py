@@ -47,6 +47,8 @@ ALLOWED_METADATA_KEYS = frozenset({
     "from_version", "to_version", "changed_section_count", "affected_requirement_count", "rewritten",
     # IHSA 2.0 Phase 6 (security and monitoring): scan verdicts and alert counts only.
     "scan_result", "denial_count", "window_minutes",
+    # IHSA 2.0 Phase 9 (handoff summary, similar cases): counts only, never summary text.
+    "statement_count", "candidate_count", "shown_count",
 })
 
 

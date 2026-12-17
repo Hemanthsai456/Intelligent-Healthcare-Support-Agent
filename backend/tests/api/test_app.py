@@ -64,6 +64,9 @@ def test_implemented_routes_match_the_contract(app):
         ("GET", "/api/v1/knowledge/versions/{document_key}/compare"),
         # IHSA 2.0 Phase 6 monitoring
         ("GET", "/api/v1/metrics"), ("GET", "/api/v1/admin/operations"),
+        # IHSA 2.0 Phase 9: staff aids and support-operations analytics.
+        ("GET", "/api/v1/support-cases/{case_id}/handoff"), ("GET", "/api/v1/support-cases/{case_id}/similar"),
+        ("GET", "/api/v1/admin/support-operations"),
     }
 
 
@@ -76,7 +79,7 @@ def test_every_non_public_route_requires_authentication(app):
                 continue
             assert get_current_principal in set(_flatten(route.dependant)), f"{method} {path} lacks auth"
             checked += 1
-    assert checked == 42
+    assert checked == 45
 
 
 def test_openapi_documents_the_response_schemas(client):

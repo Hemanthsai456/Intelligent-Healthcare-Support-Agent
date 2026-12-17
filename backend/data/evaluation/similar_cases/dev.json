@@ -1,0 +1,33 @@
+{
+  "description": "Development set for similar-case suggestions (synthetic). Cases with the same group describe the same underlying issue; group null means no other case in this set is related. Used to choose MIN_SCORE and ID_BONUS.",
+  "cases": [
+    {"id": "d01", "group": "itemized-bill", "category": "CLAIM_INQUIRY", "claim_number": "SYN-CLM-2026-000101", "summary": "Support requested from the assistant. User's question: Why is my claim still pending and what information is missing?"},
+    {"id": "d02", "group": "itemized-bill", "category": "CLAIM_INQUIRY", "claim_number": "SYN-CLM-2026-000101", "summary": "Member says the hospital never got the request for an itemized bill on SYN-CLM-2026-000101 and the claim has been on hold for weeks."},
+    {"id": "d03", "group": "itemized-bill", "category": "CLAIM_INQUIRY", "summary": "Support requested from the assistant. User's question: My claim is waiting on an itemized bill, where do I send it?"},
+    {"id": "d04", "group": "pt-visit-limit", "category": "BENEFITS_QUESTION", "summary": "Support requested from the assistant. User's question: I've used all my physical therapy visits this year, can I get more sessions?"},
+    {"id": "d05", "group": "pt-visit-limit", "category": "BENEFITS_QUESTION", "summary": "Member asking whether physical therapy beyond the 20-visit annual limit is covered and what approval is needed."},
+    {"id": "d06", "group": "mri-checklist", "category": "PA_READINESS_REVIEW", "summary": "Provider asks for review of a lumbar spine MRI readiness checklist: the conservative therapy item needs manual review."},
+    {"id": "d07", "group": "mri-checklist", "category": "PA_READINESS_REVIEW", "summary": "Support requested from the assistant. User's question: The checklist for the back MRI says therapy duration needs a person to check it, can someone look?"},
+    {"id": "d08", "group": "mri-checklist", "category": "DOCUMENT_ISSUE", "summary": "Referral letter for the lumbar MRI request was uploaded but the readiness check still lists conservative therapy as unclear."},
+    {"id": "d09", "group": "unreadable-scan", "category": "DOCUMENT_ISSUE", "summary": "Uploaded a scanned form from my phone and it says the pages could not be read."},
+    {"id": "d10", "group": "unreadable-scan", "category": "DOCUMENT_ISSUE", "summary": "Support requested from the assistant. User's question: My photo of the prior authorization form came back as unreadable, what should I do?"},
+    {"id": "d11", "group": "er-copay", "category": "BENEFITS_QUESTION", "summary": "Member billed $350 for an emergency room visit and asks if the ER copay is different out of network."},
+    {"id": "d12", "group": "er-copay", "category": "BENEFITS_QUESTION", "summary": "Support requested from the assistant. User's question: What do I pay for the emergency room if the hospital is not in my network?"},
+    {"id": "d13", "group": "denied-claim", "category": "CLAIM_INQUIRY", "claim_number": "SYN-CLM-2026-000105", "summary": "Claim SYN-CLM-2026-000105 was denied and the member wants to understand the reason and how to appeal."},
+    {"id": "d14", "group": "denied-claim", "category": "CLAIM_INQUIRY", "claim_number": "SYN-CLM-2026-000105", "summary": "Support requested from the assistant. User's question: Why was my claim turned down and can I dispute it?"},
+    {"id": "d15", "group": "login", "category": "TECHNICAL_ISSUE", "summary": "Member is locked out after several failed sign-in attempts and cannot reset the password."},
+    {"id": "d16", "group": "login", "category": "TECHNICAL_ISSUE", "summary": "Support requested from the assistant. User's question: I can't log in, it says my account is locked."},
+    {"id": "d17", "group": "pcp-change", "category": "BENEFITS_QUESTION", "summary": "Support requested from the assistant. User's question: How do I switch my primary care doctor?"},
+    {"id": "d18", "group": "pcp-change", "category": "OTHER", "summary": "Member wants to change their PCP to a doctor closer to home and asks when the change takes effect."},
+    {"id": "d19", "group": "conflicting-copay", "category": "KNOWLEDGE_GAP", "summary": "Two plan documents show different specialist copays ($40 and $50); the assistant could not say which applies."},
+    {"id": "d20", "group": "conflicting-copay", "category": "KNOWLEDGE_GAP", "summary": "Support requested from the assistant. User's question: The benefits summary and the plan guide disagree on the specialist copay, which one is right?"},
+    {"id": "d21", "group": null, "category": "CLAIM_INQUIRY", "claim_number": "SYN-CLM-2026-000104", "summary": "Member wants a copy of the explanation of benefits for the paid claim from May."},
+    {"id": "d22", "group": null, "category": "BENEFITS_QUESTION", "summary": "Support requested from the assistant. User's question: Are flu shots free at a pharmacy?"},
+    {"id": "d23", "group": null, "category": "DOCUMENT_ISSUE", "summary": "Provider uploaded the wrong patient's lab report by mistake and wants it removed."},
+    {"id": "d24", "group": null, "category": "OTHER", "summary": "Member asks for an interpreter in Telugu for their next phone call with support."},
+    {"id": "d25", "group": null, "category": "TECHNICAL_ISSUE", "summary": "The documents page shows a spinning icon forever after uploading a PDF."},
+    {"id": "d26", "group": null, "category": "PA_READINESS_REVIEW", "summary": "Provider asks which documents are needed before submitting a heart bypass surgery authorization."},
+    {"id": "d27", "group": null, "category": "CLAIM_INQUIRY", "claim_number": "SYN-CLM-2026-000103", "summary": "Support requested from the assistant. User's question: My July claim has been under processing for a long time, is that normal?"},
+    {"id": "d28", "group": null, "category": "BENEFITS_QUESTION", "summary": "Member asks whether telehealth visits with a therapist count toward the deductible."}
+  ]
+}

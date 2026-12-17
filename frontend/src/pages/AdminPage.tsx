@@ -9,6 +9,7 @@ import { formatDateTime, humanize } from "../lib/format";
 import { adminService } from "../services";
 import type { AdminMetrics, AuditEvent, Counted } from "../types/api";
 import { CaseQueue } from "./AgentPage";
+import { SupportOperationsPanel } from "./SupportOperationsPanel";
 
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 const daysAgo = (n: number) => isoDay(new Date(Date.now() - n * 86_400_000));
@@ -314,7 +315,7 @@ function AuditPanel() {
   );
 }
 
-const TABS = ["Overview", "Knowledge gaps", "Audit log", "Cases"] as const;
+const TABS = ["Overview", "Support operations", "Knowledge gaps", "Audit log", "Cases"] as const;
 
 export function AdminPage() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Overview");
@@ -341,7 +342,7 @@ export function AdminPage() {
           </button>
         ))}
       </div>
-      {(tab === "Overview" || tab === "Knowledge gaps") && (
+      {(tab === "Overview" || tab === "Support operations" || tab === "Knowledge gaps") && (
         <form className="row filters section" onSubmit={(e) => { e.preventDefault(); if (!rangeError) setRange({ from, to }); }}>
           <div className="field field-inline">
             <label htmlFor="m-from">From</label>
@@ -372,6 +373,7 @@ export function AdminPage() {
           )}
         </>
       )}
+      {tab === "Support operations" && <SupportOperationsPanel range={range} />}
       {tab === "Knowledge gaps" && <KnowledgeGapsPanel range={range} />}
       {tab === "Audit log" && <AuditPanel />}
       {tab === "Cases" && <CaseQueue scopes={[{ scope: "all", label: "All cases" }]} isAdmin />}

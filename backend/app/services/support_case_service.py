@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.authz.dependencies import Principal
 from app.authz.permissions import Permission
-from app.cases import workflow
+from app.cases import handoff, similar, workflow
 from app.core.exceptions import AppError, ForbiddenError, NotFoundError
 from app.models import (
     AuthorizationChecklist,
@@ -45,11 +45,14 @@ from app.schemas.support_case import (
     CaseDetail,
     CaseDocument,
     CaseEvent,
+    CaseHandoff,
     CasePage,
     CaseSummary,
     CreateCaseRequest,
     ExcerptMessage,
     Person,
+    SimilarCase,
+    SimilarCases,
     UpdateCaseRequest,
 )
 from app.services.audit_service import AuditService
@@ -486,4 +489,58 @@ def _detail(db: Session, case: SupportCase, principal: Principal) -> CaseDetail:
         documents=documents,
         conversation_excerpt=excerpt,
         allowed_actions=workflow.allowed_actions(state, workflow.Actor(principal.user_id, principal.role)),
+    )
+
+
+# --- IHSA 2.0 Phase 9: handoff summary and similar cases -------------------------------------------------
+
+_STAFF = (Permission.CASES_READ_QUEUE, Permission.CASES_READ_ASSIGNED, Permission.CASES_READ_METADATA_ALL)
+_SIMILAR_CACHE = similar.EmbeddingCache()
+
+
+def get_handoff(db: Session, audit: AuditService, principal: Principal, case_id: UUID) -> CaseHandoff:
+    """Source-linked summary for the assigned agent only (it quotes the linked conversation and records)."""
+    case = _load(db, case_id)
+    if case is None or case.assigned_to_user_id != principal.user_id \
+            or not principal.has(Permission.CASES_READ_ASSIGNED):
+        _deny(audit, principal, "support_case", str(case_id), "NOT_EXISTS" if case is None else "NOT_ASSIGNED")
+    result = handoff.build(db, case)
+    audit.record("SUPPORT_CASE_HANDOFF_VIEWED", AuditOutcome.SUCCESS, actor=principal, resource_type="support_case",
+                 resource_ref=case.case_number,
+                 metadata={"statement_count": sum(len(sec.statements) for sec in result.sections)})
+    return result
+
+
+def _case_text(c: SupportCase, claim_numbers: dict) -> similar.CaseText:
+    return similar.CaseText(key=str(c.id), summary=c.summary, category=c.category, status=c.status,
+                            claim_number=claim_numbers.get(c.related_claim_id), created_at=c.created_at,
+                            extra={"case": c})
+
+
+def similar_cases(db: Session, audit: AuditService, principal: Principal, case_id: UUID, embed) -> SimilarCases:
+    """Possibly related cases among those the caller can already see; staff only, read-only."""
+    case = _load(db, case_id)
+    if case is None or _view(case, principal) is None or not any(principal.has(p) for p in _STAFF):
+        _deny(audit, principal, "support_case", str(case_id), "NOT_EXISTS" if case is None else "NOT_ASSIGNED")
+    visible = select(SupportCase).where(SupportCase.id != case.id)
+    if not principal.has(Permission.CASES_READ_METADATA_ALL):
+        mine = SupportCase.assigned_to_user_id == principal.user_id
+        queue = and_(SupportCase.status == "OPEN", SupportCase.assigned_to_user_id.is_(None))
+        visible = visible.where(or_(mine, queue) if principal.has(Permission.CASES_READ_QUEUE) else mine)
+    pool = db.scalars(visible.order_by(SupportCase.created_at.desc()).limit(similar.MAX_CANDIDATES)).all()
+    claim_ids = {c.related_claim_id for c in [case, *pool] if c.related_claim_id}
+    numbers = dict(db.execute(select(Claim.id, Claim.claim_number).where(Claim.id.in_(claim_ids))).all()) \
+        if claim_ids else {}
+    matches = similar.rank(_case_text(case, numbers), [_case_text(c, numbers) for c in pool], embed,
+                           cache=_SIMILAR_CACHE)
+    audit.record("SUPPORT_CASE_SIMILAR_VIEWED", AuditOutcome.SUCCESS, actor=principal, resource_type="support_case",
+                 resource_ref=case.case_number, metadata={"candidate_count": len(pool), "shown_count": len(matches)})
+    return SimilarCases(
+        case_number=case.case_number,
+        method=(f"summary embeddings + keyword overlap (min score {similar.MIN_SCORE}, top {similar.TOP_K}); "
+                "measured on synthetic data, see docs/ihsa-2.0/phase-9-staff-operations.md"),
+        candidates_considered=len(pool),
+        items=[SimilarCase(case_number=m.case.extra["case"].case_number, category=m.case.category,
+                           status=m.case.status, summary_preview=m.case.summary[:140], score=m.score,
+                           reasons=m.reasons, created_at=m.case.created_at) for m in matches],
     )

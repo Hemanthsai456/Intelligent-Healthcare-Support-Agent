@@ -14,7 +14,7 @@ from app.models.enums import AuditOutcome
 from app.schemas.common import ErrorResponse
 from app.schemas.support_case import AgentSummary
 from app.schemas.user_admin import CreateUserRequest, ManagedUser, UserFormOptions
-from app.services import admin_service, support_case_service, user_admin_service
+from app.services import admin_service, operations_analytics, support_case_service, user_admin_service
 from app.services.audit_service import AuditService, get_audit_service
 
 router = APIRouter(prefix="/admin", tags=["administration"])
@@ -33,6 +33,17 @@ def get_metrics(
 ) -> dict[str, Any]:
     result = admin_service.metrics(db, date_from, date_to)
     audit.record("ADMIN_METRICS_VIEWED", AuditOutcome.SUCCESS, actor=principal, resource_type="admin_metrics")
+    return result
+
+
+@router.get("/support-operations", responses=_ERRORS,
+            summary="Backlog ageing, agent workload, timing, document processing and rework indicators")
+def get_support_operations(
+    db: Db, audit: Audit, principal: Annotated[Principal, Depends(require_any_permission(Permission.METRICS_READ))],
+    date_from: From = None, date_to: To = None,
+) -> dict[str, Any]:
+    result = operations_analytics.support_operations(db, date_from, date_to)
+    audit.record("ADMIN_METRICS_VIEWED", AuditOutcome.SUCCESS, actor=principal, resource_type="support_operations")
     return result
 
 

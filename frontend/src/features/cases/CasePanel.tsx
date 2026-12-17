@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Alert, Button, ErrorState, LoadingState, StatusBadge, type BadgeTone } from "../../components/ui";
+import { useSession } from "../auth/session";
 import { useRequest } from "../../hooks/useRequest";
 import { isApiError } from "../../lib/errors";
 import { formatDateTime, humanize } from "../../lib/format";
@@ -13,6 +14,7 @@ import { ChecklistReport } from "../../pages/ReadinessPage";
 import { FieldTable } from "../../pages/DocumentsPage";
 import { adminService, documentsService, readinessService, supportCasesService } from "../../services";
 import type { CaseAction, CaseDetail, CaseStatus, CaseUpdate } from "../../types/api";
+import { HandoffSummary, SimilarCases } from "./StaffAids";
 
 const STATUS_TONE: Record<CaseStatus, BadgeTone> = {
   OPEN: "info",
@@ -213,6 +215,8 @@ export function CasePanel({ caseId, isAdmin = false, onChanged, onClose }: {
   onClose?: () => void;
 }) {
   const detail = useRequest((signal) => supportCasesService.get(caseId, signal));
+  const { user, can } = useSession();
+  const isStaff = can("cases:read:queue") || can("cases:read:assigned") || can("cases:read:metadata_all");
   const [action, setAction] = useState<CaseAction | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   useEffect(() => {
@@ -298,6 +302,8 @@ export function CasePanel({ caseId, isAdmin = false, onChanged, onClose }: {
         </div>
       )}
 
+      {c.view === "full" && c.assigned_to?.id === user?.id && can("cases:read:assigned") && <HandoffSummary caseId={c.case_id} />}
+      {isStaff && <SimilarCases caseId={c.case_id} />}
       {(c.conversation_excerpt?.length ?? 0) > 0 && (
         <details className="section">
           <summary>Conversation excerpt (last {c.conversation_excerpt!.length} messages)</summary>

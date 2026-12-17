@@ -269,3 +269,16 @@ export const isManagedUsers = (v: unknown): v is import("../types/api").ManagedU
 
 export const isUserFormOptions = (v: unknown): v is import("../types/api").UserFormOptions =>
   isObj(v) && Array.isArray(v.plans) && Array.isArray(v.organizations);
+// IHSA 2.0 Phase 9
+export const isCaseHandoff = (v: unknown): v is import("../types/api").CaseHandoff =>
+  isObj(v) && isStr(v.case_number) && v.method === "TEMPLATE_FROM_RECORDS" && Array.isArray(v.sections) &&
+  v.sections.every((s) => isObj(s) && isStr(s.heading) && Array.isArray(s.statements) &&
+    s.statements.every((st) => isObj(st) && isStr(st.text) && Array.isArray(st.sources) && st.sources.length > 0));
+
+export const isSimilarCases = (v: unknown): v is import("../types/api").SimilarCases =>
+  isObj(v) && isStr(v.case_number) && isStr(v.note) && Array.isArray(v.items) &&
+  v.items.every((i) => isObj(i) && isStr(i.case_number) && typeof i.score === "number" && Array.isArray(i.reasons));
+
+export const isSupportOperations = (v: unknown): v is import("../types/api").SupportOperations =>
+  isObj(v) && isObj(v.backlog) && isObj(v.backlog.by_age) && Array.isArray(v.workload) && isObj(v.timing) &&
+  isObj(v.documents) && isObj(v.rework) && Array.isArray(v.limitations);

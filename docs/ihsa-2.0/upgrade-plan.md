@@ -136,19 +136,29 @@ Document classification (8/11) and readiness overall status (2/5) did not improv
 committed Playwright suite (`frontend/e2e/`) runs the flagship demo in Chrome with axe scans (5/5). `final_v1` is now
 a development set.
 
-## Phase 9+ — Remaining roadmap items
+## Phase 9 — Staff operations: handoff summaries, similar cases, operations analytics
+
+**Done** (2026-12-18): see [phase-9-staff-operations.md](phase-9-staff-operations.md). It adds three aids:
+
+- A source-linked handoff summary for the assigned agent, built from records with templates (no LLM). Every
+  statement has a source.
+- Possibly related cases, for review only. On a held-out synthetic set: 17/29 suggestions correct, 17/28 related
+  cases found, against 10/28 for either baseline.
+- Support and document operations analytics: backlog ageing, workload per agent, timing, document rates and rework
+  indicators, with sample sizes and limitations.
+
+Change from the plan: the fixes for the remaining `final_v2` failures moved to the evaluation phase, because they
+need a new held-out set to be measured.
+
+## Phase 10+ — Remaining roadmap items
 
 Planned next, in this order unless redirected:
 
-- The `final_v2` failures listed in the Phase 8 report: document classification and field reading for new label
-  styles, readiness status on packets with unrecognised documents, "any claims" routing, and nearest-passage answers
-  (urgent care vs. emergency room). These should be measured on a new held-out set, `final_v3`.
-- Case handoff summarization (source-linked).
-- Operations analytics: backlog ageing, workload, time-to-resolution, document metrics.
-- Semantic similar-case suggestions for staff.
-- Explainability view.
+- Explainability view: why an answer, checklist or suggestion was produced, and which evidence it used.
 - Private object storage with short-lived links.
-- PII detection helper.
+- PII detection helper, validated on the synthetic corpus.
 - CI migration checks, and a verified Docker build.
+- Evaluation round 3: fixes for the `final_v2` failures listed in the Phase 8 report, measured on a new held-out
+  `final_v3`.
 
 Deferred per the roadmap: voice, knowledge graph, predictive workload analytics, cloud deployment.

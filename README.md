@@ -43,8 +43,8 @@ IHSA has four roles. The backend enforces every permission. The interface only h
 |---|---|
 | **Member** | Chat with the assistant about their own claims, benefits and plan documents. Upload documents and ask questions about them. Ask for a support agent (a case is created only after they confirm) |
 | **Provider** | Look up plan benefits and authorization requirements. Upload request forms, referral letters and clinical notes. Build a prior-authorization **readiness checklist** that links each requirement to evidence |
-| **Support agent** | Work a case queue: assign, add notes, request information, resolve. Review document fields and checklist items marked for a person, with the conversation, claim status and evidence in front of them |
-| **Admin** | Audit log, operational metrics (latency, job queue, errors, unanswered questions), knowledge-gap reports, user management, policy-change comparison |
+| **Support agent** | Work a case queue: assign, add notes, request information, resolve. Review document fields and checklist items marked for a person, with the conversation, claim status and evidence in front of them. Read a source-linked handoff summary and see possibly related cases |
+| **Admin** | Audit log, operational metrics (latency, job queue, errors, unanswered questions), support operations (backlog ageing, workload per agent, time to resolution, document and rework rates), knowledge-gap reports, user management, policy-change comparison |
 
 Main capabilities:
 
@@ -55,7 +55,7 @@ Main capabilities:
 | **Permissioned tools** | Six tools (claim status, plan benefits, required documents, my documents, document readiness, create support case). Each call is checked on the server for schema, role, ownership and allowed action, and is audited. Any change to data needs the user's confirmation |
 | **Document AI** | PDF, PNG and JPEG uploads. Text-layer extraction plus local OCR for scans and handwriting. Classification into 10 document types, field extraction with page and character offsets, confidence, quality checks (unreadable pages, near-duplicates) and a staff review queue |
 | **Prior-authorization readiness** | A deterministic checklist against requirement sets. Each item is `SATISFIED`, `MISSING`, `UNREADABLE` or `NEEDS_MANUAL_REVIEW`, linked to document, value and page. It also lists contradictions across the packet and one concrete next step per open item. It **never approves or denies** |
-| **Escalation and human review** | Support cases follow a validated lifecycle with optimistic locking. Agents get a handoff view with the conversation excerpt, claim status and linked documents |
+| **Escalation and human review** | Support cases follow a validated lifecycle with optimistic locking. Agents get a handoff summary built only from records, with a source on every statement, plus possibly related cases for review (never merged or decided automatically) |
 | **Security and monitoring** | JWT authentication, Argon2id passwords, login lockout, rate limits, upload validation and a malware-scan hook with quarantine. A hash-chained (tamper-evident) audit log, Prometheus `/metrics`, health checks and an Operations dashboard |
 | **Languages** | Assistant wording in English, Telugu and Hindi. Interface text only; not medically validated |
 
@@ -341,9 +341,10 @@ Other evaluation scripts in `backend/scripts/`:
 | Backend setup, environment variables, API overview, troubleshooting | [backend/README.md](backend/README.md) |
 | Frontend | [frontend/README.md](frontend/README.md), [docs/phase-3/](docs/phase-3/) |
 | IHSA 1.0 phases: RAG, tools, Document AI, escalation and audit, verification and deployment | [docs/phase-4/](docs/phase-4/) … [docs/phase-8/](docs/phase-8/) |
-| IHSA 2.0 upgrade plan and phases 1–8 | [docs/ihsa-2.0/upgrade-plan.md](docs/ihsa-2.0/upgrade-plan.md) |
+| IHSA 2.0 upgrade plan and phases 1–9 | [docs/ihsa-2.0/upgrade-plan.md](docs/ihsa-2.0/upgrade-plan.md) |
 | Final benchmark and release checklist | [docs/ihsa-2.0/phase-7-benchmark-report.md](docs/ihsa-2.0/phase-7-benchmark-report.md), [docs/ihsa-2.0/phase-7-integration-and-evaluation.md](docs/ihsa-2.0/phase-7-integration-and-evaluation.md) |
 | Phase 8 fixes, second held-out set, browser suite | [docs/ihsa-2.0/phase-8-benchmark-fixes.md](docs/ihsa-2.0/phase-8-benchmark-fixes.md), [frontend/e2e/README.md](frontend/e2e/README.md) |
+| Phase 9 staff aids: handoff summaries, similar cases, operations analytics | [docs/ihsa-2.0/phase-9-staff-operations.md](docs/ihsa-2.0/phase-9-staff-operations.md) |
 
 ## 10. Limitations and responsible use
 

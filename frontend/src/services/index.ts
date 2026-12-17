@@ -6,6 +6,9 @@ import {
   isAuditPage,
   isKnowledgeGaps,
   isOperationsReport,
+  isCaseHandoff,
+  isSimilarCases,
+  isSupportOperations,
   isAnalyzeResponse,
   isChecklistDetail,
   isChecklistPage,
@@ -66,6 +69,8 @@ import type {
   RequirementSetSummary,
   BenefitsResponse,
   CaseDetail,
+  CaseHandoff,
+  SimilarCases,
   CasePage,
   CaseStatus,
   CreateCaseRequest,
@@ -214,6 +219,12 @@ export const supportCasesService = {
     apiRequest<CaseDetail>(`/support-cases/${encodeURIComponent(caseId)}`, { method: "PATCH", body, validate: isCaseDetail }),
   get: (caseId: string, signal?: AbortSignal) =>
     apiRequest<CaseDetail>(`/support-cases/${encodeURIComponent(caseId)}`, { signal, validate: isCaseDetail }),
+  /** IHSA 2.0 Phase 9: source-linked summary for the assigned agent. */
+  handoff: (caseId: string, signal?: AbortSignal) =>
+    apiRequest<CaseHandoff>(`/support-cases/${encodeURIComponent(caseId)}/handoff`, { signal, validate: isCaseHandoff }),
+  /** IHSA 2.0 Phase 9: possibly related cases among those the caller can already see (staff, read-only). */
+  similar: (caseId: string, signal?: AbortSignal) =>
+    apiRequest<SimilarCases>(`/support-cases/${encodeURIComponent(caseId)}/similar`, { signal, validate: isSimilarCases }),
 };
 
 // Phase 6 documents (doc 06 §3.6). Upload stores the file only; analysis is a separate request
@@ -278,6 +289,12 @@ export const adminService = {
     apiRequest<AdminMetrics>("/admin/metrics", { query: range, signal, validate: isAdminMetrics }),
   operations: (signal?: AbortSignal) =>
     apiRequest<import("../types/api").OperationsReport>("/admin/operations", { signal, validate: isOperationsReport }),
+  supportOperations: (range: { from?: string; to?: string }, signal?: AbortSignal) =>
+    apiRequest<import("../types/api").SupportOperations>("/admin/support-operations", {
+      query: range,
+      signal,
+      validate: isSupportOperations,
+    }),
   knowledgeGaps: (range: { from?: string; to?: string }, signal?: AbortSignal) =>
     apiRequest<KnowledgeGaps>("/admin/knowledge-gaps", { query: range, signal, validate: isKnowledgeGaps }),
   auditEvents: (

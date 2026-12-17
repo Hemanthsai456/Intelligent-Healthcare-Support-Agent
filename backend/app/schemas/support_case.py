@@ -129,3 +129,62 @@ class AgentSummary(ApiModel):
     id: UUID
     display_name: str
     open_assigned_count: int
+
+
+# --- IHSA 2.0 Phase 9: source-linked handoff summary and similar cases ----------------------------------
+
+SourceKind = Literal["CASE", "CASE_EVENT", "MESSAGE", "CITATION", "TOOL", "CLAIM", "CHECKLIST", "CHECKLIST_ITEM",
+                     "DOCUMENT"]
+
+
+class HandoffSource(ApiModel):
+    """Where a statement comes from: a stored record the agent can open, never generated text."""
+
+    kind: SourceKind
+    ref: str  # case number, claim number, message/checklist/document id, or citation marker
+    label: str
+    at: UtcDatetime | None = None
+    page: int | None = None
+    quote: str | None = None
+
+
+class HandoffStatement(ApiModel):
+    text: str
+    sources: list[HandoffSource] = Field(min_length=1)
+
+
+class HandoffSection(ApiModel):
+    key: Literal["request", "assistant", "claims", "readiness", "documents", "history", "check"]
+    heading: str
+    statements: list[HandoffStatement]
+
+
+class CaseHandoff(ApiModel):
+    case_id: UUID
+    case_number: str
+    generated_at: UtcDatetime
+    method: Literal["TEMPLATE_FROM_RECORDS"] = "TEMPLATE_FROM_RECORDS"
+    sections: list[HandoffSection]
+    disclaimer: str = ("Built only from stored records: every statement links to its source. It is a reading aid "
+                       "for the assigned agent, not a decision about coverage, claims or authorization.")
+    data_environment: Literal["SYNTHETIC_PROTOTYPE"] = "SYNTHETIC_PROTOTYPE"
+
+
+class SimilarCase(ApiModel):
+    case_number: str
+    category: CaseCategory
+    status: CaseStatus
+    summary_preview: str
+    score: float
+    reasons: list[str]
+    created_at: UtcDatetime
+
+
+class SimilarCases(ApiModel):
+    case_number: str
+    method: str
+    items: list[SimilarCase]
+    candidates_considered: int
+    note: str = ("Possibly related cases, for review only. They are not merged, linked or decided automatically, "
+                 "and a high score does not mean the cases have the same answer.")
+    data_environment: Literal["SYNTHETIC_PROTOTYPE"] = "SYNTHETIC_PROTOTYPE"

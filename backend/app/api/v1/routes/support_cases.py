@@ -9,13 +9,16 @@ from app.authz.dependencies import Principal, require_any_permission
 from app.authz.permissions import Permission
 from app.core.exceptions import AppError
 from app.db.session import get_db
+from app.rag.embeddings import get_embedder
 from app.schemas.common import ErrorResponse
 from app.schemas.support_case import (
     CaseCategory,
     CaseDetail,
+    CaseHandoff,
     CasePage,
     CaseStatus,
     CreateCaseRequest,
+    SimilarCases,
     UpdateCaseRequest,
 )
 from app.services import admin_service, support_case_service
@@ -91,6 +94,18 @@ def list_cases(
             summary="A case visible to me (creator, assigned agent, queue agent or admin)")
 def get_case(case_id: UUID, db: Db, audit: Audit, principal: Reader) -> CaseDetail:
     return support_case_service.get_case(db, audit, principal, case_id)
+
+
+@router.get("/{case_id}/handoff", response_model=CaseHandoff, responses=_ERRORS,
+            summary="Source-linked handoff summary (assigned agent only)")
+def get_handoff(case_id: UUID, db: Db, audit: Audit, principal: Reader) -> CaseHandoff:
+    return support_case_service.get_handoff(db, audit, principal, case_id)
+
+
+@router.get("/{case_id}/similar", response_model=SimilarCases, responses=_ERRORS,
+            summary="Possibly related cases I can already see (staff only, for review)")
+def similar_cases(case_id: UUID, db: Db, audit: Audit, principal: Reader) -> SimilarCases:
+    return support_case_service.similar_cases(db, audit, principal, case_id, get_embedder().embed_documents)
 
 
 @router.patch("/{case_id}", response_model=CaseDetail, responses=_ERRORS,

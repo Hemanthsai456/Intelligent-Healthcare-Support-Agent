@@ -143,6 +143,19 @@ test.describe.serial("IHSA 2.0 flagship demo", () => {
     // Taking a case asks for confirmation first.
     await page.getByRole("dialog", { name: "Take this case?" }).getByRole("button", { name: "Assign to me" }).click();
     await expect(details).toContainText("Sam Reviewer");
+
+    // Phase 9: the handoff summary is built from records and every statement has a source.
+    await details.getByText("Handoff summary (from records, with sources)").click();
+    const handoff = details.getByLabel("Handoff summary");
+    await expect(handoff).toContainText("I'd like a person to look at claim SYN-CLM-2026-000101");
+    await expect(handoff).toContainText("Claim SYN-CLM-2026-000101: pending information");
+    const statements = await handoff.locator("li:has(> span.message-text)").count();
+    expect(statements).toBeGreaterThan(2);
+    expect(await handoff.locator("li:has(> span.message-text) > details").count()).toBe(statements);
+    expect(await handoff.innerText()).not.toMatch(APPROVAL);
+    await details.getByText("Possibly related cases").click();
+    await expect(details.getByLabel("Possibly related cases")).toContainText("For review only");
+    await expectAccessible(page);
     await page.getByRole("button", { name: /sign out/i }).click();
 
     await signIn(page, ACCOUNTS.admin);
@@ -151,6 +164,14 @@ test.describe.serial("IHSA 2.0 flagship demo", () => {
     // The member's confirmed case and the agent taking it are both on the audit trail.
     await expect(page.locator("main")).toContainText("SUPPORT_CASE_CREATED");
     await expect(page.locator("main")).toContainText("SUPPORT_CASE_ASSIGNED");
+    await expect(page.locator("main")).toContainText("SUPPORT_CASE_HANDOFF_VIEWED");
+    await expectAccessible(page);
+
+    // Phase 9: support operations, with the agent's new case in the workload.
+    await page.getByRole("tab", { name: "Support operations" }).click();
+    const workload = page.getByRole("region", { name: "Workload by agent" });
+    await expect(workload.getByRole("row", { name: /Sam Reviewer/ })).toContainText("1");
+    await expect(page.getByRole("region", { name: "Document processing" })).toContainText("of");
     await expectAccessible(page);
   });
 });
