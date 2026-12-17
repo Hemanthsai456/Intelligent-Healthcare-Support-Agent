@@ -1,124 +1,342 @@
 # Intelligent Healthcare Support Agent (IHSA)
 
-An AI-powered healthcare-insurance information and administrative support prototype, built as an **independent case study associated with an Evernorth internship**.
+An AI assistant for healthcare-insurance support. It answers plan and claim questions from cited sources, reads
+uploaded documents, checks whether a prior-authorization packet is complete, and hands anything uncertain to a person.
+Built as an **independent case study associated with an Evernorth internship** by **Aditya Kollapudi** and
+**Hemanth Sai Charagundla** (CBIT, AI & DS).
 
-> **Synthetic prototype.** All plans, members, claims, documents and requirement sets are fictional. IHSA is **not** an Evernorth product, uses no Evernorth data or systems, and makes **no** coverage, approval, denial or medical-necessity decisions. Metrics shown by the app describe the prototype's own synthetic activity only.
+> **Synthetic prototype.** Every plan, member, claim, document and requirement set is fictional. IHSA is **not** an
+> Evernorth product, uses no Evernorth data or systems, and makes **no** coverage, approval, denial or
+> medical-necessity decisions. Do not upload real personal or health information.
 
-## What it does
+---
 
-| Capability | What the user sees | Phase |
-|---|---|---|
-| Secure accounts and roles | Sign-in with JWT, four roles (member, provider, support agent, admin), and a role-aware interface. The backend enforces every permission | 2–3 |
-| Claims and benefits | A member's own synthetic claims and plan benefits; providers can look up any plan | 2–3 |
-| Source-grounded assistant (RAG) | Answers come from a synthetic knowledge base, with validated citations. It says "I couldn't find this" instead of guessing, and flags conflicting sources | 4 |
-| Controlled tool calling | The assistant can look up claims, benefits and documentation requirements through an allowlisted, permission-checked executor, and can *propose* a support case that is created only after the user confirms | 5 |
-| Plan documents | Customers can read the documents behind the assistant's answers, and every cited source links to its section | 8 |
-| Questions about uploaded documents | Ask the assistant to summarize or answer from your own uploads, with the file name and page shown; missing, unreadable and conflicting details are reported, and nothing is inferred. It can also run a read-only readiness check | 8 |
-| Document AI | Upload a PDF, PNG or JPEG. The text layer is extracted, with OCR for scanned pages; fields are extracted and validated, each with its source page | 6 |
-| Prior authorization readiness | A deterministic checklist (`SATISFIED` / `MISSING` / `UNREADABLE` / `NEEDS_MANUAL_REVIEW`) against fictional requirement sets, with evidence, sources and a reviewer summary. It is **not an approval** | 6 |
-| Escalation and human review | Support cases follow a validated lifecycle. Agents have a queue, assignment, notes and resolution, all version-checked against concurrent edits and audited | 7 |
-| Audit and admin dashboard | A read-only audit log; metrics and knowledge-gap reports computed from real records, never estimates | 7 |
-| Feedback and retention | Members and staff rate answers (👍/👎); a retention job removes expired conversations, documents and tokens | 8 |
-| Testing, security, deployment | System-wide tests, security and load checks, Dockerfiles, Compose and CI | 8 |
+## Contents
 
-## Architecture
+1. [The problem](#1-the-problem)
+2. [What IHSA does](#2-what-ihsa-does)
+3. [How it works](#3-how-it-works)
+4. [Tech stack](#4-tech-stack)
+5. [Repository layout](#5-repository-layout)
+6. [How to run it](#6-how-to-run-it)
+7. [Try the flagship demo](#7-try-the-flagship-demo)
+8. [Tests and evaluation](#8-tests-and-evaluation)
+9. [Documentation](#9-documentation)
+10. [Limitations and responsible use](#10-limitations-and-responsible-use)
+
+---
+
+## 1. The problem
+
+Members ask "Why is my claim still pending, and what is missing?" Providers ask "What do I need to send for this
+MRI authorization?" Both answers are spread across claim records, plan documents, policy versions and uploaded
+files. Support staff then rebuild the same context by hand before they can help.
+
+IHSA puts that work in one place. It gives answers backed by evidence and points to the exact source of every fact.
+It says plainly what is missing or uncertain, and it escalates to a human instead of guessing.
+
+## 2. What IHSA does
+
+IHSA has four roles. The backend enforces every permission. The interface only hides what a role can't use.
+
+| Role | What they can do |
+|---|---|
+| **Member** | Chat with the assistant about their own claims, benefits and plan documents. Upload documents and ask questions about them. Ask for a support agent (a case is created only after they confirm) |
+| **Provider** | Look up plan benefits and authorization requirements. Upload request forms, referral letters and clinical notes. Build a prior-authorization **readiness checklist** that links each requirement to evidence |
+| **Support agent** | Work a case queue: assign, add notes, request information, resolve. Review document fields and checklist items marked for a person, with the conversation, claim status and evidence in front of them |
+| **Admin** | Audit log, operational metrics (latency, job queue, errors, unanswered questions), knowledge-gap reports, user management, policy-change comparison |
+
+Main capabilities:
+
+| Capability | What it means |
+|---|---|
+| **Agentic assistant** | A supervisor classifies each question and routes it to specialists (claims, benefits, policy, documents, readiness, cases). They run multi-step workflows, and each step only uses the verified output of the step before. The answer shows which steps ran |
+| **Cited answers (RAG)** | Answers come from a versioned synthetic knowledge base. Every fact is cited by document title, version and passage. Superseded policy versions are never cited. Conflicting sources are flagged. When nothing supports an answer, it says "I couldn't find this" |
+| **Permissioned tools** | Six tools (claim status, plan benefits, required documents, my documents, document readiness, create support case). Each call is checked on the server for schema, role, ownership and allowed action, and is audited. Any change to data needs the user's confirmation |
+| **Document AI** | PDF, PNG and JPEG uploads. Text-layer extraction plus local OCR for scans and handwriting. Classification into 10 document types, field extraction with page and character offsets, confidence, quality checks (unreadable pages, near-duplicates) and a staff review queue |
+| **Prior-authorization readiness** | A deterministic checklist against requirement sets. Each item is `SATISFIED`, `MISSING`, `UNREADABLE` or `NEEDS_MANUAL_REVIEW`, linked to document, value and page. It also lists contradictions across the packet and one concrete next step per open item. It **never approves or denies** |
+| **Escalation and human review** | Support cases follow a validated lifecycle with optimistic locking. Agents get a handoff view with the conversation excerpt, claim status and linked documents |
+| **Security and monitoring** | JWT authentication, Argon2id passwords, login lockout, rate limits, upload validation and a malware-scan hook with quarantine. A hash-chained (tamper-evident) audit log, Prometheus `/metrics`, health checks and an Operations dashboard |
+| **Languages** | Assistant wording in English, Telugu and Hindi. Interface text only; not medically validated |
+
+## 3. How it works
+
+### Architecture
 
 ```mermaid
 flowchart LR
-    UI[React + TypeScript SPA<br/>Vite] -->|REST /api/v1, JWT| API[FastAPI]
-    API --> AUTH[Auth + role/permission checks]
-    API --> RAG[RAG pipeline<br/>bge-small embeddings, hybrid retrieval, citations]
-    API --> TOOLS[Tool executor<br/>allowlist, schema, permission, audit]
-    API --> DOCS[Document pipeline<br/>PyMuPDF, Tesseract OCR, field rules]
-    API --> CASES[Case workflow + escalation policy]
-    API --> ADMIN[Metrics, knowledge gaps, audit query]
-    RAG & TOOLS & DOCS & CASES & ADMIN --> PG[(PostgreSQL)]
-    DOCS --> FS[(Private file storage)]
-    RAG -. optional .-> LLM[Claude via Anthropic SDK]
+    UI["React + TypeScript SPA (Vite)"] -->|"REST /api/v1 + JWT"| API[FastAPI]
+    API --> AUTHZ["AuthN / AuthZ<br/>roles, ownership, rate limits"]
+    API --> SUP["Supervisor agent"]
+    SUP --> SPEC["Specialists<br/>claims · benefits · policy · documents · readiness · cases"]
+    SPEC --> TOOLS["Tool executor<br/>allowlist · schema · permission · audit"]
+    SPEC --> RAG["RAG pipeline<br/>query rewrite · hybrid search · version-aware · citations"]
+    API --> DOCS["Document pipeline<br/>PyMuPDF · RapidOCR/TrOCR · classifier · field rules"]
+    API --> READY["Readiness rules<br/>evidence links · consistency · next steps"]
+    API --> CASES["Case workflow + escalation policy"]
+    DOCS -. jobs .-> Q["PostgreSQL job queue"] --> W["Worker process"]
+    TOOLS & RAG & DOCS & READY & CASES & Q --> PG[("PostgreSQL<br/>data · vectors · full text · audit chain")]
+    DOCS --> FS[("Private file storage<br/>+ quarantine")]
+    RAG -. optional .-> LLM["Claude via Anthropic SDK"]
 ```
 
-| Part | Technology |
-|---|---|
-| Backend | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, PostgreSQL 18, argon2id, PyJWT |
-| AI | fastembed (`BAAI/bge-small-en-v1.5`, CPU), hybrid vector and full-text retrieval; an LLM-free extractive answerer by default, with optional Claude (`LLM_PROVIDER=anthropic`) |
-| Documents | PyMuPDF, Pillow, Tesseract CLI (optional) |
-| Frontend | React 18, TypeScript, Vite, React Router, Vitest + Testing Library |
+### What happens when someone asks a question
 
-## Repository layout
+Take a member asking *"Why is my request still pending, and what information is missing?"*:
+
+1. **Authenticate and authorize.** The JWT identifies the user and their role. Rate limits and permissions are checked
+   on the server.
+2. **Classify and route.** The supervisor classifies the intent (here, claim status). If the question is too vague
+   for the role, it asks a clarifying question; a provider would be asked "Which procedure?". Otherwise it picks the
+   specialists to run.
+3. **Run tools.** The claims specialist calls `get_claim_status`. The executor checks the tool is allowed for the
+   role, validates the arguments and returns only the member's own records. Every call is audited.
+4. **Retrieve policy.** The policy specialist rewrites the query (follow-ups, abbreviations, spelling). It then runs a
+   hybrid search (vectors plus PostgreSQL full text) over documents the user may read, preferring the current
+   version.
+5. **Check documents.** The documents specialist looks for the missing item among the member's uploads, with the
+   file name and page.
+6. **Compose the answer.** The default composer is extractive (no LLM): it builds the answer only from verified
+   records and cited passages. If you set `LLM_PROVIDER=anthropic`, Claude phrases the answer, but citations are
+   still validated and Claude never decides anything.
+7. **Offer the next step.** For example "Ask a support agent", pre-filled. Nothing is created until the user reviews
+   it and confirms. An idempotency key stops duplicates.
+
+### Document and readiness flow
 
 ```
-backend/    FastAPI app, migrations, seed and evaluation scripts, tests   → backend/README.md
-frontend/   React application and tests                                    → frontend/README.md
-docs/       Design and phase documentation (phase-1 … phase-8)
-compose.yaml, .github/workflows/ci.yml   Container and CI definitions (see docs/phase-8/deployment-guide.md)
+upload ─► validate (type, size, pages, encryption, magic bytes) ─► malware scan / quarantine
+       ─► job queue ─► worker: text layer or local OCR ─► classify ─► extract + validate fields
+       ─► quality checks (unreadable, near-duplicate) ─► review queue for low-confidence items
+checklist ─► requirement set (versioned) ─► match evidence per item ─► packet consistency
+          ─► SATISFIED / MISSING / UNREADABLE / NEEDS_MANUAL_REVIEW + next step ─► human reviewer decides
 ```
 
-## Quick start (Windows PowerShell; local development)
+Design rules that apply everywhere:
+- Approvals and denials are left to humans.
+- Every important fact is traceable to a source.
+- Uncertainty is a valid answer.
+- Authorization is enforced on the server, never in the UI.
 
-Prerequisites: Python 3.12, Node.js 20+, a PostgreSQL 18 installation, and optionally Tesseract OCR.
+## 4. Tech stack
+
+| Layer | Technology | Used for |
+|---|---|---|
+| **Backend** | Python 3.12, **FastAPI**, Uvicorn, Pydantic v2, pydantic-settings | REST API, validation, configuration |
+| **Database** | **PostgreSQL 18**, SQLAlchemy 2.1, Alembic, psycopg 3 | Data, vector search, full-text search, job queue, hash-chained audit log; 10 migrations |
+| **Security** | argon2-cffi (Argon2id), PyJWT | Password hashing, signed access tokens |
+| **AI: retrieval** | fastembed with `BAAI/bge-small-en-v1.5` (ONNX, CPU) | Local embeddings for hybrid retrieval. Optional cross-encoder reranker `ms-marco-MiniLM-L-6-v2` |
+| **AI: generation** | Extractive answer composer (default); **Claude** via the official `anthropic` SDK (optional) | Grounded answers. Claude only phrases verified content |
+| **AI: documents** | PyMuPDF, Pillow, **RapidOCR** (PP-OCR), **TrOCR** (`microsoft/trocr-base-handwritten`) via ONNX Runtime, tokenizers | PDF text, local OCR for print and handwriting (pages never leave the machine), rule-based classification and extraction |
+| **Background work** | PostgreSQL job queue (`SKIP LOCKED`, retries, dead letter) and a worker process | OCR and analysis off the request path |
+| **Frontend** | **React 18**, **TypeScript**, **Vite**, React Router 7 | Single-page app for all four roles |
+| **Frontend quality** | Vitest, Testing Library, jsdom, ESLint (+ jsx-a11y), axe-core | Unit and component tests, accessibility checks |
+| **Backend quality** | pytest, pytest-cov, ruff, mypy (informational), pip-audit, a custom secret scanner | Tests, lint, dependency and secret scanning |
+| **Delivery** | Docker, Docker Compose (api, worker, db, frontend, optional ClamAV), GitHub Actions CI | Containers and CI on every push |
+
+## 5. Repository layout
+
+```
+backend/
+  app/
+    agent/        supervisor, specialists, multi-step workflows, traces
+    api/v1/       REST routes (auth, chat, claims, benefits, documents, readiness, cases, admin, metrics…)
+    authz/        roles, permissions, ownership checks
+    cases/        case lifecycle and escalation policy
+    documents/    validation, OCR, classifier, field rules, readiness rules, packet consistency, scanning
+    jobs/         PostgreSQL job queue and worker
+    rag/          ingestion, query rewriting, hybrid retrieval, reranker, answer composition, languages
+    tools/        tool registry and permissioned executor
+    services/     business logic; models/, schemas/, repositories/, core/ (config, security, metrics)
+  migrations/     Alembic migrations 0001–0010
+  data/
+    knowledge/    synthetic plan and policy documents (versioned) + manifest
+    samples/      synthetic sample documents for upload
+    evaluation/   evaluation sets (incl. the frozen held-out set final_v1) and results
+  scripts/        seed, ingest, evaluation, benchmark, flagship demo, audit-chain check, local Postgres
+  tests/          unit, integration and API tests
+frontend/         React app (src/pages, components, features, services) and tests
+docs/             design and phase documentation (phase-1 … phase-8, ihsa-2.0/)
+compose.yaml      container setup; .github/workflows/ci.yml: CI
+```
+
+## 6. How to run it
+
+### Prerequisites
+
+- **Python 3.12** and **Node.js 20+**.
+- **PostgreSQL 18** binaries. `backend/scripts/local_postgres.ps1` creates a private local server on port 55432.
+- About 1 GB of disk for local models. The embedding model (~130 MB) downloads on the first ingest. The handwriting
+  OCR model (~600 MB) is optional: without it, scanned pages are reported as unreadable rather than guessed.
+
+### Option A: local development (Windows PowerShell)
+
+**Backend** (from `backend/`):
 
 ```powershell
-# 1. Backend
-cd backend
-python -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt
-Copy-Item .env.example .env        # set JWT_SECRET and SEED_USER_PASSWORD
-.\scripts\local_postgres.ps1 init  # private localhost cluster (first time); later: start
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements.txt -r requirements-dev.txt
+Copy-Item .env.example .env
+```
+
+Edit `.env` and set `JWT_SECRET` (32+ random characters) and `SEED_USER_PASSWORD`. Then:
+
+```powershell
+.\scripts\local_postgres.ps1 init
+```
+
+`init` is for the first run only. Later, start the server with `.\scripts\local_postgres.ps1 start`.
+
+```powershell
 .\.venv\Scripts\alembic upgrade head
 .\.venv\Scripts\python -m scripts.seed_demo_data
 .\.venv\Scripts\python -m scripts.ingest_knowledge_base
+.\.venv\Scripts\python -m scripts.download_handwriting_model
 .\.venv\Scripts\uvicorn app.main:app --port 8000
-
-# 2. Frontend (new terminal)
-cd frontend
-npm ci; Copy-Item .env.example .env.local
-npm run dev                        # open http://localhost:5173
 ```
 
-Full setup, environment variables and troubleshooting are in [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md).
+`download_handwriting_model` is optional: it enables OCR for scanned and handwritten pages.
+
+The API is now at `http://127.0.0.1:8000/api/v1`, with interactive docs at `http://127.0.0.1:8000/docs`.
+Documents are analysed inside the API process by default (`JOB_RUNNER=in_process`). To run analysis in a separate
+worker instead, set `JOB_RUNNER=worker` and start the worker:
+
+```powershell
+.\.venv\Scripts\python -m app.jobs.worker
+```
+
+**Frontend** (new terminal, from `frontend/`):
+
+```powershell
+npm ci
+Copy-Item .env.example .env.local
+npm run dev
+```
+
+Open http://localhost:5173. `.env.local` points the app at `http://localhost:8000/api/v1`.
+
+**Optional: Claude.** Set `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in `backend/.env`. The key stays on the
+server and is never sent to the browser. Without it, IHSA runs fully offline with the extractive composer.
+
+### Option B: Docker Compose
+
+From the repository root, after copying `.env.example` to `.env` and filling it in:
+
+```powershell
+docker compose build
+docker compose up -d db
+docker compose run --rm migrate
+docker compose --profile demo run --rm seed
+docker compose up -d api worker frontend
+```
+
+Add `--profile scan` to also start ClamAV for upload scanning. See
+[docs/phase-8/deployment-guide.md](docs/phase-8/deployment-guide.md).
 
 ### Demo accounts (synthetic)
 
-All use the password you set as `SEED_USER_PASSWORD` in `backend/.env`.
+All accounts use the `SEED_USER_PASSWORD` from `backend/.env`.
 
-| Role | Email | Try |
+| Role | Email | Try this |
 |---|---|---|
-| Member | `priya.member@example.test` | "What is the status of my claim SYN-CLM-2026-000101?", "Does my plan cover acupuncture?" → Ask a support agent |
-| Provider | `jordan.provider@example.test` | Documents → upload `backend/data/samples/documents/*.pdf` → Analyze → PA readiness |
-| Support agent | `sam.agent@example.test` | Case queue → Assign to me → Start → Resolve |
-| Admin | `alex.admin@example.test` | Admin dashboard: metrics, knowledge gaps, audit log, all cases |
+| Member | `priya.member@example.test` | "Why is my request still pending, and what information is missing?" · "What's my specialist copay?" · "Does my plan cover acupuncture?" (→ insufficient evidence, offer a support agent) |
+| Member | `lee.member@example.test` | "How much will a telehealth visit cost me?" (conflicting sources are shown) |
+| Provider | `jordan.provider@example.test` | Documents → upload `backend/data/samples/documents/pa_request_mri_complete.pdf` and `referral_letter_mri.pdf` → Analyze → Prior authorization readiness |
+| Support agent | `sam.agent@example.test` | Case queue → open a case → Assign to me → review evidence → Resolve |
+| Admin | `alex.admin@example.test` | Admin dashboard (audit log, metrics, knowledge gaps), Operations, Users |
 
-## Tests and evaluation
+## 7. Try the flagship demo
+
+The end-to-end scenario goes from a member's question to claim lookup, a cited policy, document analysis, an
+evidence-linked checklist, confirmed escalation and the staff view with its audit trail. It is scripted with 36
+checks. From `backend/`, this builds an isolated demo database and API, then runs the script:
 
 ```powershell
-cd backend;  .\.venv\Scripts\python -m pytest -ra    # 532 tests (needs the local PostgreSQL)
-cd frontend; npm run lint; npx tsc --noEmit; npx vitest run   # 119 tests
-cd backend;  .\.venv\Scripts\python -m scripts.evaluate_rag         # RAG evaluation (131 items)
-cd backend;  .\.venv\Scripts\python -m scripts.evaluate_documents   # document AI evaluation
+.\.venv\Scripts\python -m scripts.benchmark_final prepare --name demo --port 8103
+.\.venv\Scripts\python -m scripts.demo_flagship --base http://127.0.0.1:8103/api/v1
+.\.venv\Scripts\python -m scripts.benchmark_final stop --name demo
 ```
 
-Results recorded on 2026-10-27 (Phase 8): 532/532 backend tests (95% coverage), 119/119 frontend tests, pip-audit and npm audit clean, secret scan 0 findings. RAG behavior accuracy is 87.8% (recall@5 100%), and document extraction and checklist correctness are 100% on the synthetic text-layer corpus. A bounded local load test (10 and 50 users) had 0% errors. Details and caveats: [docs/phase-8/test-report.md](docs/phase-8/test-report.md).
+For the click-by-click live version and presentation notes, see
+[docs/ihsa-2.0/phase-7-integration-and-evaluation.md](docs/ihsa-2.0/phase-7-integration-and-evaluation.md).
 
-## Documentation
+## 8. Tests and evaluation
 
-| Phase | Documents |
+```powershell
+# backend (needs the local PostgreSQL running)
+cd backend
+.\.venv\Scripts\python -m pytest -q --cov=app
+.\.venv\Scripts\python -m ruff check app tests scripts
+.\.venv\Scripts\alembic check
+```
+
+```powershell
+# frontend
+cd frontend
+npx tsc --noEmit
+npm run lint
+npx vitest run
+npm run build
+```
+
+CI (GitHub Actions) runs all of this on every push. It also runs dependency audits (pip-audit, npm audit) and a
+secret scan.
+
+**Latest recorded results (2026-12-17, commit `5caa6d3`):**
+
+| Check | Result |
 |---|---|
-| 1 — Requirements and design | [docs/phase-1/](docs/phase-1/README.md): requirements, roles, workflows, architecture, database, API contract, AI design, UI, security, traceability, risks |
-| 2 — Backend and database | [backend/README.md](backend/README.md) |
-| 3 — Frontend | [docs/phase-3/](docs/phase-3/), [frontend/README.md](frontend/README.md) |
-| 4 — RAG assistant | [docs/phase-4/](docs/phase-4/): implementation, knowledge-base guide, evaluation report |
-| 5 — Tool calling | [docs/phase-5/](docs/phase-5/): tool integration, API contracts, testing report |
-| 6 — Document AI and readiness | [docs/phase-6/](docs/phase-6/): architecture, processing guide, evaluation report |
-| 7 — Escalation, audit, dashboard | [docs/phase-7/](docs/phase-7/): case management, audit architecture, metric dictionary, testing report |
-| 8 — Verification and deployment | [docs/phase-8/](docs/phase-8/): requirements verification, test report, AI evaluation, security report, deployment guide, final demo guide, [customer assistant](docs/phase-8/customer-assistant.md) |
+| Backend tests | 791 passed in CI, about 94% coverage |
+| Frontend tests | 143 passed; type check, lint and build clean |
+| pip-audit / npm audit / secret scan | no known vulnerabilities / 0 vulnerabilities / no secrets |
+| Accessibility (axe-core, WCAG 2.1 A/AA) | 0 violations on 8 key screens (automated only) |
+| Flagship demo | 36/36 checks on a new database |
 
-## Known limitations
+**IHSA 1.0 vs IHSA 2.0** on a frozen held-out synthetic set, same protocol, same machine
+([full report](docs/ihsa-2.0/phase-7-benchmark-report.md)):
 
-- **OCR is unverified:** Tesseract isn't bundled, so scanned pages are reported as unreadable until it is installed and configured.
-- **Claude features are unverified live:** generation, tool use and LLM-assisted extraction are tested with mocked clients only. The default mode is LLM-free.
-- **No malware scanning** of uploads, and the audit log is not tamper-evident against a database superuser.
-- **Docker and CI are unexecuted here:** the Dockerfiles, `compose.yaml` and the CI workflow are written and validated, but Docker isn't installed in this environment and the workflow hasn't run on GitHub yet.
-- **Not production-ready:** single-process background jobs, a local file store, a local database, and `mypy` (`backend/pyproject.toml`) is still informational (186 baseline type errors remain). See [docs/phase-8/requirements-verification.md](docs/phase-8/requirements-verification.md) for the full Pass / Partial / Blocked list.
+| Metric | IHSA 1.0 | IHSA 2.0 |
+|---|---|---|
+| Agent task completion (18 scenarios) | 9/18 | 14/18 |
+| Document classification (14 documents) | 8/14 | 14/14 |
+| Field extraction F1 | 0.74 | 0.99 |
+| Planted packet contradictions caught | 1/3 | 3/3 |
+| Security checks | 12/12 | 12/12 |
+| RAG expected behaviour (44 questions) | 34/44 | 34/44 |
 
-## Responsible use
+These describe behaviour on small synthetic data written by the team. They are not clinical or real-world accuracy.
+The report lists the failures found and the limits of the evaluation.
 
-IHSA is a learning prototype. Do not upload real personal or health information. Readiness checklists review documentation completeness only. They are not authorization approvals, denials, medical-necessity determinations or guarantees of coverage, and every decision that requires judgment belongs to an authorized human reviewer.
+Other evaluation scripts in `backend/scripts/`:
+- `evaluate_rag.py`
+- `evaluate_document_ai.py`
+- `evaluate_readiness_packets.py`
+- `benchmark_retrieval.py`
+- `perf_smoke.py`
+- `verify_audit_chain.py`
+
+## 9. Documentation
+
+| Topic | Where |
+|---|---|
+| Requirements, roles, architecture, data model, API contract, AI design, security | [docs/phase-1/](docs/phase-1/README.md) |
+| Backend setup, environment variables, API overview, troubleshooting | [backend/README.md](backend/README.md) |
+| Frontend | [frontend/README.md](frontend/README.md), [docs/phase-3/](docs/phase-3/) |
+| IHSA 1.0 phases: RAG, tools, Document AI, escalation and audit, verification and deployment | [docs/phase-4/](docs/phase-4/) … [docs/phase-8/](docs/phase-8/) |
+| IHSA 2.0 upgrade plan and phases 1–7 | [docs/ihsa-2.0/upgrade-plan.md](docs/ihsa-2.0/upgrade-plan.md) |
+| Final benchmark and release checklist | [docs/ihsa-2.0/phase-7-benchmark-report.md](docs/ihsa-2.0/phase-7-benchmark-report.md), [docs/ihsa-2.0/phase-7-integration-and-evaluation.md](docs/ihsa-2.0/phase-7-integration-and-evaluation.md) |
+
+## 10. Limitations and responsible use
+
+- **Synthetic and non-production.** It runs on a local database and local file storage, and the evaluation sets are
+  small and team-written. It is not integrated with any real claims or authorization system.
+- **OCR is imperfect.** Handwriting recognition is experimental, and uncertain words are marked for the reader to
+  check.
+- **Languages are not medically validated.** Telugu and Hindi wording is for the interface only.
+- **Claude mode is tested with mocked clients.** The default, offline mode is the one that was measured.
+- **Security is behaviour-tested, not certified.** The malware scanner was exercised with a test engine; ClamAV
+  wasn't run here. The audit chain detects tampering after the fact but can't stop a database superuser. No
+  penetration test or usability study was done.
+- **No decisions.** Readiness checklists review documentation completeness only. They are not authorization
+  approvals, denials, medical-necessity determinations or guarantees of coverage. Every decision that needs
+  judgement belongs to an authorized human reviewer.
