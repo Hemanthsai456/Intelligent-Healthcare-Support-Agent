@@ -1,0 +1,2 @@
+# The frozen held-out set is hashed byte for byte (see its README): never convert its line endings.
+backend/data/evaluation/final_v1/** -text

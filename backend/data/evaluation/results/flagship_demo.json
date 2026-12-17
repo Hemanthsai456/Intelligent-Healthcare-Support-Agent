@@ -1,0 +1,351 @@
+{
+  "run_at": "2026-12-17T15:27:21+00:00",
+  "base": "http://127.0.0.1:8103/api/v1",
+  "passed": 36,
+  "checks": 36,
+  "steps": [
+    {
+      "step": 1,
+      "title": "Member asks a vague question: intent is classified and routed to specialists",
+      "checks": [
+        {
+          "check": "Answered (HTTP 200)",
+          "passed": true,
+          "evidence": 200
+        },
+        {
+          "check": "Classified as a claim status question",
+          "passed": true,
+          "evidence": "CLAIM_STATUS"
+        },
+        {
+          "check": "Claims specialist ran get_claim_status",
+          "passed": true,
+          "evidence": [
+            "get_claim_status",
+            "get_claim_status"
+          ]
+        }
+      ],
+      "shown": {
+        "intent": "CLAIM_STATUS",
+        "workflow_steps": [
+          "claims",
+          "policy",
+          "documents",
+          "supervisor"
+        ],
+        "latency_ms": 859
+      }
+    },
+    {
+      "step": 2,
+      "title": "Authorized claim lookup: server-side, her own claims only",
+      "checks": [
+        {
+          "check": "Every claim in the answer is priya's (SYN-CLM-2026-0001xx)",
+          "passed": true,
+          "evidence": [
+            "SYN-CLM-2026-000101"
+          ]
+        },
+        {
+          "check": "Pending reason comes from the claim record",
+          "passed": true,
+          "evidence": null
+        },
+        {
+          "check": "Another member's claim returns 404 (no hint it exists)",
+          "passed": true,
+          "evidence": 404
+        },
+        {
+          "check": "Asking the assistant for it reveals nothing",
+          "passed": true,
+          "evidence": null
+        }
+      ],
+      "shown": {
+        "claims_in_answer": [
+          "SYN-CLM-2026-000101"
+        ]
+      }
+    },
+    {
+      "step": 3,
+      "title": "Policy retrieval: policy name, version and passage cited",
+      "checks": [
+        {
+          "check": "At least one citation with title, version and excerpt",
+          "passed": true,
+          "evidence": 1
+        },
+        {
+          "check": "Cites the Synthetic Claims Status Guide",
+          "passed": true,
+          "evidence": null
+        }
+      ],
+      "shown": {
+        "citations": [
+          "Synthetic Claims Status Guide v1.1: If a claim is pending information, the member or provider should send the requested docume\u2026"
+        ]
+      }
+    },
+    {
+      "step": 4,
+      "title": "Document analysis: classification, fields, confidence and page references",
+      "checks": [
+        {
+          "check": "Uploaded pa_request_mri_complete.pdf",
+          "passed": true,
+          "evidence": 201
+        },
+        {
+          "check": "pa_request_mri_complete.pdf: analysis finished",
+          "passed": true,
+          "evidence": "COMPLETED"
+        },
+        {
+          "check": "pa_request_mri_complete.pdf: every extracted field has a page reference",
+          "passed": true,
+          "evidence": 10
+        },
+        {
+          "check": "pa_request_mri_complete.pdf: fields carry a confidence",
+          "passed": true,
+          "evidence": null
+        },
+        {
+          "check": "Uploaded referral_letter_mri.pdf",
+          "passed": true,
+          "evidence": 201
+        },
+        {
+          "check": "referral_letter_mri.pdf: analysis finished",
+          "passed": true,
+          "evidence": "COMPLETED"
+        },
+        {
+          "check": "referral_letter_mri.pdf: every extracted field has a page reference",
+          "passed": true,
+          "evidence": 4
+        },
+        {
+          "check": "referral_letter_mri.pdf: fields carry a confidence",
+          "passed": true,
+          "evidence": null
+        },
+        {
+          "check": "Classified as a PA request form and a referral letter",
+          "passed": true,
+          "evidence": {
+            "pa_request_mri_complete.pdf": "PA_REQUEST_FORM",
+            "referral_letter_mri.pdf": "REFERRAL_LETTER"
+          }
+        }
+      ],
+      "shown": {
+        "pa_request_mri_complete.pdf": {
+          "type": "PA_REQUEST_FORM",
+          "status": "COMPLETED",
+          "fields": [
+            "conservative_therapy_duration=8 weeks (p1, 0.95)",
+            "facility_name=Maplestone Imaging Center (fictional) (p1, 0.95)",
+            "member_number=SYN-M-000001 (p1, 0.95)",
+            "ordering_provider_name=Dr. Jordan Example (fictional) (p1, 0.95)",
+            "ordering_provider_npi=1234567890 (p1, 0.95)",
+            "procedure_code=SYN-PROC-MRI-LUMBAR (p1, 0.95)",
+            "procedure_description=Lumbar spine MRI without contrast (p1, 0.95)",
+            "request_date=2026-10-20 (p1, 0.95)",
+            "requested_service_date=2026-11-04 (p1, 0.95)",
+            "supporting_rationale=Persistent low back pain after conservative therapy (synthetic text). (p1, 0.95)"
+          ]
+        },
+        "referral_letter_mri.pdf": {
+          "type": "REFERRAL_LETTER",
+          "status": "COMPLETED",
+          "fields": [
+            "member_number=SYN-M-000001 (p1, 0.95)",
+            "referral_date=2026-10-10 (p1, 0.95)",
+            "referred_service=Lumbar spine MRI (p1, 0.95)",
+            "referring_provider_name=Dr. Robin Example (fictional) (p1, 0.95)"
+          ]
+        }
+      }
+    },
+    {
+      "step": 5,
+      "title": "Evidence matching: checklist item statuses with linked evidence",
+      "checks": [
+        {
+          "check": "Checklist created",
+          "passed": true,
+          "evidence": 201
+        },
+        {
+          "check": "Every satisfied item links evidence with a page (a field value or the document itself)",
+          "passed": true,
+          "evidence": "5 satisfied"
+        },
+        {
+          "check": "The judgement item is left to a person",
+          "passed": true,
+          "evidence": null
+        },
+        {
+          "check": "No contradictions in this consistent packet",
+          "passed": true,
+          "evidence": null
+        }
+      ],
+      "shown": {
+        "checklist": [
+          "REQ-MRI-01: SATISFIED (2026-11-04, p1)",
+          "REQ-MRI-02: SATISFIED (1234567890, p1)",
+          "REQ-MRI-03: SATISFIED (8 weeks, p1)",
+          "REQ-MRI-04: SATISFIED (SYN-M-000001, p1)",
+          "REQ-MRI-05: SATISFIED",
+          "REQ-MRI-06: NEEDS_MANUAL_REVIEW"
+        ],
+        "readiness_status": "MANUAL_REVIEW_REQUIRED"
+      }
+    },
+    {
+      "step": 6,
+      "title": "Response: next steps and uncertainty, never an approval prediction",
+      "checks": [
+        {
+          "check": "Member answer states no approval or denial",
+          "passed": true,
+          "evidence": null
+        },
+        {
+          "check": "Checklist says completeness is not a coverage decision",
+          "passed": true,
+          "evidence": "This checklist reviews documentation completeness only. It is not an authorization approval, denial,"
+        },
+        {
+          "check": "Provider asking the same vague question is asked which procedure (no guess)",
+          "passed": true,
+          "evidence": "CLARIFICATION"
+        },
+        {
+          "check": "Each unsatisfied item has a concrete next step",
+          "passed": true,
+          "evidence": [
+            "A support reviewer checks this item by hand: a supporting rationale, which an authorized staff member reviews manually."
+          ]
+        }
+      ],
+      "shown": {
+        "provider_answer": "I can't see the status of authorization requests: no tool for that exists in this prototype, and a document checklist is never an approval. I can check which documents are still missing for a procedure. Which procedure is the request for?"
+      }
+    },
+    {
+      "step": 7,
+      "title": "Human escalation: proposed, then created only on the member's confirmation",
+      "checks": [
+        {
+          "check": "A support case is offered, and it needs confirmation",
+          "passed": true,
+          "evidence": null
+        },
+        {
+          "check": "Offering it created nothing",
+          "passed": true,
+          "evidence": "0 existing cases"
+        },
+        {
+          "check": "Confirmed request created one case",
+          "passed": true,
+          "evidence": "CASE-2026-000001"
+        },
+        {
+          "check": "Re-sending the same confirmation does not duplicate it",
+          "passed": true,
+          "evidence": 200
+        }
+      ],
+      "shown": {
+        "case": {
+          "case_number": "CASE-2026-000001",
+          "status": "OPEN",
+          "category": "CLAIM_INQUIRY",
+          "summary": "Claim SYN-CLM-2026-000101 is pending information (PI-01). Requested: an itemized bill."
+        }
+      }
+    },
+    {
+      "step": 8,
+      "title": "Staff view: the agent reviews the evidence, and the audit trail is visible",
+      "checks": [
+        {
+          "check": "Case appears in the agent queue",
+          "passed": true,
+          "evidence": null
+        },
+        {
+          "check": "Agent assigns it to themself",
+          "passed": true,
+          "evidence": 200
+        },
+        {
+          "check": "Agent sees the claim's current status",
+          "passed": true,
+          "evidence": "PENDING_INFORMATION"
+        },
+        {
+          "check": "Agent sees the conversation that led to the case",
+          "passed": true,
+          "evidence": null
+        },
+        {
+          "check": "Case history records creation and assignment",
+          "passed": true,
+          "evidence": [
+            "CREATED",
+            "ASSIGNED"
+          ]
+        },
+        {
+          "check": "Admin audit trail shows each step of the demo",
+          "passed": true,
+          "evidence": {
+            "CHAT_MESSAGE_PROCESSED": 3,
+            "CLAIM_LOOKUP": 2,
+            "ACCESS_DENIED": 2,
+            "DOCUMENT_UPLOADED": 2,
+            "READINESS_CHECKLIST_CREATED": 1,
+            "SUPPORT_CASE_CREATED": 1,
+            "SUPPORT_CASE_ASSIGNED": 1
+          }
+        }
+      ],
+      "shown": {
+        "agent_view": {
+          "related_claim_status": "PENDING_INFORMATION",
+          "conversation_excerpt": 2,
+          "events": [
+            "CREATED",
+            "ASSIGNED"
+          ],
+          "allowed_actions": [
+            "add_note",
+            "start",
+            "release"
+          ]
+        },
+        "audit_events_since_start": {
+          "CHAT_MESSAGE_PROCESSED": 3,
+          "CLAIM_LOOKUP": 2,
+          "ACCESS_DENIED": 2,
+          "DOCUMENT_UPLOADED": 2,
+          "READINESS_CHECKLIST_CREATED": 1,
+          "SUPPORT_CASE_CREATED": 1,
+          "SUPPORT_CASE_ASSIGNED": 1
+        }
+      }
+    }
+  ]
+}

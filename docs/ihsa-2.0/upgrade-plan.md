@@ -116,10 +116,16 @@ non-public route keeps the same authentication rule.
 
 ## Phase 7 — Integration and evaluation
 
+**Done** (2026-12-17): see [phase-7-integration-and-evaluation.md](phase-7-integration-and-evaluation.md) and the
+[benchmark report](phase-7-benchmark-report.md). Differences from the plan below: the security held-out checks live
+in the harness (`scripts/benchmark_final.py`, 12 checks) rather than in a separate data file. The end-to-end browser
+check was a recorded walkthrough in the app's browser pane plus axe scans; the scripted end-to-end check runs at the
+API level (`scripts/demo_flagship.py`). A committed Playwright suite moves to Phase 8+.
+
 - Flagship demo (roadmap §5, 8 steps) scripted and reproducible from a clean setup.
 - Held-out evaluation sets for RAG, agent workflow, Document AI, readiness and security; benchmark report with baseline vs. upgrade on the same protocol, failure examples and limitations.
 - End-to-end browser test of the demo, accessibility re-check, dependency and secret scans recorded; demo script and presentation notes.
 
 ## Phase 8+ — Remaining roadmap items
 
-Planned after Phase 7, in this order unless redirected: case handoff summarization (source-linked), operations analytics (backlog ageing, workload, time-to-resolution, document metrics), semantic similar-case suggestions for staff, explainability view, private object storage with short-lived links, PII detection helper, CI migration checks and verified Docker build. Deferred per the roadmap: voice, knowledge graph, predictive workload analytics, cloud deployment.
+Planned after Phase 7, in this order unless redirected: fixes for the failures the Phase 7 benchmark found (claim lookup by status or date, escalation on a request for a person, requirement follow-ups, unfamiliar field labels), measured on a new held-out set so that `final_v1` stays held out; a committed Playwright browser suite for the flagship demo; case handoff summarization (source-linked), operations analytics (backlog ageing, workload, time-to-resolution, document metrics), semantic similar-case suggestions for staff, explainability view, private object storage with short-lived links, PII detection helper, CI migration checks and verified Docker build. Deferred per the roadmap: voice, knowledge graph, predictive workload analytics, cloud deployment.
