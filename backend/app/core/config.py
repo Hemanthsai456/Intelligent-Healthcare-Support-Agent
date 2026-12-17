@@ -66,6 +66,10 @@ class Settings(BaseSettings):
     rag_top_k: int = Field(default=5, ge=1, le=20)
     rag_min_relevance: float = Field(default=0.70, ge=0.0, le=1.0)  # calibrated for bge-small; see eval report
     rag_context_char_budget: int = Field(default=6000, ge=1000, le=50000)
+    # IHSA 2.0 Phase 5: cross-encoder reranking of the top hybrid candidates (local ONNX model).
+    rag_reranker: Literal["cross-encoder", "none"] = "none"  # off: did not beat hybrid order (Phase 5 benchmark)
+    rag_rerank_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
+    rag_rerank_candidates: int = Field(default=20, ge=5, le=100)
 
     chat_max_message_chars: int = Field(default=4000, ge=100, le=8000)
     chat_history_messages: int = Field(default=6, ge=0, le=20)

@@ -89,6 +89,12 @@ provider identifier and the order of dates.
 
 ## Phase 5 — Advanced RAG
 
+**Done** (2026-12-17): see [phase-5-advanced-rag.md](phase-5-advanced-rag.md). Differences from the plan below:
+the cross-encoder reranker was built and benchmarked but **not adopted**: it did not beat the hybrid order on
+either evaluation set and added about a second per question, so it stays off by default. HyDE was not built.
+Plan and audience stay enforced filters, not user-selectable ones. Policy change comparison lists changes for a
+person to review and never marks a checklist out of date by itself.
+
 - Cross-encoder reranking of the hybrid candidates (compact local model, e.g. a MiniLM cross-encoder via ONNX), benchmarked against today's top-K before adoption.
 - Query rewriting (abbreviations, misspellings, conversational references), keeping the original question.
 - Metadata filters (document type, plan, effective date, status, audience) and version-aware retrieval that prefers current versions and shows effective dates.

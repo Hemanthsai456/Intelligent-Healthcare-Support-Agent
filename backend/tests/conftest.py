@@ -38,6 +38,7 @@ os.environ.update({
     # Deterministic AI doubles: hashed bag-of-words embeddings and the LLM-free extractive answerer.
     # Real-model retrieval quality is measured by scripts/evaluate_rag.py, not by these tests.
     "EMBEDDING_PROVIDER": "hash",
+    "RAG_RERANKER": "none",
     "LLM_PROVIDER": "extractive",
     "ANTHROPIC_API_KEY": "",
     # Uploads go to a private test directory (wiped per session). OCR is off by default so results

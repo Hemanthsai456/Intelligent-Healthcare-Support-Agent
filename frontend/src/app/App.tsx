@@ -5,6 +5,7 @@ import { SessionProvider, useSession } from "../features/auth/session";
 import { ChatProvider } from "../features/chat/chat-state";
 import { BenefitsPage } from "../pages/BenefitsPage";
 import { PlanDocumentsPage } from "../pages/PlanDocumentsPage";
+import { PolicyChangesPage } from "../pages/PolicyChangesPage";
 import { UsersPage } from "../pages/UsersPage";
 import { ChatPage } from "../pages/ChatPage";
 import { ClaimsPage } from "../pages/ClaimsPage";
@@ -47,6 +48,7 @@ export function AppRoutes() {
         {guarded("/claims", <ClaimsPage />)}
         {guarded("/benefits", <BenefitsPage />)}
         {guarded("/plan-documents", <PlanDocumentsPage />)}
+        {guarded("/policy-changes", <PolicyChangesPage />)}
         {guarded("/documents", <DocumentsPage />)}
         {guarded("/readiness", <ReadinessPage />)}
         {guarded("/cases", <CasesPage />)}

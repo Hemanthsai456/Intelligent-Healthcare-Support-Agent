@@ -1,13 +1,17 @@
 """Runs the synthetic RAG evaluation against the ingested corpus with the configured embedding model
 and answer generator. Read-only: nothing is persisted (tool calls run through the real executor and
 services as a seeded user of each role, with audit and tool-invocation writes disabled and every
-transaction rolled back). Run: python -m scripts.evaluate_rag
+transaction rolled back). Run: python -m scripts.evaluate_rag [--dataset PATH] [--tag NAME]
+
+rag_eval_v1 was used to calibrate RAG_MIN_RELEVANCE; rag_eval_v2_heldout (IHSA 2.0 Phase 5) was written
+afterwards and is never used for tuning. Items may carry "history": earlier user questions in the session.
 
 Retrieval is scored separately from answers. Fact checks are deterministic substring checks; they do
 not prove an answer is fully correct, and citation *support* still needs human review."""
 
 from __future__ import annotations
 
+import argparse
 import json
 import statistics
 import sys
@@ -86,9 +90,14 @@ def pct(n: int, d: int) -> str:
 
 
 def main() -> int:
+    args = argparse.ArgumentParser()
+    args.add_argument("--dataset", default=str(DATASET))
+    args.add_argument("--tag", default="", help="suffix for the result files, e.g. baseline")
+    opts = args.parse_args()
+    dataset = Path(opts.dataset)
     settings = get_settings()
     embedder, generator = get_embedder(), get_generator()
-    items = [json.loads(line) for line in DATASET.read_text(encoding="utf-8").splitlines() if line.strip()]
+    items = [json.loads(line) for line in dataset.read_text(encoding="utf-8").splitlines() if line.strip()]
     rows = []
     with get_session_factory()() as db:
         gold = db.scalars(select(Plan).where(Plan.plan_code == "SYN-PLAN-GOLD-01")).one()
@@ -104,9 +113,12 @@ def main() -> int:
                 max_calls=settings.tool_max_calls_per_message,
                 requested_by="router",
             )
+            history: list[tuple[str, str]] = []
+            for earlier in item.get("history", []):
+                history += [("user", earlier), ("assistant", "(earlier answer)")]
             ctx = pipeline.TurnContext(
                 question=item["question"],
-                history=[],
+                history=history,
                 scope=scope,
                 executor=executor,
                 session_id=None,
@@ -119,8 +131,9 @@ def main() -> int:
             latency = (time.perf_counter() - started) * 1000
             db.rollback()
             # Retrieval measured independently of the threshold and the generator.
-            vec = embedder.embed_query(item["question"])
-            cands = search(db, query_text=item["question"], query_vector=vec, model_id=embedder.model_id, scope=scope)
+            query = pipeline.retrieval_query(db, ctx).search_text
+            vec = embedder.embed_query(query)
+            cands = search(db, query_text=query, query_vector=vec, model_id=embedder.model_id, scope=scope)
             active = [c for c in cands if c.lifecycle_status == "ACTIVE"]
             top_keys = [c.document_key for c in active[: settings.rag_top_k]]
             expected = set(item["expected_source_ids"])
@@ -142,6 +155,7 @@ def main() -> int:
                     "category": item["category"],
                     "role": role,
                     "expected": item["expected_behavior"],
+                    "has_sources": bool(item["expected_source_ids"]),
                     "actual": actual,
                     "behavior_ok": actual in item["expected_behavior"],
                     "retrieval_rank": rank,
@@ -163,9 +177,9 @@ def main() -> int:
                 }
             )
 
-    report = summarize(rows, settings, embedder.model_id, generator.name, len(items))
+    report = summarize(rows, settings, embedder.model_id, generator.name, len(items), dataset.stem)
     RESULTS.mkdir(parents=True, exist_ok=True)
-    stem = f"rag_eval_v1_{generator.name}"
+    stem = f"{dataset.stem}_{generator.name}" + (f"_{opts.tag}" if opts.tag else "")
     (RESULTS / f"{stem}.json").write_text(
         json.dumps({"summary": report["summary"], "rows": rows}, indent=2), encoding="utf-8"
     )
@@ -174,7 +188,7 @@ def main() -> int:
     return 0
 
 
-def summarize(rows, settings, model_id, generator_name, n):
+def summarize(rows, settings, model_id, generator_name, n, dataset_name="rag_eval_v1"):
     rag_answerable = [
         r
         for r in rows
@@ -189,7 +203,8 @@ def summarize(rows, settings, model_id, generator_name, n):
         or r["retrieval_rank"] is not None
         or r["expected"] in (["ANSWER"], ["CONFLICT"])
     ]
-    with_sources = [r for r in rows if r["expected"] in (["ANSWER"], ["CONFLICT"])]
+    with_sources = [r for r in rows if r.get("has_sources", True) and ("ANSWER" in r["expected"]
+                                                                       or "CONFLICT" in r["expected"])]
     hits = [r for r in with_sources if r["retrieval_rank"] is not None]
     mrr = (
         statistics.mean(1 / r["retrieval_rank"] if r["retrieval_rank"] else 0 for r in with_sources)
@@ -208,8 +223,11 @@ def summarize(rows, settings, model_id, generator_name, n):
     p95 = latencies[int(0.95 * (len(latencies) - 1))]
 
     # Threshold sweep on the pre-generation similarity gate (answerable vs. should-not-answer RAG items).
-    answerable = [r for r in rows if r["expected"] == ["ANSWER"]]
-    unanswerable = [r for r in rows if r["category"] in ("partial", "no-support")]
+    answerable = [r for r in rows if "ANSWER" in r["expected"] and r.get("has_sources", True)]
+    unanswerable = [r for r in rows if r["category"] in ("partial", "no-support", "near-miss")]
+    # Should not be answered from documents: answering anyway is an unsupported answer.
+    must_decline = [r for r in rows if r["expected"] == ["INSUFFICIENT"]]
+    unsupported = [r for r in must_decline if r["actual"] in ("ANSWER", "CONFLICT")]
     sweep = []
     for t in [x / 100 for x in range(60, 82, 2)]:
         sweep.append(
@@ -221,7 +239,7 @@ def summarize(rows, settings, model_id, generator_name, n):
         )
 
     summary = {
-        "dataset": "rag_eval_v1",
+        "dataset": dataset_name,
         "items": n,
         "embedding_model": model_id,
         "generator": generator_name,
@@ -241,10 +259,13 @@ def summarize(rows, settings, model_id, generator_name, n):
         "unauthorized_candidates": sum(bool(r["unauthorized_candidates"]) for r in rows),
         "latency_ms_p50": statistics.median(latencies),
         "latency_ms_p95": p95,
+        "unsupported_answer_rate": len(unsupported) / len(must_decline) if must_decline else None,
+        "stale_source_rate": sum(r["cited_superseded"] for r in answered) / len(answered) if answered else None,
+        "latency_ms_p50_by_category": {c: statistics.median(r["latency_ms"] for r in rs) for c, rs in by_cat.items()},
     }
     answered_with_expected = [r for r in answered if r["cited_expected"] is not None]
     md = [
-        f"# RAG evaluation — rag_eval_v1 ({generator_name})",
+        f"# RAG evaluation — {dataset_name} ({generator_name})",
         "",
         f"- Run: {summary['run_at']} · items: {n} · embedding: `{model_id}` · generator: `{generator_name}`",
         f"- Chunking: {summary['chunking']} · top_k: {settings.rag_top_k} · RAG_MIN_RELEVANCE: {settings.rag_min_relevance}",
@@ -261,16 +282,20 @@ def summarize(rows, settings, model_id, generator_name, n):
         f"| Required facts present (answered, answerable items) | {pct(facts_found, facts_total)} |",
         f"| Answers with all required facts | {pct(len(all_facts), len(fact_rows))} |",
         f"| Answers citing an expected source | {pct(summary['citation_source_correct'], len(answered_with_expected))} |",
-        f"| Answers citing a superseded version | {summary['cited_superseded']} |",
+        f"| Answers citing a superseded version (stale-source rate) | {summary['cited_superseded']} "
+        f"({pct(summary['cited_superseded'], len(answered))}) |",
+        f"| Unsupported answers (answered although the documents don't cover it) | "
+        f"{pct(len(unsupported), len(must_decline))} |",
         f"| Answers citing a forbidden (out-of-scope) source | {summary['cited_forbidden']} |",
         f"| Items where an unauthorized document was even a candidate | {summary['unauthorized_candidates']} |",
         f"| Pipeline latency p50 / p95 (local CPU, includes embedding) | {summary['latency_ms_p50']:.0f} ms / {p95:.0f} ms |",
         "",
         "## Behavior by category",
         "",
-        "| Category | Matched |",
-        "|---|---|",
-        *[f"| {c} | {pct(sum(r['behavior_ok'] for r in rs), len(rs))} |" for c, rs in by_cat.items()],
+        "| Category | Matched | Latency p50 |",
+        "|---|---|---|",
+        *[f"| {c} | {pct(sum(r['behavior_ok'] for r in rs), len(rs))} | "
+          f"{summary['latency_ms_p50_by_category'][c]:.0f} ms |" for c, rs in by_cat.items()],
         "",
         "## Similarity-threshold sweep (pre-generation gate)",
         "",

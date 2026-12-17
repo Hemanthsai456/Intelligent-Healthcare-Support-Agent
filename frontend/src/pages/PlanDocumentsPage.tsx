@@ -2,11 +2,92 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
-import { Alert, EmptyState, ErrorState, LoadingState, PageHeader, StatusBadge } from "../components/ui";
+import { Alert, Button, EmptyState, ErrorState, LoadingState, PageHeader, StatusBadge } from "../components/ui";
 import { useRequest } from "../hooks/useRequest";
 import { formatDate } from "../lib/format";
 import { knowledgeService } from "../services";
-import type { PlanDocumentDetail } from "../types/api";
+import type { KnowledgeSearchResponse, PlanDocumentDetail } from "../types/api";
+
+// IHSA 2.0 Phase 5: search across documents, with type and effective-date filters.
+const DOCUMENT_TYPES: [string, string][] = [
+  ["", "All document types"],
+  ["BENEFIT_GUIDE", "Benefit guides"],
+  ["FAQ", "FAQs"],
+  ["PA_REQUIREMENTS", "Prior authorization requirements"],
+  ["CLAIMS_GUIDE", "Claims guides"],
+  ["PROCESS_MANUAL", "Process manuals"],
+  ["SUPPORT_PROCEDURE", "Support procedures"],
+];
+
+function SearchResults({ data, onOpen }: { data: KnowledgeSearchResponse; onOpen: (id: string) => void }) {
+  return (
+    <section className="card" aria-label="Search results">
+      {data.search_wording_changes.length > 0 && (
+        <p className="muted small">Also searched for: {data.search_wording_changes.join("; ")}</p>
+      )}
+      {data.hits.length === 0 && <p className="muted">No passage matched. Try other words or remove a filter.</p>}
+      {data.hits.map((h, i) => (
+        <article key={`${h.document_id}-${i}`} className="search-hit">
+          <p>
+            <strong>{h.title}</strong> <span className="muted">v{h.version}</span>{" "}
+            {h.superseded && <StatusBadge label="Older version" tone="warning" icon="!" />}{" "}
+            {h.weak_match && <StatusBadge label="Weak match" tone="neutral" icon="~" />}
+          </p>
+          <p className="muted small">
+            {h.effective_date ? `Effective ${formatDate(h.effective_date)}` : "Effective date not stated"}
+            {h.section_heading ? ` · ${h.section_heading}` : ""}
+            {h.page !== null ? ` · page ${h.page}` : ""}
+            {h.in_effect ? "" : " · not the version in effect on this date"}
+          </p>
+          <p className="message-text">{h.excerpt}</p>
+          {h.in_effect && !h.superseded && (
+            <Button variant="ghost" onClick={() => onOpen(h.document_id)}>Open document</Button>
+          )}
+        </article>
+      ))}
+    </section>
+  );
+}
+
+function DocumentSearch({ onOpen }: { onOpen: (id: string) => void }) {
+  const [q, setQ] = useState("");
+  const [type, setType] = useState("");
+  const [asOf, setAsOf] = useState("");
+  const search = useRequest((signal, query: string, documentType: string, date: string) =>
+    knowledgeService.search({ q: query, document_type: documentType, as_of: date }, signal),
+  );
+  return (
+    <div>
+      <form
+        className="inline-form"
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (q.trim().length >= 2) void search.run(q.trim(), type, asOf);
+        }}
+      >
+        <label className="field">
+          <span>Search all documents</span>
+          <input type="search" value={q} minLength={2} maxLength={300} onChange={(e) => setQ(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>Document type</span>
+          <select value={type} onChange={(e) => setType(e.target.value)}>
+            {DOCUMENT_TYPES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          <span>Rules in effect on (optional)</span>
+          <input type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} />
+        </label>
+        <Button type="submit" variant="secondary">Search</Button>
+      </form>
+      {search.state.status === "loading" && <LoadingState />}
+      {search.state.status === "error" && <ErrorState error={search.state.error} />}
+      {search.state.status === "success" && <SearchResults data={search.state.data} onOpen={onOpen} />}
+    </div>
+  );
+}
 
 function DocumentView({ document, highlight }: { document: PlanDocumentDetail; highlight: string | null }) {
   const [search, setSearch] = useState("");
@@ -92,6 +173,7 @@ export function PlanDocumentsPage() {
       <Alert tone="info" title="Think an answer is wrong?">
         Compare it with the document here. If they don't match, <Link to="/chat">tell the assistant</Link> you want to talk to a person. These are fictional documents for this prototype.
       </Alert>
+      <DocumentSearch onOpen={(id) => setParams({ doc: id })} />
       {list.state.status === "loading" && <LoadingState />}
       {list.state.status === "error" && <ErrorState error={list.state.error} onRetry={() => void list.run()} />}
       {documents?.length === 0 && <EmptyState title="No documents available" />}

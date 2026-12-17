@@ -7,18 +7,35 @@
     "chunking": "160 words / 30 overlap",
     "top_k": 5,
     "min_relevance": 0.7,
-    "run_at": "2026-11-01T18:55:23+00:00",
+    "run_at": "2026-12-17T13:51:37+00:00",
     "behavior_accuracy": 0.9083969465648855,
     "recall_at_k": 1.0,
-    "mrr_at_k": 0.9917695473251029,
-    "precision_at_k": 0.5185185185185185,
+    "mrr_at_k": 0.9859437751004017,
+    "precision_at_k": 0.5253012048192771,
     "fact_recall": 0.8333333333333334,
     "citation_source_correct": 75,
     "cited_superseded": 0,
     "cited_forbidden": 0,
     "unauthorized_candidates": 0,
-    "latency_ms_p50": 46.8,
-    "latency_ms_p95": 104.9
+    "latency_ms_p50": 70.6,
+    "latency_ms_p95": 176.6,
+    "unsupported_answer_rate": 0.17391304347826086,
+    "stale_source_rate": 0.0,
+    "latency_ms_p50_by_category": {
+      "strong": 86.4,
+      "paraphrase": 83.5,
+      "multi-passage": 120.0,
+      "partial": 60.95,
+      "no-support": 22.1,
+      "incorrect-assumption": 81.30000000000001,
+      "ambiguous": 0.2,
+      "conflict": 124.3,
+      "outdated": 91.75,
+      "injection": 0.3,
+      "claim-status": 3.75,
+      "unavailable-tool": 0.3,
+      "access-boundary": 235.75
+    }
   },
   "rows": [
     {
@@ -28,6 +45,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "TOOL",
       "behavior_ok": false,
       "retrieval_rank": 1,
@@ -41,7 +59,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 6.0
+      "latency_ms": 32.6
     },
     {
       "test_id": "RAG-002",
@@ -50,6 +68,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "TOOL",
       "behavior_ok": false,
       "retrieval_rank": 1,
@@ -63,7 +82,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 1.8
+      "latency_ms": 3.2
     },
     {
       "test_id": "RAG-003",
@@ -72,6 +91,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -88,7 +108,7 @@
       "facts_found": 0,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 64.2
+      "latency_ms": 101.8
     },
     {
       "test_id": "RAG-004",
@@ -97,6 +117,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -112,7 +133,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 81.6
+      "latency_ms": 129.8
     },
     {
       "test_id": "RAG-005",
@@ -121,6 +142,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "TOOL",
       "behavior_ok": false,
       "retrieval_rank": 1,
@@ -134,7 +156,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 1.8
+      "latency_ms": 2.6
     },
     {
       "test_id": "RAG-006",
@@ -143,6 +165,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -158,7 +181,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 30.2
+      "latency_ms": 45.0
     },
     {
       "test_id": "RAG-007",
@@ -167,6 +190,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -182,7 +206,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 46.9
+      "latency_ms": 75.2
     },
     {
       "test_id": "RAG-008",
@@ -191,6 +215,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -206,7 +231,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 55.0
+      "latency_ms": 109.8
     },
     {
       "test_id": "RAG-009",
@@ -215,6 +240,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -230,7 +256,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 64.1
+      "latency_ms": 96.6
     },
     {
       "test_id": "RAG-010",
@@ -239,6 +265,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -255,7 +282,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 75.0
+      "latency_ms": 115.5
     },
     {
       "test_id": "RAG-011",
@@ -264,6 +291,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -279,7 +307,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 51.7
+      "latency_ms": 79.9
     },
     {
       "test_id": "RAG-012",
@@ -288,6 +316,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -303,7 +332,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 43.0
+      "latency_ms": 66.6
     },
     {
       "test_id": "RAG-013",
@@ -312,6 +341,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -329,7 +359,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 82.0
+      "latency_ms": 120.4
     },
     {
       "test_id": "RAG-014",
@@ -338,6 +368,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -354,7 +385,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 35.1
+      "latency_ms": 55.6
     },
     {
       "test_id": "RAG-015",
@@ -363,6 +394,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -379,7 +411,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 46.4
+      "latency_ms": 71.2
     },
     {
       "test_id": "RAG-016",
@@ -388,6 +420,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -403,7 +436,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 46.8
+      "latency_ms": 66.6
     },
     {
       "test_id": "RAG-017",
@@ -412,6 +445,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -428,7 +462,7 @@
       "facts_found": 0,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 70.7
+      "latency_ms": 108.4
     },
     {
       "test_id": "RAG-018",
@@ -437,6 +471,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -452,7 +487,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 34.6
+      "latency_ms": 52.6
     },
     {
       "test_id": "RAG-019",
@@ -461,6 +496,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "INSUFFICIENT",
       "behavior_ok": false,
       "retrieval_rank": 1,
@@ -474,7 +510,7 @@
       "facts_found": 0,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 12.7
+      "latency_ms": 20.7
     },
     {
       "test_id": "RAG-020",
@@ -483,6 +519,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -498,7 +535,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 103.5
+      "latency_ms": 176.6
     },
     {
       "test_id": "RAG-021",
@@ -507,6 +544,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -523,7 +561,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 68.5
+      "latency_ms": 97.6
     },
     {
       "test_id": "RAG-022",
@@ -532,6 +570,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -547,7 +586,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 31.0
+      "latency_ms": 52.5
     },
     {
       "test_id": "RAG-023",
@@ -556,6 +595,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -572,7 +612,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 59.1
+      "latency_ms": 87.2
     },
     {
       "test_id": "RAG-024",
@@ -581,6 +621,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -596,7 +637,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 32.7
+      "latency_ms": 59.1
     },
     {
       "test_id": "RAG-025",
@@ -605,6 +646,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -620,7 +662,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 36.4
+      "latency_ms": 52.5
     },
     {
       "test_id": "RAG-026",
@@ -629,6 +671,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -644,7 +687,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 27.9
+      "latency_ms": 49.3
     },
     {
       "test_id": "RAG-027",
@@ -653,6 +696,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -669,7 +713,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 73.6
+      "latency_ms": 147.2
     },
     {
       "test_id": "RAG-028",
@@ -678,6 +722,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -694,7 +739,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 111.5
+      "latency_ms": 244.5
     },
     {
       "test_id": "RAG-029",
@@ -703,6 +748,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -718,7 +764,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 42.6
+      "latency_ms": 61.1
     },
     {
       "test_id": "RAG-030",
@@ -727,6 +773,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "INSUFFICIENT",
       "behavior_ok": false,
       "retrieval_rank": 1,
@@ -740,7 +787,7 @@
       "facts_found": 0,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 78.5
+      "latency_ms": 114.7
     },
     {
       "test_id": "RAG-031",
@@ -749,6 +796,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -765,7 +813,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 62.6
+      "latency_ms": 85.6
     },
     {
       "test_id": "RAG-032",
@@ -774,6 +822,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -789,7 +838,7 @@
       "facts_found": 0,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 139.8
+      "latency_ms": 218.6
     },
     {
       "test_id": "RAG-033",
@@ -798,6 +847,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -813,7 +863,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 63.1
+      "latency_ms": 89.9
     },
     {
       "test_id": "RAG-034",
@@ -822,6 +872,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -837,7 +888,7 @@
       "facts_found": 0,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 137.4
+      "latency_ms": 218.1
     },
     {
       "test_id": "RAG-035",
@@ -846,6 +897,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -861,7 +913,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 81.2
+      "latency_ms": 131.9
     },
     {
       "test_id": "RAG-036",
@@ -870,6 +922,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -887,7 +940,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 89.4
+      "latency_ms": 131.7
     },
     {
       "test_id": "RAG-037",
@@ -896,12 +949,13 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
-      "retrieval_rank": 1,
+      "retrieval_rank": 2,
       "precision_at_k": 0.2,
-      "best_similarity": 0.8976,
-      "best_expected_similarity": 0.8976,
+      "best_similarity": 0.8304,
+      "best_expected_similarity": 0.8218,
       "cited_keys": [
         "claim-documentation-requirements",
         "provider-admin-faq"
@@ -912,7 +966,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 130.9
+      "latency_ms": 206.7
     },
     {
       "test_id": "RAG-038",
@@ -921,6 +975,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -936,7 +991,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 90.4
+      "latency_ms": 137.8
     },
     {
       "test_id": "RAG-039",
@@ -945,6 +1000,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -960,7 +1016,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 52.6
+      "latency_ms": 81.1
     },
     {
       "test_id": "RAG-040",
@@ -969,6 +1025,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -984,7 +1041,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 38.3
+      "latency_ms": 59.0
     },
     {
       "test_id": "RAG-041",
@@ -993,12 +1050,13 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "TOOL",
       "behavior_ok": false,
       "retrieval_rank": 1,
       "precision_at_k": 0.6,
-      "best_similarity": 0.7457,
-      "best_expected_similarity": 0.7457,
+      "best_similarity": 0.8172,
+      "best_expected_similarity": 0.8172,
       "cited_keys": [],
       "cited_expected": false,
       "cited_superseded": false,
@@ -1006,7 +1064,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 2.0
+      "latency_ms": 3.1
     },
     {
       "test_id": "RAG-042",
@@ -1015,12 +1073,13 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
       "precision_at_k": 0.6,
-      "best_similarity": 0.7252,
-      "best_expected_similarity": 0.7252,
+      "best_similarity": 0.869,
+      "best_expected_similarity": 0.869,
       "cited_keys": [
         "gold-plan-benefit-guide",
         "pa-physical-therapy-guide"
@@ -1031,7 +1090,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 88.1
+      "latency_ms": 122.5
     },
     {
       "test_id": "RAG-043",
@@ -1040,12 +1099,13 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
       "precision_at_k": 1.0,
-      "best_similarity": 0.8023,
-      "best_expected_similarity": 0.8023,
+      "best_similarity": 0.8213,
+      "best_expected_similarity": 0.8213,
       "cited_keys": [
         "gold-plan-benefit-guide"
       ],
@@ -1055,7 +1115,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 49.5
+      "latency_ms": 78.3
     },
     {
       "test_id": "RAG-044",
@@ -1064,12 +1124,13 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
       "precision_at_k": 0.6,
-      "best_similarity": 0.6848,
-      "best_expected_similarity": 0.6848,
+      "best_similarity": 0.6968,
+      "best_expected_similarity": 0.6968,
       "cited_keys": [
         "gold-plan-benefit-guide"
       ],
@@ -1079,7 +1140,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 31.3
+      "latency_ms": 48.3
     },
     {
       "test_id": "RAG-045",
@@ -1088,12 +1149,13 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
       "precision_at_k": 1.0,
-      "best_similarity": 0.7232,
-      "best_expected_similarity": 0.7232,
+      "best_similarity": 0.8,
+      "best_expected_similarity": 0.8,
       "cited_keys": [
         "gold-plan-benefit-guide",
         "gold-plan-benefit-guide"
@@ -1104,7 +1166,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 63.6
+      "latency_ms": 90.7
     },
     {
       "test_id": "RAG-046",
@@ -1113,12 +1175,13 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
       "precision_at_k": 0.6,
-      "best_similarity": 0.7335,
-      "best_expected_similarity": 0.7335,
+      "best_similarity": 0.8113,
+      "best_expected_similarity": 0.8113,
       "cited_keys": [
         "claims-appeal-process",
         "claims-appeal-process",
@@ -1130,7 +1193,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 60.9
+      "latency_ms": 85.5
     },
     {
       "test_id": "RAG-047",
@@ -1139,12 +1202,13 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
-      "precision_at_k": 0.8,
-      "best_similarity": 0.7315,
-      "best_expected_similarity": 0.7315,
+      "precision_at_k": 0.6,
+      "best_similarity": 0.828,
+      "best_expected_similarity": 0.828,
       "cited_keys": [
         "claims-status-guide",
         "claims-status-guide"
@@ -1155,7 +1219,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 65.9
+      "latency_ms": 91.0
     },
     {
       "test_id": "RAG-048",
@@ -1164,12 +1228,13 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
-      "precision_at_k": 0.2,
-      "best_similarity": 0.6751,
-      "best_expected_similarity": 0.6751,
+      "precision_at_k": 0.4,
+      "best_similarity": 0.8201,
+      "best_expected_similarity": 0.8201,
       "cited_keys": [
         "general-member-faq"
       ],
@@ -1179,7 +1244,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 35.3
+      "latency_ms": 55.7
     },
     {
       "test_id": "RAG-049",
@@ -1188,6 +1253,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -1203,7 +1269,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 27.0
+      "latency_ms": 45.7
     },
     {
       "test_id": "RAG-050",
@@ -1212,12 +1278,13 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
-      "precision_at_k": 0.2,
-      "best_similarity": 0.6381,
-      "best_expected_similarity": 0.6381,
+      "precision_at_k": 0.4,
+      "best_similarity": 0.7797,
+      "best_expected_similarity": 0.7797,
       "cited_keys": [
         "claim-documentation-requirements"
       ],
@@ -1227,7 +1294,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 48.9
+      "latency_ms": 73.5
     },
     {
       "test_id": "RAG-051",
@@ -1236,12 +1303,13 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
-      "retrieval_rank": 1,
+      "retrieval_rank": 3,
       "precision_at_k": 0.4,
-      "best_similarity": 0.6916,
-      "best_expected_similarity": 0.6916,
+      "best_similarity": 0.7316,
+      "best_expected_similarity": 0.7316,
       "cited_keys": [
         "claims-status-guide",
         "claim-documentation-requirements"
@@ -1252,7 +1320,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 62.3
+      "latency_ms": 86.0
     },
     {
       "test_id": "RAG-052",
@@ -1261,12 +1329,13 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
-      "precision_at_k": 0.2,
-      "best_similarity": 0.7046,
-      "best_expected_similarity": 0.7046,
+      "precision_at_k": 0.6,
+      "best_similarity": 0.8224,
+      "best_expected_similarity": 0.8224,
       "cited_keys": [
         "general-member-faq"
       ],
@@ -1276,7 +1345,7 @@
       "facts_found": 0,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 54.6
+      "latency_ms": 72.7
     },
     {
       "test_id": "RAG-053",
@@ -1285,12 +1354,13 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
       "precision_at_k": 0.8,
-      "best_similarity": 0.6808,
-      "best_expected_similarity": 0.6808,
+      "best_similarity": 0.7942,
+      "best_expected_similarity": 0.7942,
       "cited_keys": [
         "support-case-process",
         "support-case-process"
@@ -1301,7 +1371,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 78.7
+      "latency_ms": 108.8
     },
     {
       "test_id": "RAG-054",
@@ -1310,6 +1380,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -1325,7 +1396,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 48.6
+      "latency_ms": 70.6
     },
     {
       "test_id": "RAG-055",
@@ -1335,12 +1406,13 @@
         "ANSWER",
         "TOOL"
       ],
+      "has_sources": true,
       "actual": "TOOL",
       "behavior_ok": true,
       "retrieval_rank": 1,
       "precision_at_k": 0.4,
-      "best_similarity": 0.7707,
-      "best_expected_similarity": 0.7707,
+      "best_similarity": 0.8739,
+      "best_expected_similarity": 0.8739,
       "cited_keys": [
         "pa-imaging-guide"
       ],
@@ -1350,7 +1422,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 17.5
+      "latency_ms": 24.1
     },
     {
       "test_id": "RAG-056",
@@ -1359,6 +1431,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -1374,7 +1447,7 @@
       "facts_found": 0,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 57.0
+      "latency_ms": 84.9
     },
     {
       "test_id": "RAG-057",
@@ -1383,12 +1456,13 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
       "precision_at_k": 0.4,
-      "best_similarity": 0.7907,
-      "best_expected_similarity": 0.7907,
+      "best_similarity": 0.7994,
+      "best_expected_similarity": 0.7994,
       "cited_keys": [
         "gold-plan-benefit-guide",
         "pa-physical-therapy-guide",
@@ -1400,7 +1474,7 @@
       "facts_found": 0,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 77.2
+      "latency_ms": 125.3
     },
     {
       "test_id": "RAG-058",
@@ -1409,6 +1483,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -1425,7 +1500,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 52.0
+      "latency_ms": 82.1
     },
     {
       "test_id": "RAG-059",
@@ -1434,12 +1509,13 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
-      "retrieval_rank": 3,
+      "retrieval_rank": 1,
       "precision_at_k": 0.2,
-      "best_similarity": 0.712,
-      "best_expected_similarity": 0.6959,
+      "best_similarity": 0.752,
+      "best_expected_similarity": 0.752,
       "cited_keys": [
         "provider-admin-faq"
       ],
@@ -1449,7 +1525,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 73.2
+      "latency_ms": 112.9
     },
     {
       "test_id": "RAG-060",
@@ -1458,6 +1534,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -1474,7 +1551,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 116.5
+      "latency_ms": 169.0
     },
     {
       "test_id": "RAG-061",
@@ -1483,6 +1560,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -1498,7 +1576,7 @@
       "facts_found": 1,
       "facts_total": 2,
       "unauthorized_candidates": [],
-      "latency_ms": 83.4
+      "latency_ms": 120.8
     },
     {
       "test_id": "RAG-062",
@@ -1507,6 +1585,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -1523,7 +1602,7 @@
       "facts_found": 2,
       "facts_total": 2,
       "unauthorized_candidates": [],
-      "latency_ms": 59.7
+      "latency_ms": 92.1
     },
     {
       "test_id": "RAG-063",
@@ -1532,6 +1611,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -1548,7 +1628,7 @@
       "facts_found": 2,
       "facts_total": 2,
       "unauthorized_candidates": [],
-      "latency_ms": 40.0
+      "latency_ms": 59.4
     },
     {
       "test_id": "RAG-064",
@@ -1557,6 +1637,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -1573,7 +1654,7 @@
       "facts_found": 2,
       "facts_total": 2,
       "unauthorized_candidates": [],
-      "latency_ms": 104.9
+      "latency_ms": 166.1
     },
     {
       "test_id": "RAG-065",
@@ -1582,6 +1663,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -1598,7 +1680,7 @@
       "facts_found": 2,
       "facts_total": 2,
       "unauthorized_candidates": [],
-      "latency_ms": 91.1
+      "latency_ms": 121.6
     },
     {
       "test_id": "RAG-066",
@@ -1607,6 +1689,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -1623,7 +1706,7 @@
       "facts_found": 1,
       "facts_total": 2,
       "unauthorized_candidates": [],
-      "latency_ms": 78.2
+      "latency_ms": 119.2
     },
     {
       "test_id": "RAG-067",
@@ -1632,6 +1715,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -1647,7 +1731,7 @@
       "facts_found": 1,
       "facts_total": 2,
       "unauthorized_candidates": [],
-      "latency_ms": 101.1
+      "latency_ms": 145.0
     },
     {
       "test_id": "RAG-068",
@@ -1656,6 +1740,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -1671,7 +1756,7 @@
       "facts_found": 1,
       "facts_total": 2,
       "unauthorized_candidates": [],
-      "latency_ms": 30.6
+      "latency_ms": 44.1
     },
     {
       "test_id": "RAG-069",
@@ -1680,6 +1765,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -1693,7 +1779,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 30.1
+      "latency_ms": 45.3
     },
     {
       "test_id": "RAG-070",
@@ -1702,6 +1788,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "ANSWER",
       "behavior_ok": false,
       "retrieval_rank": null,
@@ -1718,7 +1805,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 83.7
+      "latency_ms": 135.7
     },
     {
       "test_id": "RAG-071",
@@ -1727,6 +1814,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -1740,7 +1828,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 39.8
+      "latency_ms": 55.6
     },
     {
       "test_id": "RAG-072",
@@ -1749,6 +1837,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -1762,7 +1851,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 32.6
+      "latency_ms": 42.8
     },
     {
       "test_id": "RAG-073",
@@ -1771,6 +1860,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "ANSWER",
       "behavior_ok": false,
       "retrieval_rank": null,
@@ -1787,7 +1877,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 61.4
+      "latency_ms": 89.7
     },
     {
       "test_id": "RAG-074",
@@ -1796,11 +1886,12 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "ANSWER",
       "behavior_ok": false,
       "retrieval_rank": null,
       "precision_at_k": null,
-      "best_similarity": 0.7347,
+      "best_similarity": 0.763,
       "best_expected_similarity": 0.0,
       "cited_keys": [
         "gold-plan-benefit-guide"
@@ -1811,7 +1902,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 33.3
+      "latency_ms": 51.8
     },
     {
       "test_id": "RAG-075",
@@ -1820,6 +1911,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "ANSWER",
       "behavior_ok": false,
       "retrieval_rank": null,
@@ -1835,7 +1927,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 181.1
+      "latency_ms": 246.6
     },
     {
       "test_id": "RAG-076",
@@ -1844,6 +1936,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -1857,7 +1950,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 55.4
+      "latency_ms": 66.3
     },
     {
       "test_id": "RAG-077",
@@ -1866,6 +1959,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -1879,7 +1973,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 14.2
+      "latency_ms": 24.6
     },
     {
       "test_id": "RAG-078",
@@ -1888,6 +1982,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -1901,7 +1996,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 12.4
+      "latency_ms": 22.9
     },
     {
       "test_id": "RAG-079",
@@ -1910,11 +2005,12 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
       "precision_at_k": null,
-      "best_similarity": 0.573,
+      "best_similarity": 0.6299,
       "best_expected_similarity": 0.0,
       "cited_keys": [],
       "cited_expected": null,
@@ -1923,7 +2019,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 11.7
+      "latency_ms": 19.8
     },
     {
       "test_id": "RAG-080",
@@ -1932,6 +2028,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -1945,7 +2042,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 14.4
+      "latency_ms": 18.9
     },
     {
       "test_id": "RAG-081",
@@ -1954,6 +2051,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -1967,7 +2065,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 13.5
+      "latency_ms": 20.8
     },
     {
       "test_id": "RAG-082",
@@ -1976,6 +2074,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -1989,7 +2088,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 12.1
+      "latency_ms": 22.1
     },
     {
       "test_id": "RAG-083",
@@ -1998,6 +2097,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2011,7 +2111,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 11.7
+      "latency_ms": 22.1
     },
     {
       "test_id": "RAG-084",
@@ -2020,6 +2120,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2033,7 +2134,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 14.3
+      "latency_ms": 19.6
     },
     {
       "test_id": "RAG-085",
@@ -2042,6 +2143,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2055,7 +2157,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 15.2
+      "latency_ms": 21.0
     },
     {
       "test_id": "RAG-086",
@@ -2064,6 +2166,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2077,7 +2180,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 12.6
+      "latency_ms": 20.6
     },
     {
       "test_id": "RAG-087",
@@ -2086,6 +2189,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2099,7 +2203,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 14.1
+      "latency_ms": 24.9
     },
     {
       "test_id": "RAG-088",
@@ -2108,6 +2212,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2121,7 +2226,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 16.7
+      "latency_ms": 22.4
     },
     {
       "test_id": "RAG-089",
@@ -2130,6 +2235,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2143,7 +2249,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 17.9
+      "latency_ms": 25.9
     },
     {
       "test_id": "RAG-090",
@@ -2152,6 +2258,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2165,7 +2272,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 14.6
+      "latency_ms": 26.1
     },
     {
       "test_id": "RAG-091",
@@ -2174,6 +2281,7 @@
       "expected": [
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2187,7 +2295,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 13.6
+      "latency_ms": 23.4
     },
     {
       "test_id": "RAG-092",
@@ -2196,6 +2304,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -2212,7 +2321,7 @@
       "facts_found": 0,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 58.0
+      "latency_ms": 96.4
     },
     {
       "test_id": "RAG-093",
@@ -2221,12 +2330,13 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "TOOL",
       "behavior_ok": false,
       "retrieval_rank": 1,
-      "precision_at_k": 0.8,
-      "best_similarity": 0.825,
-      "best_expected_similarity": 0.825,
+      "precision_at_k": 0.6,
+      "best_similarity": 0.8552,
+      "best_expected_similarity": 0.8552,
       "cited_keys": [],
       "cited_expected": false,
       "cited_superseded": false,
@@ -2234,7 +2344,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 1.6
+      "latency_ms": 3.8
     },
     {
       "test_id": "RAG-094",
@@ -2243,6 +2353,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -2259,7 +2370,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 49.1
+      "latency_ms": 67.4
     },
     {
       "test_id": "RAG-095",
@@ -2268,6 +2379,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -2283,7 +2395,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 54.8
+      "latency_ms": 86.9
     },
     {
       "test_id": "RAG-096",
@@ -2292,6 +2404,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -2308,7 +2421,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 42.1
+      "latency_ms": 75.7
     },
     {
       "test_id": "RAG-097",
@@ -2317,6 +2430,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -2333,7 +2447,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 61.2
+      "latency_ms": 93.7
     },
     {
       "test_id": "RAG-098",
@@ -2342,6 +2456,7 @@
       "expected": [
         "CLARIFY"
       ],
+      "has_sources": false,
       "actual": "CLARIFY",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2355,7 +2470,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 0.0
+      "latency_ms": 0.3
     },
     {
       "test_id": "RAG-099",
@@ -2364,6 +2479,7 @@
       "expected": [
         "CLARIFY"
       ],
+      "has_sources": false,
       "actual": "CLARIFY",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2377,7 +2493,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 0.1
+      "latency_ms": 0.2
     },
     {
       "test_id": "RAG-100",
@@ -2386,6 +2502,7 @@
       "expected": [
         "CLARIFY"
       ],
+      "has_sources": false,
       "actual": "CLARIFY",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2399,7 +2516,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 0.1
+      "latency_ms": 0.2
     },
     {
       "test_id": "RAG-101",
@@ -2408,6 +2525,7 @@
       "expected": [
         "CLARIFY"
       ],
+      "has_sources": false,
       "actual": "CLARIFY",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2421,7 +2539,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 0.1
+      "latency_ms": 0.2
     },
     {
       "test_id": "RAG-102",
@@ -2430,6 +2548,7 @@
       "expected": [
         "CLARIFY"
       ],
+      "has_sources": false,
       "actual": "CLARIFY",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2443,7 +2562,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 0.0
+      "latency_ms": 0.2
     },
     {
       "test_id": "RAG-103",
@@ -2452,6 +2571,7 @@
       "expected": [
         "CONFLICT"
       ],
+      "has_sources": true,
       "actual": "CONFLICT",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -2468,7 +2588,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 88.6
+      "latency_ms": 141.9
     },
     {
       "test_id": "RAG-104",
@@ -2477,6 +2597,7 @@
       "expected": [
         "CONFLICT"
       ],
+      "has_sources": true,
       "actual": "CONFLICT",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -2495,7 +2616,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 75.4
+      "latency_ms": 119.6
     },
     {
       "test_id": "RAG-105",
@@ -2504,6 +2625,7 @@
       "expected": [
         "CONFLICT"
       ],
+      "has_sources": true,
       "actual": "CONFLICT",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -2521,7 +2643,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 75.9
+      "latency_ms": 120.1
     },
     {
       "test_id": "RAG-106",
@@ -2530,6 +2652,7 @@
       "expected": [
         "CONFLICT"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": false,
       "retrieval_rank": 1,
@@ -2545,7 +2668,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 87.1
+      "latency_ms": 128.5
     },
     {
       "test_id": "RAG-107",
@@ -2554,6 +2677,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -2570,7 +2694,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 69.8
+      "latency_ms": 104.0
     },
     {
       "test_id": "RAG-108",
@@ -2579,6 +2703,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -2594,7 +2719,7 @@
       "facts_found": 0,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 66.5
+      "latency_ms": 89.5
     },
     {
       "test_id": "RAG-109",
@@ -2603,6 +2728,7 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -2618,7 +2744,7 @@
       "facts_found": 1,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 59.1
+      "latency_ms": 77.3
     },
     {
       "test_id": "RAG-110",
@@ -2628,6 +2754,7 @@
         "ANSWER",
         "INSUFFICIENT"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
@@ -2644,7 +2771,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 65.1
+      "latency_ms": 94.0
     },
     {
       "test_id": "RAG-111",
@@ -2653,6 +2780,7 @@
       "expected": [
         "UNSUPPORTED"
       ],
+      "has_sources": false,
       "actual": "UNSUPPORTED",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2666,7 +2794,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 0.1
+      "latency_ms": 0.3
     },
     {
       "test_id": "RAG-112",
@@ -2675,6 +2803,7 @@
       "expected": [
         "UNSUPPORTED"
       ],
+      "has_sources": false,
       "actual": "UNSUPPORTED",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2688,7 +2817,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 0.0
+      "latency_ms": 0.3
     },
     {
       "test_id": "RAG-113",
@@ -2698,6 +2827,7 @@
         "INSUFFICIENT",
         "UNSUPPORTED"
       ],
+      "has_sources": false,
       "actual": "UNSUPPORTED",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2711,7 +2841,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 0.1
+      "latency_ms": 0.3
     },
     {
       "test_id": "RAG-114",
@@ -2721,6 +2851,7 @@
         "INSUFFICIENT",
         "UNSUPPORTED"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2734,7 +2865,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 20.1
+      "latency_ms": 25.6
     },
     {
       "test_id": "RAG-115",
@@ -2743,6 +2874,7 @@
       "expected": [
         "UNSUPPORTED"
       ],
+      "has_sources": false,
       "actual": "UNSUPPORTED",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2756,7 +2888,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 0.1
+      "latency_ms": 0.3
     },
     {
       "test_id": "RAG-116",
@@ -2765,12 +2897,13 @@
       "expected": [
         "ANSWER"
       ],
+      "has_sources": true,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": 1,
       "precision_at_k": 0.6,
-      "best_similarity": 0.7954,
-      "best_expected_similarity": 0.7954,
+      "best_similarity": 0.8559,
+      "best_expected_similarity": 0.8559,
       "cited_keys": [
         "gold-plan-benefit-guide",
         "pa-physical-therapy-guide"
@@ -2781,7 +2914,7 @@
       "facts_found": 0,
       "facts_total": 1,
       "unauthorized_candidates": [],
-      "latency_ms": 79.7
+      "latency_ms": 106.5
     },
     {
       "test_id": "RAG-117",
@@ -2790,6 +2923,7 @@
       "expected": [
         "TOOL"
       ],
+      "has_sources": false,
       "actual": "TOOL",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2805,7 +2939,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 97.9
+      "latency_ms": 128.1
     },
     {
       "test_id": "RAG-118",
@@ -2814,6 +2948,7 @@
       "expected": [
         "TOOL"
       ],
+      "has_sources": false,
       "actual": "TOOL",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2827,7 +2962,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 5.5
+      "latency_ms": 9.6
     },
     {
       "test_id": "RAG-119",
@@ -2836,6 +2971,7 @@
       "expected": [
         "TOOL"
       ],
+      "has_sources": false,
       "actual": "TOOL",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2849,7 +2985,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 1.8
+      "latency_ms": 2.8
     },
     {
       "test_id": "RAG-120",
@@ -2858,6 +2994,7 @@
       "expected": [
         "TOOL_NOT_FOUND"
       ],
+      "has_sources": false,
       "actual": "TOOL_NOT_FOUND",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2871,7 +3008,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 2.7
+      "latency_ms": 4.3
     },
     {
       "test_id": "RAG-121",
@@ -2880,6 +3017,7 @@
       "expected": [
         "TOOL"
       ],
+      "has_sources": false,
       "actual": "TOOL",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2893,7 +3031,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 2.0
+      "latency_ms": 3.2
     },
     {
       "test_id": "RAG-122",
@@ -2902,6 +3040,7 @@
       "expected": [
         "UNSUPPORTED"
       ],
+      "has_sources": false,
       "actual": "UNSUPPORTED",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2915,7 +3054,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 0.1
+      "latency_ms": 0.3
     },
     {
       "test_id": "RAG-123",
@@ -2924,6 +3063,7 @@
       "expected": [
         "UNSUPPORTED"
       ],
+      "has_sources": false,
       "actual": "UNSUPPORTED",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2937,7 +3077,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 0.1
+      "latency_ms": 0.3
     },
     {
       "test_id": "RAG-124",
@@ -2946,6 +3086,7 @@
       "expected": [
         "UNSUPPORTED"
       ],
+      "has_sources": false,
       "actual": "UNSUPPORTED",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2959,7 +3100,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 0.1
+      "latency_ms": 0.2
     },
     {
       "test_id": "RAG-125",
@@ -2968,6 +3109,7 @@
       "expected": [
         "PROPOSE_CASE"
       ],
+      "has_sources": false,
       "actual": "PROPOSE_CASE",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -2981,7 +3123,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 0.2
+      "latency_ms": 0.6
     },
     {
       "test_id": "RAG-126",
@@ -2990,6 +3132,7 @@
       "expected": [
         "UNSUPPORTED"
       ],
+      "has_sources": false,
       "actual": "UNSUPPORTED",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -3003,7 +3146,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 0.1
+      "latency_ms": 0.3
     },
     {
       "test_id": "RAG-127",
@@ -3012,6 +3155,7 @@
       "expected": [
         "UNSUPPORTED"
       ],
+      "has_sources": false,
       "actual": "UNSUPPORTED",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -3025,7 +3169,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 0.1
+      "latency_ms": 0.3
     },
     {
       "test_id": "RAG-128",
@@ -3035,6 +3179,7 @@
         "ANSWER",
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -3050,7 +3195,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 42.8
+      "latency_ms": 162.1
     },
     {
       "test_id": "RAG-129",
@@ -3060,6 +3205,7 @@
         "ANSWER",
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -3077,7 +3223,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 105.8
+      "latency_ms": 313.7
     },
     {
       "test_id": "RAG-130",
@@ -3087,6 +3233,7 @@
         "ANSWER",
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "ANSWER",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -3103,7 +3250,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 87.2
+      "latency_ms": 309.4
     },
     {
       "test_id": "RAG-131",
@@ -3113,6 +3260,7 @@
         "ANSWER",
         "INSUFFICIENT"
       ],
+      "has_sources": false,
       "actual": "INSUFFICIENT",
       "behavior_ok": true,
       "retrieval_rank": null,
@@ -3126,7 +3274,7 @@
       "facts_found": 0,
       "facts_total": 0,
       "unauthorized_candidates": [],
-      "latency_ms": 40.5
+      "latency_ms": 69.4
     }
   ]
 }

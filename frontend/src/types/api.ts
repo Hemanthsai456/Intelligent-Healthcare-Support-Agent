@@ -220,6 +220,69 @@ export interface PlanDocumentDetail extends PlanDocumentSummary {
   sections: { heading: string | null; page: number | null; text: string; chunk_ids: string[] }[];
 }
 
+// IHSA 2.0 Phase 5: filtered search and policy version comparison
+export interface KnowledgeSearchHit {
+  document_id: string;
+  title: string;
+  version: string;
+  document_type: string;
+  effective_date: string | null;
+  in_effect: boolean;
+  superseded: boolean;
+  plan_name: string | null;
+  section_heading: string | null;
+  page: number | null;
+  excerpt: string;
+  relevance: number;
+  weak_match: boolean;
+}
+
+export interface KnowledgeSearchResponse {
+  query: string;
+  search_wording_changes: string[];
+  as_of: string;
+  document_type: string | null;
+  hits: KnowledgeSearchHit[];
+}
+
+export interface DocumentVersionInfo {
+  document_id: string;
+  version: string;
+  effective_date: string | null;
+  lifecycle_status: string;
+}
+
+export interface VersionedDocument {
+  document_key: string;
+  title: string;
+  versions: DocumentVersionInfo[];
+}
+
+export type StatementOp = "REMOVED" | "ADDED" | "REWORDED";
+export type RequirementImpactStatus = "NEW_IN_VERSION" | "IN_CHANGED_SECTION" | "UNCHANGED" | "NOT_FOUND_IN_NEW_VERSION";
+
+export interface VersionComparison {
+  document_key: string;
+  title: string;
+  from_version: DocumentVersionInfo;
+  to_version: DocumentVersionInfo;
+  sections: {
+    heading: string;
+    status: "ADDED" | "REMOVED" | "CHANGED" | "UNCHANGED";
+    changes: { op: StatementOp; before: string | null; after: string | null }[];
+  }[];
+  requirements: {
+    requirement_code: string;
+    procedure_code: string;
+    description: string;
+    status: RequirementImpactStatus;
+    section: string | null;
+  }[];
+  checklists_on_from_version: number;
+  checklist_items_to_review: number;
+  note: string;
+}
+
 export interface TranslatedAnswer {
   message_id: string;
   language: Language;

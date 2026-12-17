@@ -29,6 +29,9 @@ import {
   isMe,
   isPlanDocumentDetail,
   isPlanDocumentSummaryList,
+  isKnowledgeSearchResponse,
+  isVersionComparison,
+  isVersionedDocuments,
   isSessionDetail,
   isSessionPage,
   isTranslatedAnswer,
@@ -43,6 +46,9 @@ import type {
   UserFormOptions,
   PlanDocumentDetail,
   PlanDocumentSummary,
+  KnowledgeSearchResponse,
+  VersionComparison,
+  VersionedDocument,
   Language,
   TranslatedAnswer,
   AdminMetrics,
@@ -118,6 +124,26 @@ export const knowledgeService = {
     apiRequest<PlanDocumentDetail>(`/knowledge/documents/${encodeURIComponent(documentId)}`, {
       signal,
       validate: isPlanDocumentDetail,
+    }),
+  // IHSA 2.0 Phase 5
+  search: (params: { q: string; document_type?: string; as_of?: string; include_superseded?: boolean }, signal?: AbortSignal) =>
+    apiRequest<KnowledgeSearchResponse>("/knowledge/search", {
+      query: {
+        q: params.q,
+        document_type: params.document_type || undefined,
+        as_of: params.as_of || undefined,
+        include_superseded: params.include_superseded ? "true" : undefined,
+      },
+      signal,
+      validate: isKnowledgeSearchResponse,
+    }),
+  versions: (signal?: AbortSignal) =>
+    apiRequest<VersionedDocument[]>("/knowledge/versions", { signal, validate: isVersionedDocuments }),
+  compare: (documentKey: string, versions: { from_version?: string; to_version?: string }, signal?: AbortSignal) =>
+    apiRequest<VersionComparison>(`/knowledge/versions/${encodeURIComponent(documentKey)}/compare`, {
+      query: { from_version: versions.from_version || undefined, to_version: versions.to_version || undefined },
+      signal,
+      validate: isVersionComparison,
     }),
 };
 

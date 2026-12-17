@@ -25,6 +25,7 @@ from app.cases import escalation
 from app.core.config import Settings
 from app.models import DocumentChunk, KnowledgeDocument
 from app.rag import citations as citation_check
+from app.rag import query as query_rewrite
 from app.rag import uploaded
 from app.rag.embeddings import Embedder
 from app.rag.evidence import EvidenceState, assess, money_conflicts
@@ -34,11 +35,11 @@ from app.rag.intent import (
     PLAN_CODE,
     Intent,
     benefit_category,
-    is_follow_up,
     wants_readiness,
     wants_summary,
 )
 from app.rag.prompts import EvidenceItem
+from app.rag.rerank import get_reranker
 from app.rag.retrieval import Candidate, RetrievalScope, search
 from app.rag.wording import plain_words
 from app.services import requirements_service
@@ -97,6 +98,7 @@ class PipelineResult:
     source_text: str | None = None
     for_member: bool = True  # staff have no plan of their own, so answers can't say "your plan"
     workflow: dict[str, Any] | None = None  # structured trace from the supervisor (app.agent.models.AgentTrace)
+    query_changes: list[str] = field(default_factory=list)  # how the search wording differed (Phase 5)
 
 
 @dataclass
@@ -583,22 +585,41 @@ def _candidate_for_chunk(db: Session, chunk_id: UUID) -> Candidate | None:
 # --- retrieval-grounded answers --------------------------------------------------------------------
 
 
+def retrieval_query(db: Session, ctx: TurnContext) -> query_rewrite.Rewrite:
+    """The text that is embedded and keyword-matched for this turn (shared with the evaluation). The
+    question itself is unchanged; see app.rag.query."""
+    return query_rewrite.rewrite(ctx.question, ctx.history, query_rewrite.vocabulary(db, ctx.scope),
+                                 query_rewrite.known_words())
+
+
+def rerank(query: str, candidates: list[Candidate], n: int) -> list[Candidate]:
+    """Reorders the top n ACTIVE candidates by the cross-encoder when one is configured (off by default:
+    it did not beat the hybrid order in the Phase 5 benchmark). Superseded ones keep their place so the
+    outdated-version check still sees them."""
+    active = [c for c in candidates if c.lifecycle_status == "ACTIVE"]
+    head = active[:n]
+    scores = get_reranker().score(query, [c.content for c in head])
+    if not scores:
+        return candidates
+    order = [c for _, c in sorted(zip(scores, head, strict=True), key=lambda x: -x[0])]
+    rest = [c for c in candidates if c not in head]
+    return order + rest
+
+
 def _retrieve(db, settings, embedder, ctx: TurnContext):
-    query = ctx.question
-    if ctx.history and is_follow_up(ctx.question):
-        last_user = next((text for role, text in reversed(ctx.history) if role == "user"), "")
-        query = f"{last_user} {ctx.question}".strip()
-    query = plain_words(query)
+    rewritten = retrieval_query(db, ctx)
+    query = rewritten.search_text
     started = time.perf_counter()
     vector = embedder.embed_query(query)
     candidates = search(db, query_text=query, query_vector=vector, model_id=embedder.model_id, scope=ctx.scope)
+    candidates = rerank(query, candidates, settings.rag_rerank_candidates)
     assessment = assess(
         candidates,
         min_relevance=settings.rag_min_relevance,
         top_k=settings.rag_top_k,
         char_budget=settings.rag_context_char_budget,
     )
-    return assessment, int((time.perf_counter() - started) * 1000)
+    return assessment, int((time.perf_counter() - started) * 1000), rewritten
 
 
 # --- the caller's own uploaded documents ------------------------------------------------------------
@@ -869,14 +890,20 @@ def _llm_document_answer(generator, ctx: TurnContext, statements_: list[uploaded
 
 
 def _rag_turn(db, settings, embedder, generator, ctx: TurnContext, intent: str) -> PipelineResult:
-    assessment, retrieval_ms = _retrieve(db, settings, embedder, ctx)
+    assessment, retrieval_ms, rewritten = _retrieve(db, settings, embedder, ctx)
     if assessment.state is not EvidenceState.SUPPORTED:
-        return _insufficient(ctx, intent, assessment.state, retrieval_ms)
+        insufficient = _insufficient(ctx, intent, assessment.state, retrieval_ms)
+        insufficient.query_changes = rewritten.changes
+        return insufficient
     items = [EvidenceItem(f"C{i + 1}", c) for i, c in enumerate(assessment.evidence)]
     started = time.perf_counter()
     gen_kwargs = {"role": ctx.role} if "role" in inspect.signature(generator.generate).parameters else {}
-    generation = generator.generate(plain_words(ctx.question), items, ctx.history, **gen_kwargs)
+    # A generator that picks sentences by similarity (extractive) needs the same search text that found the
+    # passages; a language model gets the person's own question and the conversation.
+    asked = rewritten.search_text if getattr(generator, "selects_by_similarity", False) else plain_words(ctx.question)
+    generation = generator.generate(asked, items, ctx.history, **gen_kwargs)
     result = _finish(ctx, intent, generation, items, [], retrieval_ms, int((time.perf_counter() - started) * 1000))
+    result.query_changes = rewritten.changes
     return result
 
 
@@ -973,15 +1000,17 @@ def _llm_turn(
     db, settings, embedder, generator, ctx: TurnContext, intent: str, *, skip_retrieval: bool = False
 ) -> PipelineResult:
     """Claude chooses between answering from evidence and requesting tools (executed via ctx.executor)."""
+    changes: list[str] = []
     if skip_retrieval:
         items, retrieval_ms = [], 0
     else:
-        assessment, retrieval_ms = _retrieve(db, settings, embedder, ctx)
+        assessment, retrieval_ms, rewritten = _retrieve(db, settings, embedder, ctx)
+        changes = rewritten.changes
         items = [EvidenceItem(f"C{i + 1}", c) for i, c in enumerate(assessment.evidence)]
     started = time.perf_counter()
     tool_kwargs = {"role": ctx.role} if "role" in inspect.signature(generator.generate_with_tools).parameters else {}
     generation = generator.generate_with_tools(ctx.question, items, ctx.history, ctx.executor, **tool_kwargs)
-    return _finish(
+    result = _finish(
         ctx,
         intent,
         generation,
@@ -990,6 +1019,8 @@ def _llm_turn(
         retrieval_ms,
         int((time.perf_counter() - started) * 1000),
     )
+    result.query_changes = changes
+    return result
 
 
 def _records_from(results: list[ToolResult]) -> list[dict[str, Any]]:

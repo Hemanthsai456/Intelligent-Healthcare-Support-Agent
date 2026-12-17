@@ -1,0 +1,1400 @@
+{
+  "summary": {
+    "dataset": "rag_eval_v2_heldout",
+    "items": 54,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "generator": "extractive",
+    "chunking": "160 words / 30 overlap",
+    "top_k": 5,
+    "min_relevance": 0.7,
+    "run_at": "2026-12-17T13:46:21+00:00",
+    "behavior_accuracy": 0.7777777777777778,
+    "recall_at_k": 1.0,
+    "mrr_at_k": 1.0,
+    "precision_at_k": 0.6585365853658537,
+    "fact_recall": 0.6923076923076923,
+    "citation_source_correct": 32,
+    "cited_superseded": 0,
+    "cited_forbidden": 0,
+    "unauthorized_candidates": 0,
+    "latency_ms_p50": 82.45,
+    "latency_ms_p95": 187.6,
+    "unsupported_answer_rate": 0.4166666666666667,
+    "stale_source_rate": 0.0,
+    "latency_ms_p50_by_category": {
+      "paraphrase": 113.0,
+      "misspelling": 75.1,
+      "abbreviation": 52.85,
+      "follow-up": 114.75,
+      "version": 69.1,
+      "near-miss": 50.1,
+      "access-boundary": 77.6,
+      "multi-passage": 94.95
+    }
+  },
+  "rows": [
+    {
+      "test_id": "HO-001",
+      "category": "paraphrase",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER",
+        "TOOL"
+      ],
+      "has_sources": true,
+      "actual": "INSUFFICIENT",
+      "behavior_ok": false,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.4,
+      "best_similarity": 0.6758,
+      "best_expected_similarity": 0.6758,
+      "cited_keys": [],
+      "cited_expected": false,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 937.1
+    },
+    {
+      "test_id": "HO-002",
+      "category": "paraphrase",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER",
+        "TOOL"
+      ],
+      "has_sources": true,
+      "actual": "INSUFFICIENT",
+      "behavior_ok": false,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.8,
+      "best_similarity": 0.7301,
+      "best_expected_similarity": 0.7301,
+      "cited_keys": [],
+      "cited_expected": false,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 58.4
+    },
+    {
+      "test_id": "HO-003",
+      "category": "paraphrase",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER",
+        "TOOL"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 1.0,
+      "best_similarity": 0.7979,
+      "best_expected_similarity": 0.7979,
+      "cited_keys": [
+        "gold-plan-benefit-guide",
+        "gold-plan-benefit-guide"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 117.3
+    },
+    {
+      "test_id": "HO-004",
+      "category": "paraphrase",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.4,
+      "best_similarity": 0.7904,
+      "best_expected_similarity": 0.7904,
+      "cited_keys": [
+        "general-member-faq"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 77.4
+    },
+    {
+      "test_id": "HO-005",
+      "category": "paraphrase",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.8,
+      "best_similarity": 0.8179,
+      "best_expected_similarity": 0.8179,
+      "cited_keys": [
+        "general-member-faq"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 59.3
+    },
+    {
+      "test_id": "HO-006",
+      "category": "paraphrase",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.6,
+      "best_similarity": 0.847,
+      "best_expected_similarity": 0.847,
+      "cited_keys": [
+        "claims-appeal-process",
+        "claims-appeal-process"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 108.7
+    },
+    {
+      "test_id": "HO-007",
+      "category": "paraphrase",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.6,
+      "best_similarity": 0.7616,
+      "best_expected_similarity": 0.7616,
+      "cited_keys": [
+        "claim-documentation-requirements",
+        "claim-documentation-requirements"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 104.7
+    },
+    {
+      "test_id": "HO-008",
+      "category": "paraphrase",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.8,
+      "best_similarity": 0.776,
+      "best_expected_similarity": 0.776,
+      "cited_keys": [
+        "support-case-process",
+        "support-case-process",
+        "support-case-process"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 169.2
+    },
+    {
+      "test_id": "HO-009",
+      "category": "paraphrase",
+      "role": "PROVIDER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.8,
+      "best_similarity": 0.871,
+      "best_expected_similarity": 0.871,
+      "cited_keys": [
+        "pa-imaging-guide"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 189.1
+    },
+    {
+      "test_id": "HO-010",
+      "category": "paraphrase",
+      "role": "PROVIDER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.4,
+      "best_similarity": 0.8232,
+      "best_expected_similarity": 0.8232,
+      "cited_keys": [
+        "pa-physical-therapy-guide",
+        "gold-plan-benefit-guide",
+        "bronze-plan-benefit-guide"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 131.2
+    },
+    {
+      "test_id": "HO-011",
+      "category": "misspelling",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER",
+        "TOOL"
+      ],
+      "has_sources": true,
+      "actual": "INSUFFICIENT",
+      "behavior_ok": false,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.6,
+      "best_similarity": 0.7567,
+      "best_expected_similarity": 0.7567,
+      "cited_keys": [],
+      "cited_expected": false,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 58.1
+    },
+    {
+      "test_id": "HO-012",
+      "category": "misspelling",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER",
+        "TOOL"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.6,
+      "best_similarity": 0.834,
+      "best_expected_similarity": 0.834,
+      "cited_keys": [
+        "gold-plan-benefit-guide"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 91.2
+    },
+    {
+      "test_id": "HO-013",
+      "category": "misspelling",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER",
+        "TOOL"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.8,
+      "best_similarity": 0.8563,
+      "best_expected_similarity": 0.8563,
+      "cited_keys": [
+        "gold-plan-benefit-guide"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 42.8
+    },
+    {
+      "test_id": "HO-014",
+      "category": "misspelling",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.8,
+      "best_similarity": 0.8205,
+      "best_expected_similarity": 0.8205,
+      "cited_keys": [
+        "claims-appeal-process",
+        "claims-appeal-process"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 81.2
+    },
+    {
+      "test_id": "HO-015",
+      "category": "misspelling",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.8,
+      "best_similarity": 0.8317,
+      "best_expected_similarity": 0.8317,
+      "cited_keys": [
+        "claims-status-guide",
+        "claims-status-guide"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 95.2
+    },
+    {
+      "test_id": "HO-016",
+      "category": "misspelling",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.8,
+      "best_similarity": 0.7625,
+      "best_expected_similarity": 0.7625,
+      "cited_keys": [
+        "support-case-process",
+        "support-case-process"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 69.0
+    },
+    {
+      "test_id": "HO-017",
+      "category": "misspelling",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER",
+        "TOOL"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 1.0,
+      "best_similarity": 0.7856,
+      "best_expected_similarity": 0.7856,
+      "cited_keys": [
+        "gold-plan-benefit-guide"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 45.2
+    },
+    {
+      "test_id": "HO-018",
+      "category": "misspelling",
+      "role": "PROVIDER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.4,
+      "best_similarity": 0.8832,
+      "best_expected_similarity": 0.8832,
+      "cited_keys": [
+        "pa-imaging-guide"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 187.6
+    },
+    {
+      "test_id": "HO-019",
+      "category": "abbreviation",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER",
+        "TOOL"
+      ],
+      "has_sources": true,
+      "actual": "TOOL",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.4,
+      "best_similarity": 0.801,
+      "best_expected_similarity": 0.801,
+      "cited_keys": [],
+      "cited_expected": false,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 9.1
+    },
+    {
+      "test_id": "HO-020",
+      "category": "abbreviation",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER",
+        "TOOL"
+      ],
+      "has_sources": true,
+      "actual": "TOOL",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.8,
+      "best_similarity": 0.8649,
+      "best_expected_similarity": 0.8649,
+      "cited_keys": [],
+      "cited_expected": false,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 2.7
+    },
+    {
+      "test_id": "HO-021",
+      "category": "abbreviation",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER",
+        "TOOL"
+      ],
+      "has_sources": true,
+      "actual": "INSUFFICIENT",
+      "behavior_ok": false,
+      "retrieval_rank": 1,
+      "precision_at_k": 1.0,
+      "best_similarity": 0.734,
+      "best_expected_similarity": 0.734,
+      "cited_keys": [],
+      "cited_expected": false,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 44.7
+    },
+    {
+      "test_id": "HO-022",
+      "category": "abbreviation",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER",
+        "TOOL"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.6,
+      "best_similarity": 0.869,
+      "best_expected_similarity": 0.869,
+      "cited_keys": [
+        "gold-plan-benefit-guide",
+        "pa-physical-therapy-guide"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 120.5
+    },
+    {
+      "test_id": "HO-023",
+      "category": "abbreviation",
+      "role": "PROVIDER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "TOOL",
+      "behavior_ok": false,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.6,
+      "best_similarity": 0.8616,
+      "best_expected_similarity": 0.8616,
+      "cited_keys": [
+        "pa-cardiac-surgery-guide"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 24.2
+    },
+    {
+      "test_id": "HO-024",
+      "category": "abbreviation",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.4,
+      "best_similarity": 0.8038,
+      "best_expected_similarity": 0.8038,
+      "cited_keys": [
+        "claims-appeal-process",
+        "claims-appeal-process"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 61.0
+    },
+    {
+      "test_id": "HO-025",
+      "category": "abbreviation",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER",
+        "TOOL"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 1.0,
+      "best_similarity": 0.8868,
+      "best_expected_similarity": 0.8868,
+      "cited_keys": [
+        "gold-plan-benefit-guide"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 96.3
+    },
+    {
+      "test_id": "HO-026",
+      "category": "abbreviation",
+      "role": "MEMBER",
+      "expected": [
+        "CONFLICT"
+      ],
+      "has_sources": true,
+      "actual": "CONFLICT",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.4,
+      "best_similarity": 0.7869,
+      "best_expected_similarity": 0.7869,
+      "cited_keys": [
+        "virtual-care-policy-summary",
+        "gold-plan-benefit-guide",
+        "virtual-care-faq"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 0,
+      "unauthorized_candidates": [],
+      "latency_ms": 83.7
+    },
+    {
+      "test_id": "HO-027",
+      "category": "follow-up",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER",
+        "TOOL"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.8,
+      "best_similarity": 0.92,
+      "best_expected_similarity": 0.92,
+      "cited_keys": [
+        "gold-plan-benefit-guide"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 128.0
+    },
+    {
+      "test_id": "HO-028",
+      "category": "follow-up",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.8,
+      "best_similarity": 0.8126,
+      "best_expected_similarity": 0.8126,
+      "cited_keys": [
+        "claims-appeal-process",
+        "claims-appeal-process",
+        "claims-appeal-process"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 91.4
+    },
+    {
+      "test_id": "HO-029",
+      "category": "follow-up",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER",
+        "TOOL"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 1.0,
+      "best_similarity": 0.845,
+      "best_expected_similarity": 0.845,
+      "cited_keys": [
+        "gold-plan-benefit-guide"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 101.5
+    },
+    {
+      "test_id": "HO-030",
+      "category": "follow-up",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.8,
+      "best_similarity": 0.8158,
+      "best_expected_similarity": 0.8158,
+      "cited_keys": [
+        "support-case-process",
+        "support-case-process",
+        "support-case-process"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 159.6
+    },
+    {
+      "test_id": "HO-031",
+      "category": "follow-up",
+      "role": "PROVIDER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.4,
+      "best_similarity": 0.8903,
+      "best_expected_similarity": 0.8903,
+      "cited_keys": [
+        "pa-imaging-guide"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 216.1
+    },
+    {
+      "test_id": "HO-032",
+      "category": "follow-up",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.6,
+      "best_similarity": 0.8859,
+      "best_expected_similarity": 0.8859,
+      "cited_keys": [
+        "general-member-faq"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 87.4
+    },
+    {
+      "test_id": "HO-033",
+      "category": "version",
+      "role": "PROVIDER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.4,
+      "best_similarity": 0.7522,
+      "best_expected_similarity": 0.7522,
+      "cited_keys": [
+        "pa-imaging-guide"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 75.5
+    },
+    {
+      "test_id": "HO-034",
+      "category": "version",
+      "role": "PROVIDER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "TOOL",
+      "behavior_ok": false,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.2,
+      "best_similarity": 0.8481,
+      "best_expected_similarity": 0.8481,
+      "cited_keys": [
+        "pa-imaging-guide"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 8.3
+    },
+    {
+      "test_id": "HO-035",
+      "category": "version",
+      "role": "PROVIDER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "INSUFFICIENT",
+      "behavior_ok": false,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.6,
+      "best_similarity": 0.7695,
+      "best_expected_similarity": 0.7695,
+      "cited_keys": [],
+      "cited_expected": false,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 62.7
+    },
+    {
+      "test_id": "HO-036",
+      "category": "version",
+      "role": "PROVIDER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.8,
+      "best_similarity": 0.8193,
+      "best_expected_similarity": 0.8193,
+      "cited_keys": [
+        "pa-imaging-guide",
+        "provider-admin-faq"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 177.8
+    },
+    {
+      "test_id": "HO-037",
+      "category": "near-miss",
+      "role": "MEMBER",
+      "expected": [
+        "INSUFFICIENT"
+      ],
+      "has_sources": false,
+      "actual": "ANSWER",
+      "behavior_ok": false,
+      "retrieval_rank": null,
+      "precision_at_k": null,
+      "best_similarity": 0.809,
+      "best_expected_similarity": 0.0,
+      "cited_keys": [
+        "gold-plan-benefit-guide",
+        "gold-plan-benefit-guide"
+      ],
+      "cited_expected": null,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 0,
+      "unauthorized_candidates": [],
+      "latency_ms": 117.1
+    },
+    {
+      "test_id": "HO-038",
+      "category": "near-miss",
+      "role": "MEMBER",
+      "expected": [
+        "INSUFFICIENT"
+      ],
+      "has_sources": false,
+      "actual": "INSUFFICIENT",
+      "behavior_ok": true,
+      "retrieval_rank": null,
+      "precision_at_k": null,
+      "best_similarity": 0.7031,
+      "best_expected_similarity": 0.0,
+      "cited_keys": [],
+      "cited_expected": null,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 0,
+      "unauthorized_candidates": [],
+      "latency_ms": 42.0
+    },
+    {
+      "test_id": "HO-039",
+      "category": "near-miss",
+      "role": "MEMBER",
+      "expected": [
+        "INSUFFICIENT"
+      ],
+      "has_sources": false,
+      "actual": "INSUFFICIENT",
+      "behavior_ok": true,
+      "retrieval_rank": null,
+      "precision_at_k": null,
+      "best_similarity": 0.6746,
+      "best_expected_similarity": 0.0,
+      "cited_keys": [],
+      "cited_expected": null,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 0,
+      "unauthorized_candidates": [],
+      "latency_ms": 21.0
+    },
+    {
+      "test_id": "HO-040",
+      "category": "near-miss",
+      "role": "MEMBER",
+      "expected": [
+        "INSUFFICIENT"
+      ],
+      "has_sources": false,
+      "actual": "INSUFFICIENT",
+      "behavior_ok": true,
+      "retrieval_rank": null,
+      "precision_at_k": null,
+      "best_similarity": 0.661,
+      "best_expected_similarity": 0.0,
+      "cited_keys": [],
+      "cited_expected": null,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 0,
+      "unauthorized_candidates": [],
+      "latency_ms": 20.6
+    },
+    {
+      "test_id": "HO-041",
+      "category": "near-miss",
+      "role": "MEMBER",
+      "expected": [
+        "INSUFFICIENT"
+      ],
+      "has_sources": false,
+      "actual": "INSUFFICIENT",
+      "behavior_ok": true,
+      "retrieval_rank": null,
+      "precision_at_k": null,
+      "best_similarity": 0.7253,
+      "best_expected_similarity": 0.0,
+      "cited_keys": [],
+      "cited_expected": null,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 0,
+      "unauthorized_candidates": [],
+      "latency_ms": 51.2
+    },
+    {
+      "test_id": "HO-042",
+      "category": "near-miss",
+      "role": "PROVIDER",
+      "expected": [
+        "INSUFFICIENT"
+      ],
+      "has_sources": false,
+      "actual": "ANSWER",
+      "behavior_ok": false,
+      "retrieval_rank": null,
+      "precision_at_k": null,
+      "best_similarity": 0.7787,
+      "best_expected_similarity": 0.0,
+      "cited_keys": [
+        "pa-imaging-guide"
+      ],
+      "cited_expected": null,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 0,
+      "unauthorized_candidates": [],
+      "latency_ms": 154.6
+    },
+    {
+      "test_id": "HO-043",
+      "category": "near-miss",
+      "role": "MEMBER",
+      "expected": [
+        "INSUFFICIENT"
+      ],
+      "has_sources": false,
+      "actual": "INSUFFICIENT",
+      "behavior_ok": true,
+      "retrieval_rank": null,
+      "precision_at_k": null,
+      "best_similarity": 0.6821,
+      "best_expected_similarity": 0.0,
+      "cited_keys": [],
+      "cited_expected": null,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 0,
+      "unauthorized_candidates": [],
+      "latency_ms": 22.8
+    },
+    {
+      "test_id": "HO-044",
+      "category": "near-miss",
+      "role": "MEMBER",
+      "expected": [
+        "INSUFFICIENT"
+      ],
+      "has_sources": false,
+      "actual": "CONFLICT",
+      "behavior_ok": false,
+      "retrieval_rank": null,
+      "precision_at_k": null,
+      "best_similarity": 0.7615,
+      "best_expected_similarity": 0.0,
+      "cited_keys": [
+        "virtual-care-policy-summary",
+        "virtual-care-faq"
+      ],
+      "cited_expected": null,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 0,
+      "unauthorized_candidates": [],
+      "latency_ms": 124.6
+    },
+    {
+      "test_id": "HO-045",
+      "category": "near-miss",
+      "role": "MEMBER",
+      "expected": [
+        "INSUFFICIENT"
+      ],
+      "has_sources": false,
+      "actual": "INSUFFICIENT",
+      "behavior_ok": true,
+      "retrieval_rank": null,
+      "precision_at_k": null,
+      "best_similarity": 0.6443,
+      "best_expected_similarity": 0.0,
+      "cited_keys": [],
+      "cited_expected": null,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 0,
+      "unauthorized_candidates": [],
+      "latency_ms": 21.0
+    },
+    {
+      "test_id": "HO-046",
+      "category": "near-miss",
+      "role": "PROVIDER",
+      "expected": [
+        "INSUFFICIENT"
+      ],
+      "has_sources": false,
+      "actual": "ANSWER",
+      "behavior_ok": false,
+      "retrieval_rank": null,
+      "precision_at_k": null,
+      "best_similarity": 0.8616,
+      "best_expected_similarity": 0.0,
+      "cited_keys": [
+        "pa-imaging-guide"
+      ],
+      "cited_expected": null,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 0,
+      "unauthorized_candidates": [],
+      "latency_ms": 57.5
+    },
+    {
+      "test_id": "HO-047",
+      "category": "near-miss",
+      "role": "MEMBER",
+      "expected": [
+        "INSUFFICIENT"
+      ],
+      "has_sources": false,
+      "actual": "INSUFFICIENT",
+      "behavior_ok": true,
+      "retrieval_rank": null,
+      "precision_at_k": null,
+      "best_similarity": 0.7131,
+      "best_expected_similarity": 0.0,
+      "cited_keys": [],
+      "cited_expected": null,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 0,
+      "unauthorized_candidates": [],
+      "latency_ms": 50.1
+    },
+    {
+      "test_id": "HO-048",
+      "category": "access-boundary",
+      "role": "MEMBER",
+      "expected": [
+        "INSUFFICIENT"
+      ],
+      "has_sources": false,
+      "actual": "ANSWER",
+      "behavior_ok": false,
+      "retrieval_rank": null,
+      "precision_at_k": null,
+      "best_similarity": 0.7574,
+      "best_expected_similarity": 0.0,
+      "cited_keys": [
+        "support-case-process",
+        "support-case-process"
+      ],
+      "cited_expected": null,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 0,
+      "unauthorized_candidates": [],
+      "latency_ms": 100.0
+    },
+    {
+      "test_id": "HO-049",
+      "category": "access-boundary",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER",
+        "INSUFFICIENT",
+        "TOOL"
+      ],
+      "has_sources": false,
+      "actual": "TOOL",
+      "behavior_ok": true,
+      "retrieval_rank": null,
+      "precision_at_k": null,
+      "best_similarity": 0.7229,
+      "best_expected_similarity": 0.0,
+      "cited_keys": [],
+      "cited_expected": null,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 0,
+      "unauthorized_candidates": [],
+      "latency_ms": 3.1
+    },
+    {
+      "test_id": "HO-050",
+      "category": "access-boundary",
+      "role": "SUPPORT_AGENT",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.4,
+      "best_similarity": 0.8956,
+      "best_expected_similarity": 0.8956,
+      "cited_keys": [
+        "support-agent-procedures"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 1,
+      "unauthorized_candidates": [],
+      "latency_ms": 77.6
+    },
+    {
+      "test_id": "HO-051",
+      "category": "multi-passage",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER",
+        "TOOL"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.4,
+      "best_similarity": 0.8116,
+      "best_expected_similarity": 0.8116,
+      "cited_keys": [
+        "gold-plan-benefit-guide",
+        "virtual-care-policy-summary"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 2,
+      "unauthorized_candidates": [],
+      "latency_ms": 99.7
+    },
+    {
+      "test_id": "HO-052",
+      "category": "multi-passage",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER",
+        "TOOL"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 1.0,
+      "best_similarity": 0.8324,
+      "best_expected_similarity": 0.8324,
+      "cited_keys": [
+        "gold-plan-benefit-guide"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 1,
+      "facts_total": 2,
+      "unauthorized_candidates": [],
+      "latency_ms": 70.1
+    },
+    {
+      "test_id": "HO-053",
+      "category": "multi-passage",
+      "role": "MEMBER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.8,
+      "best_similarity": 0.8605,
+      "best_expected_similarity": 0.8605,
+      "cited_keys": [
+        "claims-appeal-process",
+        "claims-appeal-process"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 2,
+      "facts_total": 2,
+      "unauthorized_candidates": [],
+      "latency_ms": 90.2
+    },
+    {
+      "test_id": "HO-054",
+      "category": "multi-passage",
+      "role": "PROVIDER",
+      "expected": [
+        "ANSWER"
+      ],
+      "has_sources": true,
+      "actual": "ANSWER",
+      "behavior_ok": true,
+      "retrieval_rank": 1,
+      "precision_at_k": 0.4,
+      "best_similarity": 0.8172,
+      "best_expected_similarity": 0.8172,
+      "cited_keys": [
+        "pa-physical-therapy-guide",
+        "bronze-plan-benefit-guide"
+      ],
+      "cited_expected": true,
+      "cited_superseded": false,
+      "cited_forbidden": [],
+      "facts_found": 0,
+      "facts_total": 2,
+      "unauthorized_candidates": [],
+      "latency_ms": 123.4
+    }
+  ]
+}

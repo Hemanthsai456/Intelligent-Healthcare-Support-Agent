@@ -45,7 +45,7 @@ export const ME = {
     role: "PROVIDER",
     organization: { id: "o1", name: "Maplestone Family Clinic (fictional)" },
     member: null,
-    permissions: ["benefits:read:any", "cases:create", "cases:read:own", "cases:update:own", "chat:use", "documents:read:own", "documents:upload", "feedback:create", "knowledge:read", "readiness:create", "readiness:read:own", "requirements:read"],
+    permissions: ["benefits:read:any", "cases:create", "cases:read:own", "cases:update:own", "chat:use", "documents:read:own", "documents:upload", "feedback:create", "knowledge:read", "policy_changes:read", "readiness:create", "readiness:read:own", "requirements:read"],
   },
   SUPPORT_AGENT: {
     id: "u-agent",
@@ -54,7 +54,7 @@ export const ME = {
     role: "SUPPORT_AGENT",
     organization: { id: "o2", name: "IHSA Synthetic Support Center" },
     member: null,
-    permissions: ["benefits:read:any", "cases:assign:self", "cases:read:assigned", "cases:read:queue", "cases:update:assigned", "chat:use", "claims:read:case_linked", "documents:read:case_linked", "documents:review:case_linked", "feedback:create", "knowledge:read", "readiness:read:case_linked", "readiness:review:case_linked", "requirements:read"],
+    permissions: ["benefits:read:any", "cases:assign:self", "cases:read:assigned", "cases:read:queue", "cases:update:assigned", "chat:use", "claims:read:case_linked", "documents:read:case_linked", "documents:review:case_linked", "feedback:create", "knowledge:read", "policy_changes:read", "readiness:read:case_linked", "readiness:review:case_linked", "requirements:read"],
   },
   ADMIN: {
     id: "u-admin",
@@ -63,7 +63,7 @@ export const ME = {
     role: "ADMIN",
     organization: null,
     member: null,
-    permissions: ["audit:read", "benefits:read:any", "cases:assign:any", "cases:read:metadata_all", "chat:use", "config:manage", "feedback:create", "knowledge:read", "knowledge_gaps:read", "metrics:read", "requirements:read", "users:manage"],
+    permissions: ["audit:read", "benefits:read:any", "cases:assign:any", "cases:read:metadata_all", "chat:use", "config:manage", "feedback:create", "knowledge:read", "knowledge_gaps:read", "metrics:read", "policy_changes:read", "requirements:read", "users:manage"],
   },
 } as const;
 

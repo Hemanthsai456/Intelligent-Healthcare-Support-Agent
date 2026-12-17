@@ -199,6 +199,7 @@ class ExtractiveGenerator:
     related passage from an answering one, which is the main limitation of this mode."""
 
     name = "extractive"
+    selects_by_similarity = True  # gets the rewritten search text (IHSA 2.0 Phase 5)
     DISCLAIMER = (
         "This answer quotes the source documents directly; it was not written by an AI language model "
         "(LLM_PROVIDER=extractive)."

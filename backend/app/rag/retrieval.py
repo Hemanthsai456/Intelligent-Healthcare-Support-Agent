@@ -1,7 +1,9 @@
 """Permission-aware hybrid retrieval (FR-009, doc 07 §2.5).
 
 Access filters (audience, plan scope, ingestion status) are applied in SQL before any scoring, so
-an unpermitted chunk is never a candidate. Vector similarity is computed in Python over REAL[]
+an unpermitted chunk is never a candidate. Metadata filters (IHSA 2.0 Phase 5: document type, and an
+"as of" date that leaves out documents not yet in effect) are applied in the same query.
+Vector similarity is computed in Python over REAL[]
 embeddings (deviation D4-01) and fused with PostgreSQL full-text rank by Reciprocal Rank Fusion.
 """
 
@@ -37,6 +39,12 @@ class RetrievalScope:
 
 
 @dataclass(frozen=True)
+class SearchFilters:
+    document_types: tuple[str, ...] | None = None
+    as_of: date | None = None  # None means today; documents effective after this date are not candidates
+
+
+@dataclass(frozen=True)
 class Candidate:
     chunk_id: UUID
     document_id: UUID
@@ -68,12 +76,15 @@ _SQL = text(
       AND d.lifecycle_status IN ('ACTIVE', 'SUPERSEDED')
       AND d.audience && CAST(:audiences AS text[])
       AND (NOT :restrict_plan OR d.plan_id IS NULL OR d.plan_id = :plan_id)
+      AND (d.effective_date IS NULL OR d.effective_date <= :as_of)
+      AND (CAST(:types AS text[]) IS NULL OR d.document_type = ANY(CAST(:types AS text[])))
     """
 )
 
 
 def search(
-    session: Session, *, query_text: str, query_vector: list[float], model_id: str, scope: RetrievalScope
+    session: Session, *, query_text: str, query_vector: list[float], model_id: str, scope: RetrievalScope,
+    filters: SearchFilters | None = None,
 ) -> list[Candidate]:
     """All permitted candidates, best first (ACTIVE and SUPERSEDED; callers decide what counts)."""
     if not scope.audiences:
@@ -86,6 +97,8 @@ def search(
                 "audiences": scope.audiences,
                 "restrict_plan": scope.restrict_plan,
                 "plan_id": scope.plan_id,
+                "as_of": (filters.as_of if filters and filters.as_of else date.today()),
+                "types": list(filters.document_types) if filters and filters.document_types else None,
             },
         )
         .mappings()

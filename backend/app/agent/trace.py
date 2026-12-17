@@ -90,6 +90,8 @@ def _steps(result: PipelineResult, handled_by: str, total_ms: int) -> list[StepT
         else:
             action = "Searched the plan documents; no passage was relevant enough to answer from"
             status = _ANSWER_STATUS.get(result.answer_type, "COMPLETED")
+        if result.query_changes:  # IHSA 2.0 Phase 5: show how the search wording differed from the question
+            action += "; search wording adjusted: " + ", ".join(result.query_changes[:3])
         policy = StepTrace(0, "policy", action, status, evidence=len(knowledge), duration_ms=searched)
         # The claims and requirements steps explain their records from the documents afterwards.
         steps.append(policy)

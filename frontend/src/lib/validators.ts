@@ -238,6 +238,18 @@ export const isPlanDocumentSummaryList = (v: unknown): v is import("../types/api
 export const isPlanDocumentDetail = (v: unknown): v is import("../types/api").PlanDocumentDetail =>
   isObj(v) && isStr(v.document_id) && isStr(v.title) && Array.isArray(v.sections);
 
+export const isKnowledgeSearchResponse = (v: unknown): v is import("../types/api").KnowledgeSearchResponse =>
+  isObj(v) && isStr(v.query) && Array.isArray(v.search_wording_changes) && Array.isArray(v.hits) &&
+  v.hits.every((h) => isObj(h) && isStr(h.document_id) && isStr(h.title) && isStr(h.version) && isStr(h.excerpt) &&
+    typeof h.in_effect === "boolean" && typeof h.superseded === "boolean");
+
+export const isVersionedDocuments = (v: unknown): v is import("../types/api").VersionedDocument[] =>
+  Array.isArray(v) && v.every((d) => isObj(d) && isStr(d.document_key) && isStr(d.title) && Array.isArray(d.versions));
+
+export const isVersionComparison = (v: unknown): v is import("../types/api").VersionComparison =>
+  isObj(v) && isStr(v.document_key) && isObj(v.from_version) && isObj(v.to_version) && Array.isArray(v.sections) &&
+  Array.isArray(v.requirements) && typeof v.checklists_on_from_version === "number" && isStr(v.note);
+
 export const isTranslatedAnswer = (v: unknown): v is import("../types/api").TranslatedAnswer =>
   isObj(v) && isStr(v.message_id) && isStr(v.language) && isStr(v.text) && typeof v.complete === "boolean";
 

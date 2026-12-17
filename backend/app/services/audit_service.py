@@ -41,6 +41,8 @@ ALLOWED_METADATA_KEYS = frozenset({
     "review_count", "quality_status", "decision", "item_type", "field_name",
     # IHSA 2.0 Phase 4 (evidence-linked readiness): counts and codes only.
     "contradiction_count", "requirement_code",
+    # IHSA 2.0 Phase 5 (search and version comparison): versions, counts and enums only, never query text.
+    "from_version", "to_version", "changed_section_count", "affected_requirement_count", "rewritten",
 })
 
 

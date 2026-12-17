@@ -58,6 +58,9 @@ def test_implemented_routes_match_the_contract(app):
         # IHSA 2.0 Phase 4 readiness item review
         ("GET", "/api/v1/authorization/review-queue"),
         ("POST", "/api/v1/authorization/checklists/{checklist_id}/items/{requirement_code}/review"),
+        # IHSA 2.0 Phase 5 filtered search and policy version comparison
+        ("GET", "/api/v1/knowledge/search"), ("GET", "/api/v1/knowledge/versions"),
+        ("GET", "/api/v1/knowledge/versions/{document_key}/compare"),
     }
 
 
@@ -70,7 +73,7 @@ def test_every_non_public_route_requires_authentication(app):
                 continue
             assert get_current_principal in set(_flatten(route.dependant)), f"{method} {path} lacks auth"
             checked += 1
-    assert checked == 37
+    assert checked == 40
 
 
 def test_openapi_documents_the_response_schemas(client):
