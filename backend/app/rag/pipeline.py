@@ -10,6 +10,7 @@ support cases are only *proposed*; creation requires the user's confirmed POST /
 
 from __future__ import annotations
 
+import contextvars
 import inspect
 import logging
 import re
@@ -24,6 +25,7 @@ from sqlalchemy.orm import Session
 from app.cases import escalation
 from app.core.config import Settings
 from app.models import DocumentChunk, KnowledgeDocument
+from app.privacy import pii
 from app.rag import citations as citation_check
 from app.rag import claim_query, uploaded
 from app.rag import query as query_rewrite
@@ -130,6 +132,10 @@ _FALSE_SUCCESS = re.compile(
 
 def gap_topic(question: str) -> str:
     """Short, identifier-free topic label for knowledge-gap reporting (FR-033)."""
+    # IHSA 2.0 Phase 10: detected personal details (names after a cue, addresses, dates of birth...) are
+    # removed first, so admins see topics, not people.
+    question = pii.mask(question)[0]
+    question = re.sub(r"\[[A-Z_]+\]", " ", question)
     words = [w for w in re.findall(r"[a-z]+", _ID_LIKE.sub(" ", question).lower()) if len(w) > 3][:6]
     return " ".join(words)[:120] or "unspecified"
 
@@ -224,7 +230,16 @@ def run(db: Session, settings: Settings, embedder: Embedder, generator: Generato
     confidence and hands it to a specialist; the turn functions below do the specialists' work."""
     from app.agent.supervisor import Supervisor  # the supervisor imports this module
 
-    return Supervisor(db, settings, embedder, generator).run(ctx)
+    token = _SEARCHES.set([])
+    try:
+        result = Supervisor(db, settings, embedder, generator).run(ctx)
+        searches = _SEARCHES.get()
+    finally:
+        _SEARCHES.reset(token)
+    # IHSA 2.0 Phase 10: what each knowledge search considered, for "Why this answer?". Stored even when no
+    # search ran, so an empty list means "none was needed" rather than "not recorded".
+    result.records.append({"kind": "retrieval", "data": {"searches": searches or []}})
+    return result
 
 
 # --- deterministic tool turns (extractive mode) ------------------------------------------------------
@@ -676,6 +691,48 @@ def rerank(query: str, candidates: list[Candidate], n: int) -> list[Candidate]:
     return order + rest
 
 
+# IHSA 2.0 Phase 10: every knowledge search in a turn, recorded as it ran (None outside run(), e.g. evaluation).
+_SEARCHES: contextvars.ContextVar[list[dict[str, Any]] | None] = contextvars.ContextVar("ihsa_searches",
+                                                                                         default=None)
+SEARCH_LOG_LIMIT = 8  # candidates kept per search
+
+
+def _outcome(c: Candidate, used: set[UUID], position: int, min_relevance: float, top_k: int) -> str:
+    if c.chunk_id in used:
+        return "USED"
+    if c.lifecycle_status != "ACTIVE":
+        return "SUPERSEDED_VERSION"
+    if c.similarity < min_relevance:
+        return "BELOW_THRESHOLD"
+    return "NOT_NEEDED" if position >= top_k else "OVER_CONTEXT_LIMIT"
+
+
+def _log_search(settings, rewritten: query_rewrite.Rewrite, candidates: list[Candidate], assessment) -> None:
+    log = _SEARCHES.get()
+    if log is None:
+        return
+    used = {c.chunk_id for c in assessment.evidence}
+    active_rank = {c.chunk_id: i for i, c in enumerate(c for c in candidates if c.lifecycle_status == "ACTIVE")}
+    log.append({
+        "search_text": rewritten.search_text,
+        "changes": list(rewritten.changes),
+        "min_relevance": settings.rag_min_relevance,
+        "top_k": settings.rag_top_k,
+        "state": assessment.state.value,
+        "best_similarity": round(assessment.best_similarity, 3),
+        "candidates_found": len(candidates),
+        "candidates": [
+            {"chunk_id": str(c.chunk_id), "title": c.title, "version": c.version, "document_type": c.document_type,
+             "lifecycle_status": c.lifecycle_status, "effective_date": c.effective_date.isoformat()
+             if c.effective_date else None, "section_heading": c.section_heading, "page": c.page_start,
+             "similarity": round(c.similarity, 3), "keyword_rank": round(c.keyword_rank, 3),
+             "outcome": _outcome(c, used, active_rank.get(c.chunk_id, 0), settings.rag_min_relevance,
+                                 settings.rag_top_k)}
+            for c in candidates[:SEARCH_LOG_LIMIT]
+        ],
+    })
+
+
 def _retrieve(db, settings, embedder, ctx: TurnContext):
     rewritten = retrieval_query(db, ctx)
     query = rewritten.search_text
@@ -689,6 +746,7 @@ def _retrieve(db, settings, embedder, ctx: TurnContext):
         top_k=settings.rag_top_k,
         char_budget=settings.rag_context_char_budget,
     )
+    _log_search(settings, rewritten, candidates, assessment)
     return assessment, int((time.perf_counter() - started) * 1000), rewritten
 
 

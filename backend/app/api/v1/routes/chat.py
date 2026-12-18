@@ -21,7 +21,8 @@ from app.schemas.chat import (
     TranslateResponse,
 )
 from app.schemas.common import ErrorResponse
-from app.services import chat_service, feedback_service
+from app.schemas.explain import AnswerExplanation
+from app.services import chat_service, explain_service, feedback_service
 from app.services.audit_service import AuditService, get_audit_service
 from app.services.translation import Translator, get_translator
 
@@ -67,6 +68,12 @@ def translate_message(
     translator: Annotated[Translator, Depends(get_translator)],
 ) -> TranslateResponse:
     return chat_service.translate_message(db, audit, principal, translator, message_id, body.language)
+
+
+@router.get("/messages/{message_id}/explanation", response_model=AnswerExplanation, responses=_ERRORS,
+            summary="Why one of my answers says what it says: the steps, searches and evidence it used")
+def explain_message(message_id: UUID, db: Db, audit: Audit, principal: ChatUser) -> AnswerExplanation:
+    return explain_service.explain_answer(db, audit, principal, message_id)
 
 
 @router.get("/sessions", response_model=SessionPage, summary="My recent conversations", responses=_ERRORS)

@@ -7,6 +7,9 @@ pytestmark = pytest.mark.postgres
 
 PUBLIC_ROUTES = {("GET", "/api/v1/health"), ("POST", "/api/v1/auth/login"),
                  ("GET", "/api/v1/health/live"), ("GET", "/api/v1/health/ready")}  # IHSA 2.0 Phase 6 probes
+# IHSA 2.0 Phase 10: no bearer token; the short-lived signed link is the credential, and the service re-checks
+# the signer's sign-in and access on every use (tests/api/test_ihsa2_phase10_downloads.py).
+SIGNED_LINK_ROUTES = {("GET", "/api/v1/documents/download/{token}")}
 
 
 def _flatten(dependant):
@@ -36,7 +39,7 @@ def test_all_routes_use_the_versioned_prefix(app):
 
 def test_implemented_routes_match_the_contract(app):
     implemented = {(m, path) for path, r in _api_routes(app) for m in r.methods}
-    assert implemented == PUBLIC_ROUTES | {
+    assert implemented == PUBLIC_ROUTES | SIGNED_LINK_ROUTES | {
         ("POST", "/api/v1/auth/logout"), ("GET", "/api/v1/auth/me"), ("GET", "/api/v1/claims"),
         ("GET", "/api/v1/claims/{claim_number}"), ("GET", "/api/v1/benefits/{plan_code}"),
         ("POST", "/api/v1/chat"), ("GET", "/api/v1/chat/sessions"), ("GET", "/api/v1/chat/sessions/{session_id}"),
@@ -67,6 +70,10 @@ def test_implemented_routes_match_the_contract(app):
         # IHSA 2.0 Phase 9: staff aids and support-operations analytics.
         ("GET", "/api/v1/support-cases/{case_id}/handoff"), ("GET", "/api/v1/support-cases/{case_id}/similar"),
         ("GET", "/api/v1/admin/support-operations"),
+        # IHSA 2.0 Phase 10: explanations and download links.
+        ("GET", "/api/v1/chat/messages/{message_id}/explanation"),
+        ("GET", "/api/v1/authorization/checklists/{checklist_id}/items/{requirement_code}/explanation"),
+        ("POST", "/api/v1/documents/{document_id}/download-link"),
     }
 
 
@@ -75,11 +82,11 @@ def test_every_non_public_route_requires_authentication(app):
     checked = 0
     for path, route in _api_routes(app):
         for method in route.methods:
-            if (method, path) in PUBLIC_ROUTES:
+            if (method, path) in PUBLIC_ROUTES | SIGNED_LINK_ROUTES:
                 continue
             assert get_current_principal in set(_flatten(route.dependant)), f"{method} {path} lacks auth"
             checked += 1
-    assert checked == 45
+    assert checked == 48
 
 
 def test_openapi_documents_the_response_schemas(client):

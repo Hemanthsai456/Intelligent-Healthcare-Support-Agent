@@ -974,3 +974,97 @@ export interface SupportOperations {
   };
   limitations: string[];
 }
+
+// IHSA 2.0 Phase 10: explanations read from what was stored when a result was produced.
+export type PassageOutcome = "CITED" | "USED" | "SUPERSEDED_VERSION" | "BELOW_THRESHOLD" | "NOT_NEEDED" | "OVER_CONTEXT_LIMIT";
+
+export interface ConsideredPassage {
+  title: string;
+  version: string;
+  document_type: string;
+  lifecycle_status: string;
+  effective_date: string | null;
+  section_heading: string | null;
+  page: number | null;
+  similarity: number;
+  keyword_rank: number;
+  outcome: PassageOutcome;
+  cited_as: string | null;
+  outcome_text: string;
+}
+
+export interface SearchExplanation {
+  question_searched: string;
+  wording_changes: string[];
+  min_relevance: number;
+  top_k: number;
+  best_similarity: number;
+  decision: string;
+  decision_text: string;
+  candidates_found: number;
+  passages: ConsideredPassage[];
+}
+
+export interface AnswerExplanation {
+  message_id: string;
+  question: string | null;
+  answered_at: string;
+  answer_type: string | null;
+  evidence_status: string | null;
+  citation_check: string | null;
+  interpretation: {
+    intent: string;
+    route: string;
+    handled_by: string[];
+    confidence: number;
+    confidence_level: "HIGH" | "MEDIUM" | "LOW";
+    signals: string[];
+    topics: string[];
+  } | null;
+  steps: WorkflowStep[];
+  searches: SearchExplanation[];
+  search_recorded: boolean;
+  records_used: { kind: "CLAIM" | "PLAN_BENEFITS" | "REQUIREMENTS" | "UPLOADED_DOCUMENT"; label: string; detail: string | null }[];
+  citations: { marker: string; title: string; version: string; section_heading: string | null; page: number | null; excerpt: string }[];
+  missing_information: string[];
+  limits: string[];
+}
+
+export interface DocumentFinding {
+  document_id: string;
+  original_filename: string;
+  detected_document_type: string | null;
+  field_name: string | null;
+  found: boolean;
+  validation_status: string | null;
+  value: string | null;
+  page: number | null;
+  note: string;
+}
+
+export interface ItemExplanation {
+  checklist_id: string;
+  requirement_code: string;
+  description: string;
+  is_mandatory: boolean;
+  rule_type: string;
+  rule_text: string;
+  item_status: string;
+  decision_text: string;
+  status_conditions: Record<string, string>;
+  findings: DocumentFinding[];
+  links: EvidenceLink[];
+  requirement_source: RequirementSource | null;
+  next_step: string | null;
+  review: ItemReview | null;
+  rules_version: string;
+  created_at: string;
+  limits: string[];
+}
+
+export interface DownloadLink {
+  document_id: string;
+  url: string;
+  expires_at: string;
+  expires_in_seconds: number;
+}

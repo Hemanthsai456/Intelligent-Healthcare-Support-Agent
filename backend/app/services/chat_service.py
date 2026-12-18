@@ -19,6 +19,7 @@ from app.core.exceptions import AppError, NotFoundError, RateLimitedError
 from app.core.metrics import CHAT_ANSWERS, ESCALATIONS, RAG_GENERATION, RAG_RETRIEVAL
 from app.models import ConversationMessage, ConversationSession, MessageCitation
 from app.models.enums import AuditOutcome
+from app.privacy import pii
 from app.rag import friendly, language, pipeline
 from app.rag.embeddings import Embedder
 from app.rag.errors import AIServiceUnavailableError
@@ -106,7 +107,17 @@ def _translate(translator: Translator, text: str, lang: str) -> str | None:
         return None
 
 
-_HIDDEN_RECORDS = {"translations", "workflow", "multi_step"}
+_HIDDEN_RECORDS = {"translations", "workflow", "multi_step", "retrieval"}
+
+
+PII_NOTICE = {
+    "en": "Part of your message looked like a Social Security or payment card number, so it was hidden before "
+          "it was saved. The assistant never needs these numbers; please don't share them here.",
+    "te": "మీ సందేశంలో కొంత భాగం సోషల్ సెక్యూరిటీ లేదా కార్డ్ నంబర్‌లా కనిపించింది, కాబట్టి సేవ్ చేసే ముందు దాచబడింది. "
+          "అసిస్టెంట్‌కు ఈ నంబర్లు అవసరం లేదు; దయచేసి వాటిని ఇక్కడ పంచుకోకండి.",
+    "hi": "आपके संदेश का कुछ हिस्सा सोशल सिक्योरिटी या कार्ड नंबर जैसा लगा, इसलिए सेव करने से पहले उसे छिपा दिया गया। "
+          "असिस्टेंट को इन नंबरों की ज़रूरत नहीं होती; कृपया इन्हें यहाँ साझा न करें।",
+}
 
 
 def _visible_records(msg: ConversationMessage) -> list[Record]:
@@ -155,14 +166,17 @@ def handle_message(
 ) -> ChatResponse:
     started = time.perf_counter()
     now = datetime.now(UTC)
-    reply_language = language.resolve(body.language, body.message)
+    # IHSA 2.0 Phase 10: SSNs and payment card numbers are never needed here, so they are masked before the
+    # message is stored, searched or sent to a model. A helper, not a guarantee (app.privacy.pii).
+    message, masked = pii.mask(body.message, pii.NEVER_NEEDED_IN_CHAT)
+    reply_language = language.resolve(body.language, message)
 
     if body.session_id:
         session = _owned_session(db, audit, principal, body.session_id)
     else:
         session = ConversationSession(
             user_id=principal.user_id,
-            title=body.message[:60],
+            title=message[:60],
             expires_at=now + timedelta(days=settings.chat_session_retention_days),
         )
         db.add(session)
@@ -197,7 +211,7 @@ def handle_message(
         if recent >= settings.chat_rate_limit_per_minute:
             raise RateLimitedError(60)
         user_msg = ConversationMessage(
-            session_id=session.id, sender="USER", content=body.message, client_message_id=body.client_message_id
+            session_id=session.id, sender="USER", content=message, client_message_id=body.client_message_id
         )
         db.add(user_msg)
         try:
@@ -224,6 +238,10 @@ def handle_message(
             db.rollback()
             raise ChatPersistenceError() from None
 
+    if masked:
+        audit.record("CHAT_PII_MASKED", AuditOutcome.SUCCESS, actor=principal, resource_type="conversation_message",
+                     resource_ref=str(user_msg.id),
+                     metadata={"pii_kinds": sorted(pii.summary(masked)), "pii_count": len(masked)})
     history = _history(db, session.id, settings.chat_history_messages, before=user_msg.created_at)
     executor = ToolExecutor(
         ToolContext(db=db, audit=audit, principal=principal, session_id=session.id, message_id=user_msg.id),
@@ -231,7 +249,7 @@ def handle_message(
         requested_by="llm" if generator.name == "anthropic" else "router",
     )
     ctx = pipeline.TurnContext(
-        question=language.understand(body.message, reply_language),
+        question=language.understand(message, reply_language),
         history=history,
         scope=RetrievalScope.for_user(principal.role, principal.plan_id),
         executor=executor,
@@ -259,6 +277,9 @@ def handle_message(
         raise
 
     presented = friendly.present(result)
+    if masked:
+        for lang, notice in PII_NOTICE.items():
+            presented.disclaimers[lang] = [notice, *presented.disclaimers.get(lang, [])]
     complete = {lang: not presented.partial for lang in language.SUPPORTED}
     complete["en"] = True
     if reply_language != "en" and presented.partial:

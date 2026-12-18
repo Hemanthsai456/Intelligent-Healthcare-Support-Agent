@@ -83,7 +83,7 @@ export interface ChatText {
   title: string; description: string; newConversation: string; conversation: string; you: string; assistant: string;
   typing: string; placeholder: string; send: string; composerHelp: string; clearTitle: string; clearConfirm: string;
   clearBody: string; copy: string; copied: string; answerTools: string; toolFailed: string; partlyEnglish: string;
-  languageLabel: string; workflow: { title: string; confidence: string; missing: string; next: string; plan: string; stopped: string };
+  languageLabel: string; why: string; workflow: { title: string; confidence: string; missing: string; next: string; plan: string; stopped: string };
 }
 
 export const CHAT_TEXT: Record<Language, ChatText> = {
@@ -94,6 +94,7 @@ export const CHAT_TEXT: Record<Language, ChatText> = {
     clearTitle: "Start a new conversation?", clearConfirm: "Start new", clearBody: "The current conversation is cleared from this screen. It stays available under Recent conversations.",
     copy: "Copy", copied: "Copied", answerTools: "Answer options", toolFailed: "That didn't work. Please try again.",
     partlyEnglish: "Part of this answer is still in English because a translation service isn't available.", languageLabel: "Language",
+    why: "Why this answer?",
     workflow: { title: "How this answer was made", confidence: "Routing confidence", missing: "Still missing or unclear", next: "Next steps", plan: "Multi-step plan", stopped: "Stopped early" },
   },
   te: {
@@ -103,6 +104,7 @@ export const CHAT_TEXT: Record<Language, ChatText> = {
     clearTitle: "కొత్త సంభాషణ మొదలుపెట్టాలా?", clearConfirm: "మొదలుపెట్టండి", clearBody: "ప్రస్తుత సంభాషణ ఈ స్క్రీన్ నుండి తొలగించబడుతుంది. ఇది Recent conversations లో అందుబాటులో ఉంటుంది.",
     copy: "కాపీ", copied: "కాపీ అయింది", answerTools: "సమాధాన ఎంపికలు", toolFailed: "అది పని చేయలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.",
     partlyEnglish: "అనువాద సేవ అందుబాటులో లేనందున ఈ సమాధానంలో కొంత భాగం ఇంగ్లీష్‌లోనే ఉంది.", languageLabel: "భాష",
+    why: "ఈ సమాధానం ఎందుకు? (వివరాలు ఆంగ్లంలో)",
     workflow: { title: "ఈ సమాధానం ఎలా తయారైంది", confidence: "రూటింగ్ నమ్మకం", missing: "ఇంకా లేనివి లేదా అస్పష్టమైనవి", next: "తదుపరి దశలు", plan: "బహుళ-దశల ప్రణాళిక", stopped: "ముందుగానే ఆగింది" },
   },
   hi: {
@@ -112,6 +114,7 @@ export const CHAT_TEXT: Record<Language, ChatText> = {
     clearTitle: "नई बातचीत शुरू करें?", clearConfirm: "शुरू करें", clearBody: "मौजूदा बातचीत इस स्क्रीन से हट जाएगी। यह Recent conversations में उपलब्ध रहेगी।",
     copy: "कॉपी", copied: "कॉपी हो गया", answerTools: "जवाब के विकल्प", toolFailed: "यह नहीं हो सका। कृपया दोबारा कोशिश करें।",
     partlyEnglish: "अनुवाद सेवा उपलब्ध न होने से इस जवाब का कुछ हिस्सा अंग्रेज़ी में है।", languageLabel: "भाषा",
+    why: "यह जवाब क्यों? (विवरण अंग्रेज़ी में)",
     workflow: { title: "यह जवाब कैसे बना", confidence: "रूटिंग भरोसा", missing: "अभी भी कमी या अस्पष्ट", next: "अगले कदम", plan: "कई चरणों वाली योजना", stopped: "बीच में रुका" },
   },
 };

@@ -167,3 +167,12 @@ class AnalyzeResponse(ApiModel):
     job_id: UUID
     status: JobStatus
     created_at: UtcDatetime
+
+
+class DownloadLink(ApiModel):
+    """IHSA 2.0 Phase 10: a short-lived link to download one document through the API (never a bucket URL)."""
+
+    document_id: UUID
+    url: str
+    expires_at: UtcDatetime
+    expires_in_seconds: int

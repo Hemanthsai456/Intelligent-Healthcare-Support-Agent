@@ -39,6 +39,9 @@ import {
   isSessionDetail,
   isSessionPage,
   isTranslatedAnswer,
+  isAnswerExplanation,
+  isDownloadLink,
+  isItemExplanation,
   isUserFormOptions,
 } from "../lib/validators";
 import type {
@@ -55,6 +58,9 @@ import type {
   VersionedDocument,
   Language,
   TranslatedAnswer,
+  AnswerExplanation,
+  DownloadLink,
+  ItemExplanation,
   AdminMetrics,
   AgentSummary,
   AuditEvent,
@@ -168,6 +174,9 @@ export const chatService = {
       validate: isTranslatedAnswer,
       timeoutMs: 75_000,
     }),
+  /** IHSA 2.0 Phase 10: why one of my answers says what it says (steps, searches, evidence). */
+  explain: (messageId: string, signal?: AbortSignal) =>
+    apiRequest<AnswerExplanation>(`/chat/messages/${encodeURIComponent(messageId)}/explanation`, { signal, validate: isAnswerExplanation }),
   /** FR-034: rate one of my assistant answers; re-rating replaces the earlier rating. */
   feedback: (messageId: string, rating: "HELPFUL" | "NOT_HELPFUL") =>
     apiRequest<{ message_id: string; rating: string; updated_at: string }>(
@@ -242,6 +251,9 @@ export const documentsService = {
   // Scanned pages are read again here (the text is never stored), which can take a while on a CPU.
   text: (id: string, signal?: AbortSignal) =>
     apiRequest<DocumentText>(`/documents/${encodeURIComponent(id)}/text`, { signal, validate: isDocumentText, timeoutMs: 150_000 }),
+  /** IHSA 2.0 Phase 10: a link that works for a few minutes; the server checks and logs each use. */
+  downloadLink: (id: string) =>
+    apiRequest<DownloadLink>(`/documents/${encodeURIComponent(id)}/download-link`, { method: "POST", body: {}, validate: isDownloadLink }),
   analyze: (id: string) =>
     apiRequest<{ job_id: string; status: string }>(`/documents/${encodeURIComponent(id)}/analyze`, {
       method: "POST",
@@ -276,6 +288,12 @@ export const readinessService = {
   // IHSA 2.0 Phase 4: support reviewers' item checks, stored next to the computed status.
   reviewQueue: (signal?: AbortSignal) =>
     apiRequest<{ items: ReadinessReviewQueueItem[] }>("/authorization/review-queue", { signal, validate: isReadinessReviewQueue }),
+  /** IHSA 2.0 Phase 10: the rule behind one item's status and what it found in each document. */
+  explainItem: (checklistId: string, requirementCode: string, signal?: AbortSignal) =>
+    apiRequest<ItemExplanation>(
+      `/authorization/checklists/${encodeURIComponent(checklistId)}/items/${encodeURIComponent(requirementCode)}/explanation`,
+      { signal, validate: isItemExplanation },
+    ),
   reviewItem: (checklistId: string, requirementCode: string, body: { decision: ItemReviewDecision; note?: string | null }) =>
     apiRequest<ChecklistDetail>(
       `/authorization/checklists/${encodeURIComponent(checklistId)}/items/${encodeURIComponent(requirementCode)}/review`,

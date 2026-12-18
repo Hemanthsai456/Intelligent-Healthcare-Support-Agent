@@ -17,11 +17,11 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.authz.dependencies import Principal
+from app.authz.dependencies import Principal, load_principal
 from app.core.config import Settings, get_settings
 from app.core.exceptions import AppError, NotFoundError, RateLimitedError
 from app.core.metrics import UPLOAD_SCANS
-from app.documents import pipeline
+from app.documents import links, pipeline
 from app.documents.extraction import JobTimeoutError, PdfParseError, extract_pages
 from app.documents.ocr import OcrEngine, get_ocr_engine
 from app.documents.scanning import build_scanner
@@ -31,6 +31,7 @@ from app.jobs import queue as job_queue
 from app.models import DocumentProcessingJob, DocumentReviewItem, UploadedDocument
 from app.models.document import TERMINAL_JOB_STATUSES
 from app.models.enums import AuditOutcome
+from app.repositories import user_repository
 from app.schemas.document import (
     AnalyzeResponse,
     DeclaredPurpose,
@@ -40,6 +41,7 @@ from app.schemas.document import (
     DocumentSummary,
     DocumentText,
     DocumentTextPage,
+    DownloadLink,
     FieldStatus,
     JobDetail,
     JobStatus,
@@ -518,3 +520,59 @@ def request_analysis(db: Session, audit: AuditService, settings: Settings, princ
     db.refresh(new)
     return (AnalyzeResponse(job_id=new.id, status=cast(JobStatus, new.status), created_at=new.created_at),
             background_id)
+
+
+# --- IHSA 2.0 Phase 10: short-lived signed download links ------------------------------------------
+
+
+class LinkNotValidError(AppError):
+    status_code = 410
+    code = "DOWNLOAD_LINK_INVALID"
+    message = "This download link has expired or isn't valid. Open the document again to get a new link."
+
+
+def create_download_link(db: Session, audit: AuditService, settings: Settings, principal: Principal,
+                         document_id: UUID) -> DownloadLink:
+    """Same access rule as get_document. The link is to the API, never to the storage bucket."""
+    doc, _ = _authorize_read(db, audit, principal, document_id)
+    if doc.scan_status == "QUARANTINED":
+        raise DocumentQuarantinedError()
+    token, expires = links.sign(settings.jwt_secret.get_secret_value(), doc.id, principal.user_id,
+                                principal.token_jti, settings.document_link_ttl_seconds)
+    audit.record("DOCUMENT_LINK_CREATED", AuditOutcome.SUCCESS, actor=principal, resource_type="uploaded_document",
+                 resource_ref=str(document_id), metadata={"expires_in_seconds": settings.document_link_ttl_seconds})
+    return DownloadLink(document_id=doc.id, url=f"/api/v1/documents/download/{token}",
+                        expires_at=datetime.fromtimestamp(expires, UTC),
+                        expires_in_seconds=settings.document_link_ttl_seconds)
+
+
+def download_by_link(db: Session, audit: AuditService, settings: Settings, storage: FileStorage,
+                     token: str) -> tuple[UploadedDocument, bytes]:
+    """Checks the link, then the reader's access as it is now, then audits the download."""
+    try:
+        claims = links.verify(settings.jwt_secret.get_secret_value(), token)
+    except links.LinkError as exc:
+        audit.record("DOCUMENT_DOWNLOAD_DENIED", AuditOutcome.DENIED, resource_type="uploaded_document",
+                     reason_code=f"LINK_{exc.reason}")
+        raise LinkNotValidError() from None
+    principal = None
+    if not user_repository.is_token_revoked(db, claims.token_jti):
+        principal = load_principal(db, claims.user_id, claims.token_jti, datetime.fromtimestamp(claims.expires_at, UTC))
+    if principal is None:
+        audit.record("DOCUMENT_DOWNLOAD_DENIED", AuditOutcome.DENIED, resource_type="uploaded_document",
+                     resource_ref=str(claims.document_id), reason_code="LINK_SIGNED_OUT")
+        raise LinkNotValidError()
+    try:
+        doc, _ = _authorize_read(db, audit, principal, claims.document_id)
+    except NotFoundError:
+        raise LinkNotValidError() from None  # access ended since the link was made (ACCESS_DENIED audited)
+    if doc.scan_status == "QUARANTINED":
+        raise DocumentQuarantinedError()
+    try:
+        data = storage.read(doc.storage_key)
+    except StorageError:
+        logger.error("document_download_read_failed", extra={"document_id": str(doc.id)})
+        raise
+    audit.record("DOCUMENT_DOWNLOADED", AuditOutcome.SUCCESS, actor=principal, resource_type="uploaded_document",
+                 resource_ref=str(doc.id), metadata={"size_bytes": len(data), "mime_type": doc.mime_type})
+    return doc, data

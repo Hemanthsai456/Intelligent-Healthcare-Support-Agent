@@ -1,5 +1,5 @@
 # IHSA CI: backend lint + full test suite against a throwaway PostgreSQL, frontend lint/types/tests/build,
-# dependency audits and a secret scan. No external AI services are called: tests use deterministic
+# dependency audits, a secret scan, migration history checks and a Docker build with a compose smoke test. No external AI services are called: tests use deterministic
 # doubles (hash embeddings, extractive answers, fake OCR). Live-model evaluation is not part of CI.
 name: ci
 
@@ -48,6 +48,17 @@ jobs:
           DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
           JWT_SECRET: ci-migration-check-secret-of-at-least-32-chars
         run: alembic upgrade head && alembic check
+      # IHSA 2.0 Phase 10: one migration head, and every migration can be undone and re-applied cleanly.
+      - name: Migration history checks (single head, downgrade/upgrade round trip)
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+          JWT_SECRET: ci-migration-check-secret-of-at-least-32-chars
+        run: |
+          heads=$(alembic heads | grep -c '(head)')
+          test "$heads" -eq 1 || { echo "expected one migration head, found $heads"; alembic heads; exit 1; }
+          alembic downgrade base
+          alembic upgrade head
+          alembic check
       # -ra lists every skipped test in the log; with the postgres service up, none should be skipped.
       - run: python -m pytest -ra --cov=app --cov-fail-under=80
       - run: pip-audit -r requirements.txt
@@ -74,3 +85,43 @@ jobs:
       - run: npx vitest run
       - run: npm run build
       - run: npm audit --audit-level=high
+
+  # IHSA 2.0 Phase 10: build both images and start the compose stack with throwaway secrets, then check that the
+  # API reports ready (database, schema at head, document storage writable) and the frontend serves the app.
+  # This verifies the images build and start; it is not a deployment.
+  docker:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Throwaway secrets for this run only
+        run: |
+          {
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
+            echo "JWT_SECRET=$(openssl rand -hex 32)"
+            echo "CORS_ORIGINS=http://localhost:8080"
+            # compose interpolates the whole file; the demo seed (not run here) requires this variable
+            echo "SEED_USER_PASSWORD=$(openssl rand -hex 16)"
+          } > .env
+      - run: docker compose build api frontend
+      - run: docker compose up -d db
+      - run: docker compose run --rm migrate
+      - name: Start the API and frontend and wait for their health checks
+        run: docker compose up -d --wait --wait-timeout 300 api frontend
+      - name: Smoke test
+        run: |
+          set -e
+          curl -fsS http://127.0.0.1:8000/api/v1/health/live
+          ready=$(curl -fsS http://127.0.0.1:8000/api/v1/health/ready)
+          echo "$ready"
+          echo "$ready" | python3 -c "import json,sys; r=json.load(sys.stdin); c=r['checks']; assert c['database']=='ok' and c['schema_version']=='ok' and c['document_storage']=='ok', r"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/v1/auth/me)" = "401"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/v1/documents/download/aaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbb)" = "410"
+          curl -fsS http://127.0.0.1:8080/ | grep -q '<div id="root">'
+          docker compose exec -T api id -u | grep -qx 10001
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail 200
+      - if: always()
+        run: docker compose down -v

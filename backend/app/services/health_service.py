@@ -52,6 +52,21 @@ def _expected_head() -> str | None:
 
 
 def _storage_writable(settings: Settings) -> bool:
+    if settings.document_storage_backend == "s3":  # IHSA 2.0 Phase 10: the bucket answers and isn't public
+        from app.documents.storage import S3FileStorage, get_storage
+
+        storage = get_storage()
+        if not isinstance(storage, S3FileStorage):
+            return False
+        try:
+            storage.client.head_bucket(Bucket=storage.bucket)
+        except Exception as exc:  # noqa: BLE001 - any failure means "not ready"
+            logger.warning("s3_bucket_unavailable", extra={"error_type": type(exc).__name__})
+            return False
+        public = storage.public_access_findings()
+        if public:
+            logger.error("s3_bucket_public", extra={"findings": public})
+        return not public
     folder = Path(settings.document_storage_dir)
     try:
         folder.mkdir(parents=True, exist_ok=True)

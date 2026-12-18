@@ -1,7 +1,9 @@
 from typing import Annotated
+from urllib.parse import quote
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Response, UploadFile
+from fastapi import Path as PathParam
 from sqlalchemy.orm import Session
 
 from app.authz.dependencies import Principal, require_any_permission
@@ -19,6 +21,7 @@ from app.schemas.document import (
     DocumentPage,
     DocumentSummary,
     DocumentText,
+    DownloadLink,
 )
 from app.services import document_service
 from app.services.audit_service import AuditService, get_audit_service
@@ -90,6 +93,39 @@ def get_document_text(
     principal: LinkedReader,
 ) -> DocumentText:
     return document_service.read_text(db, audit, settings, storage, ocr, principal, document_id)
+
+
+@router.post(
+    "/{document_id}/download-link", response_model=DownloadLink, responses=_ERRORS,
+    summary="A short-lived signed link to download my document (expires in minutes; each use is checked and logged)",
+)
+def create_download_link(document_id: UUID, db: Db, audit: Audit, settings: Config,
+                         principal: LinkedReader) -> DownloadLink:
+    return document_service.create_download_link(db, audit, settings, principal, document_id)
+
+
+@router.get(
+    "/download/{token}", response_class=Response, include_in_schema=True,
+    responses={200: {"content": {"application/pdf": {}, "image/png": {}, "image/jpeg": {}}},
+               410: {"model": ErrorResponse}},
+    summary="Download a document with a signed link from POST /documents/{id}/download-link",
+)
+def download_document(
+    token: Annotated[str, PathParam(min_length=20, max_length=512, pattern=r"^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$")],
+    db: Db,
+    audit: Audit,
+    settings: Config,
+    storage: Storage,
+) -> Response:
+    doc, data = document_service.download_by_link(db, audit, settings, storage, token)
+    filename = doc.original_filename.encode("ascii", "replace").decode().replace('"', "")
+    return Response(content=data, media_type=doc.mime_type, headers={
+        "Content-Disposition": f'attachment; filename="{filename}"; filename*=UTF-8\'\'{quote(doc.original_filename)}',
+        "Cache-Control": "no-store, private",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
+        "Referrer-Policy": "no-referrer",
+    })
 
 
 @router.post(

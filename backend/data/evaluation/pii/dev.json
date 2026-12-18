@@ -1,0 +1,324 @@
+{
+ "description": "PII development set (synthetic, hand-labelled by the project team). Used to check and tune the rule-based detector in app/privacy/pii.py.",
+ "version": "v1",
+ "created": "2026-12-18",
+ "items": [
+  {
+   "id": "d01",
+   "text": "My name is Priya Sharma and my claim is still pending.",
+   "spans": [
+    {
+     "kind": "PERSON_NAME",
+     "text": "Priya Sharma"
+    }
+   ]
+  },
+  {
+   "id": "d02",
+   "text": "You can email me at priya.sharma@example.test if you need anything.",
+   "spans": [
+    {
+     "kind": "EMAIL",
+     "text": "priya.sharma@example.test"
+    }
+   ]
+  },
+  {
+   "id": "d03",
+   "text": "Please call me at (555) 201-3344 after 5pm.",
+   "spans": [
+    {
+     "kind": "PHONE",
+     "text": "(555) 201-3344"
+    }
+   ]
+  },
+  {
+   "id": "d04",
+   "text": "My SSN is 123-45-6789, do you need it for the appeal?",
+   "spans": [
+    {
+     "kind": "SSN",
+     "text": "123-45-6789"
+    }
+   ]
+  },
+  {
+   "id": "d05",
+   "text": "social security number 987654321",
+   "spans": [
+    {
+     "kind": "SSN",
+     "text": "987654321"
+    }
+   ]
+  },
+  {
+   "id": "d06",
+   "text": "I paid with card 4111 1111 1111 1111 but was charged twice.",
+   "spans": [
+    {
+     "kind": "PAYMENT_CARD",
+     "text": "4111 1111 1111 1111"
+    }
+   ]
+  },
+  {
+   "id": "d07",
+   "text": "DOB: 04/12/1988, member SYN-M-000001",
+   "spans": [
+    {
+     "kind": "DATE_OF_BIRTH",
+     "text": "04/12/1988"
+    },
+    {
+     "kind": "MEMBER_ID",
+     "text": "SYN-M-000001"
+    }
+   ]
+  },
+  {
+   "id": "d08",
+   "text": "Patient: Ravi Kumar, MRN: H778812",
+   "spans": [
+    {
+     "kind": "PERSON_NAME",
+     "text": "Ravi Kumar"
+    },
+    {
+     "kind": "MEDICAL_RECORD_NUMBER",
+     "text": "H778812"
+    }
+   ]
+  },
+  {
+   "id": "d09",
+   "text": "I live at 42 Lake View Road, is there an in-network clinic nearby?",
+   "spans": [
+    {
+     "kind": "STREET_ADDRESS",
+     "text": "42 Lake View Road"
+    }
+   ]
+  },
+  {
+   "id": "d10",
+   "text": "Dr. Meera Iyer referred me for an MRI.",
+   "spans": [
+    {
+     "kind": "PERSON_NAME",
+     "text": "Meera Iyer"
+    }
+   ]
+  },
+  {
+   "id": "d11",
+   "text": "How many physical therapy visits are covered per year?",
+   "spans": []
+  },
+  {
+   "id": "d12",
+   "text": "What is the status of claim SYN-CLM-2026-000101?",
+   "spans": []
+  },
+  {
+   "id": "d13",
+   "text": "I am looking for the prior authorization form for a lumbar MRI.",
+   "spans": []
+  },
+  {
+   "id": "d14",
+   "text": "The appeal deadline is 180 days from the denial date of 2026-03-14.",
+   "spans": []
+  },
+  {
+   "id": "d15",
+   "text": "Call me on +91 98765 43210 please",
+   "spans": [
+    {
+     "kind": "PHONE",
+     "text": "+91 98765 43210"
+    }
+   ]
+  },
+  {
+   "id": "d16",
+   "text": "mobile: 9876543210",
+   "spans": [
+    {
+     "kind": "PHONE",
+     "text": "9876543210"
+    }
+   ]
+  },
+  {
+   "id": "d17",
+   "text": "date of birth is March 3, 1979",
+   "spans": [
+    {
+     "kind": "DATE_OF_BIRTH",
+     "text": "March 3, 1979"
+    }
+   ]
+  },
+  {
+   "id": "d18",
+   "text": "Member ID: ABX-449102 and I need a new card",
+   "spans": [
+    {
+     "kind": "MEMBER_ID",
+     "text": "ABX-449102"
+    }
+   ]
+  },
+  {
+   "id": "d19",
+   "text": "Send it to 7 Oak Street apartment 2",
+   "spans": [
+    {
+     "kind": "STREET_ADDRESS",
+     "text": "7 Oak Street"
+    }
+   ]
+  },
+  {
+   "id": "d20",
+   "text": "This is John Carter calling about my bill",
+   "spans": [
+    {
+     "kind": "PERSON_NAME",
+     "text": "John Carter"
+    }
+   ]
+  },
+  {
+   "id": "d21",
+   "text": "Name: Ana Lopez\nPhone: 555-867-5309",
+   "spans": [
+    {
+     "kind": "PERSON_NAME",
+     "text": "Ana Lopez"
+    },
+    {
+     "kind": "PHONE",
+     "text": "555-867-5309"
+    }
+   ]
+  },
+  {
+   "id": "d22",
+   "text": "My card number 5500-0000-0000-0004 expired",
+   "spans": [
+    {
+     "kind": "PAYMENT_CARD",
+     "text": "5500-0000-0000-0004"
+    }
+   ]
+  },
+  {
+   "id": "d23",
+   "text": "Is acupuncture covered under the Gold PPO plan?",
+   "spans": []
+  },
+  {
+   "id": "d24",
+   "text": "Reference number 1234567890123 for my order",
+   "spans": []
+  },
+  {
+   "id": "d25",
+   "text": "The referral was signed on 01/05/2026 by my doctor.",
+   "spans": []
+  },
+  {
+   "id": "d26",
+   "text": "Mrs. Lakshmi Rao is my mother and the subscriber.",
+   "spans": [
+    {
+     "kind": "PERSON_NAME",
+     "text": "Lakshmi Rao"
+    }
+   ]
+  },
+  {
+   "id": "d27",
+   "text": "born on 1992-11-30",
+   "spans": [
+    {
+     "kind": "DATE_OF_BIRTH",
+     "text": "1992-11-30"
+    }
+   ]
+  },
+  {
+   "id": "d28",
+   "text": "I'm worried my claim was denied",
+   "spans": []
+  },
+  {
+   "id": "d29",
+   "text": "contact number 4155550123",
+   "spans": [
+    {
+     "kind": "PHONE",
+     "text": "4155550123"
+    }
+   ]
+  },
+  {
+   "id": "d30",
+   "text": "my email is ravi_k@mail.example",
+   "spans": [
+    {
+     "kind": "EMAIL",
+     "text": "ravi_k@mail.example"
+    }
+   ]
+  },
+  {
+   "id": "d31",
+   "text": "full name: Sameer Gupta",
+   "spans": [
+    {
+     "kind": "PERSON_NAME",
+     "text": "Sameer Gupta"
+    }
+   ]
+  },
+  {
+   "id": "d32",
+   "text": "I am Hemant and I need help",
+   "spans": [
+    {
+     "kind": "PERSON_NAME",
+     "text": "Hemant"
+    }
+   ]
+  },
+  {
+   "id": "d33",
+   "text": "What does in-network mean?",
+   "spans": []
+  },
+  {
+   "id": "d34",
+   "text": "Please update my address to 1500 Pine Avenue.",
+   "spans": [
+    {
+     "kind": "STREET_ADDRESS",
+     "text": "1500 Pine Avenue"
+    }
+   ]
+  },
+  {
+   "id": "d35",
+   "text": "ssn 078 05 1120 is on the form",
+   "spans": [
+    {
+     "kind": "SSN",
+     "text": "078 05 1120"
+    }
+   ]
+  }
+ ]
+}

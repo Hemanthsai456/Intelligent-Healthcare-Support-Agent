@@ -14,6 +14,7 @@ from app.authz.dependencies import Principal
 from app.core.exceptions import NotFoundError
 from app.models import ConversationMessage, ConversationSession, UserFeedback
 from app.models.enums import AuditOutcome
+from app.privacy import pii
 from app.schemas.chat import FeedbackRequest, FeedbackResponse
 from app.services.audit_service import AuditService
 
@@ -27,17 +28,20 @@ def rate(db: Session, audit: AuditService, principal: Principal, message_id: UUI
                      resource_ref=str(message_id), reason_code="NOT_EXISTS" if message is None else "NOT_OWNER")
         raise NotFoundError()
     now = datetime.now(UTC)
+    # IHSA 2.0 Phase 10: personal details are not needed to judge an answer, so detected ones are masked.
+    comment, masked = pii.mask(body.comment) if body.comment else (body.comment, [])
     row = db.scalars(select(UserFeedback).where(UserFeedback.message_id == message_id,
                                                 UserFeedback.user_id == principal.user_id)).first()
     if row is None:
-        row = UserFeedback(message_id=message_id, user_id=principal.user_id, rating=body.rating, comment=body.comment,
+        row = UserFeedback(message_id=message_id, user_id=principal.user_id, rating=body.rating, comment=comment,
                            updated_at=now)
         db.add(row)
     else:
-        row.rating, row.comment, row.updated_at = body.rating, body.comment, now
+        row.rating, row.comment, row.updated_at = body.rating, comment, now
     db.flush()
     audit.add_to_transaction(db, "FEEDBACK_SUBMITTED", AuditOutcome.SUCCESS, actor=principal,
                              resource_type="conversation_message", resource_ref=str(message_id),
-                             metadata={"rating": body.rating})
+                             metadata={"rating": body.rating, **({"pii_kinds": sorted(pii.summary(masked)),
+                                                                  "pii_count": len(masked)} if masked else {})})
     db.commit()
     return FeedbackResponse(message_id=message_id, rating=row.rating, updated_at=row.updated_at)

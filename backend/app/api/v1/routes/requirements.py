@@ -8,6 +8,7 @@ from app.authz.dependencies import Principal, require_any_permission
 from app.authz.permissions import Permission
 from app.db.session import get_db
 from app.schemas.common import ErrorResponse
+from app.schemas.explain import ItemExplanation
 from app.schemas.readiness import (
     ChecklistDetail,
     ChecklistPage,
@@ -17,7 +18,7 @@ from app.schemas.readiness import (
     RequirementSetSummary,
 )
 from app.schemas.requirements import RequirementSetResponse
-from app.services import readiness_service, requirements_service
+from app.services import explain_service, readiness_service, requirements_service
 from app.services.audit_service import AuditService, get_audit_service
 
 router = APIRouter(prefix="/authorization", tags=["requirements"])
@@ -87,6 +88,18 @@ def list_checklists(db: Db, principal: Reader) -> ChecklistPage:
             summary="One of my readiness checklists")
 def get_checklist(checklist_id: UUID, db: Db, audit: Audit, principal: LinkedReader) -> ChecklistDetail:
     return readiness_service.get_checklist(db, audit, principal, checklist_id)
+
+
+@router.get("/checklists/{checklist_id}/items/{requirement_code}/explanation", response_model=ItemExplanation,
+            responses=_ERRORS, summary="Why this checklist item has its status: the rule, what it found, the evidence")
+def explain_checklist_item(
+    checklist_id: UUID,
+    requirement_code: Annotated[str, Path(pattern=r"^REQ-[A-Z0-9-]{2,30}$")],
+    db: Db,
+    audit: Audit,
+    principal: LinkedReader,
+) -> ItemExplanation:
+    return explain_service.explain_item(db, audit, principal, checklist_id, requirement_code)
 
 ItemReviewer = Annotated[Principal, Depends(require_any_permission(Permission.READINESS_REVIEW_CASE_LINKED))]
 

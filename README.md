@@ -57,6 +57,8 @@ Main capabilities:
 | **Prior-authorization readiness** | A deterministic checklist against requirement sets. Each item is `SATISFIED`, `MISSING`, `UNREADABLE` or `NEEDS_MANUAL_REVIEW`, linked to document, value and page. It also lists contradictions across the packet and one concrete next step per open item. It **never approves or denies** |
 | **Escalation and human review** | Support cases follow a validated lifecycle with optimistic locking. Agents get a handoff summary built only from records, with a source on every statement, plus possibly related cases for review (never merged or decided automatically) |
 | **Security and monitoring** | JWT authentication, Argon2id passwords, login lockout, rate limits, upload validation and a malware-scan hook with quarantine. A hash-chained (tamper-evident) audit log, Prometheus `/metrics`, health checks and an Operations dashboard |
+| **Explainability** | "Why this answer?" shows how a question was read, the steps that ran, what each search considered and why each passage was or wasn't used. "Why this status?" shows the rule behind a checklist item and what it found in each document. Both come from stored provenance; nothing is re-run |
+| **Private storage and privacy helpers** | Files stay on a private volume or a private S3-compatible bucket. Downloads use short-lived signed links to the API, checked and audited on every use. A rule-based PII helper masks SSNs and card numbers in chat and personal details in feedback comments (a helper, not a guarantee) |
 | **Languages** | Assistant wording in English, Telugu and Hindi. Interface text only; not medically validated |
 
 ## 3. How it works
@@ -341,10 +343,11 @@ Other evaluation scripts in `backend/scripts/`:
 | Backend setup, environment variables, API overview, troubleshooting | [backend/README.md](backend/README.md) |
 | Frontend | [frontend/README.md](frontend/README.md), [docs/phase-3/](docs/phase-3/) |
 | IHSA 1.0 phases: RAG, tools, Document AI, escalation and audit, verification and deployment | [docs/phase-4/](docs/phase-4/) … [docs/phase-8/](docs/phase-8/) |
-| IHSA 2.0 upgrade plan and phases 1–9 | [docs/ihsa-2.0/upgrade-plan.md](docs/ihsa-2.0/upgrade-plan.md) |
+| IHSA 2.0 upgrade plan and phases 1–10 | [docs/ihsa-2.0/upgrade-plan.md](docs/ihsa-2.0/upgrade-plan.md) |
 | Final benchmark and release checklist | [docs/ihsa-2.0/phase-7-benchmark-report.md](docs/ihsa-2.0/phase-7-benchmark-report.md), [docs/ihsa-2.0/phase-7-integration-and-evaluation.md](docs/ihsa-2.0/phase-7-integration-and-evaluation.md) |
 | Phase 8 fixes, second held-out set, browser suite | [docs/ihsa-2.0/phase-8-benchmark-fixes.md](docs/ihsa-2.0/phase-8-benchmark-fixes.md), [frontend/e2e/README.md](frontend/e2e/README.md) |
 | Phase 9 staff aids: handoff summaries, similar cases, operations analytics | [docs/ihsa-2.0/phase-9-staff-operations.md](docs/ihsa-2.0/phase-9-staff-operations.md) |
+| Phase 10 explainability, private storage and download links, PII helper, CI checks | [docs/ihsa-2.0/phase-10-explainability-storage-pii-ci.md](docs/ihsa-2.0/phase-10-explainability-storage-pii-ci.md) |
 
 ## 10. Limitations and responsible use
 

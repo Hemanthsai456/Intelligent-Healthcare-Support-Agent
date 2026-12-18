@@ -282,3 +282,17 @@ export const isSimilarCases = (v: unknown): v is import("../types/api").SimilarC
 export const isSupportOperations = (v: unknown): v is import("../types/api").SupportOperations =>
   isObj(v) && isObj(v.backlog) && isObj(v.backlog.by_age) && Array.isArray(v.workload) && isObj(v.timing) &&
   isObj(v.documents) && isObj(v.rework) && Array.isArray(v.limitations);
+
+// IHSA 2.0 Phase 10: explanations.
+export const isAnswerExplanation = (v: unknown): v is import("../types/api").AnswerExplanation =>
+  isObj(v) && isStr(v.message_id) && Array.isArray(v.steps) && Array.isArray(v.searches) &&
+  typeof v.search_recorded === "boolean" && Array.isArray(v.citations) && Array.isArray(v.limits) &&
+  (v.searches as unknown[]).every((s) => isObj(s) && isStr(s.decision) && Array.isArray(s.passages));
+
+export const isItemExplanation = (v: unknown): v is import("../types/api").ItemExplanation =>
+  isObj(v) && isStr(v.requirement_code) && isStr(v.rule_text) && isStr(v.item_status) && isObj(v.status_conditions) &&
+  Array.isArray(v.findings) && Array.isArray(v.links) && Array.isArray(v.limits);
+
+export const isDownloadLink = (v: unknown): v is import("../types/api").DownloadLink =>
+  isObj(v) && isStr(v.document_id) && isStr(v.url) && v.url.startsWith("/api/v1/documents/download/") &&
+  isStr(v.expires_at) && typeof v.expires_in_seconds === "number";

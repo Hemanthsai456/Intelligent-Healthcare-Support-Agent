@@ -57,22 +57,15 @@ def _bearer_token(request: Request) -> str | None:
     return token.strip()
 
 
-def get_current_principal(
-    request: Request,
-    db: Annotated[Session, Depends(get_db)],
-    settings: Annotated[Settings, Depends(get_settings)],
-) -> Principal:
-    token = _bearer_token(request)
-    claims = decode_access_token(settings, token) if token else None
-    if claims is None or user_repository.is_token_revoked(db, claims.jti):
-        raise UnauthenticatedError()
-    loaded = user_repository.get_with_member(db, claims.user_id)
+def load_principal(db: Session, user_id: UUID, token_jti: UUID, token_expires_at: datetime) -> Principal | None:
+    """The principal for an active user, with the role read from the database (not from any token)."""
+    loaded = user_repository.get_with_member(db, user_id)
     if loaded is None:
-        raise UnauthenticatedError()
+        return None
     user, member = loaded
     if user.account_status != AccountStatus.ACTIVE:
-        raise UnauthenticatedError()
-    principal = Principal(
+        return None
+    return Principal(
         user_id=user.id,
         role=user.role,  # the database role wins over the token claim
         email=user.email,
@@ -83,11 +76,25 @@ def get_current_principal(
         member_number=member.member_number if member else None,
         plan_id=member.plan_id if member else None,
         plan_code=member.plan.plan_code if member else None,
-        token_jti=claims.jti,
-        token_expires_at=claims.expires_at,
+        token_jti=token_jti,
+        token_expires_at=token_expires_at,
     )
-    user_id_var.set(user.id)
-    request.state.user_id = user.id
+
+
+def get_current_principal(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> Principal:
+    token = _bearer_token(request)
+    claims = decode_access_token(settings, token) if token else None
+    if claims is None or user_repository.is_token_revoked(db, claims.jti):
+        raise UnauthenticatedError()
+    principal = load_principal(db, claims.user_id, claims.jti, claims.expires_at)
+    if principal is None:
+        raise UnauthenticatedError()
+    user_id_var.set(principal.user_id)
+    request.state.user_id = principal.user_id
     return principal
 
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { AnswerWhy } from "../components/Explanations";
 import { SourceCitationList } from "../components/SourceCitation";
 import { ToolExecutionList, ToolRecords } from "../components/ToolRecords";
 import { WorkflowPanel } from "../components/WorkflowPanel";
@@ -253,6 +254,7 @@ function MessageBubble({ message, onReveal }: { message: ChatMessage; onReveal: 
       {done && message.records && <ToolRecords records={message.records} />}
       {done && message.citations && <SourceCitationList citations={message.citations} />}
       {done && !isUser && message.workflow && <WorkflowPanel workflow={message.workflow} text={t.workflow} />}
+      {done && !isUser && message.workflow && <AnswerWhy messageId={message.id} title={t.why} />}
       {done && message.proposedActions && message.proposedActions.length > 0 && (
         <div className="message-actions">
           {message.proposedActions.map((a) => (

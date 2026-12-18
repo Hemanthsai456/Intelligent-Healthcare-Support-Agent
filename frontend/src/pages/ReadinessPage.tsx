@@ -5,6 +5,7 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import { ChecklistLegend, READINESS_DISCLAIMER } from "../components/Checklist";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { ItemWhy } from "../components/Explanations";
 import {
   CHECKLIST_STATUS_META,
   ITEM_REVIEW_META,
@@ -228,6 +229,7 @@ export function ChecklistReport({ checklist: initial }: { checklist: ChecklistDe
                   ? `${item.requirement_source.document_title} v${item.requirement_source.document_version}${item.requirement_source.section_heading ? `, ${item.requirement_source.section_heading}` : ""}`
                   : "not verified"}
               </p>
+              <ItemWhy checklistId={checklist.checklist_id} requirementCode={item.requirement_code} />
               {item.review && (
                 <p className="small">
                   <MetaBadge meta={ITEM_REVIEW_META[item.review.decision]} /> {formatDateTime(item.review.reviewed_at)}

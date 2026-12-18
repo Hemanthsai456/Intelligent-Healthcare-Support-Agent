@@ -94,6 +94,16 @@ class Settings(BaseSettings):
     document_analyses_per_hour: int = Field(default=30, ge=1, le=1000)
     # Provisional default (A-07 / NFR-021); no organizational retention policy was provided.
     document_retention_days: int = Field(default=30, ge=1, le=365)
+    # IHSA 2.0 Phase 10: where uploaded files are kept. "s3" = a private S3-compatible bucket (MinIO, S3).
+    document_storage_backend: Literal["local", "s3"] = "local"
+    s3_endpoint_url: str | None = None  # e.g. http://minio:9000; None = AWS S3
+    s3_bucket: str | None = None
+    s3_region: str | None = None
+    s3_access_key_id: SecretStr | None = None
+    s3_secret_access_key: SecretStr | None = None
+    s3_server_side_encryption: Literal["AES256", "aws:kms"] | None = None
+    # Short-lived signed download links to the API (never to the bucket). Each use is re-checked and audited.
+    document_link_ttl_seconds: int = Field(default=300, ge=30, le=900)
 
     # --- IHSA 2.0 Phase 6: background jobs, upload scanning, monitoring ---------------------------
     # in_process: the API process runs each queued job right after the request (single-command dev setup).
@@ -152,6 +162,12 @@ class Settings(BaseSettings):
             return {**data, "database_url": url.render_as_string(hide_password=False)}
         return data
 
+    @field_validator("s3_endpoint_url", "s3_bucket", "s3_region", "s3_access_key_id", "s3_secret_access_key",
+                     "s3_server_side_encryption", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, value):  # compose passes unset variables as empty strings
+        return None if isinstance(value, str) and not value.strip() else value
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
@@ -190,6 +206,8 @@ class Settings(BaseSettings):
             raise ValueError("RAG_CHUNK_OVERLAP_WORDS must be smaller than RAG_CHUNK_WORDS")
         if self.embedding_provider == "hash" and self.app_env != "test":
             raise ValueError("EMBEDDING_PROVIDER=hash is a test double and is only allowed when APP_ENV=test")
+        if self.document_storage_backend == "s3" and not self.s3_bucket:
+            raise ValueError("S3_BUCKET is required when DOCUMENT_STORAGE_BACKEND=s3")
         parts = {p.lower() for p in Path(self.document_storage_dir).resolve().parts}
         if parts & {"public", "static", "dist", "frontend"}:
             raise ValueError("DOCUMENT_STORAGE_DIR must not be inside a publicly served directory")

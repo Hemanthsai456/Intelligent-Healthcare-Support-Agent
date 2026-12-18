@@ -22,3 +22,5 @@ rapidocr==3.10.0
 onnxruntime==1.32.0
 tokenizers==0.23.3
 huggingface-hub==1.33.0
+# IHSA 2.0 Phase 10: optional S3-compatible private document storage (DOCUMENT_STORAGE_BACKEND=s3)
+boto3==1.45.2

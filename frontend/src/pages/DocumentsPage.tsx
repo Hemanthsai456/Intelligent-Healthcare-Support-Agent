@@ -17,6 +17,7 @@ import {
 import { Alert, Button, EmptyState, ErrorState, LoadingState, PageHeader } from "../components/ui";
 import { useSession } from "../features/auth/session";
 import { useRequest } from "../hooks/useRequest";
+import { config } from "../lib/config";
 import { documentTypeLabel, formatBytes, formatDateTime, humanize } from "../lib/format";
 import { documentsService } from "../services";
 import type {
@@ -403,6 +404,7 @@ function DocumentPanel({ documentId, onChanged }: { documentId: string; onChange
         </p>
       )}
       {!job && doc.scan_status !== "QUARANTINED" && <p>Stored privately. It hasn't been analyzed yet.</p>}
+      {doc.scan_status !== "QUARANTINED" && <DownloadButton documentId={doc.document_id} />}
       {job && active && (
         <p role="status">
           <MetaBadge meta={JOB_STATUS_META[job.status]} /> Checking again every few seconds…
@@ -421,6 +423,36 @@ function DocumentPanel({ documentId, onChanged }: { documentId: string; onChange
         </Button>
       )}
     </section>
+  );
+}
+
+/** IHSA 2.0 Phase 10: asks for a link that works for a few minutes, then opens it. The file comes from the
+ *  API (which checks access again and logs the download), never straight from the storage bucket. */
+export function DownloadButton({ documentId }: { documentId: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [expires, setExpires] = useState<number | null>(null);
+  const download = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const link = await documentsService.downloadLink(documentId);
+      setExpires(Math.round(link.expires_in_seconds / 60));
+      window.location.assign(new URL(link.url, new URL(config.apiBaseUrl, window.location.href).origin).toString());
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="small">
+      <Button variant="secondary" busy={busy} onClick={() => void download()}>
+        Download original
+      </Button>
+      {expires !== null && <span className="muted"> The download link works for {expires} minute{expires === 1 ? "" : "s"} and only for you.</span>}
+      {Boolean(error) && <ErrorState error={error} />}
+    </div>
   );
 }
 

@@ -1,0 +1,106 @@
+{
+ "evaluation": "pii_dev",
+ "dataset_version": "v1",
+ "run_at": "2026-12-18T02:59:18.082172+00:00",
+ "environment": {
+  "python": "3.12.0",
+  "os": "Windows-11",
+  "detector": "app.privacy.pii (rule-based)"
+ },
+ "matching": "same kind and overlapping span",
+ "items": 35,
+ "labelled_spans": 29,
+ "overall": {
+  "tp": 29,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0
+ },
+ "by_kind": {
+  "DATE_OF_BIRTH": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "EMAIL": {
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "MEDICAL_RECORD_NUMBER": {
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "MEMBER_ID": {
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "PAYMENT_CARD": {
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "PERSON_NAME": {
+   "tp": 8,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "PHONE": {
+   "tp": 5,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "SSN": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "STREET_ADDRESS": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  }
+ },
+ "texts_without_pii": 9,
+ "texts_without_pii_left_untouched": 9,
+ "errors": [],
+ "corpus_scan": {
+  "documents": 14,
+  "findings": {
+   "MEMBER_ID": 2
+  },
+  "examples": [
+   {
+    "file": "pa-cardiac-surgery-guide.md",
+    "kind": "MEMBER_ID",
+    "text": "SYN-M-000000"
+   },
+   {
+    "file": "pa-imaging-guide-v2.md",
+    "kind": "MEMBER_ID",
+    "text": "SYN-M-000000"
+   }
+  ]
+ }
+}

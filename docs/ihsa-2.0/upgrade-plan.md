@@ -150,14 +150,20 @@ a development set.
 Change from the plan: the fixes for the remaining `final_v2` failures moved to the evaluation phase, because they
 need a new held-out set to be measured.
 
-## Phase 10+ — Remaining roadmap items
+## Phase 10 — Explainability, private storage, PII helper, CI checks
 
-Planned next, in this order unless redirected:
+**Done** (2026-12-18): see [phase-10-explainability-storage-pii-ci.md](phase-10-explainability-storage-pii-ci.md).
 
-- Explainability view: why an answer, checklist or suggestion was produced, and which evidence it used.
-- Private object storage with short-lived links.
-- PII detection helper, validated on the synthetic corpus.
-- CI migration checks, and a verified Docker build.
+- "Why this answer?" and "Why this status?" views, built from stored provenance (search log, steps, citations,
+  rule and per-document findings).
+- Private storage: local or S3-compatible bucket, short-lived HMAC-signed download links to the API, checked and
+  audited on every use. S3 tested against moto only.
+- Rule-based PII helper used in chat (SSN/card masking), feedback comments and knowledge-gap topics. Held-out
+  synthetic test: precision 26/26, recall 26/29.
+- CI: single migration head, downgrade/upgrade round trip, Docker image build and compose smoke test.
+
+## Phase 11+ — Remaining roadmap items
+
 - Evaluation round 3: fixes for the `final_v2` failures listed in the Phase 8 report, measured on a new held-out
   `final_v3`.
 

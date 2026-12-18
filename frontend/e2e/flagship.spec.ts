@@ -50,6 +50,12 @@ test.describe.serial("IHSA 2.0 flagship demo", () => {
     const steps = chat.getByRole("list", { name: "Workflow steps" }).last();
     await expect(steps).toContainText("Claims specialist");
     await expect(steps).toContainText("Policy specialist");
+    // Phase 10: "Why this answer?" shows the passages the search considered, with the cited one marked.
+    await chat.getByText("Why this answer?").last().click();
+    const why = chat.getByLabel("Answer explanation").last();
+    await expect(why).toContainText("Policy specialist");
+    await expect(why.getByRole("list", { name: "Passages considered" }).first()).toContainText(/Cited \[C\d\]/);
+    await expect(why).toContainText("Claim SYN-CLM-2026-000101");
     expect(await chat.innerText()).not.toMatch(APPROVAL);
     await expectAccessible(page);
 
@@ -99,6 +105,10 @@ test.describe.serial("IHSA 2.0 flagship demo", () => {
     await expect(main).toContainText("Needs manual review");
     await expect(main).toContainText("Readiness is not approval");
     await expect(main).toContainText("pa_request_mri_complete.pdf");
+    // Phase 10: the rule and per-document findings behind one item's status.
+    const memberItem = main.getByRole("list", { name: "Checklist items" }).getByRole("listitem").filter({ hasText: "REQ-MRI-04" }).first();
+    await memberItem.getByText("Why this status?").click();
+    await expect(memberItem.getByRole("list", { name: "Findings per document" })).toContainText("SYN-M-000001");
     expect(await main.innerText()).not.toMatch(APPROVAL);
     await expectAccessible(page);
   });

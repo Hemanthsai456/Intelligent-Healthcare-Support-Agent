@@ -1,0 +1,322 @@
+{
+ "description": "PII held-out test set (synthetic, hand-labelled). Written and frozen before the detector was run on it; never used for tuning. Labels are not edited after scoring (errata only).",
+ "version": "v1",
+ "created": "2026-12-18",
+ "items": [
+  {
+   "id": "t01",
+   "text": "Hi, this is Kavya Reddy. Why was my MRI request sent back?",
+   "spans": [
+    {
+     "kind": "PERSON_NAME",
+     "text": "Kavya Reddy"
+    }
+   ]
+  },
+  {
+   "id": "t02",
+   "text": "reach me at kavya.r@example.test or 555.410.2299",
+   "spans": [
+    {
+     "kind": "EMAIL",
+     "text": "kavya.r@example.test"
+    },
+    {
+     "kind": "PHONE",
+     "text": "555.410.2299"
+    }
+   ]
+  },
+  {
+   "id": "t03",
+   "text": "My social security no. is 219-09-9999.",
+   "spans": [
+    {
+     "kind": "SSN",
+     "text": "219-09-9999"
+    }
+   ]
+  },
+  {
+   "id": "t04",
+   "text": "Charge it to 4012 8888 8888 1881 please",
+   "spans": [
+    {
+     "kind": "PAYMENT_CARD",
+     "text": "4012 8888 8888 1881"
+    }
+   ]
+  },
+  {
+   "id": "t05",
+   "text": "Patient name: Arjun Mehta  DOB 12-08-1975",
+   "spans": [
+    {
+     "kind": "PERSON_NAME",
+     "text": "Arjun Mehta"
+    },
+    {
+     "kind": "DATE_OF_BIRTH",
+     "text": "12-08-1975"
+    }
+   ]
+  },
+  {
+   "id": "t06",
+   "text": "medical record number 55-2210-9",
+   "spans": [
+    {
+     "kind": "MEDICAL_RECORD_NUMBER",
+     "text": "55-2210-9"
+    }
+   ]
+  },
+  {
+   "id": "t07",
+   "text": "We moved to 88 Maple Drive last month.",
+   "spans": [
+    {
+     "kind": "STREET_ADDRESS",
+     "text": "88 Maple Drive"
+    }
+   ]
+  },
+  {
+   "id": "t08",
+   "text": "What is my copay for a specialist visit?",
+   "spans": []
+  },
+  {
+   "id": "t09",
+   "text": "Does the plan cover 20 visits or 30 visits of physical therapy?",
+   "spans": []
+  },
+  {
+   "id": "t10",
+   "text": "my subscriber id is SYN-M-000002",
+   "spans": [
+    {
+     "kind": "MEMBER_ID",
+     "text": "SYN-M-000002"
+    }
+   ]
+  },
+  {
+   "id": "t11",
+   "text": "Ms. Fatima Khan is helping me with this claim",
+   "spans": [
+    {
+     "kind": "PERSON_NAME",
+     "text": "Fatima Khan"
+    }
+   ]
+  },
+  {
+   "id": "t12",
+   "text": "I was born on 7 July 1984",
+   "spans": [
+    {
+     "kind": "DATE_OF_BIRTH",
+     "text": "7 July 1984"
+    }
+   ]
+  },
+  {
+   "id": "t13",
+   "text": "Call 1-800-555-0199 for the nurse line",
+   "spans": [
+    {
+     "kind": "PHONE",
+     "text": "1-800-555-0199"
+    }
+   ]
+  },
+  {
+   "id": "t14",
+   "text": "I'm calling because the bill is wrong",
+   "spans": []
+  },
+  {
+   "id": "t15",
+   "text": "The claim SYN-CLM-2026-000155 shows pending information since 2026-02-01.",
+   "spans": []
+  },
+  {
+   "id": "t16",
+   "text": "tel: +44 20 7946 0958",
+   "spans": [
+    {
+     "kind": "PHONE",
+     "text": "+44 20 7946 0958"
+    }
+   ]
+  },
+  {
+   "id": "t17",
+   "text": "please send forms to rahul.v@example.test",
+   "spans": [
+    {
+     "kind": "EMAIL",
+     "text": "rahul.v@example.test"
+    }
+   ]
+  },
+  {
+   "id": "t18",
+   "text": "My nephew Rohan needs the same therapy",
+   "spans": [
+    {
+     "kind": "PERSON_NAME",
+     "text": "Rohan"
+    }
+   ]
+  },
+  {
+   "id": "t19",
+   "text": "ssn: 512 44 7781",
+   "spans": [
+    {
+     "kind": "SSN",
+     "text": "512 44 7781"
+    }
+   ]
+  },
+  {
+   "id": "t20",
+   "text": "card ending 4242 was declined",
+   "spans": []
+  },
+  {
+   "id": "t21",
+   "text": "Visa 4242424242424242",
+   "spans": [
+    {
+     "kind": "PAYMENT_CARD",
+     "text": "4242424242424242"
+    }
+   ]
+  },
+  {
+   "id": "t22",
+   "text": "I live near the hospital on Main Street",
+   "spans": []
+  },
+  {
+   "id": "t23",
+   "text": "Address: 230 West Park Lane",
+   "spans": [
+    {
+     "kind": "STREET_ADDRESS",
+     "text": "230 West Park Lane"
+    }
+   ]
+  },
+  {
+   "id": "t24",
+   "text": "my name is deepa and I need help",
+   "spans": [
+    {
+     "kind": "PERSON_NAME",
+     "text": "deepa"
+    }
+   ]
+  },
+  {
+   "id": "t25",
+   "text": "Dr Suresh Nair said I need an MRI",
+   "spans": [
+    {
+     "kind": "PERSON_NAME",
+     "text": "Suresh Nair"
+    }
+   ]
+  },
+  {
+   "id": "t26",
+   "text": "What documents are needed for a lumbar MRI prior authorization?",
+   "spans": []
+  },
+  {
+   "id": "t27",
+   "text": "Insured: Neha Joshi, policy number PX-77120-B",
+   "spans": [
+    {
+     "kind": "PERSON_NAME",
+     "text": "Neha Joshi"
+    },
+    {
+     "kind": "MEMBER_ID",
+     "text": "PX-77120-B"
+    }
+   ]
+  },
+  {
+   "id": "t28",
+   "text": "birthdate 1969-02-17, mrn A-99120",
+   "spans": [
+    {
+     "kind": "DATE_OF_BIRTH",
+     "text": "1969-02-17"
+    },
+    {
+     "kind": "MEDICAL_RECORD_NUMBER",
+     "text": "A-99120"
+    }
+   ]
+  },
+  {
+   "id": "t29",
+   "text": "I paid $1,250.00 on 03/04/2026",
+   "spans": []
+  },
+  {
+   "id": "t30",
+   "text": "text me on 98480 22338",
+   "spans": [
+    {
+     "kind": "PHONE",
+     "text": "98480 22338"
+    }
+   ]
+  },
+  {
+   "id": "t31",
+   "text": "Is there a deductible for telehealth visits?",
+   "spans": []
+  },
+  {
+   "id": "t32",
+   "text": "I am Unable to log in",
+   "spans": []
+  },
+  {
+   "id": "t33",
+   "text": "Mr. Thomas Wright, 19 Elm Court",
+   "spans": [
+    {
+     "kind": "PERSON_NAME",
+     "text": "Thomas Wright"
+    },
+    {
+     "kind": "STREET_ADDRESS",
+     "text": "19 Elm Court"
+    }
+   ]
+  },
+  {
+   "id": "t34",
+   "text": "my phone number is 555 302 7781",
+   "spans": [
+    {
+     "kind": "PHONE",
+     "text": "555 302 7781"
+    }
+   ]
+  },
+  {
+   "id": "t35",
+   "text": "Order 4000-1234-5678-9010 shipped",
+   "spans": []
+  }
+ ]
+}
