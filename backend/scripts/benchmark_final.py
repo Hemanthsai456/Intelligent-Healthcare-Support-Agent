@@ -111,7 +111,8 @@ def contains(text: str, needle: str) -> bool:
 
 
 def frozen_hashes() -> dict[str, str]:
-    return {name: hashlib.sha256((DATA / name).read_bytes()).hexdigest() for name in FROZEN}
+    """IHSA 2.0 Phase 13: a set may hold only some of the files (final_v4 is documents and readiness only)."""
+    return {name: hashlib.sha256((DATA / name).read_bytes()).hexdigest() for name in FROZEN if (DATA / name).exists()}
 
 
 def use_set(name: str) -> None:
@@ -124,9 +125,10 @@ def use_set(name: str) -> None:
 
 def set_sizes() -> dict[str, int]:
     docs = json.loads((DATA / "documents.json").read_text(encoding="utf-8"))
+    rag, scenarios = DATA / "rag.jsonl", DATA / "scenarios.json"
     return {
-        "rag": sum(1 for line in (DATA / "rag.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()),
-        "scenarios": len(json.loads((DATA / "scenarios.json").read_text(encoding="utf-8"))["scenarios"]),
+        "rag": sum(1 for line in rag.read_text(encoding="utf-8").splitlines() if line.strip()) if rag.exists() else 0,
+        "scenarios": len(json.loads(scenarios.read_text(encoding="utf-8"))["scenarios"]) if scenarios.exists() else 0,
         "documents": len(docs["documents"]),
         "packets": len(docs["packets"]),
     }
@@ -1221,7 +1223,7 @@ def compare(
         f"{' + uncommitted changes under app/' if (new.get('version') or {}).get('app_dirty') else ''}"
         f" · run {new['started_at']}",
         f"- Held-out data identical in both runs and unchanged since: **{'yes' if same else 'NO'}** "
-        f"(SHA-256 of {', '.join(FROZEN)})",
+        f"(SHA-256 of {', '.join(n for n in FROZEN if (DATA / n).exists())})",
         "- Environment: one Windows laptop, local PostgreSQL, extractive answers (no LLM), local embeddings and OCR; "
         "fresh database per version with the same synthetic seed and corpus. Synthetic data only.",
         "",

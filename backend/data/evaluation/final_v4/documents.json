@@ -1,0 +1,888 @@
+{
+ "version": "final_v4",
+ "note": "Fourth held-out Document AI and readiness set (IHSA 2.0 Phase 13), written 2026-12-18 and frozen before any Phase 13 change was written or run on it. Documents and readiness only. Same format, rendering and scoring as final_v3/documents.json. Every title and most labels are worded differently from final_v1, final_v2, final_v3 and the samples, and it includes the claim support letter, medical report and insurance form types for the first time. Synthetic content only.",
+ "documents": [
+  {
+   "id": "G-01",
+   "render": "text",
+   "type": "PA_REQUEST_FORM",
+   "pages": [
+    [
+     "Pre-Service Review Request",
+     "Brookline Spine Center (synthetic)",
+     "Patient member #: SYN-M-000002",
+     "Requested procedure code: SYN-PROC-MRI-LUMBAR",
+     "Procedure: MRI of the lumbar spine",
+     "Target date of service: 2027-04-14",
+     "Physician placing order: Dr. Lena Ortiz",
+     "Physician identifier (NPI): 4418820391",
+     "Prior treatment length: 10 weeks of home exercise and physical therapy",
+     "Clinical justification: Numbness in the left leg persisting after therapy (synthetic).",
+     "Submitted on: 2027-03-20"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "procedure_code": [
+     "SYN-PROC-MRI-LUMBAR",
+     1
+    ],
+    "procedure_description": [
+     "MRI of the lumbar spine",
+     1
+    ],
+    "requested_service_date": [
+     "2027-04-14",
+     1
+    ],
+    "ordering_provider_name": [
+     "Dr. Lena Ortiz",
+     1
+    ],
+    "ordering_provider_npi": [
+     "4418820391",
+     1
+    ],
+    "conservative_therapy_duration": [
+     "10 weeks",
+     1
+    ],
+    "supporting_rationale": [
+     "Numbness in the left leg persisting after therapy (synthetic).",
+     1
+    ],
+    "request_date": [
+     "2027-03-20",
+     1
+    ]
+   }
+  },
+  {
+   "id": "G-02",
+   "render": "text",
+   "type": "PA_REQUEST_FORM",
+   "pages": [
+    [
+     "Surgical Precertification",
+     "Northpoint Cardiothoracic Surgery (synthetic)",
+     "Subscriber ID: SYN-M-000001",
+     "Planned operation: Coronary artery bypass grafting",
+     "Operation code: SYN-PROC-CARDIAC-CABG",
+     "Operating date requested: 2027-05-03",
+     "Requesting surgeon: Dr. Omar Haddad",
+     "Surgeon identifier: 6620193847",
+     "Medical therapy duration: 6 months of optimal medical therapy",
+     "Reason for surgery: Three-vessel disease with ongoing angina (synthetic).",
+     "Form date: 2027-04-10"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000001",
+     1
+    ],
+    "procedure_code": [
+     "SYN-PROC-CARDIAC-CABG",
+     1
+    ],
+    "procedure_description": [
+     "Coronary artery bypass grafting",
+     1
+    ],
+    "requested_service_date": [
+     "2027-05-03",
+     1
+    ],
+    "ordering_provider_name": [
+     "Dr. Omar Haddad",
+     1
+    ],
+    "ordering_provider_npi": [
+     "6620193847",
+     1
+    ],
+    "conservative_therapy_duration": [
+     "6 months",
+     1
+    ],
+    "supporting_rationale": [
+     "Three-vessel disease with ongoing angina (synthetic).",
+     1
+    ],
+    "request_date": [
+     "2027-04-10",
+     1
+    ]
+   }
+  },
+  {
+   "id": "G-03",
+   "render": "text",
+   "type": "REFERRAL_LETTER",
+   "pages": [
+    [
+     "Consultation Request",
+     "Elm Park Primary Care (synthetic)",
+     "Member number: SYN-M-000002",
+     "Requesting physician: Dr. Paul Mendes",
+     "Date sent: 2027-03-01",
+     "Consult needed for: Lumbar spine MRI and spine specialist review"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "referring_provider_name": [
+     "Dr. Paul Mendes",
+     1
+    ],
+    "referral_date": [
+     "2027-03-01",
+     1
+    ],
+    "referred_service": [
+     "Lumbar spine MRI and spine specialist review",
+     1
+    ]
+   }
+  },
+  {
+   "id": "G-04",
+   "render": "text",
+   "type": "REFERRAL_LETTER",
+   "pages": [
+    [
+     "Pinecrest Cardiology (synthetic)",
+     "April 2, 2027",
+     "To: Northpoint Cardiothoracic Surgery",
+     "Re: Member SYN-M-000001",
+     "Please evaluate this patient for coronary bypass surgery. Stress testing showed significant ischemia.",
+     "Kind regards,",
+     "Dr. Ruth Adeyemi, Cardiologist (synthetic)"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000001",
+     1
+    ],
+    "referral_date": [
+     "2027-04-02",
+     1
+    ]
+   },
+   "notes": "Letter with no title and no labels; the referral date is the letter date."
+  },
+  {
+   "id": "G-05",
+   "render": "text",
+   "type": "CLINICAL_NOTE_SUMMARY",
+   "pages": [
+    [
+     "Encounter Summary",
+     "Brookline Spine Center (synthetic)",
+     "Member number: SYN-M-000003",
+     "Date of encounter: 2027-02-11",
+     "Seen by: Dr. Lena Ortiz",
+     "Subjective: Low back pain improving with therapy.",
+     "Objective: Range of motion improved (synthetic).",
+     "Plan: Continue therapy for six more weeks."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000003",
+     1
+    ],
+    "note_date": [
+     "2027-02-11",
+     1
+    ],
+    "author_name": [
+     "Dr. Lena Ortiz",
+     1
+    ]
+   }
+  },
+  {
+   "id": "G-06",
+   "render": "text",
+   "type": "CLINICAL_NOTE_SUMMARY",
+   "pages": [
+    [
+     "Cardiology Follow-up Visit",
+     "Pinecrest Cardiology (synthetic)",
+     "Member number: SYN-M-000001",
+     "Visit on: 2027-03-25",
+     "Treating cardiologist: Dr. Ruth Adeyemi",
+     "History: Angina despite six months of medication.",
+     "Impression: Candidate for surgical review (synthetic)."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000001",
+     1
+    ],
+    "note_date": [
+     "2027-03-25",
+     1
+    ],
+    "author_name": [
+     "Dr. Ruth Adeyemi",
+     1
+    ]
+   }
+  },
+  {
+   "id": "G-07",
+   "render": "text",
+   "type": "ITEMIZED_BILL",
+   "pages": [
+    [
+     "Patient Account Detail",
+     "Elm Park Primary Care (synthetic)",
+     "Member number: SYN-M-000002",
+     "Claim reference: SYN-CLM-2026-000201",
+     "Rendering practice: Elm Park Primary Care (synthetic)",
+     "Visit date: 10/05/2026",
+     "Office visit, established patient ........ $150.00",
+     "Venipuncture ........ $25.00",
+     "Balance owed: $175.00"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "claim_number": [
+     "SYN-CLM-2026-000201",
+     1
+    ],
+    "provider_name": [
+     "Elm Park Primary Care (synthetic)",
+     1
+    ],
+    "service_date": [
+     "2026-10-05",
+     1
+    ],
+    "total_amount": [
+     "175.00",
+     1
+    ]
+   }
+  },
+  {
+   "id": "G-08",
+   "render": "text",
+   "type": "LAB_REPORT",
+   "pages": [
+    [
+     "Blood Chemistry Panel",
+     "Member number: SYN-M-000003",
+     "Sample drawn: 2027-01-14",
+     "Physician requesting test: Dr. Hana Kim (synthetic)",
+     "Report issued: 2027-01-15",
+     "Glucose: 92 mg/dL (reference 70-99) (synthetic)."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000003",
+     1
+    ],
+    "collection_date": [
+     "2027-01-14",
+     1
+    ],
+    "ordering_provider_name": [
+     "Dr. Hana Kim (synthetic)",
+     1
+    ],
+    "report_date": [
+     "2027-01-15",
+     1
+    ]
+   }
+  },
+  {
+   "id": "G-09",
+   "render": "scan",
+   "type": "PRESCRIPTION",
+   "pages": [
+    [
+     "Medication Order",
+     "Member number: SYN-M-000002",
+     "Ordered by: Dr. Paul Mendes",
+     "Issued: 2027-02-02",
+     "Drug name: Naproxen 500 mg tablets",
+     "Sig: one tablet twice daily with food",
+     "Refills: 1"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "prescriber_name": [
+     "Dr. Paul Mendes",
+     1
+    ],
+    "prescription_date": [
+     "2027-02-02",
+     1
+    ],
+    "medication": [
+     "Naproxen 500 mg tablets",
+     1
+    ]
+   }
+  },
+  {
+   "id": "G-10",
+   "render": "text",
+   "type": "DISCHARGE_SUMMARY",
+   "pages": [
+    [
+     "Summary of Hospital Stay",
+     "Member number: SYN-M-000001",
+     "Date admitted: 2027-01-08",
+     "Date released: 2027-01-12",
+     "Responsible physician: Dr. Omar Haddad",
+     "Course: Observation for chest pain; stable at release (synthetic)."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000001",
+     1
+    ],
+    "admission_date": [
+     "2027-01-08",
+     1
+    ],
+    "discharge_date": [
+     "2027-01-12",
+     1
+    ],
+    "attending_name": [
+     "Dr. Omar Haddad",
+     1
+    ]
+   }
+  },
+  {
+   "id": "G-11",
+   "render": "text",
+   "type": "MEDICAL_REPORT",
+   "pages": [
+    [
+     "Radiology Interpretation",
+     "Member number: SYN-M-000003",
+     "Study date: 2027-02-20",
+     "Interpreting radiologist: Dr. Ivy Chen",
+     "Technique: Lumbar spine radiographs, three views.",
+     "Findings: Mild disc space narrowing at L4-L5 (synthetic).",
+     "Conclusion: No acute abnormality."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000003",
+     1
+    ],
+    "report_date": [
+     "2027-02-20",
+     1
+    ],
+    "author_name": [
+     "Dr. Ivy Chen",
+     1
+    ]
+   }
+  },
+  {
+   "id": "G-12",
+   "render": "text",
+   "type": "CLAIM_SUPPORT_LETTER",
+   "pages": [
+    [
+     "Statement Supporting Claim",
+     "Elm Park Primary Care (synthetic)",
+     "Dated: 2026-11-03",
+     "Member number: SYN-M-000002",
+     "Claim reference: SYN-CLM-2026-000201",
+     "This statement confirms that the visit on 10/05/2026 was medically necessary (synthetic)."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "claim_number": [
+     "SYN-CLM-2026-000201",
+     1
+    ],
+    "letter_date": [
+     "2026-11-03",
+     1
+    ]
+   }
+  },
+  {
+   "id": "G-13",
+   "render": "text",
+   "type": "INSURANCE_FORM",
+   "pages": [
+    [
+     "Out-of-Pocket Expense Refund Request",
+     "Synthetic Health Plan member services",
+     "Member number: SYN-M-000003",
+     "Related claim: SYN-CLM-2026-000301",
+     "Signed on: 2026-12-01",
+     "Subscriber signature: (signed, synthetic)"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000003",
+     1
+    ],
+    "claim_number": [
+     "SYN-CLM-2026-000301",
+     1
+    ],
+    "signature_date": [
+     "2026-12-01",
+     1
+    ]
+   }
+  },
+  {
+   "id": "G-14",
+   "render": "text",
+   "type": "UNRECOGNIZED",
+   "pages": [
+    [
+     "Vehicle Service Invoice",
+     "Quickline Auto Care (synthetic)",
+     "Customer: Account 44-1182",
+     "Service date: 2026-11-18",
+     "Oil change ........ $49.00",
+     "Tire rotation ........ $30.00",
+     "Total due: $79.00"
+    ]
+   ],
+   "fields": {},
+   "notes": "Not a health document, although it is laid out like a bill."
+  },
+  {
+   "id": "G-15",
+   "render": "text",
+   "type": "UNRECOGNIZED",
+   "pages": [
+    [
+     "Community Garden Plot Assignment",
+     "Oak Hollow Neighborhood Association (synthetic)",
+     "Plot number: 17",
+     "Season: spring 2027",
+     "Please bring your own tools. Water is available on weekends."
+    ]
+   ],
+   "fields": {}
+  },
+  {
+   "id": "G-16",
+   "render": "alt",
+   "type": "CLINICAL_NOTE_SUMMARY",
+   "same_text_as": "G-05",
+   "near_duplicate_of": "G-05",
+   "fields": {
+    "member_number": [
+     "SYN-M-000003",
+     1
+    ],
+    "note_date": [
+     "2027-02-11",
+     1
+    ],
+    "author_name": [
+     "Dr. Lena Ortiz",
+     1
+    ]
+   }
+  },
+  {
+   "id": "G-17",
+   "exact_duplicate_of": "G-07",
+   "type": "ITEMIZED_BILL"
+  }
+ ],
+ "packet_documents": [
+  {
+   "id": "N-01",
+   "render": "text",
+   "type": "REFERRAL_LETTER",
+   "pages": [
+    [
+     "Therapy Referral",
+     "Member number: SYN-M-000003",
+     "Referred by: Dr. Hana Kim",
+     "Written: 2027-02-04",
+     "Referred for: Continued physical therapy for low back pain"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000003",
+     1
+    ],
+    "referring_provider_name": [
+     "Dr. Hana Kim",
+     1
+    ],
+    "referral_date": [
+     "2027-02-04",
+     1
+    ],
+    "referred_service": [
+     "Continued physical therapy for low back pain",
+     1
+    ]
+   }
+  },
+  {
+   "id": "N-02",
+   "render": "text",
+   "type": "PA_REQUEST_FORM",
+   "pages": [
+    [
+     "Therapy Visit Extension Request",
+     "Brookline Spine Center (synthetic)",
+     "Member number: SYN-M-000003",
+     "Code: SYN-PROC-PT-EXTENDED",
+     "Services sought: Twelve additional physical therapy visits",
+     "Ordering physician: Dr. Lena Ortiz",
+     "NPI: 4418820391",
+     "Date submitted: 2027-02-25"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000003",
+     1
+    ],
+    "procedure_code": [
+     "SYN-PROC-PT-EXTENDED",
+     1
+    ],
+    "procedure_description": [
+     "Twelve additional physical therapy visits",
+     1
+    ],
+    "ordering_provider_name": [
+     "Dr. Lena Ortiz",
+     1
+    ],
+    "ordering_provider_npi": [
+     "4418820391",
+     1
+    ],
+    "request_date": [
+     "2027-02-25",
+     1
+    ]
+   }
+  },
+  {
+   "id": "N-03",
+   "render": "text",
+   "type": "REFERRAL_LETTER",
+   "pages": [
+    [
+     "Therapy Referral",
+     "Member number: SYN-M-000003",
+     "Referred by: Dr. Hana Kim",
+     "Written: 2026-12-15",
+     "Referred for: Physical therapy evaluation"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000003",
+     1
+    ],
+    "referring_provider_name": [
+     "Dr. Hana Kim",
+     1
+    ],
+    "referral_date": [
+     "2026-12-15",
+     1
+    ],
+    "referred_service": [
+     "Physical therapy evaluation",
+     1
+    ]
+   }
+  },
+  {
+   "id": "N-04",
+   "render": "text",
+   "type": "REFERRAL_LETTER",
+   "pages": [
+    [
+     "Consultation Request",
+     "Member number: SYN-M-000001",
+     "Requesting physician: Dr. Paul Mendes",
+     "Date sent: 2027-03-05",
+     "Consult needed for: Lumbar spine MRI"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000001",
+     1
+    ],
+    "referring_provider_name": [
+     "Dr. Paul Mendes",
+     1
+    ],
+    "referral_date": [
+     "2027-03-05",
+     1
+    ],
+    "referred_service": [
+     "Lumbar spine MRI",
+     1
+    ]
+   }
+  }
+ ],
+ "packets": [
+  {
+   "id": "S-01",
+   "procedure": "SYN-PROC-MRI-LUMBAR",
+   "documents": [
+    "G-01",
+    "G-03"
+   ],
+   "items": {
+    "REQ-MRI-01": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-02": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-03": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-04": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-05": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-06": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "MANUAL_REVIEW_REQUIRED",
+   "contradictions": []
+  },
+  {
+   "id": "S-02",
+   "procedure": "SYN-PROC-MRI-LUMBAR",
+   "documents": [
+    "G-01"
+   ],
+   "items": {
+    "REQ-MRI-01": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-02": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-03": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-04": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-05": [
+     "MISSING"
+    ],
+    "REQ-MRI-06": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "DOCUMENTATION_INCOMPLETE",
+   "contradictions": []
+  },
+  {
+   "id": "S-03",
+   "procedure": "SYN-PROC-CARDIAC-CABG",
+   "documents": [
+    "G-02",
+    "G-04",
+    "G-06"
+   ],
+   "items": {
+    "REQ-CABG-01": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-02": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-03": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-04": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-05": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-06": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-07": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "MANUAL_REVIEW_REQUIRED",
+   "contradictions": [],
+   "notes": "Letter-style referral with no title; 'Surgeon identifier' holds the NPI."
+  },
+  {
+   "id": "S-04",
+   "procedure": "SYN-PROC-CARDIAC-CABG",
+   "documents": [
+    "G-02",
+    "G-06"
+   ],
+   "items": {
+    "REQ-CABG-01": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-02": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-03": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-04": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-05": [
+     "MISSING"
+    ],
+    "REQ-CABG-06": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-07": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "DOCUMENTATION_INCOMPLETE",
+   "contradictions": []
+  },
+  {
+   "id": "S-05",
+   "procedure": "SYN-PROC-PT-EXTENDED",
+   "documents": [
+    "N-02",
+    "N-01",
+    "G-05"
+   ],
+   "items": {
+    "REQ-PT-01": [
+     "SATISFIED"
+    ],
+    "REQ-PT-02": [
+     "SATISFIED"
+    ],
+    "REQ-PT-03": [
+     "SATISFIED"
+    ],
+    "REQ-PT-04": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "MANUAL_REVIEW_REQUIRED",
+   "contradictions": [],
+   "notes": "Referral 21 days before the request."
+  },
+  {
+   "id": "S-06",
+   "procedure": "SYN-PROC-PT-EXTENDED",
+   "documents": [
+    "N-02",
+    "N-03"
+   ],
+   "items": {
+    "REQ-PT-01": [
+     "SATISFIED"
+    ],
+    "REQ-PT-02": [
+     "NEEDS_MANUAL_REVIEW"
+    ],
+    "REQ-PT-03": [
+     "MISSING"
+    ],
+    "REQ-PT-04": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "DOCUMENTATION_INCOMPLETE",
+   "contradictions": [],
+   "notes": "Referral 72 days before the request; no clinical note."
+  },
+  {
+   "id": "S-07",
+   "procedure": "SYN-PROC-MRI-LUMBAR",
+   "documents": [
+    "G-01",
+    "N-04"
+   ],
+   "items": {
+    "REQ-MRI-01": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-02": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-03": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-04": [
+     "NEEDS_MANUAL_REVIEW"
+    ],
+    "REQ-MRI-05": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-06": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "MANUAL_REVIEW_REQUIRED",
+   "contradictions": [
+    {
+     "kind": "VALUES_DIFFER",
+     "field": "member_number",
+     "requirement": "REQ-MRI-04"
+    }
+   ],
+   "notes": "Request form and referral name different members."
+  }
+ ]
+}
