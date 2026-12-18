@@ -170,7 +170,8 @@ def test_a_heading_that_is_just_referral_is_a_referral():
 
 
 def test_referral_in_a_sentence_is_not_a_referral_title():
-    pages = _pages("Prior Authorization Request", "Notes: a referral is attached", "Procedure code: SYN-PROC-MRI-LUMBAR")
+    pages = _pages("Prior Authorization Request", "Notes: a referral is attached",
+                   "Procedure code: SYN-PROC-MRI-LUMBAR")
     assert classify(pages).document_type == "PA_REQUEST_FORM"
 
 
