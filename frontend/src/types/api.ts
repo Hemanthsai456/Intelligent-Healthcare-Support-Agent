@@ -283,6 +283,23 @@ export interface VersionComparison {
   note: string;
 }
 
+/** IHSA 2.0 Phase 12: what the server heard in a voice recording; shown for checking before it is sent. */
+export interface Transcription {
+  text: string;
+  language: Language;
+  audio_ms: number;
+  processing_ms: number;
+  engine: string;
+}
+
+export interface SpeechStatus {
+  available: boolean;
+  engine: string;
+  languages: Language[];
+  max_seconds: number;
+  max_audio_bytes: number;
+}
+
 export interface TranslatedAnswer {
   message_id: string;
   language: Language;

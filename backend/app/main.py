@@ -59,6 +59,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         UploadSizeLimitMiddleware, path=f"{settings.api_v1_prefix}/documents", max_bytes=settings.max_upload_bytes
     )
     app.add_middleware(
+        UploadSizeLimitMiddleware, path=f"{settings.api_v1_prefix}/chat/transcriptions",
+        max_bytes=settings.speech_max_audio_bytes,
+    )
+    app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_methods=["GET", "POST", "PATCH", "DELETE"],

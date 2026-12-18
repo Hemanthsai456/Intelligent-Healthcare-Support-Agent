@@ -173,9 +173,20 @@ need a new held-out set to be measured.
 - Held-out result: RAG expected behaviour 40/48 → 43/48; agent completion 17/20 → 17/20; document classification
   5/13 → 5/13; readiness overall status 3/6 → 3/6. The label rules did not carry over to new label wordings.
 
-## Phase 12+ — Remaining roadmap items
+## Phase 12 — Voice input and read-aloud
+
+**Done** (2026-12-18, at the user's request): see [phase-12-voice-input.md](phase-12-voice-input.md).
+
+- Speech to text on the IHSA server with a local Whisper model (`faster-whisper`, `small`, CPU); audio is never
+  stored or sent to another service. The text is checked by the person before it is sent.
+- Answers read aloud with on-device browser voices only.
+- English smoke measurement with synthesized voices: 6.2% word error rate on 36 clips; claim numbers misheard.
+  Hindi and Telugu not measured.
+
+## Phase 13+ — Remaining roadmap items
 
 - Document classification that does not need a rule per title style (the main `final_v3` failure), measured on
   a new held-out set.
+- Voice: measure with real speakers (including Hindi and Telugu) before relying on it.
 
-Deferred per the roadmap: voice, knowledge graph, predictive workload analytics, cloud deployment.
+Deferred per the roadmap: knowledge graph, predictive workload analytics, cloud deployment.

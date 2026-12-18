@@ -135,6 +135,15 @@ class Settings(BaseSettings):
     extraction_low_confidence: float = Field(default=0.70, ge=0, le=1)  # provisional (doc 07 §5.4)
     # IHSA 2.0 Phase 3: fields below this heuristic confidence go to the document review queue.
     document_review_below: float = Field(default=0.6, ge=0, le=1)
+    # IHSA 2.0 Phase 12 (voice): speech to text runs on this server with a local Whisper model; audio is never
+    # sent to another service and never stored. "disabled" turns voice input off.
+    speech_engine: Literal["local", "disabled"] = "local"
+    speech_model_dir: str = ".local/models/faster-whisper-small"
+    speech_compute_type: Literal["int8", "int8_float32", "float32"] = "int8"
+    speech_cpu_threads: int = Field(default=0, ge=0, le=64)  # 0 = let the runtime choose
+    speech_max_audio_bytes: int = Field(default=4 * 1024 * 1024, ge=16 * 1024, le=25 * 1024 * 1024)
+    speech_max_seconds: int = Field(default=60, ge=5, le=300)
+    speech_rate_limit_per_minute: int = Field(default=10, ge=1, le=600)
 
     @model_validator(mode="before")
     @classmethod

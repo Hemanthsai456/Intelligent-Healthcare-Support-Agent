@@ -39,6 +39,8 @@ import {
   isSessionDetail,
   isSessionPage,
   isTranslatedAnswer,
+  isTranscription,
+  isSpeechStatus,
   isAnswerExplanation,
   isDownloadLink,
   isItemExplanation,
@@ -58,6 +60,8 @@ import type {
   VersionedDocument,
   Language,
   TranslatedAnswer,
+  Transcription,
+  SpeechStatus,
   AnswerExplanation,
   DownloadLink,
   ItemExplanation,
@@ -166,6 +170,16 @@ export const chatService = {
     apiRequest<{ items: SessionSummary[]; next_cursor: string | null }>("/chat/sessions", { query: { limit: 20 }, signal, validate: isSessionPage }),
   session: (sessionId: string, signal?: AbortSignal) =>
     apiRequest<SessionDetail>(`/chat/sessions/${encodeURIComponent(sessionId)}`, { signal, validate: isSessionDetail }),
+  /** IHSA 2.0 Phase 12: whether voice input is available here, and its limits. */
+  speechStatus: (signal?: AbortSignal) => apiRequest<SpeechStatus>("/chat/speech", { signal, validate: isSpeechStatus }),
+  /** IHSA 2.0 Phase 12: a short recording turned into text on the server (not stored, not sent anywhere else). */
+  transcribe: (audio: Blob, language: Language, signal?: AbortSignal) => {
+    const form = new FormData();
+    const ext = audio.type.includes("ogg") ? "ogg" : audio.type.includes("mp4") ? "m4a" : audio.type.includes("wav") ? "wav" : "webm";
+    form.append("file", audio, `voice.${ext}`);
+    form.append("language", language);
+    return apiRequest<Transcription>("/chat/transcriptions", { method: "POST", body: form, signal, validate: isTranscription, timeoutMs: 90_000 });
+  },
   /** One of my answers in another language, without asking again. */
   translate: (messageId: string, language: Language) =>
     apiRequest<TranslatedAnswer>(`/chat/messages/${encodeURIComponent(messageId)}/translate`, {

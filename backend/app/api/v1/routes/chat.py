@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
 from sqlalchemy.orm import Session
 
 from app.authz.dependencies import Principal, require_any_permission
@@ -17,14 +17,17 @@ from app.schemas.chat import (
     FeedbackResponse,
     SessionDetail,
     SessionPage,
+    SpeechStatus,
+    TranscriptionResponse,
     TranslateRequest,
     TranslateResponse,
 )
 from app.schemas.common import ErrorResponse
 from app.schemas.explain import AnswerExplanation
-from app.services import chat_service, explain_service, feedback_service
+from app.services import chat_service, explain_service, feedback_service, speech_service
 from app.services.audit_service import AuditService, get_audit_service
 from app.services.translation import Translator, get_translator
+from app.speech.transcription import Transcriber, get_transcriber
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -39,6 +42,7 @@ _ERRORS = {
     429: {"model": ErrorResponse},
     503: {"model": ErrorResponse},
 }
+_AUDIO_ERRORS = {**_ERRORS, 413: {"model": ErrorResponse}, 415: {"model": ErrorResponse}}
 
 
 @router.post(
@@ -55,6 +59,33 @@ def post_chat(
     translator: Annotated[Translator, Depends(get_translator)],
 ) -> ChatResponse:
     return chat_service.handle_message(db, settings, audit, embedder, generator, principal, body, translator)
+
+
+@router.get("/speech", response_model=SpeechStatus, responses=_ERRORS,
+            summary="Whether voice input is available, and its limits")
+def speech_status(
+    principal: ChatUser,
+    settings: Annotated[Settings, Depends(get_settings)],
+    transcriber: Annotated[Transcriber, Depends(get_transcriber)],
+) -> SpeechStatus:
+    return speech_service.status(settings, transcriber)
+
+
+@router.post(
+    "/transcriptions", response_model=TranscriptionResponse, responses=_AUDIO_ERRORS,
+    summary="Turn a short voice recording into text on this server (the audio is not stored or sent elsewhere)",
+)
+def transcribe_audio(
+    db: Db,
+    audit: Audit,
+    principal: ChatUser,
+    settings: Annotated[Settings, Depends(get_settings)],
+    transcriber: Annotated[Transcriber, Depends(get_transcriber)],
+    file: Annotated[UploadFile, File()],
+    language: Annotated[str | None, Form(pattern=r"^(en|hi|te)$")] = None,
+) -> TranscriptionResponse:
+    data = file.file.read(settings.speech_max_audio_bytes + 1)  # bounded: one byte over the limit is enough
+    return speech_service.transcribe(db, settings, audit, transcriber, principal, data=data, language=language)
 
 
 @router.post("/messages/{message_id}/translate", response_model=TranslateResponse, responses=_ERRORS,

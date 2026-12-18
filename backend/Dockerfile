@@ -34,6 +34,7 @@ ENV APP_ENV=production \
     DOCUMENT_STORAGE_DIR=/data/uploads \
     EMBEDDING_CACHE_DIR=/data/models \
     OCR_HANDWRITING_MODEL_DIR=/data/models/trocr-base-handwritten \
+    SPEECH_MODEL_DIR=/data/models/faster-whisper-small \
     OCR_ENGINE=tesseract \
     OCR_TESSERACT_PATH=/usr/bin/tesseract
 

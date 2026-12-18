@@ -72,6 +72,8 @@ def test_implemented_routes_match_the_contract(app):
         ("GET", "/api/v1/admin/support-operations"),
         # IHSA 2.0 Phase 10: explanations and download links.
         ("GET", "/api/v1/chat/messages/{message_id}/explanation"),
+        # IHSA 2.0 Phase 12: voice input.
+        ("GET", "/api/v1/chat/speech"), ("POST", "/api/v1/chat/transcriptions"),
         ("GET", "/api/v1/authorization/checklists/{checklist_id}/items/{requirement_code}/explanation"),
         ("POST", "/api/v1/documents/{document_id}/download-link"),
     }
@@ -86,7 +88,7 @@ def test_every_non_public_route_requires_authentication(app):
                 continue
             assert get_current_principal in set(_flatten(route.dependant)), f"{method} {path} lacks auth"
             checked += 1
-    assert checked == 48
+    assert checked == 50
 
 
 def test_openapi_documents_the_response_schemas(client):

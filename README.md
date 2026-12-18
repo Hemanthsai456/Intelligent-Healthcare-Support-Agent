@@ -59,6 +59,7 @@ Main capabilities:
 | **Security and monitoring** | JWT authentication, Argon2id passwords, login lockout, rate limits, upload validation and a malware-scan hook with quarantine. A hash-chained (tamper-evident) audit log, Prometheus `/metrics`, health checks and an Operations dashboard |
 | **Explainability** | "Why this answer?" shows how a question was read, the steps that ran, what each search considered and why each passage was or wasn't used. "Why this status?" shows the rule behind a checklist item and what it found in each document. Both come from stored provenance; nothing is re-run |
 | **Private storage and privacy helpers** | Files stay on a private volume or a private S3-compatible bucket. Downloads use short-lived signed links to the API, checked and audited on every use. A rule-based PII helper masks SSNs and card numbers in chat and personal details in feedback comments (a helper, not a guarantee) |
+| **Voice** | Ask by voice: speech is turned into text on the IHSA server by a local Whisper model (audio is never stored or sent to another service), and the person checks the text before sending. Answers can be read aloud with on-device browser voices only |
 | **Languages** | Assistant wording in English, Telugu and Hindi. Interface text only; not medically validated |
 
 ## 3. How it works
@@ -130,6 +131,7 @@ Design rules that apply everywhere:
 | **AI: retrieval** | fastembed with `BAAI/bge-small-en-v1.5` (ONNX, CPU) | Local embeddings for hybrid retrieval. Optional cross-encoder reranker `ms-marco-MiniLM-L-6-v2` |
 | **AI: generation** | Extractive answer composer (default); **Claude** via the official `anthropic` SDK (optional) | Grounded answers. Claude only phrases verified content |
 | **AI: documents** | PyMuPDF, Pillow, **RapidOCR** (PP-OCR), **TrOCR** (`microsoft/trocr-base-handwritten`) via ONNX Runtime, tokenizers | PDF text, local OCR for print and handwriting (pages never leave the machine), rule-based classification and extraction |
+| **AI: speech** | **faster-whisper** (`Systran/faster-whisper-small`, CTranslate2, CPU, int8), PyAV; browser MediaRecorder and on-device speech synthesis | Voice questions turned into text on the server; answers read aloud in the browser |
 | **Background work** | PostgreSQL job queue (`SKIP LOCKED`, retries, dead letter) and a worker process | OCR and analysis off the request path |
 | **Frontend** | **React 18**, **TypeScript**, **Vite**, React Router 7 | Single-page app for all four roles |
 | **Frontend quality** | Vitest, Testing Library, jsdom, ESLint (+ jsx-a11y), axe-core | Unit and component tests, accessibility checks |
@@ -216,6 +218,15 @@ npm run dev
 ```
 
 Open http://localhost:5173. `.env.local` points the app at `http://localhost:8000/api/v1`.
+
+**Optional: voice input.** Download the speech model once (about 464 MB, from `backend/`):
+
+```powershell
+.\.venv\Scripts\python -c "from huggingface_hub import snapshot_download; snapshot_download('Systran/faster-whisper-small', local_dir='.local/models/faster-whisper-small')"
+```
+
+Restart the API and a **Speak** button appears next to **Send**. Without the model, voice input is hidden and
+typing works as before.
 
 **Optional: Claude.** Set `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in `backend/.env`. The key stays on the
 server and is never sent to the browser. Without it, IHSA runs fully offline with the extractive composer.
@@ -356,12 +367,13 @@ Other evaluation scripts in `backend/scripts/`:
 | Backend setup, environment variables, API overview, troubleshooting | [backend/README.md](backend/README.md) |
 | Frontend | [frontend/README.md](frontend/README.md), [docs/phase-3/](docs/phase-3/) |
 | IHSA 1.0 phases: RAG, tools, Document AI, escalation and audit, verification and deployment | [docs/phase-4/](docs/phase-4/) … [docs/phase-8/](docs/phase-8/) |
-| IHSA 2.0 upgrade plan and phases 1–10 | [docs/ihsa-2.0/upgrade-plan.md](docs/ihsa-2.0/upgrade-plan.md) |
+| IHSA 2.0 upgrade plan and phases 1–12 | [docs/ihsa-2.0/upgrade-plan.md](docs/ihsa-2.0/upgrade-plan.md) |
 | Final benchmark and release checklist | [docs/ihsa-2.0/phase-7-benchmark-report.md](docs/ihsa-2.0/phase-7-benchmark-report.md), [docs/ihsa-2.0/phase-7-integration-and-evaluation.md](docs/ihsa-2.0/phase-7-integration-and-evaluation.md) |
 | Phase 8 fixes, second held-out set, browser suite | [docs/ihsa-2.0/phase-8-benchmark-fixes.md](docs/ihsa-2.0/phase-8-benchmark-fixes.md), [frontend/e2e/README.md](frontend/e2e/README.md) |
 | Phase 9 staff aids: handoff summaries, similar cases, operations analytics | [docs/ihsa-2.0/phase-9-staff-operations.md](docs/ihsa-2.0/phase-9-staff-operations.md) |
 | Phase 10 explainability, private storage and download links, PII helper, CI checks | [docs/ihsa-2.0/phase-10-explainability-storage-pii-ci.md](docs/ihsa-2.0/phase-10-explainability-storage-pii-ci.md) |
 | Phase 11 evaluation round 3 (fixes, third held-out set `final_v3`) | [docs/ihsa-2.0/phase-11-evaluation-round-3.md](docs/ihsa-2.0/phase-11-evaluation-round-3.md) |
+| Phase 12 voice input and read-aloud | [docs/ihsa-2.0/phase-12-voice-input.md](docs/ihsa-2.0/phase-12-voice-input.md) |
 
 ## 10. Limitations and responsible use
 
@@ -370,6 +382,9 @@ Other evaluation scripts in `backend/scripts/`:
 - **OCR is imperfect.** Handwriting recognition is experimental, and uncertain words are marked for the reader to
   check.
 - **Languages are not medically validated.** Telugu and Hindi wording is for the interface only.
+- **Voice input is a smoke-tested convenience.** English was measured only with synthesized voices (6.2% word
+  error rate on 36 clips; claim numbers were misheard every time). Hindi and Telugu speech, real microphones and
+  noisy rooms were not measured. The person always checks the text before it is sent.
 - **Claude mode is tested with mocked clients.** The default, offline mode is the one that was measured.
 - **Security is behaviour-tested, not certified.** The malware scanner was exercised with a test engine; ClamAV
   wasn't run here. The audit chain detects tampering after the fact but can't stop a database superuser. No

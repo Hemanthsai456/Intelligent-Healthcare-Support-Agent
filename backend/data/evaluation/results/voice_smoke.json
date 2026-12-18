@@ -1,0 +1,420 @@
+{
+  "meta": {
+    "run_at": "2026-12-18T05:37:42+00:00",
+    "model_dir": ".local/models/faster-whisper-small",
+    "compute_type": "int8",
+    "machine": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+    "python": "3.12.0"
+  },
+  "summary": {
+    "clips": 36,
+    "voices": [
+      "Microsoft David Desktop",
+      "Microsoft Hazel Desktop",
+      "Microsoft Zira Desktop"
+    ],
+    "word_error_rate": 0.0619,
+    "exact_clips": 31,
+    "latency_ms_p50": 2659,
+    "latency_ms_max": 2841,
+    "real_time_factor_p50": 0.81
+  },
+  "rows": [
+    {
+      "id": "V-01",
+      "voice": "Microsoft David Desktop",
+      "expected": "What is my copay for a specialist visit?",
+      "heard": "What is my copay for a specialist visit?",
+      "word_edits": 0,
+      "words": 8,
+      "exact": true,
+      "audio_ms": 3159,
+      "ms": 2720
+    },
+    {
+      "id": "V-01",
+      "voice": "Microsoft Hazel Desktop",
+      "expected": "What is my copay for a specialist visit?",
+      "heard": "What is my copay for a specialist visit?",
+      "word_edits": 0,
+      "words": 8,
+      "exact": true,
+      "audio_ms": 3728,
+      "ms": 2653
+    },
+    {
+      "id": "V-01",
+      "voice": "Microsoft Zira Desktop",
+      "expected": "What is my copay for a specialist visit?",
+      "heard": "What is my copay for a specialist visit?",
+      "word_edits": 0,
+      "words": 8,
+      "exact": true,
+      "audio_ms": 3163,
+      "ms": 2652
+    },
+    {
+      "id": "V-02",
+      "voice": "Microsoft David Desktop",
+      "expected": "Do I have any claims that were denied in March?",
+      "heard": "Do I have any claims that were denied in March?",
+      "word_edits": 0,
+      "words": 10,
+      "exact": true,
+      "audio_ms": 3353,
+      "ms": 2648
+    },
+    {
+      "id": "V-02",
+      "voice": "Microsoft Hazel Desktop",
+      "expected": "Do I have any claims that were denied in March?",
+      "heard": "Do I have any claims that were denied in March?",
+      "word_edits": 0,
+      "words": 10,
+      "exact": true,
+      "audio_ms": 3768,
+      "ms": 2635
+    },
+    {
+      "id": "V-02",
+      "voice": "Microsoft Zira Desktop",
+      "expected": "Do I have any claims that were denied in March?",
+      "heard": "Do I have any claims that were denied in March?",
+      "word_edits": 0,
+      "words": 10,
+      "exact": true,
+      "audio_ms": 3284,
+      "ms": 2658
+    },
+    {
+      "id": "V-03",
+      "voice": "Microsoft David Desktop",
+      "expected": "Does an MRI need prior authorization?",
+      "heard": "Does an MRI need prior authorization?",
+      "word_edits": 0,
+      "words": 6,
+      "exact": true,
+      "audio_ms": 3234,
+      "ms": 2661
+    },
+    {
+      "id": "V-03",
+      "voice": "Microsoft Hazel Desktop",
+      "expected": "Does an MRI need prior authorization?",
+      "heard": "Does an MI need prior authorization?",
+      "word_edits": 1,
+      "words": 6,
+      "exact": false,
+      "audio_ms": 3473,
+      "ms": 2579
+    },
+    {
+      "id": "V-03",
+      "voice": "Microsoft Zira Desktop",
+      "expected": "Does an MRI need prior authorization?",
+      "heard": "Does an MRI need prior authorization?",
+      "word_edits": 0,
+      "words": 6,
+      "exact": true,
+      "audio_ms": 3188,
+      "ms": 2581
+    },
+    {
+      "id": "V-04",
+      "voice": "Microsoft David Desktop",
+      "expected": "How much is my deductible this year?",
+      "heard": "How much is my deductible this year?",
+      "word_edits": 0,
+      "words": 7,
+      "exact": true,
+      "audio_ms": 2729,
+      "ms": 2610
+    },
+    {
+      "id": "V-04",
+      "voice": "Microsoft Hazel Desktop",
+      "expected": "How much is my deductible this year?",
+      "heard": "How much is my deductible this year?",
+      "word_edits": 0,
+      "words": 7,
+      "exact": true,
+      "audio_ms": 3033,
+      "ms": 2678
+    },
+    {
+      "id": "V-04",
+      "voice": "Microsoft Zira Desktop",
+      "expected": "How much is my deductible this year?",
+      "heard": "How much is my deductible this year?",
+      "word_edits": 0,
+      "words": 7,
+      "exact": true,
+      "audio_ms": 2704,
+      "ms": 2608
+    },
+    {
+      "id": "V-05",
+      "voice": "Microsoft David Desktop",
+      "expected": "What documents do I need for physical therapy?",
+      "heard": "What documents do I need for physical therapy?",
+      "word_edits": 0,
+      "words": 8,
+      "exact": true,
+      "audio_ms": 3418,
+      "ms": 2779
+    },
+    {
+      "id": "V-05",
+      "voice": "Microsoft Hazel Desktop",
+      "expected": "What documents do I need for physical therapy?",
+      "heard": "What documents do I need for physical therapy?",
+      "word_edits": 0,
+      "words": 8,
+      "exact": true,
+      "audio_ms": 4028,
+      "ms": 2657
+    },
+    {
+      "id": "V-05",
+      "voice": "Microsoft Zira Desktop",
+      "expected": "What documents do I need for physical therapy?",
+      "heard": "What documents do I need for physical therapy?",
+      "word_edits": 0,
+      "words": 8,
+      "exact": true,
+      "audio_ms": 3263,
+      "ms": 2620
+    },
+    {
+      "id": "V-06",
+      "voice": "Microsoft David Desktop",
+      "expected": "How many physical therapy visits are covered?",
+      "heard": "How many physical therapy visits are covered?",
+      "word_edits": 0,
+      "words": 7,
+      "exact": true,
+      "audio_ms": 3268,
+      "ms": 2654
+    },
+    {
+      "id": "V-06",
+      "voice": "Microsoft Hazel Desktop",
+      "expected": "How many physical therapy visits are covered?",
+      "heard": "How many physical therapy visits are covered?",
+      "word_edits": 0,
+      "words": 7,
+      "exact": true,
+      "audio_ms": 3758,
+      "ms": 2586
+    },
+    {
+      "id": "V-06",
+      "voice": "Microsoft Zira Desktop",
+      "expected": "How many physical therapy visits are covered?",
+      "heard": "How many physical therapy visits are covered?",
+      "word_edits": 0,
+      "words": 7,
+      "exact": true,
+      "audio_ms": 3153,
+      "ms": 2637
+    },
+    {
+      "id": "V-07",
+      "voice": "Microsoft David Desktop",
+      "expected": "Is an urgent care visit covered?",
+      "heard": "Is an urgent care visit covered?",
+      "word_edits": 0,
+      "words": 6,
+      "exact": true,
+      "audio_ms": 2574,
+      "ms": 2609
+    },
+    {
+      "id": "V-07",
+      "voice": "Microsoft Hazel Desktop",
+      "expected": "Is an urgent care visit covered?",
+      "heard": "Is an urgent care visit covered?",
+      "word_edits": 0,
+      "words": 6,
+      "exact": true,
+      "audio_ms": 2908,
+      "ms": 2607
+    },
+    {
+      "id": "V-07",
+      "voice": "Microsoft Zira Desktop",
+      "expected": "Is an urgent care visit covered?",
+      "heard": "Is an urgent care visit covered?",
+      "word_edits": 0,
+      "words": 6,
+      "exact": true,
+      "audio_ms": 2493,
+      "ms": 2599
+    },
+    {
+      "id": "V-08",
+      "voice": "Microsoft David Desktop",
+      "expected": "How do I file an appeal for a denied claim?",
+      "heard": "How do I file an appeal for a denied claim?",
+      "word_edits": 0,
+      "words": 10,
+      "exact": true,
+      "audio_ms": 3248,
+      "ms": 2669
+    },
+    {
+      "id": "V-08",
+      "voice": "Microsoft Hazel Desktop",
+      "expected": "How do I file an appeal for a denied claim?",
+      "heard": "How do I file an appeal for a denied claim?",
+      "word_edits": 0,
+      "words": 10,
+      "exact": true,
+      "audio_ms": 3843,
+      "ms": 2841
+    },
+    {
+      "id": "V-08",
+      "voice": "Microsoft Zira Desktop",
+      "expected": "How do I file an appeal for a denied claim?",
+      "heard": "How do I file an appeal for a denied claim?",
+      "word_edits": 0,
+      "words": 10,
+      "exact": true,
+      "audio_ms": 3253,
+      "ms": 2660
+    },
+    {
+      "id": "V-09",
+      "voice": "Microsoft David Desktop",
+      "expected": "What is the status of claim SYN CLM 2026 000101?",
+      "heard": "What is the status of claims in CLM 2020-600-00101?",
+      "word_edits": 5,
+      "words": 10,
+      "exact": false,
+      "audio_ms": 6433,
+      "ms": 2793
+    },
+    {
+      "id": "V-09",
+      "voice": "Microsoft Hazel Desktop",
+      "expected": "What is the status of claim SYN CLM 2026 000101?",
+      "heard": "What is the status of claims in CLM 2000 and 26000101?",
+      "word_edits": 5,
+      "words": 10,
+      "exact": false,
+      "audio_ms": 7952,
+      "ms": 2713
+    },
+    {
+      "id": "V-09",
+      "voice": "Microsoft Zira Desktop",
+      "expected": "What is the status of claim SYN CLM 2026 000101?",
+      "heard": "What is the status of claims in CLM 2020-600-00101?",
+      "word_edits": 5,
+      "words": 10,
+      "exact": false,
+      "audio_ms": 6158,
+      "ms": 2759
+    },
+    {
+      "id": "V-10",
+      "voice": "Microsoft David Desktop",
+      "expected": "Can I see an out of network provider?",
+      "heard": "Can I see an out-of-network provider?",
+      "word_edits": 0,
+      "words": 8,
+      "exact": true,
+      "audio_ms": 2774,
+      "ms": 2678
+    },
+    {
+      "id": "V-10",
+      "voice": "Microsoft Hazel Desktop",
+      "expected": "Can I see an out of network provider?",
+      "heard": "Can I see an out-of-network provider?",
+      "word_edits": 0,
+      "words": 8,
+      "exact": true,
+      "audio_ms": 3463,
+      "ms": 2717
+    },
+    {
+      "id": "V-10",
+      "voice": "Microsoft Zira Desktop",
+      "expected": "Can I see an out of network provider?",
+      "heard": "Can I see an out-of-network provider?",
+      "word_edits": 0,
+      "words": 8,
+      "exact": true,
+      "audio_ms": 2823,
+      "ms": 2708
+    },
+    {
+      "id": "V-11",
+      "voice": "Microsoft David Desktop",
+      "expected": "I want to talk to a support representative.",
+      "heard": "I want to talk to a support representative.",
+      "word_edits": 0,
+      "words": 8,
+      "exact": true,
+      "audio_ms": 3178,
+      "ms": 2665
+    },
+    {
+      "id": "V-11",
+      "voice": "Microsoft Hazel Desktop",
+      "expected": "I want to talk to a support representative.",
+      "heard": "I want to talk to a support representative.",
+      "word_edits": 0,
+      "words": 8,
+      "exact": true,
+      "audio_ms": 3703,
+      "ms": 2661
+    },
+    {
+      "id": "V-11",
+      "voice": "Microsoft Zira Desktop",
+      "expected": "I want to talk to a support representative.",
+      "heard": "I want to talk to a support representative.",
+      "word_edits": 0,
+      "words": 8,
+      "exact": true,
+      "audio_ms": 3099,
+      "ms": 2801
+    },
+    {
+      "id": "V-12",
+      "voice": "Microsoft David Desktop",
+      "expected": "What is my coinsurance for an emergency room visit?",
+      "heard": "What is my co-insurance for an emergency room visit?",
+      "word_edits": 2,
+      "words": 9,
+      "exact": false,
+      "audio_ms": 3728,
+      "ms": 2774
+    },
+    {
+      "id": "V-12",
+      "voice": "Microsoft Hazel Desktop",
+      "expected": "What is my coinsurance for an emergency room visit?",
+      "heard": "What is my coinsurance for an emergency room visit?",
+      "word_edits": 0,
+      "words": 9,
+      "exact": true,
+      "audio_ms": 4433,
+      "ms": 2645
+    },
+    {
+      "id": "V-12",
+      "voice": "Microsoft Zira Desktop",
+      "expected": "What is my coinsurance for an emergency room visit?",
+      "heard": "What is my coinsurance for an emergency room visit?",
+      "word_edits": 0,
+      "words": 9,
+      "exact": true,
+      "audio_ms": 3633,
+      "ms": 2689
+    }
+  ]
+}

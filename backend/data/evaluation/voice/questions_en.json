@@ -1,0 +1,17 @@
+{
+  "note": "IHSA 2.0 Phase 12 voice smoke set. Synthetic questions, spoken by the offline Windows SAPI voices (not human speech). Written before the first run; not tuned on.",
+  "questions": [
+    "What is my copay for a specialist visit?",
+    "Do I have any claims that were denied in March?",
+    "Does an MRI need prior authorization?",
+    "How much is my deductible this year?",
+    "What documents do I need for physical therapy?",
+    "How many physical therapy visits are covered?",
+    "Is an urgent care visit covered?",
+    "How do I file an appeal for a denied claim?",
+    "What is the status of claim SYN CLM 2026 000101?",
+    "Can I see an out of network provider?",
+    "I want to talk to a support representative.",
+    "What is my coinsurance for an emergency room visit?"
+  ]
+}

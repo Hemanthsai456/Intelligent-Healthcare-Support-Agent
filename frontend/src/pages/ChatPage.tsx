@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { ConfirmDialog } from "../components/ConfirmDialog";
@@ -8,7 +8,8 @@ import { ToolExecutionList, ToolRecords } from "../components/ToolRecords";
 import { WorkflowPanel } from "../components/WorkflowPanel";
 import { EVIDENCE_STATUS_META, MetaBadge } from "../components/status";
 import { Alert, Button, ErrorState, PageHeader } from "../components/ui";
-import { ANSWER_LANGUAGES, CHAT_TEXT, QUICK_ACTIONS, WELCOME } from "../features/chat/chat-i18n";
+import { ANSWER_LANGUAGES, CHAT_TEXT, QUICK_ACTIONS, VOICE_TEXT, WELCOME } from "../features/chat/chat-i18n";
+import { canRecord, loadSpeakAnswers, saveSpeakAnswers, useSpeaker, useVoiceInput } from "../features/chat/voice";
 import { useSession } from "../features/auth/session";
 import { MAX_MESSAGE_LENGTH, useChat, validateMessage, type ChatMessage } from "../features/chat/chat-state";
 import { useRequest } from "../hooks/useRequest";
@@ -16,7 +17,11 @@ import { useWordReveal } from "../hooks/useWordReveal";
 import { features } from "../lib/features";
 import { formatDateTime, humanize } from "../lib/format";
 import { chatService, supportCasesService } from "../services";
-import { CASE_CATEGORIES, type CaseCategory, type CaseDetail, type ChatRecord, type CreateCaseRequest, type Language, type ProposedAction } from "../types/api";
+import { CASE_CATEGORIES, type CaseCategory, type CaseDetail, type ChatRecord, type CreateCaseRequest, type Language, type ProposedAction, type SpeechStatus } from "../types/api";
+
+type Speaker = ReturnType<typeof useSpeaker>;
+/** IHSA 2.0 Phase 12: one read-aloud voice for the page, so starting one answer stops another. */
+const SpeakerContext = createContext<Speaker | null>(null);
 
 function proposalFrom(prefill: Record<string, unknown>): (CreateCaseRequest & { idempotency_key: string }) | null {
   const { category, summary, escalation_reason, related_session_id, idempotency_key } = prefill;
@@ -184,9 +189,12 @@ function GuidedOptions({ records }: { records: ChatRecord[] }) {
 }
 
 /** Copy and translate. The original answer stays available, and identifiers are never changed. */
-function MessageTools({ message, onTranslated }: { message: ChatMessage; onTranslated: (text: string, disclaimers: string[], complete: boolean) => void }) {
+function MessageTools({ message, shownText, onTranslated }: { message: ChatMessage; shownText: string; onTranslated: (text: string, disclaimers: string[], complete: boolean) => void }) {
   const chat = useChat();
   const t = CHAT_TEXT[chat.language];
+  const v = VOICE_TEXT[chat.language];
+  const speaker = useContext(SpeakerContext);
+  const reading = speaker?.speakingId === message.id;
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -215,6 +223,11 @@ function MessageTools({ message, onTranslated }: { message: ChatMessage; onTrans
       <button type="button" className="chip" onClick={() => void copy()}>
         {copied ? t.copied : t.copy}
       </button>
+      {speaker?.available && (
+        <button type="button" className="chip" aria-pressed={reading} onClick={() => (reading ? speaker.stop() : speaker.speak(message.id, shownText))}>
+          {reading ? v.stopReading : v.readAloud}
+        </button>
+      )}
       {ANSWER_LANGUAGES.map((l) => (
         <button key={l.code} type="button" className="chip" disabled={busy} onClick={() => void translate(l.code)}>
           {l.action}
@@ -267,7 +280,7 @@ function MessageBubble({ message, onReveal }: { message: ChatMessage; onReveal: 
           {d}
         </p>
       ))}
-      {done && !isUser && <MessageTools message={message} onTranslated={(text, disclaimers, complete) => setTranslated({ text, disclaimers, complete })} />}
+      {done && !isUser && <MessageTools message={message} shownText={translated?.text ?? message.text} onTranslated={(text, disclaimers, complete) => setTranslated({ text, disclaimers, complete })} />}
       {done && !isUser && <AnswerFeedback messageId={message.id} />}
     </li>
   );
@@ -354,13 +367,85 @@ function RecentConversations() {
   );
 }
 
+/** IHSA 2.0 Phase 12: record a question; the text lands in the message box to be checked before sending. */
+function VoiceInput({ status, disabled, onText }: { status: SpeechStatus; disabled: boolean; onText: (text: string) => void }) {
+  const chat = useChat();
+  const v = VOICE_TEXT[chat.language];
+  const voice = useVoiceInput({ language: chat.language, maxSeconds: status.max_seconds, onText });
+  return (
+    <div className="voice-input">
+      {voice.state === "recording" ? (
+        <>
+          <span className="voice-live" role="status">
+            <span className="voice-dot" aria-hidden="true" />
+            {v.listening.replace("{s}", String(voice.seconds)).replace("{max}", String(status.max_seconds))}
+          </span>
+          <Button type="button" variant="secondary" onClick={voice.stop}>{v.stop}</Button>
+          <button type="button" className="link-button small" onClick={voice.cancel}>{v.cancel}</button>
+        </>
+      ) : voice.state === "transcribing" ? (
+        <span className="muted small" role="status">
+          <span className="spinner" aria-hidden="true" /> {v.working}
+        </span>
+      ) : (
+        <Button type="button" variant="secondary" disabled={disabled || voice.state === "starting"} onClick={() => void voice.start()}>
+          <span aria-hidden="true">🎤 </span>
+          {v.speak}
+        </Button>
+      )}
+      {voice.error && (
+        <span className="field-error small" role="alert">
+          {v.errors[voice.error]}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function ChatPage() {
   const chat = useChat();
   const t = CHAT_TEXT[chat.language];
   const [touched, setTouched] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const listRef = useRef<HTMLOListElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const validation = touched ? validateMessage(chat.draft) : null;
+  const v = VOICE_TEXT[chat.language];
+
+  // IHSA 2.0 Phase 12: voice input is offered only when the server has a speech model and the browser can record.
+  const [speech, setSpeech] = useState<SpeechStatus | null>(null);
+  const [heardByVoice, setHeardByVoice] = useState(false);
+  useEffect(() => {
+    if (!chat.available || !canRecord()) return;
+    const ctrl = new AbortController();
+    chatService.speechStatus(ctrl.signal).then(setSpeech, () => setSpeech(null));
+    return () => ctrl.abort();
+  }, [chat.available]);
+  const { draft, setDraft } = chat;
+  const onHeard = useCallback(
+    (text: string) => {
+      const current = draft.trim();
+      setDraft(current ? `${current} ${text}` : text);
+      setHeardByVoice(true);
+      inputRef.current?.focus();
+    },
+    [draft, setDraft],
+  );
+  useEffect(() => {
+    if (!draft) setHeardByVoice(false);
+  }, [draft]);
+
+  // Read new answers aloud when the person has turned that on (on-device voices only).
+  const speaker = useSpeaker(chat.language);
+  const [speakAnswers, setSpeakAnswers] = useState(loadSpeakAnswers);
+  const spoken = useRef(new Set<string>());
+  const { speak, available: canSpeak } = speaker;
+  useEffect(() => {
+    const last = chat.messages[chat.messages.length - 1];
+    if (!last || last.sender === "USER" || !last.reveal || spoken.current.has(last.id)) return;
+    spoken.current.add(last.id);
+    if (speakAnswers && canSpeak) speak(last.id, last.text);
+  }, [chat.messages, speakAnswers, canSpeak, speak]);
 
   // Auto-scroll only if the reader is already near the bottom.
   const followLatest = useCallback(() => {
@@ -388,6 +473,21 @@ export function ChatPage() {
           actions={
             <>
               <LanguageSelector />
+              {speaker.available && (
+                <button
+                  type="button"
+                  className="chip"
+                  aria-pressed={speakAnswers}
+                  onClick={() => {
+                    const next = !speakAnswers;
+                    setSpeakAnswers(next);
+                    saveSpeakAnswers(next);
+                    if (!next) speaker.stop();
+                  }}
+                >
+                  {v.speakAnswers}
+                </button>
+              )}
               <Button variant="secondary" onClick={() => setConfirmReset(true)} disabled={chat.messages.length === 0 && !chat.draft}>
                 {t.newConversation}
               </Button>
@@ -405,9 +505,11 @@ export function ChatPage() {
             <WelcomePanel />
           ) : (
             <ol ref={listRef} className="messages" aria-live="polite">
-              {chat.messages.map((m) => (
-                <MessageBubble key={m.id} message={m} onReveal={followLatest} />
-              ))}
+              <SpeakerContext.Provider value={speaker}>
+                {chat.messages.map((m) => (
+                  <MessageBubble key={m.id} message={m} onReveal={followLatest} />
+                ))}
+              </SpeakerContext.Provider>
             </ol>
           )}
           {chat.pending && (
@@ -435,6 +537,7 @@ export function ChatPage() {
             Your question
           </label>
           <textarea
+            ref={inputRef}
             id="chat-input"
             rows={3}
             value={chat.draft}
@@ -451,13 +554,21 @@ export function ChatPage() {
               }
             }}
           />
+          {heardByVoice && (
+            <p className="voice-check small" role="note">
+              {v.check}
+            </p>
+          )}
           <div className="composer-footer">
             <p id="chat-help" className={validation ? "field-error" : "muted small"}>
               {validation ?? `${t.composerHelp} · ${chat.draft.trim().length}/${MAX_MESSAGE_LENGTH}`}
             </p>
-            <Button type="submit" busy={chat.pending}>
-              {t.send}
-            </Button>
+            <div className="composer-actions">
+              {speech?.available && <VoiceInput status={speech} disabled={chat.pending} onText={onHeard} />}
+              <Button type="submit" busy={chat.pending}>
+                {t.send}
+              </Button>
+            </div>
           </div>
         </form>
 

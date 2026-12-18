@@ -51,6 +51,8 @@ ALLOWED_METADATA_KEYS = frozenset({
     "statement_count", "candidate_count", "shown_count",
     # IHSA 2.0 Phase 10 (explanations, download links, PII helper): counts, kinds and expiry only, never text.
     "search_count", "step_count", "finding_count", "expires_in_seconds", "pii_kinds", "pii_count",
+    # IHSA 2.0 Phase 12 (voice input): audio size, length and language only, never the audio or the words.
+    "audio_ms", "language", "speech_engine",
 })
 
 

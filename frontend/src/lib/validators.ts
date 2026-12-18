@@ -258,6 +258,13 @@ export const isVersionComparison = (v: unknown): v is import("../types/api").Ver
   isObj(v) && isStr(v.document_key) && isObj(v.from_version) && isObj(v.to_version) && Array.isArray(v.sections) &&
   Array.isArray(v.requirements) && typeof v.checklists_on_from_version === "number" && isStr(v.note);
 
+const LANGS = ["en", "hi", "te"];
+const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+export const isTranscription = (v: unknown): v is import("../types/api").Transcription =>
+  isObj(v) && isStr(v.text) && LANGS.includes(v.language as string) && isNum(v.audio_ms) && isNum(v.processing_ms) && isStr(v.engine);
+export const isSpeechStatus = (v: unknown): v is import("../types/api").SpeechStatus =>
+  isObj(v) && typeof v.available === "boolean" && isStr(v.engine) && Array.isArray(v.languages) &&
+  v.languages.every((l) => LANGS.includes(l as string)) && isNum(v.max_seconds) && isNum(v.max_audio_bytes);
 export const isTranslatedAnswer = (v: unknown): v is import("../types/api").TranslatedAnswer =>
   isObj(v) && isStr(v.message_id) && isStr(v.language) && isStr(v.text) && typeof v.complete === "boolean";
 

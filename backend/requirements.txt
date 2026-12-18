@@ -24,3 +24,6 @@ tokenizers==0.23.3
 huggingface-hub==1.33.0
 # IHSA 2.0 Phase 10: optional S3-compatible private document storage (DOCUMENT_STORAGE_BACKEND=s3)
 boto3==1.45.2
+# IHSA 2.0 Phase 12 voice input: local Whisper speech to text (CTranslate2 + PyAV, CPU)
+faster-whisper==1.2.1
+av==15.1.0  # faster-whisper 1.2.1 passes metadata_errors, which PyAV 17+ removed

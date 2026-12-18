@@ -118,3 +118,52 @@ export const CHAT_TEXT: Record<Language, ChatText> = {
     workflow: { title: "यह जवाब कैसे बना", confidence: "रूटिंग भरोसा", missing: "अभी भी कमी या अस्पष्ट", next: "अगले कदम", plan: "कई चरणों वाली योजना", stopped: "बीच में रुका" },
   },
 };
+
+/** IHSA 2.0 Phase 12: voice input and read-aloud. `{s}` and `{max}` are seconds. */
+export interface VoiceText {
+  speak: string; stop: string; cancel: string; listening: string; working: string; check: string;
+  speakAnswers: string; readAloud: string; stopReading: string;
+  errors: Record<"denied" | "no_mic" | "too_short" | "unavailable" | "failed" | "rate_limited", string>;
+}
+
+export const VOICE_TEXT: Record<Language, VoiceText> = {
+  en: {
+    speak: "Speak", stop: "Stop", cancel: "Cancel", listening: "Listening… {s}s of {max}s", working: "Turning your speech into text…",
+    check: "Heard by voice. Check the text, especially names, numbers and IDs, then press Send.",
+    speakAnswers: "Read answers aloud", readAloud: "Read aloud", stopReading: "Stop reading",
+    errors: {
+      denied: "Microphone access is blocked. Allow it in your browser, or type your question.",
+      no_mic: "No microphone was found. Please type your question.",
+      too_short: "Nothing was heard. Speak a little longer, then press Stop.",
+      unavailable: "Voice input isn't available right now. Please type your question.",
+      failed: "Voice input didn't work. Please try again or type your question.",
+      rate_limited: "Too many voice messages in a minute. Please wait a moment.",
+    },
+  },
+  te: {
+    speak: "మాట్లాడండి", stop: "ఆపండి", cancel: "రద్దు", listening: "వింటోంది… {s}సె / {max}సె", working: "మీ మాటలను టెక్స్ట్‌గా మారుస్తోంది…",
+    check: "వాయిస్ ద్వారా విన్నది. పేర్లు, సంఖ్యలు, IDలు సరిగ్గా ఉన్నాయో చూసి, తర్వాత పంపండి నొక్కండి.",
+    speakAnswers: "సమాధానాలు చదివి వినిపించు", readAloud: "చదివి వినిపించు", stopReading: "ఆపండి",
+    errors: {
+      denied: "మైక్రోఫోన్ అనుమతి లేదు. బ్రౌజర్‌లో అనుమతించండి, లేదా ప్రశ్న టైప్ చేయండి.",
+      no_mic: "మైక్రోఫోన్ కనిపించలేదు. దయచేసి ప్రశ్న టైప్ చేయండి.",
+      too_short: "ఏమీ వినిపించలేదు. కొంచెం ఎక్కువసేపు మాట్లాడి, ఆపండి నొక్కండి.",
+      unavailable: "ప్రస్తుతం వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు. దయచేసి ప్రశ్న టైప్ చేయండి.",
+      failed: "వాయిస్ ఇన్‌పుట్ పని చేయలేదు. మళ్లీ ప్రయత్నించండి లేదా టైప్ చేయండి.",
+      rate_limited: "ఒక నిమిషంలో చాలా వాయిస్ సందేశాలు. కొద్దిసేపు ఆగండి.",
+    },
+  },
+  hi: {
+    speak: "बोलें", stop: "रोकें", cancel: "रद्द करें", listening: "सुन रहा है… {s} से. / {max} से.", working: "आपकी बात को टेक्स्ट में बदला जा रहा है…",
+    check: "आवाज़ से सुना गया। नाम, नंबर और ID जाँच लें, फिर भेजें दबाएँ।",
+    speakAnswers: "जवाब पढ़कर सुनाएँ", readAloud: "पढ़कर सुनाएँ", stopReading: "रोकें",
+    errors: {
+      denied: "माइक्रोफ़ोन की अनुमति नहीं है। ब्राउज़र में अनुमति दें, या सवाल लिखें।",
+      no_mic: "कोई माइक्रोफ़ोन नहीं मिला। कृपया सवाल लिखें।",
+      too_short: "कुछ सुनाई नहीं दिया। थोड़ा ज़्यादा बोलें, फिर रोकें दबाएँ।",
+      unavailable: "अभी आवाज़ से इनपुट उपलब्ध नहीं है। कृपया सवाल लिखें।",
+      failed: "आवाज़ से इनपुट नहीं हो सका। दोबारा कोशिश करें या सवाल लिखें।",
+      rate_limited: "एक मिनट में बहुत ज़्यादा आवाज़ संदेश। कृपया थोड़ा रुकें।",
+    },
+  },
+};

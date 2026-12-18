@@ -193,3 +193,21 @@ class FeedbackResponse(ApiModel):
     message_id: UUID
     rating: Literal["HELPFUL", "NOT_HELPFUL"]
     updated_at: UtcDatetime
+
+
+class TranscriptionResponse(ApiModel):
+    """IHSA 2.0 Phase 12: what was heard. Shown to the person to check and edit before it is sent."""
+
+    text: str
+    language: Language
+    audio_ms: int = Field(ge=0)
+    processing_ms: int = Field(ge=0)
+    engine: str
+
+
+class SpeechStatus(ApiModel):
+    available: bool
+    engine: str
+    languages: list[Language]
+    max_seconds: int
+    max_audio_bytes: int
