@@ -1,0 +1,715 @@
+{
+ "version": "final_v3",
+ "note": "Third held-out Document AI and readiness set (IHSA 2.0 Phase 11), written 2026-12-18 and frozen before any Phase 11 fix was written or run on it. Same format, rendering and scoring as final_v2/documents.json. Label wordings differ from final_v1, final_v2 and the samples. Synthetic content only.",
+ "documents": [
+  {
+   "id": "F-01",
+   "render": "text",
+   "type": "PA_REQUEST_FORM",
+   "pages": [
+    [
+     "Prior Auth Request - Advanced Imaging",
+     "Eastgate Orthopedics (synthetic)",
+     "Enrollee ID: SYN-M-000001",
+     "Service code: SYN-PROC-MRI-LUMBAR",
+     "Service requested: MRI lumbar spine without contrast",
+     "Anticipated service date: 2027-03-02",
+     "Ordering clinician: Dr. Nadia Fox",
+     "Clinician NPI: 7781203945",
+     "Conservative care completed: 7 weeks of physical therapy and NSAIDs",
+     "Medical necessity: Persistent radicular pain after therapy (synthetic).",
+     "Date of request: 2027-01-05"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000001",
+     1
+    ],
+    "procedure_code": [
+     "SYN-PROC-MRI-LUMBAR",
+     1
+    ],
+    "procedure_description": [
+     "MRI lumbar spine without contrast",
+     1
+    ],
+    "requested_service_date": [
+     "2027-03-02",
+     1
+    ],
+    "ordering_provider_name": [
+     "Dr. Nadia Fox",
+     1
+    ],
+    "ordering_provider_npi": [
+     "7781203945",
+     1
+    ],
+    "conservative_therapy_duration": [
+     "7 weeks",
+     1
+    ],
+    "supporting_rationale": [
+     "Persistent radicular pain after therapy (synthetic).",
+     1
+    ],
+    "request_date": [
+     "2027-01-05",
+     1
+    ]
+   }
+  },
+  {
+   "id": "F-02",
+   "render": "text",
+   "type": "PA_REQUEST_FORM",
+   "pages": [
+    [
+     "Authorization Request - Cardiac Surgery",
+     "Summit Heart Institute (synthetic)",
+     "Member: SYN-M-000002",
+     "Procedure code: SYN-PROC-CARDIAC-CABG",
+     "Procedure name: Coronary artery bypass, two grafts",
+     "Scheduled date: 04/14/2027",
+     "Surgeon: Dr. Victor Hale",
+     "Surgeon NPI: 2290471836",
+     "Medical therapy tried: 6 months",
+     "Rationale: Left main disease on catheterization (synthetic).",
+     "Request date: 01/08/2027"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "procedure_code": [
+     "SYN-PROC-CARDIAC-CABG",
+     1
+    ],
+    "procedure_description": [
+     "Coronary artery bypass, two grafts",
+     1
+    ],
+    "requested_service_date": [
+     "2027-04-14",
+     1
+    ],
+    "ordering_provider_name": [
+     "Dr. Victor Hale",
+     1
+    ],
+    "ordering_provider_npi": [
+     "2290471836",
+     1
+    ],
+    "conservative_therapy_duration": [
+     "6 months",
+     1
+    ],
+    "supporting_rationale": [
+     "Left main disease on catheterization (synthetic).",
+     1
+    ],
+    "request_date": [
+     "2027-01-08",
+     1
+    ]
+   }
+  },
+  {
+   "id": "F-03",
+   "render": "text",
+   "type": "REFERRAL_LETTER",
+   "pages": [
+    [
+     "Specialist Referral",
+     "Summit Cardiology Group (synthetic)",
+     "Member number: SYN-M-000002",
+     "Referred by: Dr. Ana Brooks",
+     "Date referred: 2027-01-02",
+     "Referred to: Cardiac surgery consultation"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "referring_provider_name": [
+     "Dr. Ana Brooks",
+     1
+    ],
+    "referral_date": [
+     "2027-01-02",
+     1
+    ],
+    "referred_service": [
+     "Cardiac surgery consultation",
+     1
+    ]
+   }
+  },
+  {
+   "id": "F-04",
+   "render": "text",
+   "type": "REFERRAL_LETTER",
+   "pages": [
+    [
+     "Northside Family Practice (synthetic)",
+     "January 3, 2027",
+     "Dear Physical Therapy Team,",
+     "I am referring the member below for continued outpatient physical therapy.",
+     "Member number: SYN-M-000003",
+     "Referring physician: Dr. Kim Osei",
+     "Sincerely, Dr. Kim Osei (synthetic)"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000003",
+     1
+    ],
+    "referring_provider_name": [
+     "Dr. Kim Osei",
+     1
+    ],
+    "referral_date": [
+     "2027-01-03",
+     1
+    ]
+   },
+   "notes": "Letter-style referral without a 'Referral date' label; the date is the letter date."
+  },
+  {
+   "id": "F-05",
+   "render": "text",
+   "type": "CLINICAL_NOTE_SUMMARY",
+   "pages": [
+    [
+     "Office Visit Note",
+     "Member number: SYN-M-000003",
+     "Date of visit: 2027-01-04",
+     "Provider: Jamie Lin, PT (synthetic)",
+     "Progress: Completed 20 visits; strength improving (synthetic)."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000003",
+     1
+    ],
+    "note_date": [
+     "2027-01-04",
+     1
+    ],
+    "author_name": [
+     "Jamie Lin, PT (synthetic)",
+     1
+    ]
+   }
+  },
+  {
+   "id": "F-06",
+   "render": "text",
+   "type": "CLINICAL_NOTE_SUMMARY",
+   "pages": [
+    [
+     "Physician Progress Summary",
+     "Member ID number: SYN-M-000002",
+     "Seen on: 2027-01-06",
+     "Written by: Dr. Ana Brooks (synthetic)",
+     "Assessment: Exertional angina, medically managed for 6 months (synthetic)."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "note_date": [
+     "2027-01-06",
+     1
+    ],
+    "author_name": [
+     "Dr. Ana Brooks (synthetic)",
+     1
+    ]
+   }
+  },
+  {
+   "id": "F-07",
+   "render": "text",
+   "type": "ITEMIZED_BILL",
+   "pages": [
+    [
+     "Statement of Charges",
+     "Riverside Imaging (synthetic)",
+     "Member number: SYN-M-000003",
+     "Claim no.: SYN-CLM-2026-000301",
+     "Billing provider: Riverside Imaging (synthetic)",
+     "Date of service: 09/12/2026",
+     "CT scan ............ $280.00",
+     "Reading fee ........ $40.00",
+     "Total charges: $320.00"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000003",
+     1
+    ],
+    "claim_number": [
+     "SYN-CLM-2026-000301",
+     1
+    ],
+    "provider_name": [
+     "Riverside Imaging (synthetic)",
+     1
+    ],
+    "service_date": [
+     "2026-09-12",
+     1
+    ],
+    "total_amount": [
+     "320.00",
+     1
+    ]
+   }
+  },
+  {
+   "id": "F-08",
+   "render": "text",
+   "type": "LAB_REPORT",
+   "pages": [
+    [
+     "Pathology and Laboratory Results",
+     "Member number: SYN-M-000002",
+     "Collected on: 2026-12-28",
+     "Requested by: Dr. Ana Brooks (synthetic)",
+     "Resulted: 2026-12-29",
+     "Test: Troponin. Result within the reference range (synthetic)."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "collection_date": [
+     "2026-12-28",
+     1
+    ],
+    "ordering_provider_name": [
+     "Dr. Ana Brooks (synthetic)",
+     1
+    ],
+    "report_date": [
+     "2026-12-29",
+     1
+    ]
+   }
+  },
+  {
+   "id": "F-09",
+   "render": "scan",
+   "type": "PRESCRIPTION",
+   "pages": [
+    [
+     "Prescription",
+     "Member number: SYN-M-000001",
+     "Prescriber: Dr. Leah Stone (synthetic)",
+     "Date written: 2027-01-07",
+     "Medication: Lisinopril 10 mg (synthetic)",
+     "Refills: 1"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000001",
+     1
+    ],
+    "prescriber_name": [
+     "Dr. Leah Stone (synthetic)",
+     1
+    ],
+    "prescription_date": [
+     "2027-01-07",
+     1
+    ],
+    "medication": [
+     "Lisinopril 10 mg (synthetic)",
+     1
+    ]
+   }
+  },
+  {
+   "id": "F-10",
+   "render": "text",
+   "type": "DISCHARGE_SUMMARY",
+   "pages": [
+    [
+     "Inpatient Discharge Note",
+     "Member number: SYN-M-000003",
+     "Admit date: 2026-11-02",
+     "Discharge date: 2026-11-05",
+     "Attending physician: Dr. Paul Nguyen (synthetic)",
+     "Course: Synthetic example only."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000003",
+     1
+    ],
+    "admission_date": [
+     "2026-11-02",
+     1
+    ],
+    "discharge_date": [
+     "2026-11-05",
+     1
+    ],
+    "attending_name": [
+     "Dr. Paul Nguyen (synthetic)",
+     1
+    ]
+   }
+  },
+  {
+   "id": "F-11",
+   "render": "text",
+   "type": "UNRECOGNIZED",
+   "pages": [
+    [
+     "Library Card Application",
+     "Maple Street Public Library (synthetic)",
+     "Applicant: Sample Person",
+     "Card type: Adult",
+     "Date: 2027-01-02"
+    ]
+   ],
+   "fields": {}
+  },
+  {
+   "id": "F-12",
+   "render": "scan",
+   "type": "PA_REQUEST_FORM",
+   "pages": [
+    [
+     "Prior Authorization Request",
+     "Member number: SYN-M-000003",
+     "Procedure code: SYN-PROC-PT-EXTENDED",
+     "Requested service: Additional outpatient physical therapy visits",
+     "Requested service date: 2027-01-18",
+     "Ordering provider: Dr. Kim Osei",
+     "Ordering provider NPI: 4410298365",
+     "Request date: 2027-01-10"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000003",
+     1
+    ],
+    "procedure_code": [
+     "SYN-PROC-PT-EXTENDED",
+     1
+    ],
+    "procedure_description": [
+     "Additional outpatient physical therapy visits",
+     1
+    ],
+    "requested_service_date": [
+     "2027-01-18",
+     1
+    ],
+    "ordering_provider_name": [
+     "Dr. Kim Osei",
+     1
+    ],
+    "ordering_provider_npi": [
+     "4410298365",
+     1
+    ],
+    "request_date": [
+     "2027-01-10",
+     1
+    ]
+   }
+  },
+  {
+   "id": "F-13",
+   "render": "alt",
+   "type": "CLINICAL_NOTE_SUMMARY",
+   "same_text_as": "F-06",
+   "near_duplicate_of": "F-06",
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "note_date": [
+     "2027-01-06",
+     1
+    ],
+    "author_name": [
+     "Dr. Ana Brooks (synthetic)",
+     1
+    ]
+   }
+  },
+  {
+   "id": "F-14",
+   "exact_duplicate_of": "F-07",
+   "type": "ITEMIZED_BILL"
+  }
+ ],
+ "packet_documents": [
+  {
+   "id": "M-01",
+   "render": "text",
+   "type": "REFERRAL_LETTER",
+   "pages": [
+    [
+     "Referral Letter",
+     "Member number: SYN-M-000001",
+     "Referring provider: Dr. Grace Ito",
+     "Referral date: 2026-12-20",
+     "Referred for: Lumbar spine MRI"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000001",
+     1
+    ],
+    "referring_provider_name": [
+     "Dr. Grace Ito",
+     1
+    ],
+    "referral_date": [
+     "2026-12-20",
+     1
+    ],
+    "referred_service": [
+     "Lumbar spine MRI",
+     1
+    ]
+   }
+  },
+  {
+   "id": "M-02",
+   "render": "text",
+   "type": "REFERRAL_LETTER",
+   "pages": [
+    [
+     "Referral Letter",
+     "Member number: SYN-M-000003",
+     "Referring provider: Dr. Kim Osei",
+     "Referral date: 2026-11-20",
+     "Referred for: Outpatient physical therapy"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000003",
+     1
+    ],
+    "referring_provider_name": [
+     "Dr. Kim Osei",
+     1
+    ],
+    "referral_date": [
+     "2026-11-20",
+     1
+    ],
+    "referred_service": [
+     "Outpatient physical therapy",
+     1
+    ]
+   },
+   "notes": "Dated 51 days before the PT request date of F-12 (outside 30 days)."
+  }
+ ],
+ "packets": [
+  {
+   "id": "R-01",
+   "procedure": "SYN-PROC-CARDIAC-CABG",
+   "documents": [
+    "F-02",
+    "F-03",
+    "F-06"
+   ],
+   "items": {
+    "REQ-CABG-01": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-02": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-03": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-04": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-05": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-06": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-07": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "MANUAL_REVIEW_REQUIRED",
+   "contradictions": [],
+   "notes": "Labels 'Scheduled date', 'Surgeon NPI', 'Medical therapy tried', 'Referred by', 'Physician Progress Summary'."
+  },
+  {
+   "id": "R-02",
+   "procedure": "SYN-PROC-MRI-LUMBAR",
+   "documents": [
+    "F-01",
+    "M-01"
+   ],
+   "items": {
+    "REQ-MRI-01": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-02": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-03": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-04": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-05": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-06": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "MANUAL_REVIEW_REQUIRED",
+   "contradictions": []
+  },
+  {
+   "id": "R-03",
+   "procedure": "SYN-PROC-MRI-LUMBAR",
+   "documents": [
+    "F-01"
+   ],
+   "items": {
+    "REQ-MRI-01": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-02": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-03": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-04": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-05": [
+     "MISSING"
+    ],
+    "REQ-MRI-06": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "DOCUMENTATION_INCOMPLETE",
+   "contradictions": []
+  },
+  {
+   "id": "R-04",
+   "procedure": "SYN-PROC-PT-EXTENDED",
+   "documents": [
+    "F-12",
+    "F-04",
+    "F-05"
+   ],
+   "items": {
+    "REQ-PT-01": [
+     "SATISFIED"
+    ],
+    "REQ-PT-02": [
+     "SATISFIED"
+    ],
+    "REQ-PT-03": [
+     "SATISFIED"
+    ],
+    "REQ-PT-04": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "MANUAL_REVIEW_REQUIRED",
+   "contradictions": [],
+   "notes": "Scanned request form; letter-style referral dated 7 days before the request."
+  },
+  {
+   "id": "R-05",
+   "procedure": "SYN-PROC-PT-EXTENDED",
+   "documents": [
+    "F-12",
+    "M-02"
+   ],
+   "items": {
+    "REQ-PT-01": [
+     "SATISFIED"
+    ],
+    "REQ-PT-02": [
+     "NEEDS_MANUAL_REVIEW"
+    ],
+    "REQ-PT-03": [
+     "MISSING"
+    ],
+    "REQ-PT-04": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "DOCUMENTATION_INCOMPLETE",
+   "contradictions": []
+  },
+  {
+   "id": "R-06",
+   "procedure": "SYN-PROC-CARDIAC-CABG",
+   "documents": [
+    "F-02",
+    "F-03"
+   ],
+   "items": {
+    "REQ-CABG-01": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-02": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-03": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-04": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-05": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-06": [
+     "MISSING"
+    ],
+    "REQ-CABG-07": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "DOCUMENTATION_INCOMPLETE",
+   "contradictions": []
+  }
+ ]
+}
