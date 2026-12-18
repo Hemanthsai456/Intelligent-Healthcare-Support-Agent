@@ -17,7 +17,7 @@ from datetime import date, datetime
 from app.documents.extraction import PageText
 
 SCHEMA_VERSION = "2.0"
-PIPELINE_VERSION = "7.2.0"
+PIPELINE_VERSION = "8.0.0"
 
 PATTERN, PROCEDURE, DATE, TEXT, DURATION, AMOUNT = "pattern", "procedure", "date", "text", "duration", "amount"
 
@@ -25,7 +25,8 @@ PATTERN, PROCEDURE, DATE, TEXT, DURATION, AMOUNT = "pattern", "procedure", "date
 # field confidence is a documented heuristic (engine x OCR word confidence x validation), not a
 # calibrated probability; it decides what goes to the review queue.
 LABEL_RULE, PATTERN_RULE, LLM_GROUNDED = "LABEL_RULE", "PATTERN_RULE", "LLM_GROUNDED"
-_ENGINE_BASE = {LABEL_RULE: 0.95, PATTERN_RULE: 0.8, LLM_GROUNDED: 0.7}
+LABEL_MEANING = "LABEL_MEANING"  # IHSA 2.0 Phase 13: label matched to the field by meaning (app.documents.similarity)
+_ENGINE_BASE = {LABEL_RULE: 0.95, PATTERN_RULE: 0.8, LLM_GROUNDED: 0.7, LABEL_MEANING: 0.7}
 _STATUS_FACTOR = {"VALID": 1.0, "LOW_CONFIDENCE": 0.8, "INVALID_FORMAT": 0.5, "INCONSISTENT": 0.3, "ILLEGIBLE": 0.3}
 
 
@@ -305,19 +306,88 @@ def missing_specs(doc_type: str, pages: list[PageText]) -> list[FieldSpec]:
     return [s for s in SCHEMAS[doc_type] if not _find(s, pages)[0]]
 
 
+_DEFAULT = object()
+
+
+def _meaning_hits(doc_type: str, pages: list[PageText], found: dict[str, list[_Hit]], matcher) -> dict[str, _Hit]:
+    """IHSA 2.0 Phase 13: fields no rule found, taken from labelled lines no rule used, by what the label means.
+
+    A line goes to a field only if (1) that field is the label's best match among all of this type's fields,
+    including fields already found (so "Ordering provider name" can't feed the NPI), (2) the similarity is at
+    least MIN_LABEL_SIMILARITY and leads the next field by MIN_LABEL_MARGIN, and (3) the value has the field's
+    shape (a date, a name, a 10-digit number...).
+    Each line feeds one field, each field takes one line, best matches first."""
+    from app.documents.similarity import MIN_LABEL_MARGIN, MIN_LABEL_SIMILARITY
+
+    specs = [s for s in SCHEMAS[doc_type] if s.name != "member_number"]
+    missing = {s.name for s in specs if not found.get(s.name)}
+    if not missing:
+        return {}
+    used = [(h.page.page_number, h.start) for hits in found.values() for h in hits if h.start is not None]
+    lines = []
+    for page in pages:
+        for m in _LABELED_LINE.finditer(page.text):
+            if len(m.group("label").split()) > _MAX_LABEL_WORDS:
+                continue
+            if any(n == page.page_number and m.start() <= at <= m.end() for n, at in used):
+                continue
+            lines.append((page, m))
+    if not lines:
+        return {}
+    names = [s.name for s in specs]
+    scores = matcher.scores(doc_type, names, [m.group("label") for _, m in lines])
+    candidates = []
+    for (page, m), row in zip(lines, scores, strict=True):
+        order = sorted(range(len(names)), key=lambda j: row[j], reverse=True)
+        best, lead = order[0], row[order[0]] - (row[order[1]] if len(order) > 1 else 0.0)
+        spec = specs[best]
+        if spec.name not in missing or row[best] < MIN_LABEL_SIMILARITY or lead < MIN_LABEL_MARGIN:
+            continue
+        value = m.group("value")
+        lead = len(value) - len(value.lstrip())
+        span = _keyword_value(spec, value.lstrip())
+        if span:
+            start = m.start("value") + lead + span[0]
+            raw = value.lstrip()[span[0]:span[1]]
+            candidates.append((row[best], spec.name, _Hit(raw, page, LABEL_MEANING, start, start + len(raw))))
+    chosen: dict[str, _Hit] = {}
+    taken: set[tuple[int, int | None]] = set()
+    for _, name, hit in sorted(candidates, key=lambda c: c[0], reverse=True):
+        if name in chosen or (hit.page.page_number, hit.start) in taken:
+            continue
+        chosen[name] = hit
+        taken.add((hit.page.page_number, hit.start))
+    return chosen
+
+
 def extract_fields(
     doc_type: str,
     pages: list[PageText],
     active_codes: set[str],
     low_confidence: float,
     llm_spans: dict[str, tuple[str, int]] | None = None,
+    label_matcher=_DEFAULT,
 ) -> list[FieldResult]:
-    """llm_spans: grounded (value, page) pairs from llm_extraction, used only where no label matched."""
+    """llm_spans: grounded (value, page) pairs from llm_extraction, used only where no label matched.
+    label_matcher: matches unfamiliar labels by meaning (default: the local embedding model; None = rules only)."""
     unreadable = [p.page_number for p in pages if not p.readable]
     by_number = {p.page_number: p for p in pages}
     results: list[FieldResult] = []
+    found = {spec.name: _find(spec, pages) for spec in SCHEMAS[doc_type]}
+    if label_matcher is _DEFAULT:
+        from app.documents.similarity import get_label_matcher
+
+        label_matcher = get_label_matcher()
+    by_meaning: dict[str, _Hit] = {}
+    if label_matcher is not None and doc_type != "UNRECOGNIZED":
+        try:
+            by_meaning = _meaning_hits(doc_type, pages, {k: v[0] for k, v in found.items()}, label_matcher)
+        except Exception:  # the embedding model failing must not fail extraction: keep the rule results
+            by_meaning = {}
     for spec in SCHEMAS[doc_type]:
-        hits, empty_label = _find(spec, pages)
+        hits, empty_label = found[spec.name]
+        if not hits and spec.name in by_meaning:
+            hits = [by_meaning[spec.name]]
         if not hits and llm_spans and spec.name in llm_spans:
             raw, page_number = llm_spans[spec.name]
             if page_number in by_number:

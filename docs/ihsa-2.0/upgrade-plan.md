@@ -183,10 +183,20 @@ need a new held-out set to be measured.
 - English smoke measurement with synthesized voices: 6.2% word error rate on 36 clips; claim numbers misheard.
   Hindi and Telugu not measured.
 
-## Phase 13+ — Remaining roadmap items
+## Phase 13 — Document classification without a rule per title style
 
-- Document classification that does not need a rule per title style (the main `final_v3` failure), measured on
-  a new held-out set.
+**Done** (2026-12-18): see [phase-13-document-classification.md](phase-13-document-classification.md).
+
+- When the rules can't decide, a document is compared by meaning with labelled development examples and type
+  descriptions (local bge-small embeddings), with a "not a health document" group; unfamiliar field labels are
+  matched to field descriptions, and a value is kept only if it has the field's shape (engine `LABEL_MEANING`).
+- Fourth held-out set `final_v4`, frozen first: classification 1/16 → 10/16, field F1 0 → 0.735 (precision
+  0.923), checklist items 17.5% → 62.5%; overall readiness status 3/7 → 3/7 (provider NPI still missed).
+
+## Phase 14+ — Remaining roadmap items
+
+- Readiness on new wordings: the provider NPI label and the referral and member fields that still block overall
+  status on `final_v4`, measured on a new held-out set.
 - Voice: measure with real speakers (including Hindi and Telugu) before relying on it.
 
 Deferred per the roadmap: knowledge graph, predictive workload analytics, cloud deployment.

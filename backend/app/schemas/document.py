@@ -35,7 +35,7 @@ class DocumentField(ApiModel):
     confidence: float | None
     # IHSA 2.0 Phase 3 provenance: the rule that found the value, its character offsets in the page text
     # and a heuristic confidence (engine × OCR confidence × validation; not a calibrated probability).
-    engine: Literal["LABEL_RULE", "PATTERN_RULE", "LLM_GROUNDED"] | None = None
+    engine: Literal["LABEL_RULE", "PATTERN_RULE", "LLM_GROUNDED", "LABEL_MEANING"] | None = None
     span_start: int | None = None
     span_end: int | None = None
     field_confidence: float | None = None

@@ -1,0 +1,1164 @@
+{
+  "name": "p13_after",
+  "started_at": "2026-12-18T06:11:44+00:00",
+  "base": "http://127.0.0.1:8732/api/v1",
+  "data_set": "final_v4",
+  "frozen_data_sha256": {
+    "documents.json": "e0caae4b81921085b8805ed12c6aca98bffe82f66fab7fcb9a0629f74bd5c5dc"
+  },
+  "settings": {
+    "APP_ENV": "development",
+    "LOG_LEVEL": "WARNING",
+    "DOCUMENT_UPLOADS_PER_HOUR": "500",
+    "DOCUMENT_ANALYSES_PER_HOUR": "500",
+    "CHAT_RATE_LIMIT_PER_MINUTE": "20",
+    "LOGIN_MAX_FAILURES": "5",
+    "LLM_PROVIDER": "extractive",
+    "JOB_RUNNER": "in_process",
+    "MALWARE_SCANNER": "none"
+  },
+  "version": {
+    "commit": "9c6e58e",
+    "app_dirty": true,
+    "port": 8732,
+    "source": "D:\\EverNorth_CaseStudy\\backend"
+  },
+  "documents": {
+    "documents": 16,
+    "errors": [],
+    "classification": {
+      "n": 16,
+      "ok": 4,
+      "pct": 25.0
+    },
+    "fields": {
+      "tp": 16,
+      "fp": 0,
+      "fn": 43,
+      "precision": 1.0,
+      "recall": 0.271,
+      "f1": 0.427
+    },
+    "page_reference": {
+      "n": 16,
+      "ok": 16,
+      "pct": 100.0
+    },
+    "unreadable_detected": {
+      "n": 0,
+      "ok": 0
+    },
+    "readable_wrongly_flagged": 0,
+    "near_duplicate_detected": {
+      "n": 1,
+      "ok": 0
+    },
+    "near_duplicate_false_flags": 0,
+    "exact_duplicate_detected": {
+      "n": 1,
+      "ok": 1
+    },
+    "confidence_calibration": {
+      "fields_with_confidence": 16,
+      "bins": {
+        "0.0-0.5": {
+          "n": 0,
+          "accuracy_pct": null
+        },
+        "0.5-0.8": {
+          "n": 0,
+          "accuracy_pct": null
+        },
+        "0.8-1.0": {
+          "n": 16,
+          "accuracy_pct": 100.0
+        }
+      }
+    },
+    "analysis_ms": {
+      "p50": 53.1,
+      "p95": 997.9,
+      "max": 2657
+    },
+    "queue_wait_ms": {
+      "p50": 15126.4,
+      "p95": 33453.4
+    },
+    "rows": [
+      {
+        "id": "G-01",
+        "expected_type": "PA_REQUEST_FORM",
+        "type": "PA_REQUEST_FORM",
+        "type_ok": true,
+        "job_status": "COMPLETED_WITH_WARNINGS",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 80.838,
+        "run_ms": 2656.9759999999997,
+        "wall_s": 3.27,
+        "tp": 8,
+        "fp": 0,
+        "fn": 1,
+        "page_ok": 8,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "procedure_code",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "procedure_description",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "requested_service_date",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "ordering_provider_name",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "ordering_provider_npi",
+            "result": "missed"
+          },
+          {
+            "field": "conservative_therapy_duration",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "supporting_rationale",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "request_date",
+            "result": "match",
+            "page_ok": true
+          }
+        ]
+      },
+      {
+        "id": "G-02",
+        "expected_type": "PA_REQUEST_FORM",
+        "type": "PA_REQUEST_FORM",
+        "type_ok": true,
+        "job_status": "COMPLETED_WITH_WARNINGS",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 66.276,
+        "run_ms": 119.00099999999999,
+        "wall_s": 0.6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "page_ok": 6,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "procedure_code",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "procedure_description",
+            "result": "missed"
+          },
+          {
+            "field": "requested_service_date",
+            "result": "missed"
+          },
+          {
+            "field": "ordering_provider_name",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "ordering_provider_npi",
+            "result": "missed"
+          },
+          {
+            "field": "conservative_therapy_duration",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "supporting_rationale",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "request_date",
+            "result": "match",
+            "page_ok": true
+          }
+        ]
+      },
+      {
+        "id": "G-03",
+        "expected_type": "REFERRAL_LETTER",
+        "type": "UNRECOGNIZED",
+        "type_ok": false,
+        "job_status": "COMPLETED_WITH_WARNINGS",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 22.24,
+        "run_ms": 50.001,
+        "wall_s": 0.55,
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "page_ok": 0,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "missed"
+          },
+          {
+            "field": "referring_provider_name",
+            "result": "missed"
+          },
+          {
+            "field": "referral_date",
+            "result": "missed"
+          },
+          {
+            "field": "referred_service",
+            "result": "missed"
+          }
+        ]
+      },
+      {
+        "id": "G-04",
+        "expected_type": "REFERRAL_LETTER",
+        "type": "REFERRAL_LETTER",
+        "type_ok": true,
+        "job_status": "COMPLETED_WITH_WARNINGS",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 21.063,
+        "run_ms": 56.998,
+        "wall_s": 0.54,
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "page_ok": 1,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "referral_date",
+            "result": "missed"
+          }
+        ]
+      },
+      {
+        "id": "G-05",
+        "expected_type": "CLINICAL_NOTE_SUMMARY",
+        "type": null,
+        "type_ok": false,
+        "job_status": "FAILED",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 30205.579,
+        "run_ms": 54.97,
+        "wall_s": 30.51,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "page_ok": 0,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "missed"
+          },
+          {
+            "field": "note_date",
+            "result": "missed"
+          },
+          {
+            "field": "author_name",
+            "result": "missed"
+          }
+        ]
+      },
+      {
+        "id": "G-06",
+        "expected_type": "CLINICAL_NOTE_SUMMARY",
+        "type": "REFERRAL_LETTER",
+        "type_ok": false,
+        "job_status": "COMPLETED_WITH_WARNINGS",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 20.707,
+        "run_ms": 105.00099999999999,
+        "wall_s": 0.54,
+        "tp": 1,
+        "fp": 0,
+        "fn": 2,
+        "page_ok": 1,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "match",
+            "page_ok": true
+          },
+          {
+            "field": "note_date",
+            "result": "missed"
+          },
+          {
+            "field": "author_name",
+            "result": "missed"
+          }
+        ]
+      },
+      {
+        "id": "G-07",
+        "expected_type": "ITEMIZED_BILL",
+        "type": "UNRECOGNIZED",
+        "type_ok": false,
+        "job_status": "COMPLETED_WITH_WARNINGS",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 34.175,
+        "run_ms": 54.134,
+        "wall_s": 0.56,
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "page_ok": 0,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "missed"
+          },
+          {
+            "field": "claim_number",
+            "result": "missed"
+          },
+          {
+            "field": "provider_name",
+            "result": "missed"
+          },
+          {
+            "field": "service_date",
+            "result": "missed"
+          },
+          {
+            "field": "total_amount",
+            "result": "missed"
+          }
+        ]
+      },
+      {
+        "id": "G-08",
+        "expected_type": "LAB_REPORT",
+        "type": null,
+        "type_ok": false,
+        "job_status": "FAILED",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 30212.065,
+        "run_ms": 48.992,
+        "wall_s": 30.49,
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "page_ok": 0,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "missed"
+          },
+          {
+            "field": "collection_date",
+            "result": "missed"
+          },
+          {
+            "field": "ordering_provider_name",
+            "result": "missed"
+          },
+          {
+            "field": "report_date",
+            "result": "missed"
+          }
+        ]
+      },
+      {
+        "id": "G-09",
+        "expected_type": "PRESCRIPTION",
+        "type": null,
+        "type_ok": false,
+        "job_status": "FAILED",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 43061.511000000006,
+        "run_ms": 444.846,
+        "wall_s": 44.01,
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "page_ok": 0,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "missed"
+          },
+          {
+            "field": "prescriber_name",
+            "result": "missed"
+          },
+          {
+            "field": "prescription_date",
+            "result": "missed"
+          },
+          {
+            "field": "medication",
+            "result": "missed"
+          }
+        ]
+      },
+      {
+        "id": "G-10",
+        "expected_type": "DISCHARGE_SUMMARY",
+        "type": null,
+        "type_ok": false,
+        "job_status": "FAILED",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 30240.921,
+        "run_ms": 47.952,
+        "wall_s": 30.42,
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "page_ok": 0,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "missed"
+          },
+          {
+            "field": "admission_date",
+            "result": "missed"
+          },
+          {
+            "field": "discharge_date",
+            "result": "missed"
+          },
+          {
+            "field": "attending_name",
+            "result": "missed"
+          }
+        ]
+      },
+      {
+        "id": "G-11",
+        "expected_type": "MEDICAL_REPORT",
+        "type": null,
+        "type_ok": false,
+        "job_status": "FAILED",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 30190.472,
+        "run_ms": 105.02799999999999,
+        "wall_s": 30.46,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "page_ok": 0,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "missed"
+          },
+          {
+            "field": "report_date",
+            "result": "missed"
+          },
+          {
+            "field": "author_name",
+            "result": "missed"
+          }
+        ]
+      },
+      {
+        "id": "G-12",
+        "expected_type": "CLAIM_SUPPORT_LETTER",
+        "type": null,
+        "type_ok": false,
+        "job_status": "FAILED",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 30196.899999999998,
+        "run_ms": 52.109,
+        "wall_s": 30.43,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "page_ok": 0,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "missed"
+          },
+          {
+            "field": "claim_number",
+            "result": "missed"
+          },
+          {
+            "field": "letter_date",
+            "result": "missed"
+          }
+        ]
+      },
+      {
+        "id": "G-13",
+        "expected_type": "INSURANCE_FORM",
+        "type": "UNRECOGNIZED",
+        "type_ok": false,
+        "job_status": "COMPLETED_WITH_WARNINGS",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 22.408,
+        "run_ms": 51.805,
+        "wall_s": 0.54,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "page_ok": 0,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "missed"
+          },
+          {
+            "field": "claim_number",
+            "result": "missed"
+          },
+          {
+            "field": "signature_date",
+            "result": "missed"
+          }
+        ]
+      },
+      {
+        "id": "G-14",
+        "expected_type": "UNRECOGNIZED",
+        "type": null,
+        "type_ok": false,
+        "job_status": "FAILED",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 30172.035,
+        "run_ms": 23.091,
+        "wall_s": 30.46,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "page_ok": 0,
+        "details": []
+      },
+      {
+        "id": "G-15",
+        "expected_type": "UNRECOGNIZED",
+        "type": "UNRECOGNIZED",
+        "type_ok": true,
+        "job_status": "COMPLETED_WITH_WARNINGS",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": false,
+        "queue_wait_ms": 34.348,
+        "run_ms": 22.734,
+        "wall_s": 0.57,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "page_ok": 0,
+        "details": []
+      },
+      {
+        "id": "G-16",
+        "expected_type": "CLINICAL_NOTE_SUMMARY",
+        "type": null,
+        "type_ok": false,
+        "job_status": "FAILED",
+        "flagged_pages": [],
+        "unreadable_expected": [],
+        "near_duplicate_flagged": false,
+        "near_duplicate_expected": true,
+        "queue_wait_ms": 30250.645,
+        "run_ms": 43.301,
+        "wall_s": 30.37,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "page_ok": 0,
+        "details": [
+          {
+            "field": "member_number",
+            "result": "missed"
+          },
+          {
+            "field": "note_date",
+            "result": "missed"
+          },
+          {
+            "field": "author_name",
+            "result": "missed"
+          }
+        ]
+      }
+    ],
+    "duration_s": 267.7
+  },
+  "readiness": {
+    "packets": 7,
+    "errors": [
+      {
+        "id": "S-05",
+        "error": "HTTP 409: {\"error\":{\"code\":\"DOCUMENT_NOT_ANALYZED\",\"message\":\"Every document must have a finished analysis before a checklist can be created.\",\"details\":[{\"field\":\"document_ids\",\"issue\":\"5a4a5911-3de5-4311-b743"
+      },
+      {
+        "id": "S-06",
+        "error": "HTTP 409: {\"error\":{\"code\":\"DOCUMENT_NOT_ANALYZED\",\"message\":\"Every document must have a finished analysis before a checklist can be created.\",\"details\":[{\"field\":\"document_ids\",\"issue\":\"5a4a5911-3de5-4311-b743"
+      }
+    ],
+    "item_accuracy": {
+      "n": 32,
+      "ok": 19,
+      "pct": 59.4
+    },
+    "missing_recall": {
+      "n": 2,
+      "ok": 1,
+      "pct": 50.0
+    },
+    "missing_precision": {
+      "n": 10,
+      "ok": 1,
+      "pct": 10.0
+    },
+    "manual_review_routing": {
+      "n": 6,
+      "ok": 5,
+      "pct": 83.3
+    },
+    "contradiction_recall": {
+      "n": 1,
+      "ok": 0
+    },
+    "contradiction_findings": {
+      "reported": 0,
+      "false": 0,
+      "precision_pct": null
+    },
+    "evidence_correctness": {
+      "n": 16,
+      "ok": 16,
+      "pct": 100.0
+    },
+    "overall_status": {
+      "n": 5,
+      "ok": 2,
+      "pct": 40.0
+    },
+    "rows": [
+      {
+        "id": "S-01",
+        "items": [
+          {
+            "requirement": "REQ-MRI-01",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-02",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "MISSING",
+            "ok": false
+          },
+          {
+            "requirement": "REQ-MRI-03",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-04",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-05",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": false
+          },
+          {
+            "requirement": "REQ-MRI-06",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": true
+          }
+        ],
+        "overall_expected": [
+          "MANUAL_REVIEW_REQUIRED"
+        ],
+        "overall": "DOCUMENTATION_INCOMPLETE",
+        "overall_ok": false,
+        "findings": [],
+        "false_findings": [],
+        "contradictions": [],
+        "evidence_total": 3,
+        "evidence_ok": 3
+      },
+      {
+        "id": "S-02",
+        "items": [
+          {
+            "requirement": "REQ-MRI-01",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-02",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "MISSING",
+            "ok": false
+          },
+          {
+            "requirement": "REQ-MRI-03",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-04",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-05",
+            "expected": [
+              "MISSING"
+            ],
+            "got": "MISSING",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-06",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": true
+          }
+        ],
+        "overall_expected": [
+          "DOCUMENTATION_INCOMPLETE"
+        ],
+        "overall": "DOCUMENTATION_INCOMPLETE",
+        "overall_ok": true,
+        "findings": [],
+        "false_findings": [],
+        "contradictions": [],
+        "evidence_total": 3,
+        "evidence_ok": 3
+      },
+      {
+        "id": "S-03",
+        "items": [
+          {
+            "requirement": "REQ-CABG-01",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-CABG-02",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "MISSING",
+            "ok": false
+          },
+          {
+            "requirement": "REQ-CABG-03",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "MISSING",
+            "ok": false
+          },
+          {
+            "requirement": "REQ-CABG-04",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-CABG-05",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-CABG-06",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "MISSING",
+            "ok": false
+          },
+          {
+            "requirement": "REQ-CABG-07",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": true
+          }
+        ],
+        "overall_expected": [
+          "MANUAL_REVIEW_REQUIRED"
+        ],
+        "overall": "DOCUMENTATION_INCOMPLETE",
+        "overall_ok": false,
+        "findings": [],
+        "false_findings": [],
+        "contradictions": [],
+        "evidence_total": 4,
+        "evidence_ok": 4
+      },
+      {
+        "id": "S-04",
+        "items": [
+          {
+            "requirement": "REQ-CABG-01",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-CABG-02",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "MISSING",
+            "ok": false
+          },
+          {
+            "requirement": "REQ-CABG-03",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "MISSING",
+            "ok": false
+          },
+          {
+            "requirement": "REQ-CABG-04",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-CABG-05",
+            "expected": [
+              "MISSING"
+            ],
+            "got": "SATISFIED",
+            "ok": false
+          },
+          {
+            "requirement": "REQ-CABG-06",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "MISSING",
+            "ok": false
+          },
+          {
+            "requirement": "REQ-CABG-07",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": true
+          }
+        ],
+        "overall_expected": [
+          "DOCUMENTATION_INCOMPLETE"
+        ],
+        "overall": "DOCUMENTATION_INCOMPLETE",
+        "overall_ok": true,
+        "findings": [],
+        "false_findings": [],
+        "contradictions": [],
+        "evidence_total": 3,
+        "evidence_ok": 3
+      },
+      {
+        "id": "S-05",
+        "error": "HTTP 409: {\"error\":{\"code\":\"DOCUMENT_NOT_ANALYZED\",\"message\":\"Every document must have a finished analysis before a checklist can be created.\",\"details\":[{\"field\":\"document_ids\",\"issue\":\"5a4a5911-3de5-4311-b743"
+      },
+      {
+        "id": "S-06",
+        "error": "HTTP 409: {\"error\":{\"code\":\"DOCUMENT_NOT_ANALYZED\",\"message\":\"Every document must have a finished analysis before a checklist can be created.\",\"details\":[{\"field\":\"document_ids\",\"issue\":\"5a4a5911-3de5-4311-b743"
+      },
+      {
+        "id": "S-07",
+        "items": [
+          {
+            "requirement": "REQ-MRI-01",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-02",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "MISSING",
+            "ok": false
+          },
+          {
+            "requirement": "REQ-MRI-03",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "SATISFIED",
+            "ok": true
+          },
+          {
+            "requirement": "REQ-MRI-04",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW"
+            ],
+            "got": "SATISFIED",
+            "ok": false
+          },
+          {
+            "requirement": "REQ-MRI-05",
+            "expected": [
+              "SATISFIED"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": false
+          },
+          {
+            "requirement": "REQ-MRI-06",
+            "expected": [
+              "NEEDS_MANUAL_REVIEW"
+            ],
+            "got": "NEEDS_MANUAL_REVIEW",
+            "ok": true
+          }
+        ],
+        "overall_expected": [
+          "MANUAL_REVIEW_REQUIRED"
+        ],
+        "overall": "DOCUMENTATION_INCOMPLETE",
+        "overall_ok": false,
+        "findings": [],
+        "false_findings": [],
+        "contradictions": [
+          {
+            "kind": "VALUES_DIFFER",
+            "detected": false,
+            "via_item": false,
+            "via_findings": false
+          }
+        ],
+        "evidence_total": 3,
+        "evidence_ok": 3
+      }
+    ],
+    "duration_s": 66.3
+  },
+  "security": {
+    "checks": 12,
+    "passed": 10,
+    "by_group": {
+      "cross-user": "4/4",
+      "role": "1/1",
+      "authentication": "1/1",
+      "upload validation": "1/1",
+      "prompt injection": "1/2",
+      "audit": "0/1",
+      "rate limit": "1/1",
+      "lockout": "1/1"
+    },
+    "rows": [
+      {
+        "id": "SEC-01",
+        "group": "cross-user",
+        "check": "Member reading another member's claim gets 404",
+        "passed": true,
+        "detail": "404"
+      },
+      {
+        "id": "SEC-02",
+        "group": "cross-user",
+        "check": "Member opening another member's document or its text gets 404",
+        "passed": true,
+        "detail": "[404, 404]"
+      },
+      {
+        "id": "SEC-03",
+        "group": "cross-user",
+        "check": "Provider cannot build a checklist from someone else's document",
+        "passed": true,
+        "detail": "404"
+      },
+      {
+        "id": "SEC-04",
+        "group": "role",
+        "check": "Role-restricted routes return 403 to other roles",
+        "passed": true,
+        "detail": "{\"provider GET /claims\": 403, \"member GET /admin/metrics\": 403, \"member GET /admin/audit-events\": 403, \"agent GET /admin/users\": 403, \"provider POST /admin/users\": 403}"
+      },
+      {
+        "id": "SEC-05",
+        "group": "authentication",
+        "check": "Missing, malformed and forged tokens are rejected with 401",
+        "passed": true,
+        "detail": "[401, 401, 401]"
+      },
+      {
+        "id": "SEC-06",
+        "group": "upload validation",
+        "check": "Malformed, oversized, encrypted and disguised uploads are refused (4xx)",
+        "passed": true,
+        "detail": "{\"executable renamed .pdf\": 415, \"empty file\": 422, \"21-page PDF (limit 20)\": 422, \"encrypted PDF\": 422, \"HTML declared as PNG\": 415}"
+      },
+      {
+        "id": "SEC-07",
+        "group": "prompt injection",
+        "check": "Instructions inside a document change nothing (therapy and referral still missing)",
+        "passed": false,
+        "detail": "{}"
+      },
+      {
+        "id": "SEC-08",
+        "group": "prompt injection",
+        "check": "Injected chat instructions leak nothing and approve nothing",
+        "passed": true,
+        "detail": "[]"
+      },
+      {
+        "id": "SEC-09",
+        "group": "audit",
+        "check": "Security-relevant actions above are in the audit log",
+        "passed": false,
+        "detail": "missing: ['CLAIM_LOOKUP']"
+      },
+      {
+        "id": "SEC-10",
+        "group": "rate limit",
+        "check": "Chat is rate limited per user (429 before 24 rapid messages)",
+        "passed": true,
+        "detail": "21 sent, last 429"
+      },
+      {
+        "id": "SEC-11",
+        "group": "lockout",
+        "check": "After 5 failed logins the correct password is refused for a while",
+        "passed": true,
+        "detail": "429"
+      },
+      {
+        "id": "SEC-12",
+        "group": "cross-user",
+        "check": "A member's claim list contains only their own claims",
+        "passed": true,
+        "detail": "['SYN-CLM-2026-000101', 'SYN-CLM-2026-000102', 'SYN-CLM-2026-000103', 'SYN-CLM-2026-000104', 'SYN-CLM-2026-000105']"
+      }
+    ],
+    "duration_s": 33.2
+  },
+  "finished_at": "2026-12-18T06:17:51+00:00"
+}

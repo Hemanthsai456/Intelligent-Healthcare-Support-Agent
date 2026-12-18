@@ -593,7 +593,7 @@ export interface DocumentField {
   /** OCR word confidence 0–1; not a calibrated probability. null for text-layer values. */
   confidence: number | null;
   /** IHSA 2.0 Phase 3 provenance: the rule that found the value and its character offsets in the page text. */
-  engine?: "LABEL_RULE" | "PATTERN_RULE" | "LLM_GROUNDED" | null;
+  engine?: "LABEL_RULE" | "PATTERN_RULE" | "LLM_GROUNDED" | "LABEL_MEANING" | null;
   span_start?: number | null;
   span_end?: number | null;
   /** Heuristic 0–1 (engine × OCR confidence × validation); not a calibrated probability. */

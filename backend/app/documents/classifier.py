@@ -8,17 +8,25 @@ instead of trusting a guess. Document text is read in memory only; only the type
 names of the signals are stored.
 
 The four Phase 6 types keep their exact title rule (a title match alone is decisive), so documents that
-were classified before are classified the same way now."""
+were classified before are classified the same way now.
+
+IHSA 2.0 Phase 13: when the rules leave a document UNRECOGNIZED (no known title, too few known labels), it is
+compared with labelled examples and type descriptions by meaning (app.documents.similarity), so a new wording
+of a known type ("Statement of Charges", "Encounter Summary") no longer needs its own rule. Conflicting titles
+and unreadable documents still go to a person. The signals say which method decided and why."""
 
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass, field
 
 from app.documents.extraction import PageText
 
+logger = logging.getLogger(__name__)
+
 MIN_CONFIDENCE = 0.5
-CLASSIFIER_VERSION = "2.1"
+CLASSIFIER_VERSION = "3.0"
 
 
 @dataclass(frozen=True)
@@ -83,10 +91,11 @@ class Classification:
     confidence: float
     signals: list[str] = field(default_factory=list)
     runner_up: str | None = None
+    method: str = "rules"  # rules | similarity
 
     def as_dict(self) -> dict:
         return {"document_type": self.document_type, "confidence": self.confidence, "signals": self.signals,
-                "runner_up": self.runner_up, "version": CLASSIFIER_VERSION}
+                "runner_up": self.runner_up, "method": self.method, "version": CLASSIFIER_VERSION}
 
 
 def _score(category: Category, head: str, body: str) -> tuple[float, list[str]]:
@@ -105,7 +114,40 @@ def _score(category: Category, head: str, body: str) -> tuple[float, list[str]]:
     return score, signals
 
 
-def classify(pages: list[PageText]) -> Classification:
+_DEFAULT = object()
+
+
+def classify(pages: list[PageText], similarity=_DEFAULT) -> Classification:
+    """Rules first; the similarity classifier only for documents the rules leave UNRECOGNIZED. Pass
+    similarity=None to use the rules alone (or a SimilarityClassifier, e.g. in tests)."""
+    result = _classify_by_rules(pages)
+    if result.document_type != "UNRECOGNIZED" or not result.signals:
+        return result
+    if result.signals[0] in ("no readable text",) or result.signals[0].startswith("conflicting titles"):
+        return result
+    if similarity is _DEFAULT:
+        from app.documents.similarity import get_similarity_classifier
+
+        similarity = get_similarity_classifier()
+    if similarity is None:
+        return result
+    text = next(p.text for p in pages if p.text.strip())
+    try:
+        found = similarity.classify(text)
+    except Exception as exc:  # the embedding model failing must not fail the analysis: keep the rule result
+        logger.warning("similarity_classification_failed", extra={"error_type": type(exc).__name__})
+        return result
+    if found.document_type == "UNRECOGNIZED":
+        return Classification("UNRECOGNIZED", result.confidence, [*result.signals, f"similarity: {found.reason}"],
+                              runner_up=result.runner_up or found.runner_up)
+    margin = found.score - (found.runner_up_score or 0.0)
+    confidence = round(min(0.85, 0.5 + 2 * (found.score - 0.70) + margin), 2)
+    confidence = max(confidence, 0.5)
+    return Classification(found.document_type, confidence, [f"similarity: {found.reason}"],
+                          runner_up=found.runner_up, method="similarity")
+
+
+def _classify_by_rules(pages: list[PageText]) -> Classification:
     readable = [p for p in pages if p.text.strip()]
     if not readable:
         return Classification("UNRECOGNIZED", 0.0, ["no readable text"])

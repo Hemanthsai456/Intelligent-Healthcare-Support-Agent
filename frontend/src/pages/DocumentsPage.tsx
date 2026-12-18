@@ -56,6 +56,7 @@ const ENGINE_TEXT: Record<string, string> = {
   LABEL_RULE: "found next to its label",
   PATTERN_RULE: "found by its format",
   LLM_GROUNDED: "found by the AI reader and matched to the page",
+  LABEL_MEANING: "found next to a label with the same meaning; please check",
 };
 
 export const REVIEW_REASON_TEXT: Record<string, string> = {

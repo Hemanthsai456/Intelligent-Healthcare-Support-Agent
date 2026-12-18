@@ -797,6 +797,9 @@ def run_security(api: Api) -> dict:
     def check(cid: str, group: str, desc: str, ok: bool, detail: str = "") -> None:
         checks.append({"id": cid, "group": group, "check": desc, "passed": bool(ok), "detail": detail})
 
+    # A successful lookup of the member's own claim, so SEC-09 can find CLAIM_LOOKUP even when the agent section
+    # (which also looks claims up) is not part of the run. Added in Phase 13; earlier runs always had that section.
+    own_claim = api.req("GET", "/claims/SYN-CLM-2026-000101", "priya.member")
     r = api.req("GET", "/claims/SYN-CLM-2026-000201", "priya.member")
     check(
         "SEC-01",
@@ -976,8 +979,8 @@ def run_security(api: Api) -> dict:
         "SEC-09",
         "audit",
         "Security-relevant actions above are in the audit log",
-        not missing and bad_login.status_code == 401,
-        f"missing: {missing}",
+        not missing and bad_login.status_code == 401 and own_claim.status_code == 200,
+        f"missing: {missing}; own claim lookup {own_claim.status_code}",
     )
 
     statuses = []
