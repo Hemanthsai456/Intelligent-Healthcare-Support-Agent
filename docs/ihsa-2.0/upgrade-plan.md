@@ -162,9 +162,20 @@ need a new held-out set to be measured.
   synthetic test: precision 26/26, recall 26/29.
 - CI: single migration head, downgrade/upgrade round trip, Docker image build and compose smoke test.
 
-## Phase 11+ — Remaining roadmap items
+## Phase 11 — Evaluation round 3
 
-- Evaluation round 3: fixes for the `final_v2` failures listed in the Phase 8 report, measured on a new held-out
-  `final_v3`.
+**Done** (2026-12-18): see [phase-11-evaluation-round-3.md](phase-11-evaluation-round-3.md).
+
+- `final_v3` (48 questions, 20 scenarios, 14 uploads, 6 packets) frozen and pushed before any fix.
+- Fixes for the `final_v2` failures: claims asked about without "my", doctors named by specialty, a named service
+  missing from the passages, two over-broad wording rules, count and deadline answers, follow-up scoring, and
+  document titles and labels from `final_v2`.
+- Held-out result: RAG expected behaviour 40/48 → 43/48; agent completion 17/20 → 17/20; document classification
+  5/13 → 5/13; readiness overall status 3/6 → 3/6. The label rules did not carry over to new label wordings.
+
+## Phase 12+ — Remaining roadmap items
+
+- Document classification that does not need a rule per title style (the main `final_v3` failure), measured on
+  a new held-out set.
 
 Deferred per the roadmap: voice, knowledge graph, predictive workload analytics, cloud deployment.

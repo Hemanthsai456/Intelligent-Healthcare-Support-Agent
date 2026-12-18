@@ -17,7 +17,7 @@ from datetime import date, datetime
 from app.documents.extraction import PageText
 
 SCHEMA_VERSION = "2.0"
-PIPELINE_VERSION = "7.1.0"
+PIPELINE_VERSION = "7.2.0"
 
 PATTERN, PROCEDURE, DATE, TEXT, DURATION, AMOUNT = "pattern", "procedure", "date", "text", "duration", "amount"
 
@@ -41,6 +41,11 @@ class FieldSpec:
     # these words and whose value has this field's format (e.g. a duration) is used, with lower confidence.
     # Forms word the same field differently ("Medical therapy tried: 5 months").
     label_keywords: tuple[str, ...] = ()
+    # IHSA 2.0 Phase 11: the keyword fallback now covers dates, codes and text too. A label that also has one of
+    # these words belongs to another field ("Requested service date" is not the request date). A person field
+    # only takes a value shaped like a name; a non-person text field never takes one.
+    label_excludes: tuple[str, ...] = ()
+    person: bool | None = None
 
 
 _MEMBER = FieldSpec("member_number", ("member number", "member id", "member no"), PATTERN, r"SYN-M-\d{6}",
@@ -51,26 +56,36 @@ SCHEMAS: dict[str, tuple[FieldSpec, ...]] = {
         _MEMBER,
         FieldSpec("procedure_code", ("procedure code",), PROCEDURE, r"SYN-PROC-[A-Z0-9-]+", search_whole_text=True),
         FieldSpec("procedure_description", ("procedure description", "requested service", "service requested"),
-                  TEXT, max_len=200),
-        FieldSpec("requested_service_date", ("requested service date", "date of service"), DATE),
-        FieldSpec("ordering_provider_name", ("ordering provider name", "ordering provider"), TEXT, max_len=120),
-        FieldSpec("ordering_provider_npi", ("ordering provider npi", "provider npi", "npi"), PATTERN, r"\d{10}"),
+                  TEXT, max_len=200, label_keywords=("procedure", "exam", "service", "requested"),
+                  label_excludes=("code", "date", "npi", "provider", "physician"), person=False),
+        FieldSpec("requested_service_date", ("requested service date", "date of service"), DATE,
+                  label_keywords=("service", "surgery", "planned", "proposed")),
+        FieldSpec("ordering_provider_name", ("ordering provider name", "ordering provider"), TEXT, max_len=120,
+                  label_keywords=("ordering", "requesting", "physician", "provider", "doctor"),
+                  label_excludes=("npi", "referring"), person=True),
+        FieldSpec("ordering_provider_npi", ("ordering provider npi", "provider npi", "npi"), PATTERN, r"\d{10}",
+                  label_keywords=("npi",)),
         FieldSpec("facility_name", ("facility name", "facility"), TEXT, max_len=150),
         FieldSpec("conservative_therapy_duration", ("conservative therapy duration", "conservative therapy"),
-                  DURATION, label_keywords=("therapy", "treatment", "care")),
-        FieldSpec("supporting_rationale", ("supporting rationale", "rationale"), TEXT, max_len=500),
-        FieldSpec("request_date", ("request date", "date of request"), DATE),
+                  DURATION, label_keywords=("therapy", "treatment", "care", "management")),
+        FieldSpec("supporting_rationale", ("supporting rationale", "rationale"), TEXT, max_len=500,
+                  label_keywords=("justification", "reason", "rationale"), person=False),
+        FieldSpec("request_date", ("request date", "date of request"), DATE,
+                  label_keywords=("request", "submitted", "form"), label_excludes=("service", "surgery")),
     ),
     "REFERRAL_LETTER": (
         _MEMBER,
-        FieldSpec("referring_provider_name", ("referring provider name", "referring provider"), TEXT, max_len=120),
+        FieldSpec("referring_provider_name", ("referring provider name", "referring provider"), TEXT, max_len=120,
+                  label_keywords=("referring",), person=True),
         FieldSpec("referral_date", ("referral date", "date of referral"), DATE),
-        FieldSpec("referred_service", ("referred service", "referred for"), TEXT, max_len=200),
+        FieldSpec("referred_service", ("referred service", "referred for"), TEXT, max_len=200,
+                  label_keywords=("reason", "referred"), label_excludes=("date",), person=False),
     ),
     "CLINICAL_NOTE_SUMMARY": (
         _MEMBER,
-        FieldSpec("note_date", ("note date", "date of note"), DATE),
-        FieldSpec("author_name", ("author name", "author"), TEXT, max_len=120),
+        FieldSpec("note_date", ("note date", "date of note"), DATE, label_keywords=("visit", "note")),
+        FieldSpec("author_name", ("author name", "author"), TEXT, max_len=120,
+                  label_keywords=("clinician", "physician", "provider", "author"), person=True),
     ),
     "CLAIM_SUPPORT_LETTER": (
         _MEMBER,
@@ -86,20 +101,24 @@ SCHEMAS: dict[str, tuple[FieldSpec, ...]] = {
     ),
     "PRESCRIPTION": (
         _MEMBER,
-        FieldSpec("prescriber_name", ("prescriber name", "prescriber", "prescribing provider"), TEXT, max_len=120),
+        FieldSpec("prescriber_name", ("prescriber name", "prescriber", "prescribing provider"), TEXT, max_len=120,
+                  label_keywords=("prescriber", "prescribing"), person=True),
         FieldSpec("prescription_date", ("prescription date", "date written", "date"), DATE),
         FieldSpec("medication", ("medication", "drug"), TEXT, max_len=150),
     ),
     "LAB_REPORT": (
         _MEMBER,
         FieldSpec("collection_date", ("collection date", "date collected", "specimen collected"), DATE),
-        FieldSpec("ordering_provider_name", ("ordering provider", "ordered by"), TEXT, max_len=120),
+        FieldSpec("ordering_provider_name", ("ordering provider", "ordered by"), TEXT, max_len=120,
+                  label_keywords=("ordering", "physician", "ordered"), person=True),
         FieldSpec("report_date", ("report date", "date reported"), DATE),
     ),
     "DISCHARGE_SUMMARY": (
         _MEMBER,
-        FieldSpec("admission_date", ("admission date", "date of admission", "admitted"), DATE),
-        FieldSpec("discharge_date", ("discharge date", "date of discharge", "discharged"), DATE),
+        FieldSpec("admission_date", ("admission date", "date of admission", "admitted"), DATE,
+                  label_keywords=("admitted", "admission", "admit")),
+        FieldSpec("discharge_date", ("discharge date", "date of discharge", "discharged"), DATE,
+                  label_keywords=("discharged", "discharge")),
         FieldSpec("attending_name", ("attending physician", "attending provider", "attending"), TEXT, max_len=120),
     ),
     "MEDICAL_REPORT": (
@@ -183,23 +202,54 @@ _LABELED_LINE = re.compile(r"^[ \t]*(?P<label>[A-Za-z][A-Za-z /'-]{2,60}?)[ \t]*
 _MAX_LABEL_WORDS = 6
 
 
+# A person's name as forms write it: "Dr. Omar Haddad", "Jamie Lin, PT", "Dr. Leah Stone (synthetic)".
+_PERSON = re.compile(
+    r"(?:(?:Dr|Mr|Ms|Mrs)\.?\s+)?[A-Z][a-z'-]+(?:\s+[A-Z]\.)?(?:\s+[A-Z][A-Za-z'-]+)+"
+    r"(?:,\s*[A-Z]{1,5})?(?:\s*\([^)\n]{1,20}\))?"
+)
+
+
+def _keyword_value(spec: FieldSpec, value: str) -> tuple[int, int] | None:
+    """Where in a labeled line's value the field's value is, if the value has the field's format."""
+    value_format = {DURATION: _DURATION, AMOUNT: _AMOUNT}.get(spec.kind)
+    if spec.kind in (PATTERN, PROCEDURE) and spec.pattern:
+        value_format = re.compile(rf"(?<![A-Za-z0-9-]){spec.pattern}(?![A-Za-z0-9-])")
+    if value_format is not None:
+        found = value_format.search(value)
+        return found.span() if found else None
+    stripped = value.strip()
+    if spec.kind == DATE:
+        return (0, len(stripped)) if _parse_date(stripped) else None
+    if not re.search(r"[A-Za-z]", stripped) or len(stripped) > spec.max_len or _parse_date(stripped):
+        return None
+    is_person = bool(_PERSON.fullmatch(stripped))
+    if spec.person is not None and is_person != spec.person:
+        return None
+    return 0, len(stripped)
+
+
 def _keyword_hits(spec: FieldSpec, pages: list[PageText]) -> list[_Hit]:
     """Labeled lines whose label names the field by a keyword and whose value has the field's format. Only
-    the formatted part of the value is taken (e.g. "5 months" from "5 months of optimized medication")."""
+    the formatted part of the value is taken (e.g. "5 months" from "5 months of optimized medication").
+    Phase 8 used this for durations only; Phase 11 extends it to every kind of field (see FieldSpec)."""
     words = re.compile(r"\b(" + "|".join(map(re.escape, spec.label_keywords)) + r")\b", re.I)
-    value_format = _DURATION if spec.kind == DURATION else None
+    excludes = (re.compile(r"\b(" + "|".join(map(re.escape, spec.label_excludes)) + r")\b", re.I)
+                if spec.label_excludes else None)
     hits: list[_Hit] = []
-    if value_format is None:
-        return hits
     for page in pages:
         for m in _LABELED_LINE.finditer(page.text):
             label = m.group("label")
             if len(label.split()) > _MAX_LABEL_WORDS or not words.search(label):
                 continue
-            found = value_format.search(m.group("value"))
-            if found:
-                start = m.start("value") + found.start()
-                hits.append(_Hit(found.group(0), page, PATTERN_RULE, start, start + len(found.group(0))))
+            if excludes is not None and excludes.search(label):
+                continue
+            value = m.group("value")
+            lead = len(value) - len(value.lstrip())
+            span = _keyword_value(spec, value.lstrip())
+            if span:
+                start = m.start("value") + lead + span[0]
+                raw = value.lstrip()[span[0]:span[1]]
+                hits.append(_Hit(raw, page, PATTERN_RULE, start, start + len(raw)))
     return hits
 
 

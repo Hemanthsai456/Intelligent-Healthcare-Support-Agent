@@ -34,10 +34,14 @@ _REPLACEMENTS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
          r"(bill|cost)\b", "what coinsurance"),
         (r"\b(how (do|can) i )?(find|choose|pick|select|change|switch)( a| my)? (primary care provider|doctor)\b",
          "a primary care provider can be selected or changed in the member portal"),
-        (r"\b(how (do|can) i )?(file|submit|send in|make) a claim\b",
+        # Phase 11: only when the member is the one filing; "a provider to submit a claim" is a provider rule
+        # (final_v2 G-027).
+        (r"\b(how (do|can|should) i |can i |i (want|need) to )(file|submit|send in|make) a claim\b",
          "when a member paid a provider directly and asks for reimbursement, the claim must include"),
         (r"\b(ticket|complaint)\b", "support case"),
-        (r"\b(phone number|contact number|call)\b.{0,20}\bsupport\b", "member support line hours"),
+        # Phase 11: "an interpreter when I call member support" is not a question about the hours (final_v2 G-024).
+        (r"\b(phone number|contact number)\b.{0,20}\bsupport\b|\b(when|what time|what hours) (can|do|should) i call\b"
+         r".{0,20}\bsupport\b", "member support line hours"),
         (r"\bcontact support\b", "member support line hours"),
         (r"\bpre-?auth\w*|\bprior auth\b", "prior authorization"),
         (r"\bclinics?\b", "providers"),
@@ -46,6 +50,7 @@ _REPLACEMENTS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
         (r"\b(which|what) cases? (do|should) i (take|pick|handle)( first)?\b",
          "agents take unassigned cases from the queue oldest first"),
         (r"\bback (mri|scan)\b", "lumbar spine MRI"),
+        (r"\bvideo (visit|appointment|call with a doctor)\b", "virtual visit"),  # Phase 11, final_v2 G-034
     )
 )
 

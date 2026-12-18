@@ -27,7 +27,7 @@ from app.core.config import Settings
 from app.models import DocumentChunk, KnowledgeDocument
 from app.privacy import pii
 from app.rag import citations as citation_check
-from app.rag import claim_query, uploaded
+from app.rag import claim_query, services, uploaded
 from app.rag import query as query_rewrite
 from app.rag.embeddings import Embedder
 from app.rag.evidence import EvidenceState, assess, conflict_applies, money_conflicts
@@ -1023,12 +1023,22 @@ def _rag_turn(db, settings, embedder, generator, ctx: TurnContext, intent: str) 
         insufficient = _insufficient(ctx, intent, assessment.state, retrieval_ms)
         insufficient.query_changes = rewritten.changes
         return insufficient
+    missing = services.uncovered_services(ctx.question, [c.content for c in assessment.evidence])
+    if missing:  # the passages found are about a different service than the one asked about (Phase 11)
+        logger.info("rag_service_not_in_evidence", extra={"services": missing})
+        insufficient = _insufficient(ctx, intent, EvidenceState.LOW_RELEVANCE, retrieval_ms)
+        insufficient.query_changes = rewritten.changes
+        return insufficient
     items = [EvidenceItem(f"C{i + 1}", c) for i, c in enumerate(assessment.evidence)]
     started = time.perf_counter()
     gen_kwargs = {"role": ctx.role} if "role" in inspect.signature(generator.generate).parameters else {}
     # A generator that picks sentences by similarity (extractive) needs the same search text that found the
     # passages; a language model gets the person's own question and the conversation.
     asked = rewritten.search_text if getattr(generator, "selects_by_similarity", False) else plain_words(ctx.question)
+    takes_focus = "focus" in inspect.signature(generator.generate).parameters
+    if getattr(generator, "selects_by_similarity", False) and takes_focus \
+            and "searched together with the previous question" in rewritten.changes:
+        gen_kwargs["focus"] = plain_words(ctx.question)
     generation = generator.generate(asked, items, ctx.history, **gen_kwargs)
     result = _finish(ctx, intent, generation, items, [], retrieval_ms, int((time.perf_counter() - started) * 1000))
     result.query_changes = rewritten.changes

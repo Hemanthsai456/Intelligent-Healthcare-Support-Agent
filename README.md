@@ -154,7 +154,7 @@ backend/
   data/
     knowledge/    synthetic plan and policy documents (versioned) + manifest
     samples/      synthetic sample documents for upload
-    evaluation/   evaluation sets (incl. the frozen held-out set final_v1) and results
+    evaluation/   evaluation sets (incl. the frozen held-out sets final_v1, final_v2, final_v3) and results
   scripts/        seed, ingest, evaluation, benchmark, flagship demo, audit-chain check, local Postgres
   tests/          unit, integration and API tests
 frontend/         React app (src/pages, components, features, services) and tests
@@ -327,6 +327,19 @@ The report lists the failures found and the limits of the evaluation.
 `final_v2` was written by the same team that made the fixes, knowing the kinds of failure; the remaining failures
 are listed in the report. `final_v1` was used to develop the fixes and is no longer held out.
 
+**Phase 11 fixes** (evaluation round 3) on a third held-out set (`final_v3`), frozen before the fixes, same
+protocol ([report](docs/ihsa-2.0/phase-11-evaluation-round-3.md)):
+
+| Metric | Before Phase 11 | After Phase 11 |
+|---|---|---|
+| RAG expected behaviour (48 questions) | 40/48 | 43/48 |
+| Agent task completion (20 scenarios) | 17/20 | 17/20 |
+| Document classification (13 documents, new label styles) | 5/13 | 5/13 |
+| Readiness overall status (6 packets) | 3/6 | 3/6 |
+
+The question fixes carried over to new wordings; the document label rules did not carry over to label styles they
+were not written for. The remaining failures are listed in the report.
+
 Other evaluation scripts in `backend/scripts/`:
 - `evaluate_rag.py`
 - `evaluate_document_ai.py`
@@ -348,6 +361,7 @@ Other evaluation scripts in `backend/scripts/`:
 | Phase 8 fixes, second held-out set, browser suite | [docs/ihsa-2.0/phase-8-benchmark-fixes.md](docs/ihsa-2.0/phase-8-benchmark-fixes.md), [frontend/e2e/README.md](frontend/e2e/README.md) |
 | Phase 9 staff aids: handoff summaries, similar cases, operations analytics | [docs/ihsa-2.0/phase-9-staff-operations.md](docs/ihsa-2.0/phase-9-staff-operations.md) |
 | Phase 10 explainability, private storage and download links, PII helper, CI checks | [docs/ihsa-2.0/phase-10-explainability-storage-pii-ci.md](docs/ihsa-2.0/phase-10-explainability-storage-pii-ci.md) |
+| Phase 11 evaluation round 3 (fixes, third held-out set `final_v3`) | [docs/ihsa-2.0/phase-11-evaluation-round-3.md](docs/ihsa-2.0/phase-11-evaluation-round-3.md) |
 
 ## 10. Limitations and responsible use
 

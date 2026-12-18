@@ -177,7 +177,51 @@ _QUANTITY = re.compile(
     r"\bhow (many|much|long|soon|fast|quickly|early|far)\b|\bwhat is the (deadline|limit|copay)\b", re.I
 )
 _DIGIT = re.compile(r"\d")
+# IHSA 2.0 Phase 11: "how many visits?" is answered by the sentence that states a number of visits, and "what is
+# the deadline?" by one that states a duration, even when another sentence is a little more similar overall
+# (final_v2 G-009, G-030, T-10: "Coverage is limited to 20 visits per plan year" scored 0.69, under the cutoff).
+_HOW_MANY = re.compile(r"\bhow many\s+((?:[a-z-]+\b\s*){1,4})", re.I)
+_TIME_ASKED = re.compile(r"\b(deadline|how long|how soon|how quickly|how fast|within how|time limit)\b", re.I)
+_DURATION_STATED = re.compile(
+    r"\b\d+[\s-]+(business\s+|calendar\s+)?(days?|weeks?|months?|hours?|years?)\b", re.I
+)
+# A bare heading line ("Claim submission deadline"): no end punctuation, a few words, no number. Never quoted alone.
+_HEADING = re.compile(r"[A-Z][A-Za-z'/&() -]{0,60}[A-Za-z)]")
+_COUNTED_STOP = {"do", "does", "did", "can", "could", "will", "would", "should", "are", "is", "was", "were", "i",
+                 "we", "you", "they", "the", "a", "an", "my", "our", "of", "before", "after", "per", "in", "on",
+                 "for", "at", "to", "from", "with", "each", "every", "allowed", "covered", "left"}
+
+
+def _fold(word: str) -> str:
+    return word[:-1] if word.endswith("s") and not word.endswith("ss") and len(word) > 3 else word
+
+
+def counts_asked(question: str) -> tuple[list[str], bool]:
+    """(the counted words of a "how many ..." question, last one the noun; whether a time or deadline is asked)."""
+    m = _HOW_MANY.search(question)
+    words: list[str] = []
+    if m:
+        for w in m.group(1).lower().split():
+            if w in _COUNTED_STOP:
+                break
+            words.append(_fold(w))
+    return words, bool(_TIME_ASKED.search(question))
+
+
+def count_match(sentence: str, counted: list[str], time_asked: bool) -> int:
+    """How well a sentence states the count asked for: 0 = not at all; more = more of the counted words right
+    after a number ("7 business days" for "how many business days" beats "30 days")."""
+    best = 1 if time_asked and _DURATION_STATED.search(sentence) else 0
+    if not counted:
+        return best
+    for m in re.finditer(r"\b\d+(?:[\s-]+[a-z-]+){1,3}", sentence, re.I):
+        following = {_fold(w) for w in re.split(r"[\s-]+", m.group(0).lower())[1:]}
+        if counted[-1] in following:
+            best = max(best, len(following & set(counted)))
+    return best
 _SENTENCE = re.compile(r"(?<=[.!?])(?<![ap]\.m\.)\s+|\n+")  # "8:00 a.m. to 6:00 p.m." is one sentence
+# A line break inside a sentence (PDF text wraps lines: "Claims received after\n90 days are denied"). Phase 11.
+_WRAPPED_LINE = re.compile(r"(?<=[A-Za-z0-9,;)])[ \t]*\n(?=[ \t]*[a-z0-9$(])")
 _LIST_ITEM = re.compile(r"\s*([-*]|\d+\.)\s")
 
 
@@ -207,18 +251,23 @@ class ExtractiveGenerator:
     MIN_SENTENCE_SIMILARITY = 0.70  # trade-off chosen from measured distributions (eval report §4)
     KEEP_WITHIN = 0.10
     NUMBER_BONUS = 0.04
+    COUNT_BONUS = 0.08  # Phase 11: states the count or duration asked for
+    COUNT_SLACK = 0.06  # ...and may be this much under the cutoff
 
     def __init__(self, embedder=None) -> None:
         self._embedder = embedder  # optional: without it, sentences are ranked by word overlap
 
-    def generate(self, question: str, evidence: list[EvidenceItem], history: list[tuple[str, str]]) -> Generation:
+    def generate(self, question: str, evidence: list[EvidenceItem], history: list[tuple[str, str]],
+                 focus: str | None = None) -> Generation:
+        """focus: for a follow-up searched together with the previous question, the follow-up on its own.
+        Sentences are then scored against both texts and keep the better score (Phase 11, final_v2 T-10)."""
         no = Generation("", [], evidence_sufficient=False, disclaimer=self.DISCLAIMER)
         q_words = _content_words(question)
 
         sentences: list[tuple[int, int, str, str]] = []
         items_after: dict[tuple[int, int], list[str]] = {}
         for rank, item in enumerate(evidence):
-            parts = _SENTENCE.split(item.candidate.content)
+            parts = _SENTENCE.split(_WRAPPED_LINE.sub(" ", item.candidate.content))
             for pos, raw in enumerate(parts):
                 sentence = raw.strip(" -*>\t")
                 if sentence.endswith(":"):  # a lead-in means nothing without the list it introduces
@@ -228,7 +277,8 @@ class ExtractiveGenerator:
                             break
                         following.append(part.strip(" -*>\t"))
                     items_after[(rank, pos)] = following
-                if len(sentence) >= 15 and not sentence.upper().startswith("SYNTHETIC DEMONSTRATION"):
+                if len(sentence) >= 15 and not sentence.upper().startswith("SYNTHETIC DEMONSTRATION") \
+                        and not _HEADING.fullmatch(sentence):
                     sentences.append((rank, pos, sentence, item.marker))
         if not sentences:
             return no
@@ -238,18 +288,37 @@ class ExtractiveGenerator:
             q = self._embedder.embed_query(question)
             vecs = self._embedder.embed_documents([s for _, _, s, _ in sentences])
             sims = [sum(a * b for a, b in zip(q, v, strict=True)) for v in vecs]
+            if focus:
+                f = self._embedder.embed_query(focus)
+                sims = [max(sim, sum(a * b for a, b in zip(f, v, strict=True)))
+                        for sim, v in zip(sims, vecs, strict=True)]
+                question = f"{question} {focus}"
             # "How many/much/long/soon..." questions are answered by sentences that state a number.
             wants_number = bool(_QUANTITY.search(question))
             scores = [
                 sim + 0.02 * ov + (self.NUMBER_BONUS if wants_number and _DIGIT.search(s) else 0.0)
                 for sim, ov, (_, _, s, _) in zip(sims, overlaps, sentences, strict=True)
             ]
+            counted, time_asked = counts_asked(question)
+            matches = [count_match(s, counted, time_asked) if (counted or time_asked) else 0
+                       for _, _, s, _ in sentences]
+            top_match = max(matches)
+            states = [top_match > 0 and m == top_match for m in matches]
+            scores = [sc + (self.COUNT_BONUS if st else 0.0) for sc, st in zip(scores, states, strict=True)]
+
+            def eligible(i: int) -> bool:
+                cutoff = self.MIN_SENTENCE_SIMILARITY - (self.COUNT_SLACK if states[i] else 0.0)
+                return sims[i] >= cutoff
+
             best = max(sims)
-            if best < self.MIN_SENTENCE_SIMILARITY:
+            if not any(eligible(i) for i in range(len(sentences))):
                 return no
-            ranked = sorted(range(len(sentences)), key=lambda i: -scores[i])
+            ranked = sorted((i for i in range(len(sentences)) if eligible(i)), key=lambda i: -scores[i])
             floor = best - self.KEEP_WITHIN
-            chosen = [i for i in ranked[:3] if sims[i] >= floor and sims[i] >= self.MIN_SENTENCE_SIMILARITY]
+            # A sentence naming the counted thing ("7 business days") is the answer however the rest scores; a
+            # sentence that only states some duration must still be close to the best match.
+            near = floor - self.COUNT_SLACK
+            chosen = [i for i in ranked[:3] if sims[i] >= floor or (states[i] and (counted or sims[i] >= near))]
         else:
             ranked = sorted(range(len(sentences)), key=lambda i: -(overlaps[i] - 0.15 * sentences[i][0]))
             chosen = [i for i in ranked[:3] if overlaps[i] > 0]

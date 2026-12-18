@@ -99,6 +99,15 @@ _PERSON_REQUEST = re.compile(
 _ASKS_ABOUT_PROCESS = re.compile(r"^\s*(does|do|is|are|who|when|how|what|why|which)\b", re.I)
 # Claims picked by date or status ("the claim for my May 9 visit", "which of my claims were denied").
 _CLAIM_FOR_MY = re.compile(r"\bclaims?\b.{0,30}\b(my|our)\b", re.I)
+# The caller's own claims asked about without "my" ("do I have any claims that were turned down?", "are there
+# claims still waiting on something?"). Only with a status or date, and never for a conditional rule question
+# ("are claims denied if they arrive late?"), which stays a document question. Phase 11, from final_v2 G-010.
+_ANY_CLAIMS = re.compile(
+    r"\b(do|did|have)\s+(i|we)\s+(have|got|had)?\s*(any\s+)?claims?\b|\bare\s+there\s+(any\s+)?claims?\b|"
+    r"^\s*any\s+claims?\b|\bclaims?\s+(of\s+mine|i\s+have|i'?ve\s+had)\b",
+    re.I,
+)
+_RULE_CONDITION = re.compile(r"\b(if|unless|late|usually|normally|typically|generally)\b", re.I)
 _CLAIM_KNOWLEDGE = re.compile(
     r"\b(appeal\w*|mean|means|meaning|can i|should i|what (do|should|can) i do|how (do|can|long|soon|quickly))\b|"
     r"^\s*(what happens|why|when (do|does|will|can|should))\b",
@@ -193,6 +202,9 @@ _PLAN_LIMIT = re.compile(
 _RECORD_CATEGORIES = {"PRIMARY_CARE", "SPECIALIST", "EMERGENCY"}
 _NOT_SIMPLE = re.compile(r"\b(virtual|telehealth|video|out[- ]of[- ]network|prior|pre-?auth\w*|waived?|admitted)\b", re.I)
 _COST = re.compile(r"\b(how much|costs?|co-?pays?|coinsurance|cover(s|ed|age)?|pay)\b", re.I)
+# "What's my copay to see a cardiologist or another specialist in network?" is 13 words and still one simple
+# cost question; _NOT_SIMPLE keeps the conditional ones out. Phase 11 (was 12), from final_v2 G-001.
+_SIMPLE_COST_WORDS = 15
 _STOP = set(
     """a an the and or of to in on for with is are was were be it its this that what which who how when
 where why do does did can could should would will i my me we our you your they there here about from by as at
@@ -208,7 +220,8 @@ _CATEGORY_WORDS = {
     "IMAGING": ("mri", "x-ray", "xray", "imaging", "scan"),
     "PHYSICAL_THERAPY": ("physical therapy", "pt visit", "pt session", "physiotherapy"),
     "PRIMARY_CARE": ("primary care", "family doctor", "office visit", "pcp"),
-    "SPECIALIST": ("specialist",),
+    # A doctor named by specialty is a specialist visit ("a cardiologist"). Phase 11, from final_v2 G-001.
+    "SPECIALIST": ("specialist", "ologist", "orthopedist", "podiatrist", "psychiatrist", "allergist"),
     "EMERGENCY": ("emergency", " er ", "er visit"),
     "PREVENTIVE": ("preventive", "check-up", "checkup", "annual visit"),
 }
@@ -301,6 +314,8 @@ def is_claim_lookup(question: str) -> bool:
     q = question.strip()
     if CLAIM_NUMBER.search(q) or (_MY_CLAIM.search(q) and _CLAIM_STATUS_WORDS.search(q)):
         return True
+    if _ANY_CLAIMS.search(q) and not _RULE_CONDITION.search(q):
+        return claim_query.mentions_status_or_date(q) and not _CLAIM_KNOWLEDGE.search(q)
     return (bool(_MY_CLAIM.search(q) or _CLAIM_FOR_MY.search(q)) and claim_query.mentions_status_or_date(q)
             and not _CLAIM_KNOWLEDGE.search(q))
 
@@ -311,7 +326,7 @@ def has_identifier(question: str) -> bool:
 
 def is_simple_visit_cost(question: str) -> bool:
     return (bool(_COST.search(question)) and benefit_category(question) in _RECORD_CATEGORIES
-            and len(_WORD.findall(question)) <= 12 and not _NOT_SIMPLE.search(question))
+            and len(_WORD.findall(question)) <= _SIMPLE_COST_WORDS and not _NOT_SIMPLE.search(question))
 
 
 def plan_limit_question(question: str) -> str:

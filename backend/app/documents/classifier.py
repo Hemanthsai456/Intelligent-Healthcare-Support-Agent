@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from app.documents.extraction import PageText
 
 MIN_CONFIDENCE = 0.5
-CLASSIFIER_VERSION = "2.0"
+CLASSIFIER_VERSION = "2.1"
 
 
 @dataclass(frozen=True)
@@ -39,10 +39,14 @@ CATEGORIES: tuple[Category, ...] = (
              _rx(r"\bprior\s+authori[sz]ation\s+request\b"),
              ("procedure code", "ordering provider", "requested service date", "supporting rationale"),
              ("prior authorization", "procedure code")),
-    Category("REFERRAL_LETTER", "Referral letter", _rx(r"\breferral\s+letter\b"),
-             ("referring provider", "referral date", "referred service"), ("referral", "referred")),
-    Category("CLINICAL_NOTE_SUMMARY", "Clinical note", _rx(r"\bclinical\s+note(\s+summary)?\b|\bprogress\s+note\b"),
-             ("note date", "author", "assessment", "plan"), ("clinical note", "progress note", "assessment")),
+    # Phase 11: a heading that is just "Referral" is a referral too, and "Referring cardiologist:" is a
+    # referring-provider label (final_v2 E-03); "Clinical Summary" is a clinical note (final_v2 E-04).
+    Category("REFERRAL_LETTER", "Referral letter", _rx(r"(?m)\breferral\s+letter\b|^[ \t]*referral[ \t]*$"),
+             ("referring", "referral date", "referred service", "reason for referral"), ("referral", "referred")),
+    Category("CLINICAL_NOTE_SUMMARY", "Clinical note",
+             _rx(r"\bclinical\s+(note(\s+summary)?|summary)\b|\bprogress\s+note\b"),
+             ("note date", "author", "assessment", "plan", "visit date", "clinician", "summary"),
+             ("clinical note", "progress note", "assessment")),
     Category("CLAIM_SUPPORT_LETTER", "Claim support letter", _rx(r"\bclaim\s+support\s+letter\b"),
              ("claim number", "letter date"), ("claim number",)),
     Category("ITEMIZED_BILL", "Itemized bill", _rx(r"\bitemi[sz]ed\s+(bill|statement|invoice)\b"),
