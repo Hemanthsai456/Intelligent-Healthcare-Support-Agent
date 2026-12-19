@@ -1,0 +1,70 @@
+{
+ "version": "final_v7",
+ "note": "Seventh held-out Document AI and readiness set (IHSA 2.0 Phase 16), written by <author> on <date>. Synthetic content only.",
+ "documents": [
+  {
+   "id": "V-01",
+   "render": "text",
+   "type": "PA_REQUEST_FORM",
+   "pages": [
+    [
+     "REPLACE: a request form title in your own words",
+     "REPLACE: Patient plan number: SYN-M-000001",
+     "REPLACE: Code: SYN-PROC-MRI-LUMBAR",
+     "REPLACE: Date wanted: 2028-02-14",
+     "REPLACE: Date of this form: 2028-01-30"
+    ]
+   ],
+   "fields": {
+    "member_number": ["SYN-M-000001", 1],
+    "procedure_code": ["SYN-PROC-MRI-LUMBAR", 1],
+    "requested_service_date": ["2028-02-14", 1],
+    "request_date": ["2028-01-30", 1]
+   },
+   "notes": "optional: why this document is in the set"
+  },
+  {
+   "id": "V-02",
+   "render": "scan",
+   "type": "PRESCRIPTION",
+   "pages": [["REPLACE: lines of a prescription; 'scan' renders it as an image so OCR is needed"]],
+   "fields": {"member_number": ["SYN-M-000001", 1]}
+  },
+  {
+   "id": "V-03",
+   "render": "text",
+   "type": "UNRECOGNIZED",
+   "pages": [["REPLACE: a non-health document laid out like a health one (decoy)"]],
+   "fields": {},
+   "notes": "Decoy: must stay UNRECOGNIZED."
+  },
+  {"id": "V-04", "exact_duplicate_of": "V-01", "type": "PA_REQUEST_FORM"}
+ ],
+ "packet_documents": [
+  {
+   "id": "W-01",
+   "render": "text",
+   "type": "REFERRAL_LETTER",
+   "pages": [["REPLACE: a referral in your own words", "REPLACE: Plan number SYN-M-000001", "REPLACE: Sent 2028-01-20"]],
+   "fields": {"member_number": ["SYN-M-000001", 1], "referral_date": ["2028-01-20", 1]}
+  }
+ ],
+ "packets": [
+  {
+   "id": "Z-01",
+   "procedure": "SYN-PROC-MRI-LUMBAR",
+   "documents": ["V-01", "W-01"],
+   "items": {
+    "REQ-MRI-01": ["SATISFIED"],
+    "REQ-MRI-02": ["MISSING"],
+    "REQ-MRI-03": ["MISSING"],
+    "REQ-MRI-04": ["SATISFIED"],
+    "REQ-MRI-05": ["SATISFIED"],
+    "REQ-MRI-06": ["NEEDS_MANUAL_REVIEW"]
+   },
+   "overall": "DOCUMENTATION_INCOMPLETE",
+   "contradictions": [],
+   "notes": "optional"
+  }
+ ]
+}

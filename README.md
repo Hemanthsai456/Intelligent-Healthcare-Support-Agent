@@ -416,6 +416,7 @@ Other evaluation scripts in `backend/scripts/`:
 | Phase 13 document classification by similarity (fourth held-out set `final_v4`) | [docs/ihsa-2.0/phase-13-document-classification.md](docs/ihsa-2.0/phase-13-document-classification.md) |
 | Phase 14 readiness under new labels: fields by elimination (fifth held-out set `final_v5`) | [docs/ihsa-2.0/phase-14-readiness-new-wordings.md](docs/ihsa-2.0/phase-14-readiness-new-wordings.md) |
 | Phase 15 document type under new titles (sixth held-out set `final_v6`) | [docs/ihsa-2.0/phase-15-document-type.md](docs/ihsa-2.0/phase-15-document-type.md) |
+| Phase 16 kit for writing the end-to-end held-out set `final_v7` | [docs/ihsa-2.0/final-v7-kit/README.md](docs/ihsa-2.0/final-v7-kit/README.md) |
 
 ## 10. Limitations and responsible use
 

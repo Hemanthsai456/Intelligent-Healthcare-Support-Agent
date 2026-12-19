@@ -215,10 +215,15 @@ need a new held-out set to be measured.
   Held-out `final_v6` (frozen first): 18/19 → 18/19, wrong types 1 → 0, readiness 8/8 → 8/8; the set was too
   easy for this change (mostly typed by rules).
 
-## Phase 16+ — Remaining roadmap items
+## Phase 16 — End-to-end held-out set `final_v7`
 
-- A held-out set with unfamiliar titles and labels together, ideally written by someone other than the person
-  building the change, to measure Phases 13–15 end to end.
+**In progress** (2026-12-19): Hemanth Sai Charagundla writes `final_v7` (unfamiliar titles and labels together)
+with the kit in [final-v7-kit/](final-v7-kit/README.md); `scripts/check_eval_set.py` checks the format and works
+out every checklist from the expected answers with the readiness rules. Once handed over it is frozen, then
+measured before Phases 13–15 (`646f9b1`) and after Phases 13, 14 and 15.
+
+## Phase 17+ — Remaining roadmap items
+
 - Voice: measure with real speakers (including Hindi and Telugu) before relying on it.
 
 Deferred per the roadmap: knowledge graph, predictive workload analytics, cloud deployment.
