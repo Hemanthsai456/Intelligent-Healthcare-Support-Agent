@@ -92,7 +92,8 @@ def test_closest_to_not_a_health_document_group_is_unrecognized():
 
 
 def test_too_close_to_call_is_unrecognized():
-    found = make().classify("Patient specimen test result\nCharges total due today")
+    # Neutral heading (Phase 15 also compares the heading): the body is half lab, half bill.
+    found = make().classify("Patient page\nSpecimen test result\nCharges total due today")
     assert found.document_type == "UNRECOGNIZED"
     assert "too close" in found.reason or "only" in found.reason
 

@@ -26,7 +26,7 @@ from app.documents.extraction import PageText
 logger = logging.getLogger(__name__)
 
 MIN_CONFIDENCE = 0.5
-CLASSIFIER_VERSION = "3.1"
+CLASSIFIER_VERSION = "3.2"
 
 
 @dataclass(frozen=True)
@@ -98,13 +98,25 @@ class Classification:
                 "runner_up": self.runner_up, "method": self.method, "version": CLASSIFIER_VERSION}
 
 
+# IHSA 2.0 Phase 15: a label may run on ("Total due:", "Referring cardiologist:"), but not into an identifier
+# ("Plan member:" is not the note label "Plan:", "Clinician NPI:" is not "Clinician:").
+_IDENTIFIER_WORD = re.compile(r"\b(member|npi|id|identifier|number|no|code|account)\b", re.I)
+
+
+def _has_label(label: str, body: str) -> bool:
+    for m in re.finditer(rf"^[ \t]*{re.escape(label)}\b(?P<rest>[^\n]{{0,30}}?)[:\-–]", body, re.I | re.M):
+        if not _IDENTIFIER_WORD.search(m.group("rest")):
+            return True
+    return False
+
+
 def _score(category: Category, head: str, body: str) -> tuple[float, list[str]]:
     score, signals = 0.0, []
     if category.title.search(head):
         score += _TITLE
         signals.append(f"title: {category.label.lower()}")
     for label in category.labels:
-        if re.search(rf"^[ \t]*{re.escape(label)}\b[^\n]{{0,30}}[:\-–]", body, re.I | re.M):
+        if _has_label(label, body):
             score += _LABEL
             signals.append(f"label: {label}")
     for word in category.keywords:

@@ -36,6 +36,10 @@ EXAMPLES_FILE = Path(__file__).resolve().parents[2] / "data" / "documents" / "cl
 MIN_SIMILARITY = 0.70
 MIN_MARGIN = 0.02
 MIN_WORDS = 6
+# IHSA 2.0 Phase 15: the heading alone is compared too, and a type's score is (page + 0.5 x heading) / 1.5.
+# Chosen leave-one-set-out on final_v4 and final_v5 (examples from the other development sets): 0.5 and 1.0 gave
+# 34/40 correct with no wrong type, 0 gave 33/40 with two wrong types.
+HEADING_WEIGHT = 0.5
 OTHER = "OTHER"
 
 _LABEL = re.compile(r"^\s*([A-Za-z][A-Za-z ()#/'.&-]{1,40}?)\s*:\s*(.*)$")
@@ -112,12 +116,28 @@ DESCRIPTIONS: dict[str, tuple[str, ...]] = {
 }
 
 
+# IHSA 2.0 Phase 15: a short line in which every word is capitalised, after the heading, is a name (a clinic, a
+# signature, an address): it says who wrote the page, not what kind of page it is, and two pages from one
+# clinic should not look alike because of it.
+_NAME_LINE = re.compile(r"^(?:[A-Z][\w'&.,-]*|of|and|the|for|&|\([a-z]+\))(?:\s+(?:[A-Z][\w'&.,-]*|of|and|the|for|&|"
+                        r"\([a-z]+\)))*$")
+
+
+def heading(text: str) -> str:
+    """The first non-empty line: usually the document's title."""
+    return next((line.strip() for line in text.splitlines() if line.strip()), "")
+
+
 def shape(text: str, max_lines: int = 40) -> str:
-    """The heading, label names and sentences of a page, with values removed."""
+    """The heading, label names and sentences of a page, with values and name lines removed."""
     out = []
+    first = True
     for raw in text.splitlines():
         line = raw.strip()
         if not line:
+            continue
+        heading, first = first, False
+        if not heading and ":" not in line and len(line.split()) <= 8 and _NAME_LINE.match(line):
             continue
         m = _LABEL.match(line)
         if m and len(m.group(2)) < 80:
@@ -156,6 +176,7 @@ class SimilarityClassifier:
         self._examples = examples
         self._descriptions = DESCRIPTIONS if descriptions is None else descriptions
         self._refs: list[tuple[str, str, list[float]]] | None = None  # (type, id, vector)
+        self._heads: list[tuple[str, list[float]]] = []  # (type, heading vector)
         self._lock = threading.Lock()
 
     def _load(self) -> list[tuple[str, str, list[float]]]:
@@ -167,6 +188,9 @@ class SimilarityClassifier:
                 items = [(e["type"], e["id"], shape(e["text"])) for e in examples]
                 items += [(t, "description", d) for t, ds in self._descriptions.items() for d in ds]
                 vectors = self._embedder.embed_documents([text for _, _, text in items])
+                heads = [(t, heading(text)) for t, _, text in items]
+                head_vectors = self._embedder.embed_documents([h for _, h in heads])
+                self._heads = [(t, v) for (t, _), v in zip(heads, head_vectors, strict=True)]
                 self._refs = [(t, i, v) for (t, i, _), v in zip(items, vectors, strict=True)]
         return self._refs
 
@@ -176,12 +200,17 @@ class SimilarityClassifier:
             return SimilarityResult("UNRECOGNIZED", 0.0, None, None, None, "too little text to compare")
         if not has_health_content(text):
             return SimilarityResult("UNRECOGNIZED", 0.0, None, None, None, "no health content")
-        vector = self._embedder.embed_documents([shaped])[0]
+        vector, head_vector = self._embedder.embed_documents([shaped, heading(shaped)])
         best: dict[str, tuple[float, str]] = {}
         for doc_type, ref_id, ref in self._load():
             s = _cos(vector, ref)
             if s > best.get(doc_type, (-1.0, ""))[0]:
                 best[doc_type] = (s, ref_id)
+        head_best: dict[str, float] = {}
+        for doc_type, ref in self._heads:
+            head_best[doc_type] = max(head_best.get(doc_type, -1.0), _cos(head_vector, ref))
+        best = {t: ((s + HEADING_WEIGHT * head_best.get(t, s)) / (1 + HEADING_WEIGHT), ref_id)
+                for t, (s, ref_id) in best.items()}
         ranked = sorted(best.items(), key=lambda kv: kv[1][0], reverse=True)
         (top, (score, nearest)), (second, (second_score, _)) = ranked[0], ranked[1]
         score, second_score = round(score, 3), round(second_score, 3)

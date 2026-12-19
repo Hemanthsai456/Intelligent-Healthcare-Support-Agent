@@ -101,4 +101,4 @@ def test_health_document_with_the_same_layout_keeps_its_rule_type():
 
 
 def test_classifier_version_is_bumped():
-    assert classifier.CLASSIFIER_VERSION == "3.1"
+    assert classifier.CLASSIFIER_VERSION == "3.2"

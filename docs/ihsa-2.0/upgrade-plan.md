@@ -204,11 +204,21 @@ need a new held-out set to be measured.
   49/57 → 49/57, overall readiness status 6/10 → 6/10. The remaining misses are unrecognised or wrongly typed
   documents, not fields. `final_v4` (development, in-sample): overall 3/7 → 6/7.
 
-## Phase 15+ — Remaining roadmap items
+## Phase 15 — Document type under new titles
 
-- Document type for request forms and referrals under new titles (the readiness bottleneck on `final_v5`), and
-  rule keywords that give wrong types ("clinician" made a request form a clinical note), measured on a new
-  held-out set written by someone other than the person building the change.
+**Done** (2026-12-19): see [phase-15-document-type.md](phase-15-document-type.md).
+
+- Rule labels may run on but not into an identifier ("Plan member:" is not the note label "Plan:"); name lines
+  (clinic, signature) left out of the similarity text; the heading compared on its own (weight 0.5); `final_v4`
+  and `final_v5` added to the examples.
+- Leave-one-set-out on development sets `final_v4` + `final_v5`: 31/40 with 5 wrong types → 34/40 with none.
+  Held-out `final_v6` (frozen first): 18/19 → 18/19, wrong types 1 → 0, readiness 8/8 → 8/8; the set was too
+  easy for this change (mostly typed by rules).
+
+## Phase 16+ — Remaining roadmap items
+
+- A held-out set with unfamiliar titles and labels together, ideally written by someone other than the person
+  building the change, to measure Phases 13–15 end to end.
 - Voice: measure with real speakers (including Hindi and Telugu) before relying on it.
 
 Deferred per the roadmap: knowledge graph, predictive workload analytics, cloud deployment.
