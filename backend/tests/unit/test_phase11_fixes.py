@@ -212,7 +212,9 @@ def test_a_name_is_not_taken_as_a_service_and_a_service_not_as_a_name():
     fields = _fields("REFERRAL_LETTER", "Referral Letter", "Member number: SYN-M-000001",
                      "Referred by: Dr. Ana Wu", "Referring office: Lumbar Spine Clinic of the North")
     assert fields["referred_service"] is None
-    assert fields["referring_provider_name"] is None
+    # The office is never taken as a name. Since Phase 14 the only name on the page, "Referred by: Dr. Ana Wu",
+    # is found by elimination (engine VALUE_SHAPE), which is the referring provider.
+    assert fields["referring_provider_name"] == "Dr. Ana Wu"
 
 
 def test_other_document_types_under_other_labels():

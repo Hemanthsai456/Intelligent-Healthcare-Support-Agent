@@ -17,7 +17,7 @@ from datetime import date, datetime
 from app.documents.extraction import PageText
 
 SCHEMA_VERSION = "2.0"
-PIPELINE_VERSION = "8.0.0"
+PIPELINE_VERSION = "9.0.0"
 
 PATTERN, PROCEDURE, DATE, TEXT, DURATION, AMOUNT = "pattern", "procedure", "date", "text", "duration", "amount"
 
@@ -26,7 +26,9 @@ PATTERN, PROCEDURE, DATE, TEXT, DURATION, AMOUNT = "pattern", "procedure", "date
 # calibrated probability; it decides what goes to the review queue.
 LABEL_RULE, PATTERN_RULE, LLM_GROUNDED = "LABEL_RULE", "PATTERN_RULE", "LLM_GROUNDED"
 LABEL_MEANING = "LABEL_MEANING"  # IHSA 2.0 Phase 13: label matched to the field by meaning (app.documents.similarity)
-_ENGINE_BASE = {LABEL_RULE: 0.95, PATTERN_RULE: 0.8, LLM_GROUNDED: 0.7, LABEL_MEANING: 0.7}
+# IHSA 2.0 Phase 14: the only labelled line left with the shape of the only field of that shape still missing.
+VALUE_SHAPE = "VALUE_SHAPE"
+_ENGINE_BASE = {LABEL_RULE: 0.95, PATTERN_RULE: 0.8, LLM_GROUNDED: 0.7, LABEL_MEANING: 0.7, VALUE_SHAPE: 0.6}
 _STATUS_FACTOR = {"VALID": 1.0, "LOW_CONFIDENCE": 0.8, "INVALID_FORMAT": 0.5, "INCONSISTENT": 0.3, "ILLEGIBLE": 0.3}
 
 
@@ -199,7 +201,10 @@ def _find(spec: FieldSpec, pages: list[PageText]) -> tuple[list[_Hit], bool]:
     return hits, empty_label
 
 
-_LABELED_LINE = re.compile(r"^[ \t]*(?P<label>[A-Za-z][A-Za-z /'-]{2,60}?)[ \t]*[:\-–][ \t]*(?P<value>[^\n]+)$", re.M)
+# IHSA 2.0 Phase 14: a label may end in a short note in brackets, as in "Physician identifier (NPI): ...".
+_LABELED_LINE = re.compile(
+    r"^[ \t]*(?P<label>[A-Za-z][A-Za-z /'.-]{2,60}?(?:[ \t]*\([A-Za-z0-9 ./'-]{1,20}\))?)[ \t]*[:\-–][ \t]*"
+    r"(?P<value>[^\n]+)$", re.M)
 _MAX_LABEL_WORDS = 6
 
 
@@ -360,6 +365,85 @@ def _meaning_hits(doc_type: str, pages: list[PageText], found: dict[str, list[_H
     return chosen
 
 
+# Labels of contact and account details, whose values can look like a date or a 10-digit identifier.
+_SHAPE_EXCLUDED_LABEL = re.compile(r"\b(phone|telephone|tel|fax|mobile|zip|postal|account|tax|ein|license|policy)\b",
+                                   re.I)
+_DATE_LINE = re.compile(r"^[ \t]*(?P<value>[^\n:]{6,40}?)[ \t]*$", re.M)
+
+
+def _shape(spec: FieldSpec) -> str | None:
+    """The value shape a field can be recognised by on its own, or None (free text, amounts)."""
+    if spec.kind == DATE:
+        return DATE
+    if spec.kind == DURATION:
+        return DURATION
+    if spec.kind == PATTERN and spec.pattern:
+        return f"pattern:{spec.pattern}"
+    if spec.kind == TEXT and spec.person:
+        return "person"
+    return None
+
+
+def _has_shape(shape: str, value: str) -> tuple[int, int] | None:
+    stripped = value.strip()
+    if shape == DATE:
+        return (0, len(stripped)) if _parse_date(stripped) else None
+    if shape == DURATION:
+        found = _DURATION.search(stripped)
+        return found.span() if found else None
+    if shape == "person":
+        return (0, len(stripped)) if _PERSON.fullmatch(stripped) else None
+    return (0, len(stripped)) if re.fullmatch(shape.removeprefix("pattern:"), stripped) else None
+
+
+def _shape_hits(doc_type: str, pages: list[PageText], found: dict[str, list[_Hit]]) -> dict[str, _Hit]:
+    """IHSA 2.0 Phase 14: fields still missing after the rules and the meaning step, found by elimination.
+
+    When exactly one field of a shape (a date, a person's name, a duration, a 10-digit identifier...) is
+    missing, and exactly one labelled line that no other field used has a value of that shape, that value is
+    taken ("Surgeon identifier: 6620193847" on a request form whose only 10-digit field is the NPI). For date
+    fields a line that is only a date counts too (a letter's date). Contact and account labels are skipped.
+    Two candidates, or two missing fields of one shape, mean nothing is taken: a person decides."""
+    specs = [s for s in SCHEMAS[doc_type] if _shape(s)]
+    missing: dict[str, list[FieldSpec]] = {}
+    for s in specs:
+        if not found.get(s.name):
+            missing.setdefault(_shape(s) or "", []).append(s)
+    wanted = {shape: group[0] for shape, group in missing.items() if len(group) == 1}
+    if not wanted:
+        return {}
+    used = [(h.page.page_number, h.start) for hits in found.values() for h in hits if h.start is not None]
+    found_values = {h.raw.strip().lower() for hits in found.values() for h in hits}
+    candidates: dict[str, list[_Hit]] = {shape: [] for shape in wanted}
+    for page in pages:
+        lines = [(m.start("value"), m.group("value"), m.start(), m.end(), m.group("label"))
+                 for m in _LABELED_LINE.finditer(page.text)]
+        lines += [(m.start("value"), m.group("value"), m.start(), m.end(), None)
+                  for m in _DATE_LINE.finditer(page.text)]
+        for at, value, line_start, line_end, label in lines:
+            if any(n == page.page_number and line_start <= u <= line_end for n, u in used):
+                continue
+            if label is not None and (len(label.split()) > _MAX_LABEL_WORDS or _SHAPE_EXCLUDED_LABEL.search(label)):
+                continue
+            if value.strip().lower() in found_values:
+                continue
+            lead = len(value) - len(value.lstrip())
+            for shape in wanted:
+                if label is None and shape != DATE:
+                    continue
+                span = _has_shape(shape, value)
+                if span:
+                    start = at + lead + span[0]
+                    raw = value.lstrip()[span[0]:span[1]]
+                    candidates[shape].append(_Hit(raw, page, VALUE_SHAPE, start, start + len(raw)))
+    chosen: dict[str, _Hit] = {}
+    for shape, hits in candidates.items():
+        if len({(h.page.page_number, h.start) for h in hits}) == 1:
+            chosen[wanted[shape].name] = hits[0]
+    taken = [(h.page.page_number, h.start) for h in chosen.values()]
+    return {name: h for name, h in chosen.items() if taken.count((h.page.page_number, h.start)) == 1}
+
+
 def extract_fields(
     doc_type: str,
     pages: list[PageText],
@@ -384,10 +468,16 @@ def extract_fields(
             by_meaning = _meaning_hits(doc_type, pages, {k: v[0] for k, v in found.items()}, label_matcher)
         except Exception:  # the embedding model failing must not fail extraction: keep the rule results
             by_meaning = {}
+    by_shape: dict[str, _Hit] = {}
+    if doc_type != "UNRECOGNIZED":
+        so_far = {k: (v[0] or ([by_meaning[k]] if k in by_meaning else [])) for k, v in found.items()}
+        by_shape = _shape_hits(doc_type, pages, so_far)
     for spec in SCHEMAS[doc_type]:
         hits, empty_label = found[spec.name]
         if not hits and spec.name in by_meaning:
             hits = [by_meaning[spec.name]]
+        if not hits and spec.name in by_shape:
+            hits = [by_shape[spec.name]]
         if not hits and llm_spans and spec.name in llm_spans:
             raw, page_number = llm_spans[spec.name]
             if page_number in by_number:

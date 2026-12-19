@@ -26,7 +26,7 @@ from app.documents.extraction import PageText
 logger = logging.getLogger(__name__)
 
 MIN_CONFIDENCE = 0.5
-CLASSIFIER_VERSION = "3.0"
+CLASSIFIER_VERSION = "3.1"
 
 
 @dataclass(frozen=True)
@@ -121,6 +121,15 @@ def classify(pages: list[PageText], similarity=_DEFAULT) -> Classification:
     """Rules first; the similarity classifier only for documents the rules leave UNRECOGNIZED. Pass
     similarity=None to use the rules alone (or a SimilarityClassifier, e.g. in tests)."""
     result = _classify_by_rules(pages)
+    if result.document_type != "UNRECOGNIZED" and not any(sig.startswith("title:") for sig in result.signals):
+        # IHSA 2.0 Phase 14: a keyword or label alone ("invoice") doesn't make a page with no health content (no
+        # member number, no health word) a health document; a car service invoice goes to a person instead.
+        from app.documents.similarity import has_health_content
+
+        if not has_health_content("\n".join(p.text for p in pages)):
+            return Classification("UNRECOGNIZED", 0.0, [f"no health content (rules suggested "
+                                                         f"{BY_KEY[result.document_type].label.lower()})",
+                                                         *result.signals], runner_up=result.document_type)
     if result.document_type != "UNRECOGNIZED" or not result.signals:
         return result
     if result.signals[0] in ("no readable text",) or result.signals[0].startswith("conflicting titles"):

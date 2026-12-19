@@ -64,7 +64,7 @@ def test_analysis_stores_type_confidence_quality_and_provenance(api):
     assert member["engine"] == "LABEL_RULE" and member["field_confidence"] == 0.95
     assert member["span_end"] - member["span_start"] == len(member["raw_value"])
     assert job["review_items"] == [] and job["open_review_items"] == 0
-    assert job["pipeline_version"] == "8.0.0" and job["extraction_schema_version"] == "2.0"
+    assert job["pipeline_version"] == "9.0.0" and job["extraction_schema_version"] == "2.0"
     assert latest_audit("DOCUMENT_ANALYSIS_COMPLETED", detail["document_id"]).event_metadata["quality_status"] == "GOOD"
 
 

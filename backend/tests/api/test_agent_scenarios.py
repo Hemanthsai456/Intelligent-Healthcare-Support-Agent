@@ -136,8 +136,9 @@ def test_flagship_finds_the_requested_item_in_an_upload(env):
 
 def test_requested_item_recognised_by_its_analyzed_type(env):
     # IHSA 2.0 Phase 3: no "itemized bill" wording, but the document AI classified it as an itemized bill.
-    lines = [BANNER, "Statement of charges (synthetic)", "Service date: 2026-08-14", "Amount due: 412.50",
-             "Total: 412.50"]
+    # IHSA 2.0 Phase 14: an untitled page needs health content (here the member number) to get a health type.
+    lines = [BANNER, "Statement of charges (synthetic)", "Member number: SYN-M-000001", "Service date: 2026-08-14",
+             "Amount due: 412.50", "Total: 412.50"]
     env.upload(MEMBER_A, lines, "charges.pdf")
     body = env.chat(MEMBER_A, FLAGSHIP)
     docs = body["workflow"]["steps"][2]

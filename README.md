@@ -365,6 +365,19 @@ were not written for. The remaining failures are listed in the report.
 Overall status did not improve because the provider NPI is still missed under the new labels; 6 documents are
 still mistyped or left for a person. Details in the report.
 
+**Phase 14** (fields found by elimination, so readiness works under new labels) on a fifth held-out set
+(`final_v5`, new titles and identifier labels), frozen before the change
+([report](docs/ihsa-2.0/phase-14-readiness-new-wordings.md)):
+
+| Metric | Before Phase 14 | After Phase 14 |
+|---|---|---|
+| Field precision / recall (exact match) | 1.0 / 0.657 | 1.0 / 0.714 |
+| Checklist item accuracy (57 items) | 49/57 | 49/57 |
+| Readiness overall status (10 packets) | 6/10 | 6/10 |
+
+Readiness did not improve on `final_v5`: its remaining misses come from documents whose type was not recognised
+or was wrong, not from fields. On the development set `final_v4` overall status went from 3/7 to 6/7 (in-sample).
+
 Other evaluation scripts in `backend/scripts/`:
 - `evaluate_rag.py`
 - `evaluate_document_ai.py`
@@ -381,7 +394,7 @@ Other evaluation scripts in `backend/scripts/`:
 | Backend setup, environment variables, API overview, troubleshooting | [backend/README.md](backend/README.md) |
 | Frontend | [frontend/README.md](frontend/README.md), [docs/phase-3/](docs/phase-3/) |
 | IHSA 1.0 phases: RAG, tools, Document AI, escalation and audit, verification and deployment | [docs/phase-4/](docs/phase-4/) … [docs/phase-8/](docs/phase-8/) |
-| IHSA 2.0 upgrade plan and phases 1–13 | [docs/ihsa-2.0/upgrade-plan.md](docs/ihsa-2.0/upgrade-plan.md) |
+| IHSA 2.0 upgrade plan and phases 1–14 | [docs/ihsa-2.0/upgrade-plan.md](docs/ihsa-2.0/upgrade-plan.md) |
 | Final benchmark and release checklist | [docs/ihsa-2.0/phase-7-benchmark-report.md](docs/ihsa-2.0/phase-7-benchmark-report.md), [docs/ihsa-2.0/phase-7-integration-and-evaluation.md](docs/ihsa-2.0/phase-7-integration-and-evaluation.md) |
 | Phase 8 fixes, second held-out set, browser suite | [docs/ihsa-2.0/phase-8-benchmark-fixes.md](docs/ihsa-2.0/phase-8-benchmark-fixes.md), [frontend/e2e/README.md](frontend/e2e/README.md) |
 | Phase 9 staff aids: handoff summaries, similar cases, operations analytics | [docs/ihsa-2.0/phase-9-staff-operations.md](docs/ihsa-2.0/phase-9-staff-operations.md) |
@@ -389,6 +402,7 @@ Other evaluation scripts in `backend/scripts/`:
 | Phase 11 evaluation round 3 (fixes, third held-out set `final_v3`) | [docs/ihsa-2.0/phase-11-evaluation-round-3.md](docs/ihsa-2.0/phase-11-evaluation-round-3.md) |
 | Phase 12 voice input and read-aloud | [docs/ihsa-2.0/phase-12-voice-input.md](docs/ihsa-2.0/phase-12-voice-input.md) |
 | Phase 13 document classification by similarity (fourth held-out set `final_v4`) | [docs/ihsa-2.0/phase-13-document-classification.md](docs/ihsa-2.0/phase-13-document-classification.md) |
+| Phase 14 readiness under new labels: fields by elimination (fifth held-out set `final_v5`) | [docs/ihsa-2.0/phase-14-readiness-new-wordings.md](docs/ihsa-2.0/phase-14-readiness-new-wordings.md) |
 
 ## 10. Limitations and responsible use
 

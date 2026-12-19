@@ -121,7 +121,7 @@ def test_rules_unrecognized_falls_back_to_similarity_with_capped_confidence():
     assert got.document_type == "REFERRAL_LETTER" and got.method == "similarity"
     assert 0.5 <= got.confidence <= 0.85
     assert got.signals[0].startswith("similarity: similar to ex:ref")
-    assert got.as_dict()["version"] == "3.0" and got.as_dict()["method"] == "similarity"
+    assert got.as_dict()["version"] == classifier.CLASSIFIER_VERSION and got.as_dict()["method"] == "similarity"
 
 
 def test_conflicting_titles_still_go_to_a_person():

@@ -65,7 +65,7 @@ def test_unknown_title_is_typed_by_similarity_and_label_meaning_fields_are_store
     assert collected["engine"] == "LABEL_MEANING" and collected["normalized_value"] == "2027-03-01"
     assert collected["field_confidence"] < fields["member_number"]["field_confidence"]
     assert fields["report_date"]["normalized_value"] == "2027-03-03"
-    assert job["pipeline_version"] == "8.0.0"
+    assert job["pipeline_version"] == "9.0.0"
 
 
 def test_without_the_model_the_same_document_stays_unrecognized(client, auth):

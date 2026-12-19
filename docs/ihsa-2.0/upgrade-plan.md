@@ -193,10 +193,22 @@ need a new held-out set to be measured.
 - Fourth held-out set `final_v4`, frozen first: classification 1/16 → 10/16, field F1 0 → 0.735 (precision
   0.923), checklist items 17.5% → 62.5%; overall readiness status 3/7 → 3/7 (provider NPI still missed).
 
-## Phase 14+ — Remaining roadmap items
+## Phase 14 — Readiness when labels are worded differently
 
-- Readiness on new wordings: the provider NPI label and the referral and member fields that still block overall
-  status on `final_v4`, measured on a new held-out set.
+**Done** (2026-12-19): see [phase-14-readiness-new-wordings.md](phase-14-readiness-new-wordings.md).
+
+- Fields by elimination: the only unused labelled value with the shape of the only missing field of that shape
+  (engine `VALUE_SHAPE`, confidence 0.6, migration `0012`); labels with a bracketed note; untitled rule results
+  need health content.
+- Fifth held-out set `final_v5`, frozen first: field recall 0.657 → 0.714 (precision 1.0), checklist items
+  49/57 → 49/57, overall readiness status 6/10 → 6/10. The remaining misses are unrecognised or wrongly typed
+  documents, not fields. `final_v4` (development, in-sample): overall 3/7 → 6/7.
+
+## Phase 15+ — Remaining roadmap items
+
+- Document type for request forms and referrals under new titles (the readiness bottleneck on `final_v5`), and
+  rule keywords that give wrong types ("clinician" made a request form a clinical note), measured on a new
+  held-out set written by someone other than the person building the change.
 - Voice: measure with real speakers (including Hindi and Telugu) before relying on it.
 
 Deferred per the roadmap: knowledge graph, predictive workload analytics, cloud deployment.
