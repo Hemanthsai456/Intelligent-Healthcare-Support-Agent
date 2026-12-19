@@ -296,3 +296,34 @@ select, input, textarea { max-width: 100%; }
 .change-list ins { color: var(--green-800, #1d5e2c); text-decoration: none; background: var(--green-50, #ecf7ee); }
 .search-hit { border-bottom: 1px solid var(--color-border); padding: var(--space-3) 0; }
 .search-hit:last-child { border-bottom: none; }
+
+/* One-screen layout (tablet and desktop): the window never scrolls. The top bar, sidebar and footer stay put;
+   the main area scrolls on its own only when a page is longer than the window. On the assistant page only the
+   message list and the conversation list scroll, and the question box stays visible. Phones keep normal page
+   scrolling, where a fixed screen would cut content off. */
+@media (min-width: 761px) {
+  body:has(.shell) { overflow: hidden; }
+  .shell { height: 100vh; height: 100dvh; min-height: 0; grid-template-rows: var(--topbar-h) minmax(0, 1fr) auto; }
+  .topbar { position: static; }
+  .sidebar { min-height: 0; overflow-y: auto; }
+  .main { min-height: 0; max-width: none; overflow-y: auto; }
+  .main > * { max-width: 1200px; }
+
+  .main:has(> .chat-layout) { display: flex; flex-direction: column; overflow: hidden; padding-bottom: var(--space-3); }
+  .chat-layout { flex: 1; min-height: 0; width: 100%; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+  .chat-layout > .recent { align-self: start; }
+  /* the list ends level with the question box: top bar, footer, paddings and the list heading take about 140px */
+  .chat-layout > .recent[open] ul { max-height: calc(100dvh - var(--topbar-h) - 140px); }
+  .chat-page { min-height: 0; height: 100%; }
+  .chat-page .page-header { margin-bottom: var(--space-3); }
+  .chat-panel { display: flex; flex-direction: column; min-height: 0; overflow: hidden; margin-bottom: var(--space-2); }
+  .chat-panel > .messages { flex: 1; min-height: 0; max-height: none; }
+  .chat-panel > .chat-welcome { flex: 1; min-height: 0; overflow-y: auto; }
+  .composer { position: static; padding-top: 0; }
+  .composer textarea { resize: none; min-height: 64px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .chat-layout { grid-template-rows: auto minmax(0, 1fr); }
+  .chat-layout > .recent { align-self: stretch; }
+  .chat-layout > .recent[open] ul { max-height: 18vh; }
+}
