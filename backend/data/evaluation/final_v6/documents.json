@@ -1,0 +1,1031 @@
+{
+ "version": "final_v6",
+ "note": "Sixth held-out Document AI and readiness set (IHSA 2.0 Phase 15), written 2026-12-19 and frozen before any Phase 15 change was written or run on it. Documents and readiness only. Same format, rendering and scoring as final_v5/documents.json. Every title is new; labels are mostly the standard ones, so the set measures document type rather than field labels. Synthetic content only.",
+ "documents": [
+  {
+   "id": "J-01",
+   "render": "text",
+   "type": "PA_REQUEST_FORM",
+   "pages": [
+    [
+     "Utilization Review Submission",
+     "Harbor View Imaging (synthetic)",
+     "Member number: SYN-M-000002",
+     "Procedure code: SYN-PROC-MRI-LUMBAR",
+     "Study requested: MRI of the lower back",
+     "Requested service date: 2027-10-04",
+     "Ordering provider: Dr. Mei Tanaka",
+     "Ordering provider NPI: 3307719245",
+     "Conservative therapy: 7 weeks of supervised exercise",
+     "Rationale: Worsening sciatica with foot drop (synthetic).",
+     "Request date: 2027-09-15"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "procedure_code": [
+     "SYN-PROC-MRI-LUMBAR",
+     1
+    ],
+    "procedure_description": [
+     "MRI of the lower back",
+     1
+    ],
+    "requested_service_date": [
+     "2027-10-04",
+     1
+    ],
+    "ordering_provider_name": [
+     "Dr. Mei Tanaka",
+     1
+    ],
+    "ordering_provider_npi": [
+     "3307719245",
+     1
+    ],
+    "conservative_therapy_duration": [
+     "7 weeks",
+     1
+    ],
+    "supporting_rationale": [
+     "Worsening sciatica with foot drop (synthetic).",
+     1
+    ],
+    "request_date": [
+     "2027-09-15",
+     1
+    ]
+   }
+  },
+  {
+   "id": "J-02",
+   "render": "text",
+   "type": "PA_REQUEST_FORM",
+   "pages": [
+    [
+     "Request for Coverage Determination - Surgery",
+     "Member number: SYN-M-000003",
+     "Procedure code: SYN-PROC-CARDIAC-CABG",
+     "Procedure description: Coronary artery bypass, three grafts",
+     "Requested service date: 2027-11-08",
+     "Ordering provider: Dr. Victor Lund",
+     "NPI: 9081726354",
+     "Conservative therapy duration: 5 months",
+     "Supporting rationale: Multivessel disease not controlled by medication (synthetic).",
+     "Request date: 2027-10-12"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000003",
+     1
+    ],
+    "procedure_code": [
+     "SYN-PROC-CARDIAC-CABG",
+     1
+    ],
+    "procedure_description": [
+     "Coronary artery bypass, three grafts",
+     1
+    ],
+    "requested_service_date": [
+     "2027-11-08",
+     1
+    ],
+    "ordering_provider_name": [
+     "Dr. Victor Lund",
+     1
+    ],
+    "ordering_provider_npi": [
+     "9081726354",
+     1
+    ],
+    "conservative_therapy_duration": [
+     "5 months",
+     1
+    ],
+    "supporting_rationale": [
+     "Multivessel disease not controlled by medication (synthetic).",
+     1
+    ],
+    "request_date": [
+     "2027-10-12",
+     1
+    ]
+   }
+  },
+  {
+   "id": "J-03",
+   "render": "text",
+   "type": "PA_REQUEST_FORM",
+   "pages": [
+    [
+     "Therapy Authorization Renewal",
+     "Member number: SYN-M-000002",
+     "Procedure code: SYN-PROC-PT-EXTENDED",
+     "Services requested: Six further physical therapy visits",
+     "Ordering provider: Dr. Mei Tanaka",
+     "NPI: 3307719245",
+     "Request date: 2027-09-20"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "procedure_code": [
+     "SYN-PROC-PT-EXTENDED",
+     1
+    ],
+    "procedure_description": [
+     "Six further physical therapy visits",
+     1
+    ],
+    "ordering_provider_name": [
+     "Dr. Mei Tanaka",
+     1
+    ],
+    "ordering_provider_npi": [
+     "3307719245",
+     1
+    ],
+    "request_date": [
+     "2027-09-20",
+     1
+    ]
+   }
+  },
+  {
+   "id": "J-04",
+   "render": "text",
+   "type": "REFERRAL_LETTER",
+   "pages": [
+    [
+     "Transfer of Care Letter",
+     "Westfield Heart Associates (synthetic)",
+     "Member number: SYN-M-000001",
+     "Referring provider: Dr. Grace Obi",
+     "Referral date: 2027-08-03",
+     "Referred service: Cardiothoracic surgery evaluation for bypass"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000001",
+     1
+    ],
+    "referring_provider_name": [
+     "Dr. Grace Obi",
+     1
+    ],
+    "referral_date": [
+     "2027-08-03",
+     1
+    ],
+    "referred_service": [
+     "Cardiothoracic surgery evaluation for bypass",
+     1
+    ]
+   }
+  },
+  {
+   "id": "J-05",
+   "render": "text",
+   "type": "REFERRAL_LETTER",
+   "pages": [
+    [
+     "Specialty Consult Order",
+     "Member number: SYN-M-000003",
+     "Referring provider: Dr. Sam Patel",
+     "Referral date: 2027-09-28",
+     "Referred service: Cardiac surgery consultation"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000003",
+     1
+    ],
+    "referring_provider_name": [
+     "Dr. Sam Patel",
+     1
+    ],
+    "referral_date": [
+     "2027-09-28",
+     1
+    ],
+    "referred_service": [
+     "Cardiac surgery consultation",
+     1
+    ]
+   }
+  },
+  {
+   "id": "J-06",
+   "render": "text",
+   "type": "REFERRAL_LETTER",
+   "pages": [
+    [
+     "Note to Specialist",
+     "Harbor View Family Practice (synthetic)",
+     "September 2, 2027",
+     "Member number: SYN-M-000002",
+     "Dear colleague, I am sending this patient for a lumbar MRI and your opinion on surgical options.",
+     "Sincerely, Dr. Ken Ito (synthetic)"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "referral_date": [
+     "2027-09-02",
+     1
+    ]
+   },
+   "notes": "Letter with labels only for the member number; the referral date is the letter date."
+  },
+  {
+   "id": "J-07",
+   "render": "text",
+   "type": "CLINICAL_NOTE_SUMMARY",
+   "pages": [
+    [
+     "Spine Clinic Follow-up Documentation",
+     "Member number: SYN-M-000002",
+     "Note date: 2027-09-10",
+     "Author: Dr. Mei Tanaka",
+     "Interval history: Leg pain worse after exercise program.",
+     "Plan: Order lumbar MRI; refer to spine surgery for opinion (synthetic)."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "note_date": [
+     "2027-09-10",
+     1
+    ],
+    "author_name": [
+     "Dr. Mei Tanaka",
+     1
+    ]
+   },
+   "notes": "A note whose plan mentions a referral."
+  },
+  {
+   "id": "J-08",
+   "render": "text",
+   "type": "CLINICAL_NOTE_SUMMARY",
+   "pages": [
+    [
+     "Daily Treatment Record",
+     "Member number: SYN-M-000002",
+     "Note date: 2027-09-14",
+     "Author: Jamal Reed, PT",
+     "Treatment: Core stabilization and gait training, 45 minutes.",
+     "Response: Tolerated well; pain 3/10 (synthetic)."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "note_date": [
+     "2027-09-14",
+     1
+    ],
+    "author_name": [
+     "Jamal Reed, PT",
+     1
+    ]
+   }
+  },
+  {
+   "id": "J-09",
+   "render": "text",
+   "type": "CLINICAL_NOTE_SUMMARY",
+   "pages": [
+    [
+     "Telehealth Visit Summary",
+     "Member number: SYN-M-000003",
+     "Note date: 2027-09-30",
+     "Author: Dr. Sam Patel",
+     "Reason for visit: Chest pain on exertion despite medication.",
+     "Assessment: Unstable symptoms (synthetic)."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000003",
+     1
+    ],
+    "note_date": [
+     "2027-09-30",
+     1
+    ],
+    "author_name": [
+     "Dr. Sam Patel",
+     1
+    ]
+   }
+  },
+  {
+   "id": "J-10",
+   "render": "text",
+   "type": "MEDICAL_REPORT",
+   "pages": [
+    [
+     "Echocardiogram Report",
+     "Member number: SYN-M-000002",
+     "Exam date: 2027-08-22",
+     "Physician: Dr. Grace Obi",
+     "Left ventricular ejection fraction: 55% (synthetic).",
+     "Impression: Normal valve function."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "report_date": [
+     "2027-08-22",
+     1
+    ],
+    "author_name": [
+     "Dr. Grace Obi",
+     1
+    ]
+   }
+  },
+  {
+   "id": "J-11",
+   "render": "text",
+   "type": "MEDICAL_REPORT",
+   "pages": [
+    [
+     "Pathology Consultation Report",
+     "Member number: SYN-M-000001",
+     "Report date: 2027-07-19",
+     "Reporting physician: Dr. Ivy Chen",
+     "Specimen: Skin biopsy, left forearm.",
+     "Diagnosis: Benign seborrheic keratosis (synthetic)."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000001",
+     1
+    ],
+    "report_date": [
+     "2027-07-19",
+     1
+    ],
+    "author_name": [
+     "Dr. Ivy Chen",
+     1
+    ]
+   },
+   "notes": "A report whose title says consultation; it is not a referral."
+  },
+  {
+   "id": "J-12",
+   "render": "text",
+   "type": "LAB_REPORT",
+   "pages": [
+    [
+     "Urinalysis Results",
+     "Member number: SYN-M-000003",
+     "Collection date: 2027-06-11",
+     "Ordering provider: Dr. Sam Patel",
+     "Report date: 2027-06-12",
+     "Protein: negative (synthetic)."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000003",
+     1
+    ],
+    "collection_date": [
+     "2027-06-11",
+     1
+    ],
+    "ordering_provider_name": [
+     "Dr. Sam Patel",
+     1
+    ],
+    "report_date": [
+     "2027-06-12",
+     1
+    ]
+   }
+  },
+  {
+   "id": "J-13",
+   "render": "text",
+   "type": "DISCHARGE_SUMMARY",
+   "pages": [
+    [
+     "Inpatient Release Summary",
+     "Member number: SYN-M-000001",
+     "Admission date: 2027-05-02",
+     "Discharge date: 2027-05-06",
+     "Attending physician: Dr. Victor Lund",
+     "Hospital course: Treated for pneumonia (synthetic)."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000001",
+     1
+    ],
+    "admission_date": [
+     "2027-05-02",
+     1
+    ],
+    "discharge_date": [
+     "2027-05-06",
+     1
+    ],
+    "attending_name": [
+     "Dr. Victor Lund",
+     1
+    ]
+   }
+  },
+  {
+   "id": "J-14",
+   "render": "scan",
+   "type": "PRESCRIPTION",
+   "pages": [
+    [
+     "Outpatient Medication Script",
+     "Member number: SYN-M-000001",
+     "Prescriber: Dr. Grace Obi",
+     "Prescription date: 2027-08-05",
+     "Medication: Metoprolol 25 mg tablets",
+     "Take one tablet twice daily."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000001",
+     1
+    ],
+    "prescriber_name": [
+     "Dr. Grace Obi",
+     1
+    ],
+    "prescription_date": [
+     "2027-08-05",
+     1
+    ],
+    "medication": [
+     "Metoprolol 25 mg tablets",
+     1
+    ]
+   }
+  },
+  {
+   "id": "J-15",
+   "render": "text",
+   "type": "ITEMIZED_BILL",
+   "pages": [
+    [
+     "Charge Detail Report",
+     "Member number: SYN-M-000002",
+     "Claim number: SYN-CLM-2026-000203",
+     "Billing provider: Harbor View Family Practice (synthetic)",
+     "Service date: 10/01/2026",
+     "Preventive visit ........ $180.00",
+     "Flu vaccine ........ $40.00",
+     "Total amount: $220.00"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "claim_number": [
+     "SYN-CLM-2026-000203",
+     1
+    ],
+    "provider_name": [
+     "Harbor View Family Practice (synthetic)",
+     1
+    ],
+    "service_date": [
+     "2026-10-01",
+     1
+    ],
+    "total_amount": [
+     "220.00",
+     1
+    ]
+   }
+  },
+  {
+   "id": "J-16",
+   "render": "text",
+   "type": "CLAIM_SUPPORT_LETTER",
+   "pages": [
+    [
+     "Supplemental Information for a Submitted Claim",
+     "Member number: SYN-M-000001",
+     "Claim number: SYN-CLM-2026-000102",
+     "Letter date: 2026-10-20",
+     "The enclosed notes explain why the procedure on 09/03/2026 was needed (synthetic)."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000001",
+     1
+    ],
+    "claim_number": [
+     "SYN-CLM-2026-000102",
+     1
+    ],
+    "letter_date": [
+     "2026-10-20",
+     1
+    ]
+   }
+  },
+  {
+   "id": "J-17",
+   "render": "text",
+   "type": "INSURANCE_FORM",
+   "pages": [
+    [
+     "Coordination of Benefits Questionnaire",
+     "Member number: SYN-M-000001",
+     "Claim number: SYN-CLM-2026-000104",
+     "Other coverage: None",
+     "Date signed: 2026-06-01"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000001",
+     1
+    ],
+    "claim_number": [
+     "SYN-CLM-2026-000104",
+     1
+    ],
+    "signature_date": [
+     "2026-06-01",
+     1
+    ]
+   }
+  },
+  {
+   "id": "J-18",
+   "render": "text",
+   "type": "UNRECOGNIZED",
+   "pages": [
+    [
+     "Hotel Guest Folio",
+     "Lakeside Inn (synthetic)",
+     "Guest: Room 214",
+     "Arrival date: 2027-04-09",
+     "Room charge ........ $129.00",
+     "Parking ........ $15.00",
+     "Balance due: $144.00"
+    ]
+   ],
+   "fields": {},
+   "notes": "Not a health document, laid out like a bill."
+  },
+  {
+   "id": "J-19",
+   "render": "text",
+   "type": "UNRECOGNIZED",
+   "pages": [
+    [
+     "Field Trip Permission Slip",
+     "Maple Grove Elementary (synthetic)",
+     "Student ID: 55-0912",
+     "Destination: Science museum",
+     "Date signed: 2027-03-02",
+     "Parent signature: (signed)"
+    ]
+   ],
+   "fields": {},
+   "notes": "Not a health document, laid out like a signed form."
+  },
+  {
+   "id": "J-20",
+   "exact_duplicate_of": "J-04",
+   "type": "REFERRAL_LETTER"
+  }
+ ],
+ "packet_documents": [
+  {
+   "id": "Q-01",
+   "render": "text",
+   "type": "REFERRAL_LETTER",
+   "pages": [
+    [
+     "Rehabilitation Referral Form",
+     "Member number: SYN-M-000002",
+     "Referring provider: Dr. Ken Ito",
+     "Referral date: 2027-09-01",
+     "Referred service: Continued physical therapy for low back pain"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "referring_provider_name": [
+     "Dr. Ken Ito",
+     1
+    ],
+    "referral_date": [
+     "2027-09-01",
+     1
+    ],
+    "referred_service": [
+     "Continued physical therapy for low back pain",
+     1
+    ]
+   }
+  },
+  {
+   "id": "Q-02",
+   "render": "text",
+   "type": "PA_REQUEST_FORM",
+   "pages": [
+    [
+     "Cardiac Procedure Pre-Approval",
+     "Member number: SYN-M-000001",
+     "Procedure code: SYN-PROC-CARDIAC-CABG",
+     "Procedure description: Coronary artery bypass grafting",
+     "Requested service date: 2027-09-21",
+     "Ordering provider: Dr. Victor Lund",
+     "NPI: 9081726354",
+     "Conservative therapy duration: 6 months",
+     "Supporting rationale: Left main stenosis (synthetic).",
+     "Request date: 2027-08-20"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000001",
+     1
+    ],
+    "procedure_code": [
+     "SYN-PROC-CARDIAC-CABG",
+     1
+    ],
+    "procedure_description": [
+     "Coronary artery bypass grafting",
+     1
+    ],
+    "requested_service_date": [
+     "2027-09-21",
+     1
+    ],
+    "ordering_provider_name": [
+     "Dr. Victor Lund",
+     1
+    ],
+    "ordering_provider_npi": [
+     "9081726354",
+     1
+    ],
+    "conservative_therapy_duration": [
+     "6 months",
+     1
+    ],
+    "supporting_rationale": [
+     "Left main stenosis (synthetic).",
+     1
+    ],
+    "request_date": [
+     "2027-08-20",
+     1
+    ]
+   }
+  },
+  {
+   "id": "Q-03",
+   "render": "text",
+   "type": "CLINICAL_NOTE_SUMMARY",
+   "pages": [
+    [
+     "Cardiology Consultation Note",
+     "Member number: SYN-M-000001",
+     "Note date: 2027-07-28",
+     "Author: Dr. Grace Obi",
+     "Findings: Angina with positive stress test (synthetic).",
+     "Plan: Surgical referral."
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000001",
+     1
+    ],
+    "note_date": [
+     "2027-07-28",
+     1
+    ],
+    "author_name": [
+     "Dr. Grace Obi",
+     1
+    ]
+   }
+  },
+  {
+   "id": "Q-04",
+   "render": "text",
+   "type": "REFERRAL_LETTER",
+   "pages": [
+    [
+     "Rehabilitation Referral Form",
+     "Member number: SYN-M-000002",
+     "Referring provider: Dr. Ken Ito",
+     "Referral date: 2027-06-01",
+     "Referred service: Physical therapy evaluation"
+    ]
+   ],
+   "fields": {
+    "member_number": [
+     "SYN-M-000002",
+     1
+    ],
+    "referring_provider_name": [
+     "Dr. Ken Ito",
+     1
+    ],
+    "referral_date": [
+     "2027-06-01",
+     1
+    ],
+    "referred_service": [
+     "Physical therapy evaluation",
+     1
+    ]
+   }
+  }
+ ],
+ "packets": [
+  {
+   "id": "U-01",
+   "procedure": "SYN-PROC-MRI-LUMBAR",
+   "documents": [
+    "J-01",
+    "J-06"
+   ],
+   "items": {
+    "REQ-MRI-01": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-02": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-03": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-04": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-05": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-06": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "MANUAL_REVIEW_REQUIRED",
+   "contradictions": [],
+   "notes": "Letter-style referral."
+  },
+  {
+   "id": "U-02",
+   "procedure": "SYN-PROC-CARDIAC-CABG",
+   "documents": [
+    "J-02",
+    "J-05",
+    "J-09"
+   ],
+   "items": {
+    "REQ-CABG-01": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-02": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-03": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-04": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-05": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-06": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-07": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "MANUAL_REVIEW_REQUIRED",
+   "contradictions": []
+  },
+  {
+   "id": "U-03",
+   "procedure": "SYN-PROC-CARDIAC-CABG",
+   "documents": [
+    "J-02",
+    "J-09"
+   ],
+   "items": {
+    "REQ-CABG-01": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-02": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-03": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-04": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-05": [
+     "MISSING"
+    ],
+    "REQ-CABG-06": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-07": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "DOCUMENTATION_INCOMPLETE",
+   "contradictions": []
+  },
+  {
+   "id": "U-04",
+   "procedure": "SYN-PROC-PT-EXTENDED",
+   "documents": [
+    "J-03",
+    "Q-01",
+    "J-08"
+   ],
+   "items": {
+    "REQ-PT-01": [
+     "SATISFIED"
+    ],
+    "REQ-PT-02": [
+     "SATISFIED"
+    ],
+    "REQ-PT-03": [
+     "SATISFIED"
+    ],
+    "REQ-PT-04": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "MANUAL_REVIEW_REQUIRED",
+   "contradictions": [],
+   "notes": "Referral 19 days before the request."
+  },
+  {
+   "id": "U-05",
+   "procedure": "SYN-PROC-PT-EXTENDED",
+   "documents": [
+    "J-03",
+    "Q-01",
+    "J-10"
+   ],
+   "items": {
+    "REQ-PT-01": [
+     "SATISFIED"
+    ],
+    "REQ-PT-02": [
+     "SATISFIED"
+    ],
+    "REQ-PT-03": [
+     "MISSING"
+    ],
+    "REQ-PT-04": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "DOCUMENTATION_INCOMPLETE",
+   "contradictions": [],
+   "notes": "A report is not a clinical note."
+  },
+  {
+   "id": "U-06",
+   "procedure": "SYN-PROC-MRI-LUMBAR",
+   "documents": [
+    "J-01",
+    "J-07"
+   ],
+   "items": {
+    "REQ-MRI-01": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-02": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-03": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-04": [
+     "SATISFIED"
+    ],
+    "REQ-MRI-05": [
+     "MISSING"
+    ],
+    "REQ-MRI-06": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "DOCUMENTATION_INCOMPLETE",
+   "contradictions": [],
+   "notes": "The note's plan mentions a referral."
+  },
+  {
+   "id": "U-07",
+   "procedure": "SYN-PROC-CARDIAC-CABG",
+   "documents": [
+    "Q-02",
+    "J-04",
+    "Q-03"
+   ],
+   "items": {
+    "REQ-CABG-01": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-02": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-03": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-04": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-05": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-06": [
+     "SATISFIED"
+    ],
+    "REQ-CABG-07": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "MANUAL_REVIEW_REQUIRED",
+   "contradictions": [],
+   "notes": "A consultation note is a clinical note."
+  },
+  {
+   "id": "U-08",
+   "procedure": "SYN-PROC-PT-EXTENDED",
+   "documents": [
+    "J-03",
+    "Q-04",
+    "J-08"
+   ],
+   "items": {
+    "REQ-PT-01": [
+     "SATISFIED"
+    ],
+    "REQ-PT-02": [
+     "NEEDS_MANUAL_REVIEW"
+    ],
+    "REQ-PT-03": [
+     "SATISFIED"
+    ],
+    "REQ-PT-04": [
+     "NEEDS_MANUAL_REVIEW"
+    ]
+   },
+   "overall": "MANUAL_REVIEW_REQUIRED",
+   "contradictions": [],
+   "notes": "Referral 111 days before the request."
+  }
+ ]
+}
