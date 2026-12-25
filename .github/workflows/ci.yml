@@ -61,7 +61,10 @@ jobs:
           alembic check
       # -ra lists every skipped test in the log; with the postgres service up, none should be skipped.
       - run: python -m pytest -ra --cov=app --cov-fail-under=80
-      - run: pip-audit -r requirements.txt
+      # One exception, reviewed 2026-12-25: pillow GHSA-rr9w-vmjp-9cg9 (a crash in ImageMath integer division) has no
+      # fixed release yet. IHSA and its dependencies never use ImageMath, and uploads accept only PDF, PNG and JPEG.
+      # Remove the exception once a pillow release fixes it.
+      - run: pip-audit -r requirements.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9
       - name: Secret scan
         working-directory: .
         run: python backend/scripts/secret_scan.py
