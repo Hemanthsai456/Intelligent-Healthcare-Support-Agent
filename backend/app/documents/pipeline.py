@@ -14,6 +14,7 @@ import threading
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import cast
 from uuid import UUID
 
 from sqlalchemy import select
@@ -21,14 +22,17 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.db.session import get_session_factory
-from app.documents import classifier, quality
+from app.documents import classifier, denial, quality
 from app.documents import fields as field_rules
 from app.documents.extraction import JobTimeoutError, PdfParseError, extract_pages
 from app.documents.llm_extraction import AnthropicFieldExtractor, LlmUnavailableError
-from app.documents.ocr import OcrEngine, get_ocr_engine
+from app.documents.ocr import OcrEngine, OcrResult, get_ocr_engine
 from app.documents.storage import FileStorage, StorageError, get_storage
 from app.jobs.errors import RetryableJobError
 from app.models import (
+    DenialAnalysis,
+    DenialNotice,
+    DenialStatement,
     DocumentProcessingJob,
     DocumentReviewItem,
     ExtractedField,
@@ -61,6 +65,32 @@ def transition(job: DocumentProcessingJob, new_status: str) -> None:
     if job.status in TERMINAL_JOB_STATUSES or new_status not in _ALLOWED.get(job.status, set()):
         raise InvalidTransitionError(f"{job.status} -> {new_status}")
     job.status = new_status
+    if new_status == "QUEUED":  # put back for a retry: nothing has run yet
+        job.stage = None
+
+
+def _stage(db: Session, job: DocumentProcessingJob, stage: str) -> None:
+    """Records where the run is, so the uploader sees real progress. Commits the stage only."""
+    if job.stage != stage:
+        job.stage = stage
+        db.commit()
+
+
+class _StagedOcr:
+    """The configured OCR engine, noting the OCR stage the first time a page needs it."""
+
+    def __init__(self, engine: OcrEngine, started) -> None:
+        self._engine, self._started = engine, started
+        self.name = getattr(engine, "name", "ocr")
+
+    def available(self) -> bool:
+        return self._engine.available()
+
+    def recognize(self, image: bytes, timeout: float) -> OcrResult:
+        if self._started is not None:
+            self._started, started = None, self._started
+            started()
+        return self._engine.recognize(image, timeout)
 
 
 def _semaphore(settings: Settings) -> threading.BoundedSemaphore:
@@ -153,13 +183,18 @@ def _run(job_id: UUID, storage: FileStorage, ocr: OcrEngine, settings: Settings,
         doc = db.get(UploadedDocument, job.uploaded_document_id)
         transition(job, "RUNNING")
         job.started_at = datetime.now(UTC)
+        job.stage = "EXTRACTING_TEXT"
         db.commit()
 
         storage_key = doc.storage_key
         mime_type = doc.mime_type
+        notice = db.scalars(select(DenialNotice).where(DenialNotice.uploaded_document_id == doc.id)).first()
+        denial_flow = notice is not None or doc.declared_purpose == "DENIAL_NOTICE"
+        owner_says_denial = notice is not None and notice.owner_says_denial
         try:
             data = storage.read(storage_key)
-            pages = extract_pages(data, mime_type, settings, ocr, deadline)
+            staged = cast(OcrEngine, _StagedOcr(ocr, lambda: _stage(db, job, "OCR")))
+            pages = extract_pages(data, mime_type, settings, staged, deadline)
         except StorageError:
             db.rollback()
             job = db.get(DocumentProcessingJob, job_id)
@@ -186,13 +221,22 @@ def _run(job_id: UUID, storage: FileStorage, ocr: OcrEngine, settings: Settings,
             job.page_details = [p.detail() for p in pages]
             return _finish_failed(db, job, "OCR_FAILED", detail)
 
+        _stage(db, job, "CLASSIFYING")
         classification = classifier.classify(pages)
         doc_type = classification.document_type
+        match = classifier.denial_match(pages)
+        if owner_says_denial and match.status == denial.NOT_DENIAL:
+            match.status = denial.NEEDS_CONFIRMATION
+        # A notice that only partly looks like one is read as a notice only when it was uploaded as one, so its
+        # owner can check it. The document type itself is not changed by that.
+        as_denial = doc_type == "DENIAL_NOTICE" or (denial_flow and match.status == denial.NEEDS_CONFIRMATION)
+        schema = "DENIAL_NOTICE" if as_denial else doc_type
+        _stage(db, job, "EXTRACTING_FIELDS")
         active = set(db.scalars(select(PaRequirementSet.procedure_code).where(PaRequirementSet.is_active)))
         warnings: list[str] = []
         llm_spans: dict[str, tuple[str, int]] | None = None
-        if settings.llm_provider == "anthropic" and doc_type != "UNRECOGNIZED":
-            specs = field_rules.missing_specs(doc_type, pages)
+        if settings.llm_provider == "anthropic" and schema not in field_rules.NO_GUESSING:
+            specs = field_rules.missing_specs(schema, pages)
             if specs:
                 try:
                     found = AnthropicFieldExtractor(settings, llm_client).extract(specs, pages)
@@ -204,13 +248,18 @@ def _run(job_id: UUID, storage: FileStorage, ocr: OcrEngine, settings: Settings,
         if time.monotonic() > deadline:
             return _finish_failed(db, job, "TIMEOUT", _SAFE_DETAIL["TIMEOUT"])
 
-        results = field_rules.extract_fields(doc_type, pages, active, settings.extraction_low_confidence, llm_spans)
+        results = field_rules.extract_fields(schema, pages, active, settings.extraction_low_confidence, llm_spans)
+        statements = denial_statements(pages, results, settings.extraction_low_confidence) if as_denial else []
+        _stage(db, job, "VALIDATING_FIELDS")
         if doc_type == "UNRECOGNIZED":
             warnings.append("DOCUMENT_TYPE_UNRECOGNIZED")
         if not any(p.text for p in pages):
             warnings.append("DOCUMENT_EMPTY")
         warnings += [f"PAGE_{p.page_number}_{p.warning}" for p in pages if p.warning]
-        warnings += [f"FIELD_{r.field_name}_{r.validation_status}" for r in results if r.validation_status != "VALID"]
+        warnings += [f"FIELD_{r.field_name}_{r.validation_status}" for r in results
+                     if r.validation_status != "VALID" and not (as_denial and r.validation_status == "ABSENT")]
+        if as_denial and not any(s.kind == denial.REASON for s in statements):
+            warnings.append("DENIAL_REASON_NOT_FOUND")
 
         fingerprint = quality.text_fingerprint(pages)
         duplicate = _duplicate_of(db, job.uploaded_document_id, fingerprint)
@@ -249,15 +298,54 @@ def _run(job_id: UUID, storage: FileStorage, ocr: OcrEngine, settings: Settings,
             )
             for r in results
         ]
+        if as_denial or denial_flow:
+            db.add(DenialAnalysis(job_id=job.id, status=match.status, notice_type=match.notice_type,
+                                  confidence=match.confidence, signals=match.signals))
+            db.add_all(statements)
+            for s in statements:
+                s.job_id = job.id
         db.flush()
         reviews = review_items(job, classification, quality_status, settings.document_review_below)
         db.add_all(reviews)
         transition(job, "COMPLETED_WITH_WARNINGS" if warnings else "COMPLETED")
+        job.stage = "COMPLETED"
         job.completed_at = datetime.now(UTC)
         _audit(db, job, "DOCUMENT_ANALYSIS_COMPLETED", AuditOutcome.SUCCESS, job_status=job.status,
                document_type=doc_type, result_count=len(results), review_count=len(reviews),
                quality_status=quality_status)
         db.commit()
+
+
+def denial_statements(pages: list, results: list[field_rules.FieldResult],
+                      low_confidence: float) -> list[DenialStatement]:
+    """The notice's reasons, instructions and conflicting values as rows, each with its page and position."""
+    found = denial.find_statements(pages)
+    clashing = denial.code_conflicts(found)
+    rows: list[DenialStatement] = []
+    for s in found:
+        confidence, illegible = field_rules.ocr_signal(s.quote, s.page)
+        status = ("INCONSISTENT" if s.kind == denial.REASON and s.code in clashing else "ILLEGIBLE" if illegible
+                  else "LOW_CONFIDENCE" if confidence is not None and confidence < low_confidence else "VALID")
+        rows.append(DenialStatement(kind=s.kind, quote=s.quote, code=s.code, source_page=s.page.page_number,
+                                    span_start=s.start, span_end=s.end, validation_status=status,
+                                    extraction_method=s.page.method or "TEXT_LAYER", confidence=confidence))
+    by_page = {p.page_number: p for p in pages}
+    for r in results:
+        if r.validation_status != "INCONSISTENT":
+            continue
+        seen: set[str] = set()
+        for value, page_number, start, end in field_rules.all_values("DENIAL_NOTICE", r.field_name, pages):
+            if value.lower() in seen:
+                continue
+            seen.add(value.lower())
+            rows.append(DenialStatement(
+                kind=denial.CONFLICTING_VALUE, field_name=r.field_name, quote=value, source_page=page_number,
+                span_start=start, span_end=end, validation_status="INCONSISTENT",
+                extraction_method=by_page[page_number].method or "TEXT_LAYER",
+                confidence=field_rules.ocr_signal(value, by_page[page_number])[0]))
+    for i, row in enumerate(rows):
+        row.display_order = i
+    return rows
 
 
 _REVIEW_STATUSES = {"LOW_CONFIDENCE", "INCONSISTENT", "ILLEGIBLE", "INVALID_FORMAT"}

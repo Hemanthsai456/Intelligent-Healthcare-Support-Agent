@@ -72,6 +72,16 @@ export function describeError(error: unknown): { title: string; message: string;
       };
     case "DOCUMENT_QUARANTINED":
       return { title: "Document is quarantined", message: "The upload scanner flagged this file, so it can't be opened or analyzed.", retryable: false };
+    case "UNSUPPORTED_FILE_TYPE":
+      return { title: "File type not supported", message: "Only PDF, PNG and JPEG files can be used, and the content must match the file's name.", retryable: false };
+    case "MALFORMED_FILE":
+      return { title: "This file can't be opened", message: "It is empty, damaged or password protected. Save it again or upload another copy.", retryable: false };
+    case "FILE_TOO_LARGE":
+      return { title: "This file is too large", message: "Upload a smaller file, for example at a lower scan resolution.", retryable: false };
+    case "DOCUMENT_IN_USE":
+      return { title: "This document is in use", message: "It is linked to a support case or a checklist, so it can't be removed now.", retryable: false };
+    case "DENIAL_NOT_READY":
+      return { title: "These details changed", message: "The document was read again or isn't ready yet. Reload the page and check the latest details.", retryable: false };
     case "SCAN_UNAVAILABLE":
       return {
         title: "Upload scanning is unavailable",
@@ -87,7 +97,7 @@ export function describeError(error: unknown): { title: string; message: string;
     case 404:
       return { title: "Not found", message: "We couldn't find that item.", retryable: false };
     case 422:
-      return { title: "Check your input", message: "Some of the information entered isn't valid.", retryable: false };
+      return { title: "Check your input", message: error.details[0]?.issue ? `Some of the information entered isn't valid: ${error.details[0].issue}.` : "Some of the information entered isn't valid.", retryable: false };
     case 429:
       return {
         title: "Too many requests",

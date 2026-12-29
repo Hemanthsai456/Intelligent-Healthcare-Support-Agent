@@ -76,6 +76,10 @@ def _paragraphs(pages: list[Page], markdown: bool) -> list[_Para]:
 def chunk_pages(pages: list[Page], *, markdown: bool, chunk_words: int, overlap_words: int) -> list[Chunk]:
     """Packs whole paragraphs into chunks of <= chunk_words; a new section starts a new chunk.
     Oversized paragraphs are split on sentence boundaries; overlap repeats trailing sentences."""
+    return pack(_paragraphs(pages, markdown), chunk_words=chunk_words, overlap_words=overlap_words)
+
+
+def pack(paras: list[_Para], *, chunk_words: int, overlap_words: int) -> list[Chunk]:
     chunks: list[Chunk] = []
     current: list[_Para] = []
 
@@ -99,7 +103,7 @@ def chunk_pages(pages: list[Page], *, markdown: bool, chunk_words: int, overlap_
             )
         )
 
-    for para in _split_long(_paragraphs(pages, markdown), chunk_words):
+    for para in _split_long(paras, chunk_words):
         # A new section or a new PDF page starts a new chunk, so citations point to one place.
         new_section = current and (para.heading != current[-1].heading or para.page != current[-1].page)
         para_words = len(para.text.split())

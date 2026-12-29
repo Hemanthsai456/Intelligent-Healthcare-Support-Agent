@@ -21,12 +21,13 @@ import logging
 import re
 from dataclasses import dataclass, field
 
+from app.documents import denial
 from app.documents.extraction import PageText
 
 logger = logging.getLogger(__name__)
 
 MIN_CONFIDENCE = 0.5
-CLASSIFIER_VERSION = "3.2"
+CLASSIFIER_VERSION = "3.3"  # 3.3: denial notices (app.documents.denial)
 
 
 @dataclass(frozen=True)
@@ -75,8 +76,11 @@ CATEGORIES: tuple[Category, ...] = (
              ("policy number", "group number", "subscriber", "signature"),
              ("reimbursement", "policy number", "group number")),
 )
-BY_KEY = {c.key: c for c in CATEGORIES}
-DOCUMENT_TYPES = tuple(c.key for c in CATEGORIES) + ("UNRECOGNIZED",)
+# Denial notices are recognised by app.documents.denial from several kinds of evidence, before these scores are
+# compared. The category is kept out of CATEGORIES so it can't change the score or margin of any other type.
+DENIAL_NOTICE = Category("DENIAL_NOTICE", "Denial notice", denial._TITLE)
+BY_KEY = {c.key: c for c in (*CATEGORIES, DENIAL_NOTICE)}
+DOCUMENT_TYPES = (*(c.key for c in CATEGORIES), DENIAL_NOTICE.key, "UNRECOGNIZED")
 
 # Phase 6 types: a title match alone decides (the rule they were classified with before).
 _DECISIVE_TITLES = {"PA_REQUEST_FORM", "REFERRAL_LETTER", "CLINICAL_NOTE_SUMMARY", "CLAIM_SUPPORT_LETTER"}
@@ -132,6 +136,9 @@ _DEFAULT = object()
 def classify(pages: list[PageText], similarity=_DEFAULT) -> Classification:
     """Rules first; the similarity classifier only for documents the rules leave UNRECOGNIZED. Pass
     similarity=None to use the rules alone (or a SimilarityClassifier, e.g. in tests)."""
+    match = denial_match(pages)
+    if match.status == denial.DETECTED:
+        return Classification("DENIAL_NOTICE", match.confidence, match.signals)
     result = _classify_by_rules(pages)
     if result.document_type != "UNRECOGNIZED" and not any(sig.startswith("title:") for sig in result.signals):
         # IHSA 2.0 Phase 14: a keyword or label alone ("invoice") doesn't make a page with no health content (no
@@ -166,6 +173,15 @@ def classify(pages: list[PageText], similarity=_DEFAULT) -> Classification:
     confidence = max(confidence, 0.5)
     return Classification(found.document_type, confidence, [f"similarity: {found.reason}"],
                           runner_up=found.runner_up, method="similarity")
+
+
+def denial_match(pages: list[PageText]) -> denial.DenialMatch:
+    """How strongly the document reads as an insurer's denial notice. A document titled as another known type
+    (a request form, a claim support letter) only counts when it is also titled as a denial."""
+    readable = [p for p in pages if p.text.strip()]
+    head = "\n".join(readable[0].text.splitlines()[:5]) if readable else ""
+    titled = next((c.key for c in CATEGORIES if c.title.search(head)), None)
+    return denial.detect(pages, titled)
 
 
 def _classify_by_rules(pages: list[PageText]) -> Classification:

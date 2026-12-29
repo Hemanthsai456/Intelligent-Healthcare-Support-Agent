@@ -12,7 +12,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Literal, cast
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -28,7 +28,13 @@ from app.documents.scanning import build_scanner
 from app.documents.storage import FileStorage, StorageError, get_storage
 from app.documents.validation import validate_upload
 from app.jobs import queue as job_queue
-from app.models import DocumentProcessingJob, DocumentReviewItem, UploadedDocument
+from app.models import (
+    ChecklistDocument,
+    DocumentProcessingJob,
+    DocumentReviewItem,
+    ExtractedField,
+    UploadedDocument,
+)
 from app.models.document import TERMINAL_JOB_STATUSES
 from app.models.enums import AuditOutcome
 from app.repositories import user_repository
@@ -44,6 +50,7 @@ from app.schemas.document import (
     DownloadLink,
     FieldStatus,
     JobDetail,
+    JobStage,
     JobStatus,
     JobSummary,
     PageDetail,
@@ -120,6 +127,7 @@ def _job_summary(job: DocumentProcessingJob, open_reviews: int = 0) -> JobSummar
     return JobSummary(
         job_id=job.id,
         status=cast(JobStatus, job.status),
+        stage=cast(JobStage | None, job.stage),
         detected_document_type=job.detected_document_type,
         classification_confidence=_num(job.classification_confidence),
         quality_status=cast(Literal["GOOD", "NEEDS_ATTENTION", "POOR"] | None, job.quality_status),
@@ -417,6 +425,45 @@ def upload(
     return _summary(db, doc), True
 
 
+class DocumentInUseError(AppError):
+    status_code = 409
+    code = "DOCUMENT_IN_USE"
+    message = "This document is linked to a support case or a checklist, so it can't be removed now."
+
+
+def delete_document(db: Session, audit: AuditService, storage: FileStorage, principal: Principal,
+                    document_id: UUID) -> None:
+    """Removes the owner's document now, the same way retention does later: values and quotes are deleted, the
+    row is marked deleted, then the file goes. Refused while a support case or a checklist relies on it."""
+    from app.services import retention_service  # local import: avoids a service import cycle
+
+    doc = owned_document(db, audit, principal, document_id, for_update=True)
+    job = latest_job(db, doc.id)
+    if job is not None and job.status not in TERMINAL_JOB_STATUSES:
+        db.rollback()
+        raise JobAlreadyRunningError()
+    now = datetime.now(UTC)
+    linked = db.scalar(select(UploadedDocument.id).where(UploadedDocument.id == doc.id,
+                                                         retention_service.protected(now)))
+    if linked or db.scalar(select(ChecklistDocument.checklist_id)
+                           .where(ChecklistDocument.uploaded_document_id == doc.id).limit(1)):
+        db.rollback()
+        raise DocumentInUseError()
+    job_ids = select(DocumentProcessingJob.id).where(DocumentProcessingJob.uploaded_document_id == doc.id)
+    db.execute(delete(ExtractedField).where(ExtractedField.job_id.in_(job_ids)))
+    db.execute(delete(DocumentReviewItem).where(DocumentReviewItem.uploaded_document_id == doc.id))
+    retention_service.purge_denials(db, [doc.id])
+    doc.deleted_at = now
+    key = doc.storage_key
+    audit.add_to_transaction(db, "DOCUMENT_DELETED", AuditOutcome.SUCCESS, actor=principal,
+                             resource_type="uploaded_document", resource_ref=str(document_id))
+    db.commit()
+    try:
+        storage.delete(key)
+    except StorageError:  # the row is already gone for everyone; the leftover file is reported, not hidden
+        logger.error("document_file_delete_failed", extra={"document_id": str(document_id)})
+
+
 def list_documents(db: Session, principal: Principal, limit: int = 50) -> DocumentPage:
     now = datetime.now(UTC)
     docs = db.scalars(
@@ -435,7 +482,7 @@ def list_documents(db: Session, principal: Principal, limit: int = 50) -> Docume
     ])
 
 
-def _authorize_read(db: Session, audit: AuditService, principal: Principal,
+def authorize_read(db: Session, audit: AuditService, principal: Principal,
                     document_id: UUID) -> tuple[UploadedDocument, bool]:
     """Returns (document, is_case_linked_agent)."""
     from app.services import support_case_service  # local import: avoids a service import cycle
@@ -448,7 +495,7 @@ def _authorize_read(db: Session, audit: AuditService, principal: Principal,
 
 
 def get_document(db: Session, audit: AuditService, principal: Principal, document_id: UUID) -> DocumentDetail:
-    doc, is_case_linked = _authorize_read(db, audit, principal, document_id)
+    doc, is_case_linked = authorize_read(db, audit, principal, document_id)
     if is_case_linked:
         # The assigned agent of a case linking this document (documents:read:case_linked, doc 06 §3.6).
         audit.record("DOCUMENT_VIEWED", AuditOutcome.SUCCESS, actor=principal, resource_type="uploaded_document",
@@ -459,7 +506,7 @@ def get_document(db: Session, audit: AuditService, principal: Principal, documen
 def read_text(db: Session, audit: AuditService, settings: Settings, storage: FileStorage, ocr: OcrEngine,
               principal: Principal, document_id: UUID) -> DocumentText:
     """Same access rule as get_document. The text is held in memory for this response only."""
-    doc, _ = _authorize_read(db, audit, principal, document_id)
+    doc, _ = authorize_read(db, audit, principal, document_id)
     if doc.scan_status == "QUARANTINED":
         raise DocumentQuarantinedError()
     deadline = time.monotonic() + settings.job_timeout_seconds
@@ -534,7 +581,7 @@ class LinkNotValidError(AppError):
 def create_download_link(db: Session, audit: AuditService, settings: Settings, principal: Principal,
                          document_id: UUID) -> DownloadLink:
     """Same access rule as get_document. The link is to the API, never to the storage bucket."""
-    doc, _ = _authorize_read(db, audit, principal, document_id)
+    doc, _ = authorize_read(db, audit, principal, document_id)
     if doc.scan_status == "QUARANTINED":
         raise DocumentQuarantinedError()
     token, expires = links.sign(settings.jwt_secret.get_secret_value(), doc.id, principal.user_id,
@@ -563,7 +610,7 @@ def download_by_link(db: Session, audit: AuditService, settings: Settings, stora
                      resource_ref=str(claims.document_id), reason_code="LINK_SIGNED_OUT")
         raise LinkNotValidError()
     try:
-        doc, _ = _authorize_read(db, audit, principal, claims.document_id)
+        doc, _ = authorize_read(db, audit, principal, claims.document_id)
     except NotFoundError:
         raise LinkNotValidError() from None  # access ended since the link was made (ACCESS_DENIED audited)
     if doc.scan_status == "QUARANTINED":

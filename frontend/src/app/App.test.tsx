@@ -87,8 +87,8 @@ describe("authentication", () => {
 
 describe("role-aware navigation", () => {
   it.each([
-    ["MEMBER", ["Assistant", "My claims", "Plan benefits", "Plan documents", "Documents", "Support cases"], "Assistant"],
-    ["PROVIDER", ["Workspace", "Assistant", "Plan benefits", "Plan documents", "Policy changes", "Documents", "PA readiness", "Support cases"], "Provider workspace"],
+    ["MEMBER", ["Assistant", "My claims", "Plan benefits", "Plan documents", "Documents", "Denial help", "Support cases"], "Assistant"],
+    ["PROVIDER", ["Workspace", "Assistant", "Plan benefits", "Plan documents", "Policy changes", "Documents", "Denial help", "PA readiness", "Support cases"], "Provider workspace"],
     ["SUPPORT_AGENT", ["Assistant", "Plan benefits", "Plan documents", "Policy changes", "Case queue", "Document review"], "Case queue"],
     ["ADMIN", ["Plan benefits", "Plan documents", "Policy changes", "Admin dashboard", "Operations", "Users"], "Admin dashboard"],
   ] as const)("%s sees only its screens and lands on its home page", async (role, expected, home) => {

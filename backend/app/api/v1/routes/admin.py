@@ -9,12 +9,21 @@ from sqlalchemy.orm import Session
 
 from app.authz.dependencies import Principal, require_any_permission
 from app.authz.permissions import Permission
+from app.core.config import Settings, get_settings
 from app.db.session import get_db
 from app.models.enums import AuditOutcome
+from app.rag.embeddings import Embedder, get_embedder
 from app.schemas.common import ErrorResponse
+from app.schemas.denial_evidence import PolicyDocument, ReindexRequest, ReindexResult
 from app.schemas.support_case import AgentSummary
 from app.schemas.user_admin import CreateUserRequest, ManagedUser, UserFormOptions
-from app.services import admin_service, operations_analytics, support_case_service, user_admin_service
+from app.services import (
+    admin_service,
+    operations_analytics,
+    policy_index_service,
+    support_case_service,
+    user_admin_service,
+)
 from app.services.audit_service import AuditService, get_audit_service
 
 router = APIRouter(prefix="/admin", tags=["administration"])
@@ -110,3 +119,20 @@ def get_users(
              summary="Create a member, provider or support agent")
 def create_user(body: CreateUserRequest, db: Db, audit: Audit, principal: UserManager) -> ManagedUser:
     return user_admin_service.create_user(db, audit, principal, body)
+
+
+Configurer = Annotated[Principal, Depends(require_any_permission(Permission.CONFIG_MANAGE))]
+
+
+@router.get("/policies", response_model=list[PolicyDocument], responses=_ERRORS,
+            summary="Policies indexed as evidence for denial notices, with versions, dates and index state")
+def list_policies(db: Db, principal: Configurer) -> list[PolicyDocument]:
+    return policy_index_service.list_policies(db)
+
+
+@router.post("/policies/reindex", response_model=ReindexResult, responses=_ERRORS,
+             summary="Index the policy folder again: what changed, or one named document in any case")
+def reindex_policies(body: ReindexRequest, db: Db, audit: Audit, principal: Configurer,
+                     settings: Annotated[Settings, Depends(get_settings)],
+                     embedder: Annotated[Embedder, Depends(get_embedder)]) -> ReindexResult:
+    return policy_index_service.reindex(db, audit, settings, embedder, principal, body.document_key)

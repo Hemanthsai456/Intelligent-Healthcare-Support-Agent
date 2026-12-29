@@ -64,6 +64,9 @@ class SupportCase(UUIDPrimaryKey, Timestamps, Base):
         Index(None, "assigned_to_user_id", "status"),
         Index(None, "status", "created_at"),
         Index(None, "created_by_user_id", "created_at"),
+        # At most one case that isn't closed or cancelled per denial notice, also under concurrent requests.
+        Index("uq_support_cases_open_denial", "related_denial_id", unique=True,
+              postgresql_where=text("status NOT IN ('CLOSED', 'CANCELLED')")),
     )
 
     case_number: Mapped[str] = mapped_column(String(20), unique=True)
@@ -79,6 +82,8 @@ class SupportCase(UUIDPrimaryKey, Timestamps, Base):
     related_checklist_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("authorization_checklists.id", ondelete="RESTRICT"), index=True
     )
+    # Denial Explanation Assistant: the notice this case is about (the creator's own).
+    related_denial_id: Mapped[UUID | None] = mapped_column(ForeignKey("denial_notices.id", ondelete="SET NULL"))
     evidence_references: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
     resolution_note: Mapped[str | None] = mapped_column(String(2000))
     idempotency_key: Mapped[UUID]

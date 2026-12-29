@@ -374,6 +374,7 @@ export interface CaseDetail {
   created_by?: CasePerson | null;
   assigned_to?: CasePerson | null;
   related_checklist_id?: string | null;
+  related_denial_id?: string | null;
   related_claim_status?: string | null;
   documents?: { document_id: string; original_filename: string }[];
   conversation_excerpt?: { sender: string; content: string; created_at: string }[];
@@ -570,7 +571,8 @@ export const CHECKLIST_STATUSES = ["SATISFIED", "MISSING", "UNREADABLE", "NEEDS_
 export type ChecklistItemStatus = (typeof CHECKLIST_STATUSES)[number];
 export const READINESS_STATUSES = ["DOCUMENTATION_APPEARS_COMPLETE", "DOCUMENTATION_INCOMPLETE", "MANUAL_REVIEW_REQUIRED"] as const;
 export type ReadinessStatus = (typeof READINESS_STATUSES)[number];
-export type DeclaredPurpose = "PA_REQUEST" | "SUPPORTING_DOCUMENT" | "OTHER";
+export type DeclaredPurpose = "PA_REQUEST" | "SUPPORTING_DOCUMENT" | "DENIAL_NOTICE" | "OTHER";
+export type JobStage = "EXTRACTING_TEXT" | "OCR" | "CLASSIFYING" | "EXTRACTING_FIELDS" | "VALIDATING_FIELDS" | "COMPLETED";
 
 export interface PageDetail {
   page_number: number;
@@ -1084,4 +1086,98 @@ export interface DownloadLink {
   url: string;
   expires_at: string;
   expires_in_seconds: number;
+}
+
+// --- Denial Explanation Assistant, Phase 2: denial notice intake (backend app/schemas/denial.py) ---------------
+export type DenialChosenType = "MEDICAL_CLAIM" | "PRIOR_AUTHORIZATION" | "MEDICATION" | "TREATMENT_PROCEDURE" | "SERVICE_BENEFIT" | "NOT_SURE";
+export type DenialNoticeType =
+  | "CLAIM_DENIAL_NOTICE" | "PRIOR_AUTHORIZATION_DENIAL" | "MEDICATION_DENIAL" | "SERVICE_DENIAL"
+  | "OTHER_INSURANCE_DOCUMENT" | "UNKNOWN_DOCUMENT_TYPE";
+export const DENIAL_STATUSES = [
+  "UPLOADED", "PROCESSING", "FAILED", "UNREADABLE", "NOT_A_DENIAL_NOTICE", "AWAITING_CONFIRMATION",
+  "MORE_INFORMATION_REQUIRED", "NEEDS_MANUAL_REVIEW", "DETAILS_CONFIRMED", "SUPPORT_REQUESTED",
+] as const;
+export type DenialStatus = (typeof DENIAL_STATUSES)[number];
+export type DenialIssue = "ABSENT" | "UNREADABLE" | "CONFLICTING_VALUES" | "INVALID_FORMAT" | "LOW_CONFIDENCE";
+export type DenialFieldGroup = "MEMBER_AND_CLAIM" | "DENIAL" | "POLICY" | "REVIEW";
+
+export interface DenialSource {
+  document_id: string;
+  filename: string;
+  page: number | null;
+  span_start: number | null;
+  span_end: number | null;
+  method: "TEXT_LAYER" | "OCR" | null;
+}
+
+export interface DenialField {
+  field_name: string;
+  group: DenialFieldGroup;
+  required: boolean;
+  status: ChecklistItemStatus;
+  issue: DenialIssue | null;
+  message: string | null;
+  extracted_value: string | null;
+  normalized_value: string | null;
+  confidence: number | null;
+  source: DenialSource | null;
+  conflicting_values: { value: string; source: DenialSource }[];
+  correction: { value: string; corrected_at: string; corrected_by: string } | null;
+}
+
+export interface DenialQuote {
+  quote: string;
+  code: string | null;
+  status: ChecklistItemStatus;
+  issue: DenialIssue | null;
+  confidence: number | null;
+  source: DenialSource;
+}
+
+export interface DenialSummary {
+  denial_id: string;
+  document_id: string;
+  original_filename: string;
+  chosen_type: DenialChosenType;
+  notice_type: DenialNoticeType | null;
+  status: DenialStatus;
+  stage: JobStage | null;
+  reference_number: string | null;
+  notice_date: string | null;
+  support_case: { case_id: string; case_number: string; status: string } | null;
+  created_at: string;
+  updated_at: string;
+  data_environment: DataEnvironment;
+}
+
+export interface DenialDetail extends DenialSummary {
+  error_detail: string | null;
+  classification: {
+    status: "DETECTED" | "NEEDS_CONFIRMATION" | "NOT_DENIAL";
+    notice_type: DenialNoticeType;
+    confidence: number;
+    evidence: string[];
+    confirmed_notice_type: DenialNoticeType | null;
+  } | null;
+  confirmed_at: string | null;
+  fields: DenialField[];
+  statements: Record<
+    "reasons" | "unmatched_reason_codes" | "missing_documents" | "information_requests" | "appeal_instructions" | "contact",
+    DenialQuote[]
+  >;
+  warnings: ("MEMBER_NUMBER_DIFFERS_FROM_ACCOUNT" | "PAGES_NOT_FULLY_READ" | "TYPE_DIFFERS_FROM_SELECTION")[];
+  unreadable_pages: number[];
+  related_documents: { document_id: string; filename: string; fully_readable: boolean; compared_field_count: number; added_at: string }[];
+  processing_history: {
+    job_id: string; status: JobStatus; stage: JobStage | null; error_code: string | null; error_detail: string | null;
+    pages_text_layer: number; pages_ocr: number; created_at: string; completed_at: string | null;
+  }[];
+  can_edit: boolean;
+}
+
+export interface DenialDetailsUpdate {
+  job_id: string;
+  corrections?: { field_name: string; value: string }[];
+  confirm?: boolean;
+  notice_type?: DenialNoticeType;
 }

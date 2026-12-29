@@ -22,6 +22,7 @@ COPY migrations ./migrations
 COPY alembic.ini ./
 COPY scripts ./scripts
 COPY data/knowledge ./data/knowledge
+COPY data/policies ./data/policies
 COPY data/samples ./data/samples
 
 # Non-root user; writable data lives on mounted volumes only.

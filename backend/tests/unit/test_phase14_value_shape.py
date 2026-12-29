@@ -21,7 +21,7 @@ def _fields(doc_type: str, *lines: str) -> dict:
 
 
 def test_pipeline_version_is_bumped():
-    assert PIPELINE_VERSION == "9.0.0"
+    assert PIPELINE_VERSION == "10.0.0"
 
 
 def test_only_ten_digit_value_left_becomes_the_npi():
@@ -101,4 +101,4 @@ def test_health_document_with_the_same_layout_keeps_its_rule_type():
 
 
 def test_classifier_version_is_bumped():
-    assert classifier.CLASSIFIER_VERSION == "3.2"
+    assert classifier.CLASSIFIER_VERSION == "3.3"

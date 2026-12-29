@@ -127,9 +127,11 @@ def _deny(audit: AuditService, principal: Principal, resource_type: str, ref: st
 
 
 def create_case(
-    db: Session, audit: AuditService, principal: Principal, body: CreateCaseRequest, idempotency_key: UUID
+    db: Session, audit: AuditService, principal: Principal, body: CreateCaseRequest, idempotency_key: UUID,
+    *, denial_id: UUID | None = None,
 ) -> tuple[CaseDetail, bool]:
-    """Returns (case, created). created=False means an idempotent replay of an earlier request."""
+    """Returns (case, created). created=False means an idempotent replay of an earlier request.
+    denial_id is set only by the denial service, which has checked that the notice is the caller's."""
     request_hash = _hash(body)
     existing = _existing(db, principal, idempotency_key)
     if existing is not None:
@@ -170,6 +172,7 @@ def create_case(
             related_session_id=body.related_session_id,
             related_claim_id=related_claim_id,
             related_checklist_id=body.related_checklist_id,
+            related_denial_id=denial_id,
             idempotency_key=idempotency_key,
             request_hash=request_hash,
         )
@@ -470,6 +473,7 @@ def _detail(db: Session, case: SupportCase, principal: Principal) -> CaseDetail:
         related_claim_number=claim.claim_number if claim else None,
         related_claim_status=claim.status if claim else None,
         related_checklist_id=case.related_checklist_id if full else None,
+        related_denial_id=case.related_denial_id if full else None,
         resolution_note=case.resolution_note,
         version=case.version,
         events=[

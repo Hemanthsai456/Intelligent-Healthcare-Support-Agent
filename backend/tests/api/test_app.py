@@ -76,6 +76,15 @@ def test_implemented_routes_match_the_contract(app):
         ("GET", "/api/v1/chat/speech"), ("POST", "/api/v1/chat/transcriptions"),
         ("GET", "/api/v1/authorization/checklists/{checklist_id}/items/{requirement_code}/explanation"),
         ("POST", "/api/v1/documents/{document_id}/download-link"),
+        # Denial Explanation Assistant, Phase 2: denial notice intake.
+        ("POST", "/api/v1/denials"), ("GET", "/api/v1/denials"), ("GET", "/api/v1/denials/{denial_id}"),
+        ("DELETE", "/api/v1/denials/{denial_id}"), ("POST", "/api/v1/denials/{denial_id}/details"),
+        ("POST", "/api/v1/denials/{denial_id}/reprocess"), ("POST", "/api/v1/denials/{denial_id}/support-case"),
+        ("POST", "/api/v1/denials/{denial_id}/related-documents"),
+        ("DELETE", "/api/v1/denials/{denial_id}/related-documents/{document_id}"),
+        ("POST", "/api/v1/denials/{denial_id}/evidence"), ("GET", "/api/v1/denials/{denial_id}/evidence"),
+        ("GET", "/api/v1/denials/{denial_id}/classification"),
+        ("GET", "/api/v1/admin/policies"), ("POST", "/api/v1/admin/policies/reindex"),
     }
 
 
@@ -88,7 +97,7 @@ def test_every_non_public_route_requires_authentication(app):
                 continue
             assert get_current_principal in set(_flatten(route.dependant)), f"{method} {path} lacks auth"
             checked += 1
-    assert checked == 50
+    assert checked == 64
 
 
 def test_openapi_documents_the_response_schemas(client):

@@ -27,8 +27,13 @@ from app.db.base import Base
 from app.models.mixins import Synthetic, Timestamps, UUIDPrimaryKey
 
 AUDIENCES = ("MEMBER", "PROVIDER", "SUPPORT_INTERNAL")
-DOCUMENT_TYPES = ("BENEFIT_GUIDE", "FAQ", "PROCESS_MANUAL", "PA_REQUIREMENTS", "CLAIMS_GUIDE", "SUPPORT_PROCEDURE")
+DOCUMENT_TYPES = ("BENEFIT_GUIDE", "FAQ", "PROCESS_MANUAL", "PA_REQUIREMENTS", "CLAIMS_GUIDE", "SUPPORT_PROCEDURE",
+                  "COVERAGE_POLICY", "AUTHORIZATION_POLICY", "CLAIMS_POLICY")
 INGESTION_STATUSES = ("PENDING_INGESTION", "INGESTED", "INGESTION_FAILED")
+# GENERAL: the guides the assistant answers from. DENIAL_POLICY: policies used only as evidence for a denial notice
+# (Denial Explanation Assistant, Phase 3); the assistant's search, document list and version comparison never see it.
+GENERAL, DENIAL_POLICY = "GENERAL", "DENIAL_POLICY"
+COLLECTIONS = (GENERAL, DENIAL_POLICY)
 LIFECYCLE_STATUSES = ("ACTIVE", "SUPERSEDED", "RETIRED")
 
 
@@ -43,6 +48,9 @@ class KnowledgeDocument(UUIDPrimaryKey, Synthetic, Timestamps, Base):
         CheckConstraint(f"document_type IN ({_in(DOCUMENT_TYPES)})", name="document_type_valid"),
         CheckConstraint(f"ingestion_status IN ({_in(INGESTION_STATUSES)})", name="ingestion_status_valid"),
         CheckConstraint(f"lifecycle_status IN ({_in(LIFECYCLE_STATUSES)})", name="lifecycle_status_valid"),
+        CheckConstraint(f"collection IN ({_in(COLLECTIONS)})", name="collection_valid"),
+        CheckConstraint("expiration_date IS NULL OR effective_date IS NULL OR expiration_date >= effective_date",
+                        name="effective_period_ordered"),
         CheckConstraint(
             f"cardinality(audience) > 0 AND audience <@ ARRAY[{_in(AUDIENCES)}]::text[]", name="audience_valid"
         ),
@@ -64,6 +72,9 @@ class KnowledgeDocument(UUIDPrimaryKey, Synthetic, Timestamps, Base):
     audience: Mapped[list[str]] = mapped_column(ARRAY(Text))
     plan_id: Mapped[UUID | None] = mapped_column(ForeignKey("plans.id", ondelete="RESTRICT"))
     effective_date: Mapped[date | None]  # NULL when the source states none; never inferred
+    expiration_date: Mapped[date | None]  # last day in force, only when the source states one
+    policy_identifier: Mapped[str | None] = mapped_column(String(60))  # as printed on the policy
+    collection: Mapped[str] = mapped_column(String(20), server_default=text("'GENERAL'"))
     source_filename: Mapped[str] = mapped_column(String(255))
     source_type: Mapped[str] = mapped_column(String(20))  # markdown | text | pdf
     content_sha256: Mapped[str] = mapped_column(String(64))

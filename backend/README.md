@@ -102,6 +102,8 @@ Interactive docs: `http://127.0.0.1:8000/docs`. OpenAPI JSON: `/api/v1/openapi.j
 
 **Voice input (IHSA 2.0 Phase 12).** `GET /chat/speech` says whether voice input is available and its limits. `POST /chat/transcriptions` (multipart `file`, optional `language` en/hi/te) turns a short recording into text with a local Whisper model (`app/speech/transcription.py`, settings `SPEECH_*`); it returns the text and sends nothing to the chat. The audio is not stored and the text is not logged or audited. Errors: `AUDIO_TOO_LARGE` (413), `UNSUPPORTED_AUDIO` (415), `UNREADABLE_AUDIO` (422), `RATE_LIMITED` (429), `SPEECH_UNAVAILABLE` (503, also when the model hasn't been downloaded). See [docs/ihsa-2.0/phase-12-voice-input.md](../docs/ihsa-2.0/phase-12-voice-input.md).
 
+**Denial evidence (Denial Explanation Assistant Phase 3).** `POST /denials/{id}/evidence` sorts the reasons of a denial notice into categories by rules, finds the policy versions that applied for the plan and date (`data/policies/`, hybrid search with reciprocal rank fusion) and stores a package with quotes, sources, conflicts and what is missing. `GET /denials/{id}/evidence` and `/classification` read it; administrators use `GET /admin/policies` and `POST /admin/policies/reindex`. No language model is involved. Evaluation: `python -m scripts.evaluate_denial_evidence --set dev|test`. See [docs/denial-assistant/phase-3-classification-and-evidence.md](../docs/denial-assistant/phase-3-classification-and-evidence.md).
+
 **Plan documents.** `GET /knowledge/documents` and `GET /knowledge/documents/{id}` let customers read the documents the assistant answers from, so they can check an answer. They use the same access rule as retrieval: members see general documents and their own plan, current versions only, and anything else returns 404. The text comes from the indexed passages. Citations in chat link to the exact section.
 
 **Users.** Administrators add members, providers and support agents on the Users screen (`GET` and `POST /admin/users`, permission `users:manage`). Members get a new member number and a chosen plan, and providers and agents join an organization of the matching type. Emails must use `@example.test`, passwords need 12 or more characters and are stored only as hashes, and each creation is audited as `USER_CREATED`. Administrator accounts can't be created here.
@@ -135,7 +137,7 @@ Claim statuses: `RECEIVED`, `UNDER_PROCESSING`, `PENDING_INFORMATION`, `PROCESSE
 
 ## AI / RAG (Phase 4)
 
-- **Knowledge corpus:** `data/knowledge/` (15 synthetic documents plus `manifest.json`). Manage it as described in `docs/phase-4/knowledge-base-guide.md`, then run `python -m scripts.ingest_knowledge_base`.
+- **Knowledge corpus:** `data/knowledge/` (15 synthetic documents plus `manifest.json`). Manage it as described in `docs/phase-4/knowledge-base-guide.md`, then run `python -m scripts.ingest_knowledge_base`. The same command indexes the 13 denial policies in `data/policies/` (settings `POLICY_KNOWLEDGE_DIR`, `POLICY_CHUNK_WORDS`, `POLICY_CHUNK_OVERLAP_WORDS`, `EVIDENCE_TOP_K`, `EVIDENCE_CANDIDATES`).
 - **Embeddings:** `BAAI/bge-small-en-v1.5`, run locally on CPU via fastembed. They are stored as `REAL[]` in PostgreSQL; pgvector isn't required (deviation D4-01).
 - **Answers:**
   - `LLM_PROVIDER=extractive` (default): no LLM. Answers quote the retrieved source sentences, and every answer says so.

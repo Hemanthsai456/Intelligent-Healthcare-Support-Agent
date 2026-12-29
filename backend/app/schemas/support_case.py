@@ -111,6 +111,7 @@ class CaseDetail(ApiModel):
     created_by: Person | None = None
     assigned_to: Person | None = None
     related_checklist_id: UUID | None = None
+    related_denial_id: UUID | None = None
     related_claim_status: str | None = None
     documents: list[CaseDocument] = []
     conversation_excerpt: list[ExcerptMessage] = []

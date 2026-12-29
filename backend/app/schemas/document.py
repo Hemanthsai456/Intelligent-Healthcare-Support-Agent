@@ -10,7 +10,8 @@ from app.schemas.common import DATA_ENVIRONMENT, ApiModel, DataEnvironment, UtcD
 
 JobStatus = Literal["QUEUED", "RUNNING", "COMPLETED", "COMPLETED_WITH_WARNINGS", "FAILED"]
 FieldStatus = Literal["VALID", "ABSENT", "ILLEGIBLE", "INVALID_FORMAT", "INCONSISTENT", "LOW_CONFIDENCE"]
-DeclaredPurpose = Literal["PA_REQUEST", "SUPPORTING_DOCUMENT", "OTHER"]
+DeclaredPurpose = Literal["PA_REQUEST", "SUPPORTING_DOCUMENT", "OTHER", "DENIAL_NOTICE"]
+JobStage = Literal["EXTRACTING_TEXT", "OCR", "CLASSIFYING", "EXTRACTING_FIELDS", "VALIDATING_FIELDS", "COMPLETED"]
 
 
 class PageDetail(ApiModel):
@@ -96,6 +97,7 @@ class ReviewDecisionRequest(ApiModel):
 class JobSummary(ApiModel):
     job_id: UUID
     status: JobStatus
+    stage: JobStage | None = None  # where the run is, or where a failed run stopped
     detected_document_type: str | None
     classification_confidence: float | None = None
     quality_status: Literal["GOOD", "NEEDS_ATTENTION", "POOR"] | None = None

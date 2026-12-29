@@ -23,6 +23,9 @@ from app.documents.storage import FileStorage, StorageError
 from app.models import (
     ChecklistEvidenceLink,
     ConversationSession,
+    DenialNotice,
+    DenialRelatedDocument,
+    DenialStatement,
     DocumentProcessingJob,
     DocumentReviewItem,
     ExtractedField,
@@ -66,6 +69,19 @@ def _chunks(items: list, size: int = _DELETE_BATCH):
         yield items[idx : idx + size]
 
 
+def purge_denials(db: Session, document_ids: list) -> None:
+    """Everything quoted from or typed about a denial notice goes with its document, including the values another
+    notice was compared with. Corrections and compared documents go by cascade; support cases keep their row."""
+    job_ids = select(DocumentProcessingJob.id).where(DocumentProcessingJob.uploaded_document_id.in_(document_ids))
+    db.execute(delete(DenialStatement).where(DenialStatement.job_id.in_(job_ids)))
+    db.execute(delete(DenialRelatedDocument).where(DenialRelatedDocument.uploaded_document_id.in_(document_ids)))
+    db.execute(delete(DenialNotice).where(DenialNotice.uploaded_document_id.in_(document_ids)))
+
+
+def protected(now: datetime):
+    return _protected(now)
+
+
 def run(db: Session, storage: FileStorage, *, now: datetime | None = None, dry_run: bool = False) -> CleanupReport:
     now = now or datetime.now(UTC)
     report = CleanupReport(dry_run=dry_run)
@@ -91,6 +107,7 @@ def run(db: Session, storage: FileStorage, *, now: datetime | None = None, dry_r
         report.fields_deleted += db.execute(delete(ExtractedField).where(ExtractedField.job_id.in_(job_ids))).rowcount
         # Review items copy field values (IHSA 2.0 Phase 3), so they go with the fields.
         db.execute(delete(DocumentReviewItem).where(DocumentReviewItem.uploaded_document_id.in_(batch)))
+        purge_denials(db, batch)
         # Checklist evidence links quote values from the document (IHSA 2.0 Phase 4).
         db.execute(delete(ChecklistEvidenceLink).where(ChecklistEvidenceLink.uploaded_document_id.in_(batch)))
     for doc in docs:

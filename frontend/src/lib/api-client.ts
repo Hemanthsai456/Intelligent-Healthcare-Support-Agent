@@ -99,6 +99,36 @@ export async function apiRequest<T>(path: string, options: RequestOptions<T> = {
     signal?.removeEventListener("abort", onCallerAbort);
   }
 
+  return readResponse(response, token, { validate, expectEmpty });
+}
+
+/** A multipart POST that reports upload progress, which fetch can't do. Same session, errors and checks. */
+export async function uploadRequest<T>(path: string, form: FormData, options: { onProgress: (percent: number) => void; validate: Validator<T> }): Promise<T> {
+  const token = hooks.getToken();
+  const response = await new Promise<Response>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", buildUrl(path));
+    xhr.setRequestHeader("Accept", "application/json");
+    if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.timeout = 120_000; // 10 MB on a slow connection
+    xhr.upload.onprogress = (e) => e.lengthComputable && options.onProgress(Math.floor((e.loaded / e.total) * 100));
+    xhr.upload.onload = () => options.onProgress(100);
+    xhr.onload = () => {
+      const headers = new Headers();
+      for (const name of ["X-Request-ID", "Retry-After"]) {
+        const value = xhr.getResponseHeader(name);
+        if (value) headers.set(name, value);
+      }
+      resolve(new Response(xhr.responseText || null, { status: xhr.status, headers }));
+    };
+    xhr.onerror = () => reject(new ApiError({ kind: "network", message: "Network request failed" }));
+    xhr.ontimeout = () => reject(new ApiError({ kind: "timeout", message: "Request timed out" }));
+    xhr.send(form);
+  });
+  return readResponse(response, token, options);
+}
+
+async function readResponse<T>(response: Response, token: string | null, { validate, expectEmpty = false }: Pick<RequestOptions<T>, "validate" | "expectEmpty">): Promise<T> {
   const requestId = response.headers.get("X-Request-ID");
   const payload = await readJson(response);
 

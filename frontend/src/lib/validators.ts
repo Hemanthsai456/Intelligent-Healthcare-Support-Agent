@@ -5,6 +5,9 @@ import {
   type AuditEvent,
   type KnowledgeGaps,
   CHECKLIST_STATUSES,
+  DENIAL_STATUSES,
+  type DenialDetail,
+  type DenialSummary,
   FIELD_STATUSES,
   JOB_STATUSES,
   READINESS_STATUSES,
@@ -303,3 +306,22 @@ export const isItemExplanation = (v: unknown): v is import("../types/api").ItemE
 export const isDownloadLink = (v: unknown): v is import("../types/api").DownloadLink =>
   isObj(v) && isStr(v.document_id) && isStr(v.url) && v.url.startsWith("/api/v1/documents/download/") &&
   isStr(v.expires_at) && typeof v.expires_in_seconds === "number";
+
+// --- Denial notices ---------------------------------------------------------------------------
+const isDenialSummary = (v: unknown): v is DenialSummary =>
+  isObj(v) && isStr(v.denial_id) && isStr(v.document_id) && isStr(v.original_filename) && inList(DENIAL_STATUSES, v.status);
+
+const isDenialField = (v: unknown) =>
+  isObj(v) && isStr(v.field_name) && inList(CHECKLIST_STATUSES, v.status) && isStrOrNull(v.extracted_value) && Array.isArray(v.conflicting_values);
+
+export const isDenialDetail = (v: unknown): v is DenialDetail =>
+  isDenialSummary(v) && isObj(v) && Array.isArray(v.fields) && v.fields.every(isDenialField) && isObj(v.statements) &&
+  ["reasons", "unmatched_reason_codes", "missing_documents", "information_requests", "appeal_instructions", "contact"].every((k) =>
+    Array.isArray((v.statements as Obj)[k])) &&
+  Array.isArray(v.warnings) && Array.isArray(v.unreadable_pages) && Array.isArray(v.related_documents) && Array.isArray(v.processing_history);
+
+export const isDenialPage = (v: unknown): v is { items: DenialSummary[] } =>
+  isObj(v) && Array.isArray(v.items) && v.items.every(isDenialSummary);
+
+export const isDenialCaseLink = (v: unknown): v is { case: { case_id: string; case_number: string; status: string }; already_open: boolean } =>
+  isObj(v) && isObj(v.case) && isStr(v.case.case_number) && typeof v.already_open === "boolean";

@@ -7,6 +7,7 @@ from uuid import uuid4
 import pytest
 from sqlalchemy import select
 
+from app.core.config import get_settings
 from app.db.session import get_session_factory
 from app.models import ExtractedField
 from tests.conftest import AGENT_A, MEMBER_A, PROVIDER_A
@@ -20,7 +21,11 @@ BAD_CODE = [line if not line.startswith("Procedure code") else "Procedure code: 
 
 
 @pytest.fixture
-def api(client, auth):
+def api(client, app, auth):
+    # Other test files upload as the same accounts; the hourly limits have their own test.
+    overrides = {"document_uploads_per_hour": 1000, "document_analyses_per_hour": 1000}
+    app.dependency_overrides[get_settings] = lambda: get_settings().model_copy(update=overrides)
+
     class Api:
         def analyzed(self, email, lines, name="form.pdf"):
             pdf = text_pdf(lines + [f"Reference: {uuid4()}"])  # unique content: no duplicate
@@ -64,7 +69,7 @@ def test_analysis_stores_type_confidence_quality_and_provenance(api):
     assert member["engine"] == "LABEL_RULE" and member["field_confidence"] == 0.95
     assert member["span_end"] - member["span_start"] == len(member["raw_value"])
     assert job["review_items"] == [] and job["open_review_items"] == 0
-    assert job["pipeline_version"] == "9.0.0" and job["extraction_schema_version"] == "2.0"
+    assert job["pipeline_version"] == "10.0.0" and job["extraction_schema_version"] == "2.0"
     assert latest_audit("DOCUMENT_ANALYSIS_COMPLETED", detail["document_id"]).event_metadata["quality_status"] == "GOOD"
 
 

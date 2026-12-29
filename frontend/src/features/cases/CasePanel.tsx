@@ -12,8 +12,9 @@ import { isApiError } from "../../lib/errors";
 import { formatDateTime, humanize } from "../../lib/format";
 import { ChecklistReport } from "../../pages/ReadinessPage";
 import { FieldTable } from "../../pages/DocumentsPage";
-import { adminService, documentsService, readinessService, supportCasesService } from "../../services";
+import { adminService, denialsService, documentsService, readinessService, supportCasesService } from "../../services";
 import type { CaseAction, CaseDetail, CaseStatus, CaseUpdate } from "../../types/api";
+import { DenialReview } from "../denials/DenialReview";
 import { HandoffSummary, SimilarCases } from "./StaffAids";
 
 const STATUS_TONE: Record<CaseStatus, BadgeTone> = {
@@ -208,6 +209,18 @@ function LinkedDocument({ id, name }: { id: string; name: string }) {
   );
 }
 
+function LinkedDenial({ id }: { id: string }) {
+  const req = useRequest((signal) => denialsService.get(id, signal));
+  useEffect(() => {
+    void req.run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once
+  }, [id]);
+  if (req.state.status === "loading") return <LoadingState label="Loading denial notice…" />;
+  if (req.state.status === "error") return <ErrorState error={req.state.error} />;
+  if (req.state.status !== "success") return null;
+  return req.state.data.fields.length ? <DenialReview denial={req.state.data} readOnly /> : <p className="muted small">No details were extracted from this notice.</p>;
+}
+
 export function CasePanel({ caseId, isAdmin = false, onChanged, onClose }: {
   caseId: string;
   isAdmin?: boolean;
@@ -325,6 +338,12 @@ export function CasePanel({ caseId, isAdmin = false, onChanged, onClose }: {
             ))}
           </ul>
         </div>
+      )}
+      {c.related_denial_id && c.view === "full" && (
+        <details className="section" open>
+          <summary>Linked denial notice</summary>
+          <LinkedDenial id={c.related_denial_id} />
+        </details>
       )}
       {c.related_checklist_id && c.view === "full" && (
         <details className="section">

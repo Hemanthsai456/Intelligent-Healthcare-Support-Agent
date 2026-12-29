@@ -30,6 +30,7 @@ const BY_ACTION: Record<string, keyof typeof PATHS> = {
   dashboard: "chart",
   users: "users",
   appeals: "scale",
+  denial: "scale",
 };
 
 export function QuickActionIcon({ id }: { id: string }) {

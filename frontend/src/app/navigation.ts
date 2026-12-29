@@ -19,6 +19,7 @@ export const NAV_ITEMS: NavItem[] = [
   { path: "/plan-documents", label: "Plan documents", anyOf: ["knowledge:read"] },
   { path: "/policy-changes", label: "Policy changes", anyOf: ["policy_changes:read"] },
   { path: "/documents", label: "Documents", anyOf: ["documents:upload"] },
+  { path: "/denials", label: "Denial help", anyOf: ["documents:upload"] },
   { path: "/readiness", label: "PA readiness", anyOf: ["readiness:create"] },
   { path: "/cases", label: "Support cases", anyOf: ["cases:read:own"] },
   { path: "/agent", label: "Case queue", anyOf: ["cases:read:queue"] },

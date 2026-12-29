@@ -6,6 +6,7 @@ from app.api.v1.routes import (
     benefits,
     chat,
     claims,
+    denials,
     document_reviews,
     documents,
     health,
@@ -19,6 +20,7 @@ api_router = APIRouter()
 api_router.include_router(admin.router)
 api_router.include_router(documents.router)
 api_router.include_router(document_reviews.router)
+api_router.include_router(denials.router)
 api_router.include_router(support_cases.router)
 api_router.include_router(requirements.router)
 api_router.include_router(chat.router)

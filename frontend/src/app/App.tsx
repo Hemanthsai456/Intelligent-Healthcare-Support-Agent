@@ -9,6 +9,7 @@ import { PolicyChangesPage } from "../pages/PolicyChangesPage";
 import { UsersPage } from "../pages/UsersPage";
 import { ChatPage } from "../pages/ChatPage";
 import { ClaimsPage } from "../pages/ClaimsPage";
+import { DenialsPage } from "../pages/DenialsPage";
 import { DocumentsPage } from "../pages/DocumentsPage";
 import { LoginPage } from "../pages/LoginPage";
 import { CasesPage } from "../pages/CasesPage";
@@ -51,6 +52,7 @@ export function AppRoutes() {
         {guarded("/plan-documents", <PlanDocumentsPage />)}
         {guarded("/policy-changes", <PolicyChangesPage />)}
         {guarded("/documents", <DocumentsPage />)}
+        {guarded("/denials", <DenialsPage />)}
         {guarded("/readiness", <ReadinessPage />)}
         {guarded("/cases", <CasesPage />)}
         {guarded("/agent", <AgentPage />)}

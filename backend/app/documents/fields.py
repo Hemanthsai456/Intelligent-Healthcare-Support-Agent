@@ -17,7 +17,7 @@ from datetime import date, datetime
 from app.documents.extraction import PageText
 
 SCHEMA_VERSION = "2.0"
-PIPELINE_VERSION = "9.0.0"
+PIPELINE_VERSION = "10.0.0"  # 10: denial notices (app.documents.denial)
 
 PATTERN, PROCEDURE, DATE, TEXT, DURATION, AMOUNT = "pattern", "procedure", "date", "text", "duration", "amount"
 
@@ -49,7 +49,16 @@ class FieldSpec:
     # only takes a value shaped like a name; a non-person text field never takes one.
     label_excludes: tuple[str, ...] = ()
     person: bool | None = None
+    # Denial notices: sentence patterns (group "value") tried only when no label matched, e.g. "services provided
+    # on December 12, 2026".
+    sentences: tuple[str, ...] = ()
 
+
+# A written-out or numeric day, and an appeal period, inside a sentence that may wrap over lines.
+_DAY = (r"(?:[A-Z][a-z]{2,8}\.?\s+\d{1,2},?\s+\d{4}|\d{1,2}\s+[A-Z][a-z]{2,8}\s+\d{4}|\d{4}-\d{2}-\d{2}|"
+        r"\d{1,2}/\d{1,2}/\d{4})")
+_WINDOW = (r"(?:[Ww]ithin\s+)?\d{1,3}\s+(?:calendar\s+|business\s+)?(?:days?|weeks?|months?)"
+           r"(?:\s+(?:of|from|after)\s+(?:[^\s.,;]+\s+){0,6}?(?:notice|letter|decision|denial|determination|receipt)\b)?")
 
 _MEMBER = FieldSpec("member_number", ("member number", "member id", "member no"), PATTERN, r"SYN-M-\d{6}",
                     search_whole_text=True)
@@ -134,8 +143,65 @@ SCHEMAS: dict[str, tuple[FieldSpec, ...]] = {
         FieldSpec("claim_number", ("claim number",), PATTERN, r"SYN-CLM-\d{4}-\d{6}", search_whole_text=True),
         FieldSpec("signature_date", ("date signed", "signature date", "date"), DATE),
     ),
+    # Denial Explanation Assistant, Phase 2. Reasons, codes and instructions are prose and can repeat, so they are
+    # collected by app.documents.denial. Values here come from a label or an explicit sentence only: no field of a
+    # notice is found by elimination or by similarity, because a guessed date could be taken for an appeal deadline.
+    "DENIAL_NOTICE": (
+        FieldSpec("member_name", ("member name", "member", "insured name", "insured", "subscriber name", "subscriber"),
+                  TEXT, max_len=120),
+        FieldSpec("patient_name", ("patient name", "patient"), TEXT, max_len=120),
+        _MEMBER,
+        FieldSpec("claim_number", ("claim number", "claim no", "claim no.", "claim reference number", "claim reference",
+                                   "claim id"), PATTERN, r"SYN-CLM-\d{4}-\d{6}", search_whole_text=True),
+        FieldSpec("authorization_number",
+                  ("prior authorization number", "prior authorization reference", "authorization number",
+                   "authorization no", "authorization reference number", "authorization reference", "authorization id",
+                   "authorization request number", "auth number"), PATTERN, r"(?=.*\d)[A-Za-z0-9][A-Za-z0-9/-]{3,39}"),
+        FieldSpec("plan_name", ("plan name", "health plan", "plan"), TEXT, max_len=150),
+        FieldSpec("plan_identifier", ("plan identifier", "plan code", "plan id", "plan number"), PATTERN,
+                  r"SYN-PLAN-[A-Z0-9-]+", search_whole_text=True),
+        FieldSpec("insurer_name", ("insurer name", "insurer", "insurance company", "insurance provider", "payer",
+                                   "plan administrator"), TEXT, max_len=150),
+        FieldSpec("provider_name", ("provider name", "provider", "rendering provider", "requesting provider",
+                                    "ordering provider", "facility"), TEXT, max_len=150),
+        FieldSpec("notice_date", ("notice date", "date of notice", "date of this notice", "letter date",
+                                  "date of letter", "date"), DATE),
+        FieldSpec("date_of_service", ("date of service", "dates of service", "service date", "requested service date",
+                                      "requested date of service"), DATE,
+                  sentences=(rf"\b(?i:service|treatment|procedure|visit|care)s?\s+(?:\w+\s+){{0,3}}?on\s+(?P<value>{_DAY})",)),
+        FieldSpec("requested_service", ("requested service", "service requested", "requested treatment",
+                                        "treatment requested", "requested procedure", "procedure description",
+                                        "service description", "treatment", "procedure", "service"), TEXT, max_len=300),
+        FieldSpec("medication", ("medication requested", "requested medication", "medication name", "medication",
+                                 "drug name", "drug"), TEXT, max_len=200),
+        FieldSpec("procedure_code", ("procedure code", "service code", "cpt/hcpcs code", "cpt code", "hcpcs code",
+                                     "billing code"), PATTERN, r"(?=.*\d|SYN-)[A-Z0-9][A-Z0-9-]{3,39}"),
+        FieldSpec("denial_status", ("claim status", "request status", "decision", "determination", "status", "outcome"),
+                  TEXT, max_len=150,
+                  sentences=(r"\b(?P<value>(?i:has|have)\s+been\s+denied|(?:was|were|is|are)\s+(?:denied|not\s+approved|"
+                             r"not\s+covered)|unable\s+to\s+(?:approve|cover|authori[sz]e|pay))\b",)),
+        FieldSpec("policy_reference", ("policy reference", "medical policy", "coverage policy", "policy number",
+                                       "policy", "guideline"), TEXT, max_len=200),
+        FieldSpec("policy_section", ("policy section", "relevant section", "plan section", "section"), TEXT,
+                  max_len=200),
+        FieldSpec("benefit_reference", ("benefit reference", "benefit section", "benefit category", "benefit"), TEXT,
+                  max_len=200),
+        FieldSpec("authorization_requirement", ("authorization requirement reference", "authorization requirement",
+                                                "prior authorization requirement"), TEXT, max_len=200),
+        FieldSpec("appeal_deadline", ("appeal deadline", "deadline to appeal", "appeal by", "last day to appeal",
+                                      "review deadline", "deadline for appeal"), DATE,
+                  sentences=(rf"\b(?i:appeals?|review|reconsideration)\b[^.]{{0,160}}?\b(?:by|before|no\s+later\s+than|"
+                             rf"on\s+or\s+before)\s+(?P<value>{_DAY})",)),
+        # A period such as "within 180 days of the date of this notice" is quoted, never turned into a date.
+        FieldSpec("appeal_window", ("appeal period", "time to appeal"), TEXT, max_len=200,
+                  sentences=(rf"\b(?i:appeals?|review|reconsideration)\b[^.]{{0,160}}?(?P<value>{_WINDOW})",
+                             rf"(?P<value>{_WINDOW})[^.]{{0,120}}?\b(?i:appeal|review|reconsideration)\b",
+                             rf"(?i:appeal\s+deadline)\s*:\s*(?P<value>{_WINDOW})")),
+    ),
     "UNRECOGNIZED": (),
 }
+# Types whose values may only come from their labels or explicit sentences (see the DENIAL_NOTICE note).
+NO_GUESSING = {"UNRECOGNIZED", "DENIAL_NOTICE"}
 
 _AMOUNT = re.compile(r"(?<![\d.])\$?\s?(\d{1,3}(?:,\d{3})*|\d+)(\.\d{2})?(?![\d.])")
 _DURATION = re.compile(r"\b\d+(?:\.\d+)?\s*(?:weeks?|wks?|days?|months?)\b", re.I)
@@ -194,6 +260,8 @@ def _find(spec: FieldSpec, pages: list[PageText]) -> tuple[list[_Hit], bool]:
                 empty_label = True
     if not hits and spec.label_keywords:
         hits = _keyword_hits(spec, pages)
+    if not hits and spec.sentences:
+        hits = _sentence_hits(spec, pages)
     if not hits and spec.search_whole_text and spec.pattern:
         token = re.compile(rf"(?<![A-Za-z0-9-]){spec.pattern}(?![A-Za-z0-9-])")
         for page in pages:
@@ -213,6 +281,39 @@ _PERSON = re.compile(
     r"(?:(?:Dr|Mr|Ms|Mrs)\.?\s+)?[A-Z][a-z'-]+(?:\s+[A-Z]\.)?(?:\s+[A-Z][A-Za-z'-]+)+"
     r"(?:,\s*[A-Z]{1,5})?(?:\s*\([^)\n]{1,20}\))?"
 )
+
+
+def _next_line_hits(spec: FieldSpec, pages: list[PageText]) -> list[_Hit]:
+    """Denial notices often print a small table, which reads as the label on one line and its value on the next.
+    The next line must have the field's format and must not be a label itself."""
+    alts = "|".join(r"\s+".join(map(re.escape, label.split())) for label in spec.labels)
+    rx = re.compile(rf"^[ \t]*(?:{alts})[ \t]*:?[ \t]*\n(?P<value>[^\n]+)$", re.I | re.M)
+    every_label = [_label_regex(s.labels) for s in SCHEMAS["DENIAL_NOTICE"]]
+    known = {label for s in SCHEMAS["DENIAL_NOTICE"] for label in s.labels}
+    hits = []
+    for page in pages:
+        for m in rx.finditer(page.text):
+            value = m.group("value").strip()
+            if (not value or value.endswith(":") or value.rstrip(":").lower() in known
+                    or any(label.match(value) for label in every_label)):
+                continue
+            if spec.kind in (PATTERN, DATE) and format_check(spec, value, set())[1]:
+                continue
+            start = m.start("value") + len(m.group("value")) - len(m.group("value").lstrip())
+            hits.append(_Hit(value, page, LABEL_RULE, start, start + len(value)))
+    return hits
+
+
+def _sentence_hits(spec: FieldSpec, pages: list[PageText]) -> list[_Hit]:
+    hits: list[_Hit] = []
+    for pattern in spec.sentences:
+        rx = re.compile(pattern)
+        for page in pages:
+            hits.extend(_Hit(m.group("value"), page, PATTERN_RULE, m.start("value"), m.end("value"))
+                        for m in rx.finditer(page.text))
+        if hits:
+            break
+    return hits
 
 
 def _keyword_value(spec: FieldSpec, value: str) -> tuple[int, int] | None:
@@ -270,7 +371,7 @@ def _parse_date(raw: str) -> date | None:
     return None
 
 
-def _format_check(spec: FieldSpec, raw: str, active_codes: set[str]) -> tuple[str | None, str | None]:
+def format_check(spec: FieldSpec, raw: str, active_codes: set[str]) -> tuple[str | None, str | None]:
     """(normalized_value, None) when the format is acceptable, else (None, message)."""
     value = raw.strip()
     if spec.kind in (PATTERN, PROCEDURE):
@@ -296,7 +397,7 @@ def _format_check(spec: FieldSpec, raw: str, active_codes: set[str]) -> tuple[st
     return value, None
 
 
-def _ocr_signal(raw: str, page: PageText) -> tuple[float | None, bool]:
+def ocr_signal(raw: str, page: PageText) -> tuple[float | None, bool]:
     """(mean word confidence 0–1, any word below the illegibility threshold) for OCR'd values."""
     if page.method != "OCR":
         return None, False
@@ -458,18 +559,24 @@ def extract_fields(
     by_number = {p.page_number: p for p in pages}
     results: list[FieldResult] = []
     found = {spec.name: _find(spec, pages) for spec in SCHEMAS[doc_type]}
+    if doc_type == "DENIAL_NOTICE":
+        for spec in SCHEMAS[doc_type]:
+            hits, _ = found[spec.name]
+            if not any(h.engine == LABEL_RULE for h in hits):
+                below = _next_line_hits(spec, pages)
+                found[spec.name] = (below or hits, False) if below or hits else found[spec.name]
     if label_matcher is _DEFAULT:
         from app.documents.similarity import get_label_matcher
 
         label_matcher = get_label_matcher()
     by_meaning: dict[str, _Hit] = {}
-    if label_matcher is not None and doc_type != "UNRECOGNIZED":
+    if label_matcher is not None and doc_type not in NO_GUESSING:
         try:
             by_meaning = _meaning_hits(doc_type, pages, {k: v[0] for k, v in found.items()}, label_matcher)
         except Exception:  # the embedding model failing must not fail extraction: keep the rule results
             by_meaning = {}
     by_shape: dict[str, _Hit] = {}
-    if doc_type != "UNRECOGNIZED":
+    if doc_type not in NO_GUESSING:
         so_far = {k: (v[0] or ([by_meaning[k]] if k in by_meaning else [])) for k, v in found.items()}
         by_shape = _shape_hits(doc_type, pages, so_far)
     for spec in SCHEMAS[doc_type]:
@@ -497,9 +604,11 @@ def extract_fields(
 
         first = hits[0]
         before = len(results)
-        normalized, problem = _format_check(spec, first.raw, active_codes)
-        distinct = {(_format_check(spec, h.raw, active_codes)[0] or h.raw.strip().lower()) for h in hits}
-        confidence, illegible = _ocr_signal(first.raw, first.page)
+        normalized, problem = format_check(spec, first.raw, active_codes)
+        distinct = {(format_check(spec, h.raw, active_codes)[0] or h.raw.strip().lower()) for h in hits}
+        if doc_type == "DENIAL_NOTICE":
+            distinct = _distinct_wordings(spec, distinct)
+        confidence, illegible = ocr_signal(first.raw, first.page)
         method = first.page.method
         if len(distinct) > 1:
             shown = "; ".join(sorted({h.raw.strip() for h in hits}))[:250]
@@ -524,6 +633,28 @@ def extract_fields(
             r.engine, r.span_start, r.span_end = first.engine, first.start, first.end
             r.field_confidence = field_confidence(first.engine, r.validation_status, confidence, method)
     return results
+
+
+def _distinct_wordings(spec: FieldSpec, values: set[str]) -> set[str]:
+    """For a notice's text fields, a shorter form of the same wording isn't a second value."""
+    if spec.kind != TEXT:
+        return values
+    from app.documents.denial import same_text
+
+    kept: list[str] = []
+    for value in sorted(values, key=len, reverse=True):
+        if not any(same_text(value, other) for other in kept):
+            kept.append(value)
+    return set(kept)
+
+
+def all_values(doc_type: str, field_name: str, pages: list[PageText]) -> list[tuple[str, int, int | None, int | None]]:
+    """Every (value, page, start, end) a document gives for one field: what a person needs to settle a conflict."""
+    spec = next(s for s in SCHEMAS[doc_type] if s.name == field_name)
+    hits = _find(spec, pages)[0]
+    if doc_type == "DENIAL_NOTICE" and not any(h.engine == LABEL_RULE for h in hits):
+        hits = _next_line_hits(spec, pages) or hits
+    return [(h.raw, h.page.page_number, h.start, h.end) for h in hits]
 
 
 def field_confidence(engine: str, status: str, ocr_confidence: float | None, method: str | None) -> float:

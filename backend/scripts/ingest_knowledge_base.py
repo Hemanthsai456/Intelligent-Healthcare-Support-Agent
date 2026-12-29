@@ -1,4 +1,5 @@
-"""Ingests the trusted synthetic knowledge corpus. Run: python -m scripts.ingest_knowledge_base
+"""Ingests the trusted synthetic knowledge corpus and the policies used as denial evidence.
+Run: python -m scripts.ingest_knowledge_base
 
 Reads only files listed in RAG_KNOWLEDGE_DIR/manifest.json. Safe to re-run: unchanged documents
 are skipped, changed ones are re-indexed, older versions are superseded. Prints counts only."""
@@ -15,6 +16,7 @@ from app.models.enums import AuditOutcome
 from app.rag.embeddings import get_embedder
 from app.rag.errors import IngestionError
 from app.rag.ingest import ingest_corpus
+from app.services import policy_index_service
 from app.services.audit_service import AuditService
 
 
@@ -41,23 +43,24 @@ def main() -> int:
                 chunk_words=settings.rag_chunk_words,
                 overlap_words=settings.rag_chunk_overlap_words,
             )
+            policies = policy_index_service.ingest(session, settings, embedder)
     except IngestionError as exc:
         print(f"Ingestion aborted: {exc.code}", file=sys.stderr)
         return 1
-    for line in report.lines():
+    for line in [*report.lines(), f"Policies for denial evidence: {settings.policy_knowledge_dir}", *policies.lines()]:
         print(line)
     AuditService().record(
         "KNOWLEDGE_INGESTION_RUN",
-        AuditOutcome.FAILURE if report.failed else AuditOutcome.SUCCESS,
+        AuditOutcome.FAILURE if report.failed or policies.failed else AuditOutcome.SUCCESS,
         resource_type="knowledge_corpus",
         metadata={
-            "result_count": len(report.inserted) + len(report.updated),
-            "chunk_count": report.chunks_written,
-            "failed_count": len(report.failed),
+            "result_count": sum(len(r.inserted) + len(r.updated) for r in (report, policies)),
+            "chunk_count": report.chunks_written + policies.chunks_written,
+            "failed_count": len(report.failed) + len(policies.failed),
         },
     )
     print(f"Done in {time.perf_counter() - started:.1f}s")
-    return 1 if report.failed else 0
+    return 1 if report.failed or policies.failed else 0
 
 
 if __name__ == "__main__":

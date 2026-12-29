@@ -374,3 +374,24 @@ select, input, textarea { max-width: 100%; }
 .recent-item.active .recent-title { font-weight: 600; color: var(--navy-900); }
 .recent summary { font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-700); white-space: nowrap; }
 .chat-page .page-header h1 { font-size: 1.5rem; letter-spacing: -0.01em; }
+
+/* Denial help */
+.denial-kind { max-width: 360px; }
+.denial-existing { display: flex; align-items: flex-end; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-4); }
+.denial-existing .field { margin: 0; flex: 1 1 240px; max-width: 420px; }
+.denial-stages { list-style: none; margin: var(--space-3) 0; padding: 0; display: grid; gap: var(--space-2); }
+.denial-stages li { color: var(--color-muted); }
+.denial-stages li.active { color: var(--navy-900); font-weight: 600; }
+.denial-stages li.done > span:first-child { color: var(--green-700); }
+.denial-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-4); align-items: start; margin: var(--space-3) 0; }
+.denial-group { border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-3) var(--space-4); min-width: 0; overflow-wrap: anywhere; }
+.denial-fields { list-style: none; margin: 0; padding: 0; }
+.denial-field { padding: var(--space-2) 0; border-top: 1px solid var(--gray-100); }
+.denial-field:first-child { border-top: 0; }
+.denial-field-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+.denial-field-name { font-size: var(--text-sm); color: var(--color-muted); }
+.denial-value { font-weight: 600; }
+.denial-line { margin: 2px 0; }
+.denial-correct { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
+.denial-correct input, .denial-correct textarea { width: 100%; min-height: 40px; padding: var(--space-2); font: inherit; border: 1px solid var(--gray-500); border-radius: var(--radius); }
+.denial-confirm { border-top: 1px solid var(--color-border); padding-top: var(--space-3); margin-bottom: var(--space-4); }

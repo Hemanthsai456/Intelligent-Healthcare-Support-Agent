@@ -151,7 +151,8 @@ def correct(word: str, vocabulary: frozenset[str], known: frozenset[str] = froze
 _VOCAB_SQL = text(
     """
     SELECT c.content FROM document_chunks c JOIN knowledge_documents d ON d.id = c.document_id
-    WHERE d.ingestion_status = 'INGESTED' AND d.lifecycle_status IN ('ACTIVE', 'SUPERSEDED')
+    WHERE d.ingestion_status = 'INGESTED' AND d.collection = 'GENERAL'
+      AND d.lifecycle_status IN ('ACTIVE', 'SUPERSEDED')
       AND d.audience && CAST(:audiences AS text[])
       AND (NOT :restrict_plan OR d.plan_id IS NULL OR d.plan_id = :plan_id)
     """

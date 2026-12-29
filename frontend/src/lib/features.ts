@@ -21,6 +21,12 @@ export const features = {
     endpoints: ["POST /documents", "GET /documents", "GET /documents/{id}", "POST /documents/{id}/analyze"],
     description: "Document upload and analysis",
   },
+  denials: {
+    available: true,
+    phase: 2,
+    endpoints: ["POST /denials", "GET /denials", "GET /denials/{id}", "POST /denials/{id}/details"],
+    description: "Denial notice intake and review",
+  },
   readiness: {
     available: true,
     phase: 6,

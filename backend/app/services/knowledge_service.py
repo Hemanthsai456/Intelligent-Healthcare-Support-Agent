@@ -17,6 +17,7 @@ from app.core.config import Settings
 from app.core.exceptions import NotFoundError
 from app.models import AuthorizationChecklist, KnowledgeDocument, PaRequirementSet, Plan
 from app.models.enums import AuditOutcome
+from app.models.knowledge import GENERAL
 from app.rag import policy_diff
 from app.rag import query as query_rewrite
 from app.rag.retrieval import RetrievalScope, SearchFilters, search
@@ -41,6 +42,7 @@ _MIN_OVERLAP = 20  # shortest repeated text treated as chunk overlap
 def _permitted(principal: Principal):
     scope = RetrievalScope.for_user(principal.role, principal.plan_id)
     query = select(KnowledgeDocument).where(
+        KnowledgeDocument.collection == GENERAL,
         KnowledgeDocument.lifecycle_status == "ACTIVE",
         KnowledgeDocument.ingestion_status == "INGESTED",
         KnowledgeDocument.audience.overlap(scope.audiences),
@@ -162,7 +164,8 @@ def _version_info(d: KnowledgeDocument) -> DocumentVersionInfo:
 def _visible_versions(db: Session, principal: Principal):
     """All versions (any lifecycle) of documents whose audience the caller is in; plan-scoped for members."""
     scope = RetrievalScope.for_user(principal.role, principal.plan_id)
-    query = select(KnowledgeDocument).where(KnowledgeDocument.ingestion_status == "INGESTED",
+    query = select(KnowledgeDocument).where(KnowledgeDocument.collection == GENERAL,
+                                            KnowledgeDocument.ingestion_status == "INGESTED",
                                             KnowledgeDocument.audience.overlap(scope.audiences))
     if scope.restrict_plan:
         query = query.where(or_(KnowledgeDocument.plan_id.is_(None), KnowledgeDocument.plan_id == scope.plan_id))

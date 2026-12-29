@@ -60,5 +60,5 @@ def test_heading_breaks_a_tie_between_two_bodies():
 
 def test_heading_weight_and_versions():
     assert HEADING_WEIGHT == 0.5
-    assert classifier.CLASSIFIER_VERSION == "3.2"
+    assert classifier.CLASSIFIER_VERSION == "3.3"
     assert similarity.MIN_SIMILARITY == 0.70 and similarity.MIN_MARGIN == 0.02  # thresholds unchanged

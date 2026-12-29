@@ -3,6 +3,14 @@
 from app.models.audit_log import AuditLog, RevokedToken
 from app.models.claim import Claim
 from app.models.conversation import ConversationMessage, ConversationSession, MessageCitation, UserFeedback
+from app.models.denial import (
+    DenialAnalysis,
+    DenialCorrection,
+    DenialEvidencePackage,
+    DenialNotice,
+    DenialRelatedDocument,
+    DenialStatement,
+)
 from app.models.document import (
     AuthorizationChecklist,
     AuthorizationChecklistItem,
@@ -34,7 +42,8 @@ __all__ = [
     "ChecklistDocument",
     "ChecklistEvidenceLink", "ChecklistItemReview", "Claim",
     "ConversationMessage", "ConversationSession", "DocumentChunk", "DocumentProcessingJob", "DocumentReviewItem",
-    "ExtractedField",
+    "DenialAnalysis", "DenialCorrection", "DenialEvidencePackage", "DenialNotice", "DenialRelatedDocument",
+    "DenialStatement", "ExtractedField",
     "KnowledgeDocument", "Member", "MessageCitation", "Organization", "PaRequirement", "PaRequirementSet", "Plan",
     "PlanBenefit", "RevokedToken", "SupportCase", "SupportCaseDocument", "SupportCaseEvent", "ToolInvocation",
     "UploadedDocument", "User", "UserFeedback",

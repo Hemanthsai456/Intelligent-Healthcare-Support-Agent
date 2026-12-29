@@ -29,13 +29,16 @@ from app.db.base import Base
 from app.models.mixins import CreatedAt, Synthetic, Timestamps, UUIDPrimaryKey
 
 MIME_TYPES = ("application/pdf", "image/png", "image/jpeg")
-DECLARED_PURPOSES = ("PA_REQUEST", "SUPPORTING_DOCUMENT", "OTHER")
+DECLARED_PURPOSES = ("PA_REQUEST", "SUPPORTING_DOCUMENT", "OTHER", "DENIAL_NOTICE")
 JOB_STATUSES = ("QUEUED", "RUNNING", "COMPLETED", "COMPLETED_WITH_WARNINGS", "FAILED")
 TERMINAL_JOB_STATUSES = ("COMPLETED", "COMPLETED_WITH_WARNINGS", "FAILED")
 DOCUMENT_TYPES = ("PA_REQUEST_FORM", "CLINICAL_NOTE_SUMMARY", "REFERRAL_LETTER", "CLAIM_SUPPORT_LETTER",
                   "ITEMIZED_BILL", "PRESCRIPTION", "LAB_REPORT", "DISCHARGE_SUMMARY", "MEDICAL_REPORT",
-                  "INSURANCE_FORM", "UNRECOGNIZED")  # IHSA 2.0 Phase 3 adds the six after CLAIM_SUPPORT_LETTER
+                  "INSURANCE_FORM", "DENIAL_NOTICE", "UNRECOGNIZED")  # Phase 3 added ITEMIZED_BILL to INSURANCE_FORM
 QUALITY_STATUSES = ("GOOD", "NEEDS_ATTENTION", "POOR")
+# Where a run is (Denial Explanation Assistant, Phase 2). A failed run keeps the stage it stopped at. Validation
+# and storage finish during the upload request, before a run exists.
+JOB_STAGES = ("EXTRACTING_TEXT", "OCR", "CLASSIFYING", "EXTRACTING_FIELDS", "VALIDATING_FIELDS", "COMPLETED")
 FIELD_ENGINES = ("LABEL_RULE", "PATTERN_RULE", "LLM_GROUNDED", "LABEL_MEANING", "VALUE_SHAPE")
 REVIEW_ITEM_TYPES = ("FIELD", "DOCUMENT_TYPE", "QUALITY")
 REVIEW_ITEM_STATUSES = ("OPEN", "RESOLVED")
@@ -116,6 +119,7 @@ class DocumentProcessingJob(UUIDPrimaryKey, CreatedAt, Base):
         ),
         CheckConstraint(f"quality_status IS NULL OR quality_status IN ({_in(QUALITY_STATUSES)})",
                         name="quality_status_valid"),
+        CheckConstraint(f"stage IS NULL OR stage IN ({_in(JOB_STAGES)})", name="stage_valid"),
         CheckConstraint("text_sha256 IS NULL OR text_sha256 ~ '^[0-9a-f]{64}$'", name="text_sha256_format"),
         Index("ix_document_processing_jobs_document_created", "uploaded_document_id", text("created_at DESC")),
         Index("ix_document_processing_jobs_status", "status"),
@@ -125,6 +129,7 @@ class DocumentProcessingJob(UUIDPrimaryKey, CreatedAt, Base):
     requested_by_user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
     status: Mapped[str] = mapped_column(Text, server_default=text("'QUEUED'"))
     detected_document_type: Mapped[str | None] = mapped_column(Text)
+    stage: Mapped[str | None] = mapped_column(Text)
     pages_text_layer: Mapped[int] = mapped_column(server_default=text("0"))
     pages_ocr: Mapped[int] = mapped_column(server_default=text("0"))
     ocr_mean_confidence: Mapped[float | None] = mapped_column(Numeric(5, 2))

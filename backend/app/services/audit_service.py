@@ -53,6 +53,10 @@ ALLOWED_METADATA_KEYS = frozenset({
     "search_count", "step_count", "finding_count", "expires_in_seconds", "pii_kinds", "pii_count",
     # IHSA 2.0 Phase 12 (voice input): audio size, length and language only, never the audio or the words.
     "audio_ms", "language", "speech_engine",
+    # Denial Explanation Assistant, Phase 2: types, statuses and counts only, never a value or a quote.
+    "notice_type", "classification_status", "correction_count", "conflict_count",
+    # Denial evidence (Phase 3): categories, statuses and counts; never text.
+    "assessment_status", "evidence_count", "reason_categories",
 })
 
 

@@ -1,0 +1,222 @@
+{
+  "package_id": "90970b1d-42d7-42ab-9796-bfe4b721004b",
+  "denial_id": "e7b188c9-2635-4235-8e53-589511eb9ba4",
+  "denial_document_id": "444c82bf-f470-46cb-9039-f240434b57fb",
+  "analysis_job_id": "a260d781-4b75-4d60-bd7d-33ee733a2b2a",
+  "created_at": "2026-12-29T19:06:47.726804Z",
+  "is_current": true,
+  "details_confirmed": false,
+  "classification": {
+    "primary_category": "AUTHORIZATION",
+    "secondary_categories": [],
+    "classification_status": "CLASSIFIED",
+    "reasons": [
+      {
+        "reason_id": "R1",
+        "original_reason": "Prior authorization was not obtained before the service.",
+        "code": null,
+        "code_meaning": null,
+        "entered_by_owner": false,
+        "primary_category": "AUTHORIZATION",
+        "secondary_categories": [],
+        "classification_status": "CLASSIFIED",
+        "category_evidence": [
+          {
+            "category": "AUTHORIZATION",
+            "basis": "EXPLICIT",
+            "words": "Prior authorization was not obtained",
+            "confidence": 0.9
+          }
+        ],
+        "notes": [],
+        "source": {
+          "document_id": "444c82bf-f470-46cb-9039-f240434b57fb",
+          "filename": "lumbar-mri-notice.pdf",
+          "page": 1,
+          "span_start": 286,
+          "span_end": 342,
+          "method": "TEXT_LAYER"
+        }
+      }
+    ],
+    "method": "RULES"
+  },
+  "applicability": {
+    "plan_code": "SYN-PLAN-GOLD-01",
+    "plan_status": "CONFIRMED",
+    "relevant_date": "2026-06-10",
+    "date_basis": "DATE_OF_SERVICE",
+    "date_entered_by_owner": false,
+    "named_policy": null,
+    "named_policy_status": "NOT_NAMED",
+    "status": "CONFIRMED"
+  },
+  "evidence_assessment": {
+    "status": "SUFFICIENT_EVIDENCE",
+    "reasons": [
+      {
+        "reason_id": "R1",
+        "category": "AUTHORIZATION",
+        "status": "SUFFICIENT_EVIDENCE",
+        "evidence_ids": [
+          "E2",
+          "E3",
+          "E4"
+        ],
+        "missing_information": []
+      }
+    ],
+    "conflicts": [],
+    "missing_information": []
+  },
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "kind": "DENIAL_NOTICE",
+      "relation": "STATED_IN_NOTICE",
+      "reason_ids": [
+        "R1"
+      ],
+      "text": "Prior authorization was not obtained before the service.",
+      "matching_statement": null,
+      "source_document_id": "444c82bf-f470-46cb-9039-f240434b57fb",
+      "source_title": "lumbar-mri-notice.pdf",
+      "document_type": null,
+      "policy_identifier": null,
+      "plan_code": null,
+      "version": null,
+      "effective_date": null,
+      "expiration_date": null,
+      "section": null,
+      "page_number": 1,
+      "traceability": "PAGE",
+      "applicability_status": null,
+      "retrieval": null
+    },
+    {
+      "evidence_id": "E2",
+      "kind": "AUTHORIZATION_REQUIREMENT",
+      "relation": "STATES_MATCHING_RULE",
+      "reason_ids": [
+        "R1"
+      ],
+      "text": "Service: Lumbar spine MRI | Code: SYN-PROC-MRI-LUMBAR | Prior authorization: Required\nService: Physical therapy beyond the visit limit | Code: SYN-PROC-PT-EXTENDED | Prior authorization: Required\nService: Coronary artery bypass surgery | Code: SYN-PROC-CARDIAC-CABG | Prior authorization: Required\nService: Knee replacement surgery | Code: SYN-PROC-KNEE-TKR | Prior authorization: Required\nService: X-ray | Code: SYN-PROC-XRAY | Prior authorization: Not required\n\n2.1 Emergency services do not require prior authorization.",
+      "matching_statement": "Service: Lumbar spine MRI | Code: SYN-PROC-MRI-LUMBAR | Prior authorization: Required",
+      "source_document_id": "95a88bba-c273-4313-b68e-013f38660bee",
+      "source_title": "Synthetic Prior Authorization Policy",
+      "document_type": "AUTHORIZATION_POLICY",
+      "policy_identifier": "SYN-POL-UM-001",
+      "plan_code": null,
+      "version": "2.0",
+      "effective_date": "2026-01-01",
+      "expiration_date": null,
+      "section": "2 Services that need authorization",
+      "page_number": 2,
+      "traceability": "PAGE",
+      "applicability_status": "APPLICABLE",
+      "retrieval": {
+        "method": "HYBRID",
+        "score": 0.03227,
+        "dense_rank": 3,
+        "keyword_rank": 1,
+        "exact_rank": null,
+        "exact_terms": [],
+        "similarity": 0.86
+      }
+    },
+    {
+      "evidence_id": "E3",
+      "kind": "BENEFIT",
+      "relation": "STATES_MATCHING_RULE",
+      "reason_ids": [
+        "R1"
+      ],
+      "text": "In-network outpatient MRI is subject to 20% coinsurance. Outpatient MRI requires prior authorization before the service date; see the Synthetic Imaging Prior Authorization Guide. In-network X-rays have a $0 copay.",
+      "matching_statement": "Outpatient MRI requires prior authorization before the service date; see the Synthetic Imaging Prior Authorization Guide.",
+      "source_document_id": "1eaf44aa-9843-4977-a1e7-cc9cc4bce477",
+      "source_title": "Synthetic Gold Plan Benefit Guide",
+      "document_type": "BENEFIT_GUIDE",
+      "policy_identifier": null,
+      "plan_code": "SYN-PLAN-GOLD-01",
+      "version": "1.0",
+      "effective_date": "2026-01-01",
+      "expiration_date": null,
+      "section": "Imaging",
+      "page_number": null,
+      "traceability": "SECTION_ONLY",
+      "applicability_status": "APPLICABLE",
+      "retrieval": {
+        "method": "HYBRID",
+        "score": 0.02976,
+        "dense_rank": 12,
+        "keyword_rank": 3,
+        "exact_rank": null,
+        "exact_terms": [],
+        "similarity": 0.731
+      }
+    },
+    {
+      "evidence_id": "E4",
+      "kind": "AUTHORIZATION_REQUIREMENT",
+      "relation": "RELATED",
+      "reason_ids": [
+        "R1"
+      ],
+      "text": "A prior authorization request for a lumbar spine MRI must include:\n- The requested service date.\n- The ordering provider's 10-digit identifier.\n- Documentation of the duration of conservative therapy. The synthetic guideline expects at least six weeks of conservative therapy such as physical therapy or medication.\n- The member number in the format SYN-M-000000.\n- A referral letter from the referring provider.\n- A supporting rationale, which an authorized staff member reviews manually.",
+      "matching_statement": null,
+      "source_document_id": "c938c8ce-1e13-4154-a201-b59bdcfca6e2",
+      "source_title": "Synthetic Imaging Prior Authorization Guide",
+      "document_type": "PA_REQUIREMENTS",
+      "policy_identifier": null,
+      "plan_code": null,
+      "version": "2.0",
+      "effective_date": "2026-01-01",
+      "expiration_date": null,
+      "section": "Lumbar spine MRI (SYN-PROC-MRI-LUMBAR)",
+      "page_number": null,
+      "traceability": "SECTION_ONLY",
+      "applicability_status": "APPLICABLE",
+      "retrieval": {
+        "method": "HYBRID",
+        "score": 0.03128,
+        "dense_rank": 2,
+        "keyword_rank": 6,
+        "exact_rank": null,
+        "exact_terms": [],
+        "similarity": 0.867
+      }
+    }
+  ],
+  "requires_human_review": false,
+  "review_reasons": [],
+  "limitations": [
+    "CLAIM_NOT_FOUND_IN_ACCOUNT",
+    "SOME_SOURCES_HAVE_NO_PAGE_NUMBERS",
+    "DETAILS_NOT_CONFIRMED_BY_OWNER"
+  ],
+  "retrieval_mode": "HYBRID",
+  "records_withheld": false,
+  "workflow": [
+    {
+      "step": "CLASSIFY_REASONS",
+      "result": "1 reasons"
+    },
+    {
+      "step": "IDENTIFY_PLAN_AND_DATE",
+      "result": "CONFIRMED, DATE_OF_SERVICE"
+    },
+    {
+      "step": "CHECK_RECORDS",
+      "result": "nothing to check"
+    },
+    {
+      "step": "RETRIEVE_AND_RANK",
+      "result": "35 passages ranked, HYBRID"
+    },
+    {
+      "step": "ASSESS",
+      "result": "SUFFICIENT_EVIDENCE"
+    }
+  ],
+  "data_environment": "SYNTHETIC_PROTOTYPE"
+}

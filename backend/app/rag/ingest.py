@@ -20,11 +20,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import DocumentChunk, KnowledgeDocument, Plan
-from app.models.knowledge import AUDIENCES, DOCUMENT_TYPES
+from app.models.knowledge import AUDIENCES, DENIAL_POLICY, DOCUMENT_TYPES, GENERAL
 from app.rag.chunking import chunk_pages, chunking_fingerprint
 from app.rag.embeddings import Embedder
 from app.rag.errors import AIServiceUnavailableError, IngestionError
 from app.rag.extract import extract, source_type_for
+from app.rag.policy_chunking import chunk_policy, extract_policy, policy_fingerprint
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +41,8 @@ class ManifestEntry(BaseModel):
     audience: list[str] = Field(min_length=1)
     plan_code: str | None = None
     effective_date: date | None = None
+    expiration_date: date | None = None
+    policy_identifier: str | None = Field(default=None, pattern=r"^[A-Z0-9][A-Z0-9-]{2,59}$")
 
     @field_validator("document_type")
     @classmethod
@@ -108,10 +111,13 @@ def _embedding_text(title: str, heading: str | None, content: str) -> str:
 
 
 def ingest_corpus(
-    session: Session, embedder: Embedder, directory: Path, *, chunk_words: int, overlap_words: int
+    session: Session, embedder: Embedder, directory: Path, *, chunk_words: int, overlap_words: int,
+    collection: str = GENERAL, force: frozenset[str] = frozenset(),
 ) -> IngestReport:
+    """`force`: document keys to index again even when nothing changed. A run only touches its own collection."""
     report = IngestReport()
-    fingerprint = chunking_fingerprint(chunk_words, overlap_words)
+    policies = collection == DENIAL_POLICY
+    fingerprint = (policy_fingerprint if policies else chunking_fingerprint)(chunk_words, overlap_words)
     entries = load_manifest(directory)
     plans = {p.plan_code: p for p in session.scalars(select(Plan))}
 
@@ -122,12 +128,16 @@ def ingest_corpus(
                 KnowledgeDocument.document_key == entry.document_key, KnowledgeDocument.version == entry.version
             )
         ).first()
+        if existing and existing.collection != collection:
+            report.failed[label] = "KEY_IN_OTHER_COLLECTION"  # never overwrite another collection's document
+            continue
         try:
             path = _resolve(directory, entry.file)
             source_type = source_type_for(path)
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
             if (
                 existing
+                and entry.document_key not in force
                 and existing.content_sha256 == digest
                 and existing.ingestion_status == "INGESTED"
                 and existing.embedding_model == embedder.model_id
@@ -138,9 +148,11 @@ def ingest_corpus(
                 continue
             if entry.plan_code and entry.plan_code not in plans:
                 raise IngestionError("UNKNOWN_PLAN_CODE", entry.plan_code)
-            pages = extract(path)
-            chunks = chunk_pages(
-                pages, markdown=source_type == "markdown", chunk_words=chunk_words, overlap_words=overlap_words
+            pages = extract_policy(path) if policies else extract(path)
+            chunks = (
+                chunk_policy(pages, chunk_words=chunk_words, overlap_words=overlap_words) if policies
+                else chunk_pages(pages, markdown=source_type == "markdown", chunk_words=chunk_words,
+                                 overlap_words=overlap_words)
             )
             if not chunks:
                 raise IngestionError("NO_CHUNKS")
@@ -150,7 +162,7 @@ def ingest_corpus(
         except (IngestionError, AIServiceUnavailableError) as exc:
             code = exc.code if isinstance(exc, IngestionError) else "EMBEDDING_FAILED"
             report.failed[label] = code
-            _record_failure(session, existing, entry, plans, code)
+            _record_failure(session, existing, entry, plans, code, collection)
             continue
 
         with session.begin_nested():
@@ -165,6 +177,9 @@ def ingest_corpus(
             doc.audience = entry.audience
             doc.plan_id = plans[entry.plan_code].id if entry.plan_code else None
             doc.effective_date = entry.effective_date
+            doc.expiration_date = entry.expiration_date
+            doc.policy_identifier = entry.policy_identifier
+            doc.collection = collection
             doc.source_filename = entry.file
             doc.source_type = source_type
             doc.content_sha256 = digest
@@ -197,8 +212,9 @@ def ingest_corpus(
         (report.updated if existing else report.inserted).append(label)
         report.chunks_written += len(chunks)
 
-    _apply_lifecycle(session, entries, report)
-    _link_plans(session, plans)
+    _apply_lifecycle(session, entries, report, collection)
+    if not policies:
+        _link_plans(session, plans)
     return report
 
 
@@ -210,12 +226,15 @@ def _metadata_matches(doc: KnowledgeDocument, entry: ManifestEntry, plans: dict[
         and sorted(doc.audience) == entry.audience
         and doc.plan_id == plan_id
         and doc.effective_date == entry.effective_date
+        and doc.expiration_date == entry.expiration_date
+        and doc.policy_identifier == entry.policy_identifier
         and doc.source_filename == entry.file
     )
 
 
 def _record_failure(
-    session: Session, existing: KnowledgeDocument | None, entry: ManifestEntry, plans: dict[str, Plan], code: str
+    session: Session, existing: KnowledgeDocument | None, entry: ManifestEntry, plans: dict[str, Plan], code: str,
+    collection: str = GENERAL,
 ) -> None:
     logger.warning("ingestion_failed", extra={"document_key": entry.document_key, "error_code": code})
     with session.begin_nested():
@@ -229,6 +248,7 @@ def _record_failure(
             source_type="unknown",
             content_sha256="",
             lifecycle_status="RETIRED",
+            collection=collection,
         )
         doc.ingestion_status = "INGESTION_FAILED"
         doc.ingestion_error_code = code
@@ -239,12 +259,12 @@ def _record_failure(
         session.flush()
 
 
-def _apply_lifecycle(session: Session, entries: list[ManifestEntry], report: IngestReport) -> None:
+def _apply_lifecycle(session: Session, entries: list[ManifestEntry], report: IngestReport, collection: str) -> None:
     """Per document_key the highest successfully ingested version is ACTIVE; older ones are
     SUPERSEDED (kept for historical citations, never retrieved as current evidence). Documents no
     longer in the manifest are RETIRED."""
     listed = {(e.document_key, e.version) for e in entries}
-    docs = list(session.scalars(select(KnowledgeDocument)))
+    docs = list(session.scalars(select(KnowledgeDocument).where(KnowledgeDocument.collection == collection)))
     by_key: dict[str, list[KnowledgeDocument]] = defaultdict(list)
     for doc in docs:
         if (doc.document_key, doc.version) in listed and doc.ingestion_status == "INGESTED":

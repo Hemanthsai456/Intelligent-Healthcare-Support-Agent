@@ -40,4 +40,4 @@ def test_value_found_by_elimination_is_stored_and_marked(client, auth):
     assert npi["engine"] == "VALUE_SHAPE" and npi["normalized_value"] == "6620193847"
     assert npi["validation_status"] == "VALID"
     assert npi["field_confidence"] < fields["member_number"]["field_confidence"]
-    assert job["pipeline_version"] == "9.0.0"
+    assert job["pipeline_version"] == "10.0.0"

@@ -14,6 +14,9 @@ synthetic database:
 5. Sam (support agent) finds the case in the queue as a claim inquiry and takes it; Alex (admin) sees
    `SUPPORT_CASE_CREATED` and `SUPPORT_CASE_ASSIGNED` in the audit log.
 
+`phase2-denials.spec.ts` then uploads synthetic denial notices (text, scan, conflicting, not a notice, damaged),
+corrects and confirms one, and hands one to a support agent. Set `E2E_SCREENSHOTS` to a folder to save its screens.
+
 Every screen visited is also scanned with axe-core for WCAG 2.1 A/AA violations.
 
 ## Run it

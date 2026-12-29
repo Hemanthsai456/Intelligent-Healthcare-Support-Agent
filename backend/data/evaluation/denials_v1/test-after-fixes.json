@@ -1,0 +1,468 @@
+{
+ "run_at": "2026-12-29T19:08:24+00:00",
+ "embedding_model": "BAAI/bge-small-en-v1.5",
+ "results": [
+  {
+   "set": "test",
+   "sha256": "2690ab03dcec2fdd56e9633df12c30e74099cc53d0e9a9f74c93e7c8bf12ce9b",
+   "items": 60,
+   "groups": {
+    "documentation": 5,
+    "authorization": 5,
+    "eligibility": 4,
+    "coverage": 6,
+    "submission": 4,
+    "duplicate": 3,
+    "coding": 3,
+    "policy": 4,
+    "other": 1,
+    "multiple": 3,
+    "ambiguous": 3,
+    "missing_policy": 3,
+    "expired_policy": 2,
+    "old_version": 2,
+    "overlapping": 2,
+    "no_effective_date": 1,
+    "opposite": 2,
+    "wrong_plan": 2,
+    "wrong_member": 1,
+    "no_plan": 1,
+    "no_date": 1,
+    "unrelated": 1,
+    "record_conflict": 1
+   },
+   "categories": {
+    "DOCUMENTATION": 8,
+    "AUTHORIZATION": 11,
+    "ELIGIBILITY": 4,
+    "COVERAGE_OR_BENEFIT": 15,
+    "SUBMISSION": 6,
+    "DUPLICATE": 3,
+    "CODING_OR_PROCESSING": 4,
+    "POLICY_SPECIFIC": 8,
+    "OTHER": 1,
+    "UNCLEAR": 3
+   },
+   "chunks": {
+    "words": 160,
+    "overlap": 30,
+    "count": 49,
+    "median words": 20,
+    "longest": 66
+   },
+   "classification": {
+    "items": 60,
+    "exact set of categories": 60,
+    "primary category": 60,
+    "micro precision": 1.0,
+    "micro recall": 1.0,
+    "micro f1": 1.0,
+    "macro f1": 1.0,
+    "per category": {
+     "AUTHORIZATION": {
+      "items": 11,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     },
+     "CODING_OR_PROCESSING": {
+      "items": 4,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     },
+     "COVERAGE_OR_BENEFIT": {
+      "items": 15,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     },
+     "DOCUMENTATION": {
+      "items": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     },
+     "DUPLICATE": {
+      "items": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     },
+     "ELIGIBILITY": {
+      "items": 4,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     },
+     "OTHER": {
+      "items": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     },
+     "POLICY_SPECIFIC": {
+      "items": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     },
+     "SUBMISSION": {
+      "items": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     },
+     "UNCLEAR": {
+      "items": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     }
+    },
+    "several reasons": {
+     "items": 3,
+     "exact": 3
+    }
+   },
+   "retrieval": {
+    "dense only": {
+     "searches": 53,
+     "recall@1": 0.7610062893081762,
+     "recall@3": 0.9119496855345912,
+     "recall@5": 0.9371069182389937,
+     "precision@3": 0.38364779874213834,
+     "mrr": 0.9276729559748428,
+     "ndcg@5": 0.9068179992714541,
+     "relevant source in top 5": 0.9811320754716981
+    },
+    "full text only": {
+     "searches": 53,
+     "recall@1": 0.610062893081761,
+     "recall@3": 0.8679245283018868,
+     "recall@5": 0.9811320754716981,
+     "precision@3": 0.38993710691823896,
+     "mrr": 0.8283018867924529,
+     "ndcg@5": 0.861771520136585,
+     "relevant source in top 5": 0.9811320754716981
+    },
+    "dense + full text": {
+     "searches": 53,
+     "recall@1": 0.7138364779874213,
+     "recall@3": 0.9339622641509434,
+     "recall@5": 0.9874213836477987,
+     "precision@3": 0.4025157232704402,
+     "mrr": 0.9283018867924528,
+     "ndcg@5": 0.9249687864990658,
+     "relevant source in top 5": 1
+    },
+    "dense + full text + exact (used)": {
+     "searches": 53,
+     "recall@1": 0.7138364779874213,
+     "recall@3": 0.9339622641509434,
+     "recall@5": 0.9874213836477987,
+     "precision@3": 0.4025157232704402,
+     "mrr": 0.9283018867924528,
+     "ndcg@5": 0.9249687864990658,
+     "relevant source in top 5": 1
+    }
+   },
+   "evidence": {
+    "status": {
+     "items": 60,
+     "correct": 60
+    },
+    "sufficient": {
+     "expected": 38,
+     "found": 38,
+     "false alarms": 0
+    },
+    "conflict": {
+     "expected": 6,
+     "found": 6,
+     "false alarms": 0
+    },
+    "outdated policy": {
+     "expected": 2,
+     "found": 2,
+     "false alarms": 0
+    },
+    "rule statements cited": 66,
+    "cited but not labelled as relevant": 7,
+    "policy version": {
+     "cited": 64,
+     "labelled version": 62
+    },
+    "citations found in the source file": {
+     "checked": 99,
+     "found": 99
+    }
+   },
+   "seconds per notice (median)": 0.121,
+   "errors": [
+    {
+     "id": "TEST-006",
+     "group": "authorization",
+     "reasons": [
+      "This surgery was performed without the prior approval your plan needs."
+     ],
+     "expected": [
+      [
+       "AUTHORIZATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "AUTHORIZATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "prior-authorization-policy@2.0#2 Services that need authorization",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "pa-cardiac-surgery-guide@1.0#Heart bypass surgery (SYN-PROC-CARDIAC-CABG)",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "pa-cardiac-surgery-guide@1.0#What readiness means",
+       "APPLICABLE",
+       "RELATED"
+      ]
+     ]
+    },
+    {
+     "id": "TEST-011",
+     "group": "eligibility",
+     "reasons": [
+      "The patient was not enrolled in this plan when the service took place."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "eligibility-policy@1.0#1 Active coverage",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "eligibility-policy@1.0#2 Dependents",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ]
+     ]
+    },
+    {
+     "id": "TEST-012",
+     "group": "eligibility",
+     "reasons": [
+      "Our records show membership ended before this visit."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "eligibility-policy@1.0#1 Active coverage",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "eligibility-policy@1.0#2 Dependents",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ]
+     ]
+    },
+    {
+     "id": "TEST-013",
+     "group": "eligibility",
+     "reasons": [
+      "The dependent is not listed on the policy."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "eligibility-policy@1.0#1 Active coverage",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "eligibility-policy@1.0#2 Dependents",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ]
+     ]
+    },
+    {
+     "id": "TEST-014",
+     "group": "eligibility",
+     "reasons": [
+      "Coverage had terminated prior to the date of service."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY"
+      ],
+      "CONFLICTING_EVIDENCE",
+      [
+       "COVERAGE_RECORD_DIFFERS"
+      ]
+     ],
+     "got": [
+      [
+       "ELIGIBILITY"
+      ],
+      "CONFLICTING_EVIDENCE",
+      [
+       "COVERAGE_RECORD_DIFFERS"
+      ]
+     ],
+     "cited": [
+      [
+       "eligibility-policy@1.0#1 Active coverage",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "eligibility-policy@1.0#2 Dependents",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ]
+     ]
+    },
+    {
+     "id": "TEST-037",
+     "group": "multiple",
+     "reasons": [
+      "Prior authorization was not requested, and the therapy notes were not attached."
+     ],
+     "expected": [
+      [
+       "AUTHORIZATION",
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "AUTHORIZATION",
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "pa-imaging-guide@2.0#Lumbar spine MRI (SYN-PROC-MRI-LUMBAR)",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "imaging-coverage-policy@2.0#3 Required documentation",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "imaging-coverage-policy@2.0#2 Coverage criteria for MRI",
+       "APPLICABLE",
+       "RELATED"
+      ],
+      [
+       "prior-authorization-policy@2.0#2 Services that need authorization",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "gold-plan-benefit-guide@1.0#Imaging",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "pa-imaging-guide@2.0#Lumbar spine MRI (SYN-PROC-MRI-LUMBAR)",
+       "APPLICABLE",
+       "RELATED"
+      ]
+     ]
+    },
+    {
+     "id": "TEST-058",
+     "group": "no_date",
+     "reasons": [
+      "The claim was filed too late."
+     ],
+     "expected": [
+      [
+       "SUBMISSION"
+      ],
+      "PARTIAL_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "SUBMISSION"
+      ],
+      "PARTIAL_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "claims-processing-policy@1.0#1 Filing deadlines",
+       "RELEVANT_DATE_UNKNOWN",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "claim-documentation-requirements@1.0#Member reimbursement claims",
+       "EFFECTIVE_DATE_MISSING",
+       "STATES_MATCHING_RULE"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -63,6 +63,11 @@ class Settings(BaseSettings):
     rag_knowledge_dir: str = "data/knowledge"
     rag_chunk_words: int = Field(default=160, ge=40, le=1000)
     rag_chunk_overlap_words: int = Field(default=30, ge=0, le=300)
+    policy_knowledge_dir: str = "data/policies"  # evidence for denial notices only
+    policy_chunk_words: int = Field(default=160, ge=40, le=1000)
+    policy_chunk_overlap_words: int = Field(default=30, ge=0, le=300)
+    evidence_top_k: int = Field(default=5, ge=1, le=20)  # per denial reason
+    evidence_candidates: int = Field(default=30, ge=5, le=200)  # per ranked list, before fusion
     rag_top_k: int = Field(default=5, ge=1, le=20)
     rag_min_relevance: float = Field(default=0.70, ge=0.0, le=1.0)  # calibrated for bge-small; see eval report
     rag_context_char_budget: int = Field(default=6000, ge=1000, le=50000)
@@ -213,6 +218,8 @@ class Settings(BaseSettings):
             raise ValueError("ANTHROPIC_API_KEY is required when LLM_PROVIDER=anthropic")
         if self.rag_chunk_overlap_words >= self.rag_chunk_words:
             raise ValueError("RAG_CHUNK_OVERLAP_WORDS must be smaller than RAG_CHUNK_WORDS")
+        if self.policy_chunk_overlap_words >= self.policy_chunk_words:
+            raise ValueError("POLICY_CHUNK_OVERLAP_WORDS must be smaller than POLICY_CHUNK_WORDS")
         if self.embedding_provider == "hash" and self.app_env != "test":
             raise ValueError("EMBEDDING_PROVIDER=hash is a test double and is only allowed when APP_ENV=test")
         if self.document_storage_backend == "s3" and not self.s3_bucket:
