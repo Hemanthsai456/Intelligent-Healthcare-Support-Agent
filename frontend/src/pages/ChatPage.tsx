@@ -12,6 +12,7 @@ import { ANSWER_LANGUAGES, CHAT_TEXT, QUICK_ACTIONS, VOICE_TEXT, WELCOME } from 
 import { QuickActionIcon } from "../features/chat/QuickActionIcon";
 import { canRecord, loadSpeakAnswers, saveSpeakAnswers, useSpeaker, useVoiceInput } from "../features/chat/voice";
 import { useSession } from "../features/auth/session";
+import { DenialCard } from "../features/denials/DenialCard";
 import { MAX_MESSAGE_LENGTH, useChat, validateMessage, type ChatMessage } from "../features/chat/chat-state";
 import { useRequest } from "../hooks/useRequest";
 import { useWordReveal } from "../hooks/useWordReveal";
@@ -290,7 +291,7 @@ function MessageBubble({ message, onReveal }: { message: ChatMessage; onReveal: 
 /** The first thing a customer sees: a greeting and the things they can do. */
 function WelcomePanel() {
   const chat = useChat();
-  const { user } = useSession();
+  const { user, can } = useSession();
   const navigate = useNavigate();
   const role = user?.role ?? "MEMBER";
   // The greeting ends with its question ("How can I help you today?"): that becomes the heading.
@@ -311,6 +312,7 @@ function WelcomePanel() {
         {question && <h2 className="welcome-title">{question}</h2>}
         <p className="welcome-text">{intro}</p>
       </div>
+      {can("documents:upload") && <DenialCard lang={chat.language} />}
       <ul className="quick-actions">
         {QUICK_ACTIONS[role].map((a) => (
           <li key={a.id}>

@@ -19,6 +19,8 @@ import {
   isNoticeAnswer,
   isNoticeConversation,
   isDenialPage,
+  isCitedDocument,
+  isUploadOptions,
   isDocumentDetail,
   isReadinessReviewQueue,
   isReviewQueue,
@@ -109,7 +111,10 @@ import type {
   NoticeAnswer,
   RequestedReason,
   DenialDetailsUpdate,
-  DenialSummary,
+  CitedDocument,
+  DenialCaseLink,
+  DenialPage,
+  UploadOptions,
 } from "../types/api";
 
 export const healthService = {
@@ -275,12 +280,13 @@ export const documentsService = {
     return apiRequest<DocumentSummary>("/documents", { method: "POST", body: form, validate: isDocumentSummary });
   },
   /** The same upload, reporting the percentage of the file that has been sent. */
-  uploadWithProgress: (file: File, purpose: DeclaredPurpose, onProgress: (percent: number) => void) => {
+  uploadWithProgress: (file: File, purpose: DeclaredPurpose, onProgress: (percent: number) => void, signal?: AbortSignal) => {
     const form = new FormData();
     form.append("file", file, file.name);
     form.append("declared_purpose", purpose);
-    return uploadRequest<DocumentSummary>("/documents", form, { onProgress, validate: isDocumentSummary });
+    return uploadRequest<DocumentSummary>("/documents", form, { onProgress, signal, validate: isDocumentSummary });
   },
+  uploadOptions: (signal?: AbortSignal) => apiRequest<UploadOptions>("/documents/upload-options", { signal, validate: isUploadOptions }),
   list: (signal?: AbortSignal) => apiRequest<{ items: DocumentSummary[]; next_cursor: string | null }>("/documents", { signal, validate: isDocumentPage }),
   get: (id: string, signal?: AbortSignal) =>
     apiRequest<DocumentDetail>(`/documents/${encodeURIComponent(id)}`, { signal, validate: isDocumentDetail }),
@@ -381,7 +387,8 @@ const denialPath = (id: string, rest = "") => `/denials/${encodeURIComponent(id)
 export const denialsService = {
   create: (documentId: string, denialType: DenialChosenType) =>
     apiRequest<DenialDetail>("/denials", { method: "POST", body: { document_id: documentId, denial_type: denialType }, validate: isDenialDetail }),
-  list: (signal?: AbortSignal) => apiRequest<{ items: DenialSummary[] }>("/denials", { signal, validate: isDenialPage }),
+  list: (query: { limit?: number; cursor?: string | null } = {}, signal?: AbortSignal) =>
+    apiRequest<DenialPage>("/denials", { query, signal, validate: isDenialPage }),
   get: (id: string, signal?: AbortSignal) => apiRequest<DenialDetail>(denialPath(id), { signal, validate: isDenialDetail }),
   details: (id: string, body: DenialDetailsUpdate) =>
     apiRequest<DenialDetail>(denialPath(id, "/details"), { method: "POST", body, validate: isDenialDetail }),
@@ -394,8 +401,10 @@ export const denialsService = {
     }),
   removeRelated: (id: string, documentId: string) =>
     apiRequest<DenialDetail>(denialPath(id, `/related-documents/${encodeURIComponent(documentId)}`), { method: "DELETE", validate: isDenialDetail }),
-  requestSupport: (id: string, note?: string) =>
-    apiRequest(denialPath(id, "/support-case"), { method: "POST", body: note ? { note } : {}, validate: isDenialCaseLink }),
+  requestSupport: (id: string, body: { reason: RequestedReason; note?: string }) =>
+    apiRequest<DenialCaseLink>(denialPath(id, "/support-case"), { method: "POST", body, validate: isDenialCaseLink }),
+  citedDocument: (id: string, documentId: string, signal?: AbortSignal) =>
+    apiRequest<CitedDocument>(denialPath(id, `/cited-documents/${encodeURIComponent(documentId)}`), { signal, validate: isCitedDocument }),
   remove: (id: string) => apiRequest<null>(denialPath(id), { method: "DELETE", expectEmpty: true }),
   // Phase 4. Writing one can include a policy search and, if configured, a language model.
   explanation: (id: string, signal?: AbortSignal, language?: Language) =>

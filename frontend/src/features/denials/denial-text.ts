@@ -1,95 +1,50 @@
-// Wording for denial notices. The backend decides every status; this file only names it.
+// Names and looks for what the backend decided about a notice. The words are in denial-i18n.ts.
 import type { BadgeTone } from "../../components/ui";
-import type { DenialChosenType, DenialDetail, DenialFieldGroup, DenialIssue, DenialNoticeType, DenialStatus, JobStage } from "../../types/api";
+import type { ChecklistItemStatus, DenialDetail, DenialStatus, DenialSummary, JobStage, Language } from "../../types/api";
+import { DENIAL_TEXT } from "./denial-i18n";
 
-export const CHOSEN_TYPE_TEXT: Record<DenialChosenType, string> = {
-  MEDICAL_CLAIM: "A medical claim",
-  PRIOR_AUTHORIZATION: "A prior authorization request",
-  MEDICATION: "A medication",
-  TREATMENT_PROCEDURE: "A treatment or procedure",
-  SERVICE_BENEFIT: "A service or benefit",
-  NOT_SURE: "I'm not sure",
-};
-
-export const NOTICE_TYPE_TEXT: Record<DenialNoticeType, string> = {
-  CLAIM_DENIAL_NOTICE: "Claim denial notice",
-  PRIOR_AUTHORIZATION_DENIAL: "Prior authorization denial",
-  MEDICATION_DENIAL: "Medication denial",
-  SERVICE_DENIAL: "Service denial",
-  OTHER_INSURANCE_DOCUMENT: "Another insurance document",
-  UNKNOWN_DOCUMENT_TYPE: "Type not recognised",
-};
+export const CHOSEN_TYPES = ["MEDICAL_CLAIM", "PRIOR_AUTHORIZATION", "MEDICATION", "TREATMENT_PROCEDURE", "SERVICE_BENEFIT", "NOT_SURE"] as const;
 export const CONFIRMABLE_TYPES = ["CLAIM_DENIAL_NOTICE", "PRIOR_AUTHORIZATION_DENIAL", "MEDICATION_DENIAL", "SERVICE_DENIAL"] as const;
-
-type Meta = { label: string; tone: BadgeTone; icon: string };
-export const DENIAL_STATUS_META: Record<DenialStatus, Meta> = {
-  UPLOADED: { label: "Uploaded", tone: "info", icon: "●" },
-  PROCESSING: { label: "Being read", tone: "info", icon: "◐" },
-  FAILED: { label: "Reading failed", tone: "danger", icon: "✖" },
-  UNREADABLE: { label: "Unreadable", tone: "warning", icon: "?" },
-  NOT_A_DENIAL_NOTICE: { label: "Not a denial notice", tone: "neutral", icon: "–" },
-  AWAITING_CONFIRMATION: { label: "Waiting for your check", tone: "warning", icon: "⚠" },
-  MORE_INFORMATION_REQUIRED: { label: "More information needed", tone: "warning", icon: "⚠" },
-  NEEDS_MANUAL_REVIEW: { label: "Needs manual review", tone: "info", icon: "👤" },
-  DETAILS_CONFIRMED: { label: "Details confirmed", tone: "success", icon: "✔" },
-  SUPPORT_REQUESTED: { label: "Support requested", tone: "info", icon: "👤" },
-};
-
-/** The four item statuses. "Extracted" means it was found in the document, not that it is right. */
-export const ITEM_STATUS_META: Record<"SATISFIED" | "MISSING" | "UNREADABLE" | "NEEDS_MANUAL_REVIEW", Meta> = {
-  SATISFIED: { label: "Extracted", tone: "success", icon: "✔" },
-  MISSING: { label: "Missing", tone: "danger", icon: "✖" },
-  UNREADABLE: { label: "Unreadable", tone: "warning", icon: "?" },
-  NEEDS_MANUAL_REVIEW: { label: "Needs manual review", tone: "info", icon: "👤" },
-};
-
-export const ISSUE_TEXT: Record<DenialIssue, string> = {
-  ABSENT: "Not found in the document",
-  UNREADABLE: "Couldn't be read reliably",
-  CONFLICTING_VALUES: "Different values were found",
-  INVALID_FORMAT: "The value doesn't look right",
-  LOW_CONFIDENCE: "Read, but please check it",
-};
-
-export const GROUP_TEXT: Record<DenialFieldGroup, string> = {
-  MEMBER_AND_CLAIM: "Member and claim details",
-  DENIAL: "Denial information",
-  POLICY: "Policy references",
-  REVIEW: "Review instructions",
-};
-
-const FIELD_TEXT: Record<string, string> = {
-  claim_number: "Claim reference",
-  authorization_number: "Authorization reference",
-  plan_name: "Insurance plan",
-  plan_identifier: "Plan identifier",
-  insurer_name: "Insurance organization",
-  requested_service: "Treatment or service",
-  denial_reason: "Reason stated in the notice",
-  appeal_deadline: "Appeal deadline (only if stated)",
-  appeal_window: "Appeal period, as written",
-};
-export function fieldLabel(name: string): string {
-  return FIELD_TEXT[name] ?? name.charAt(0).toUpperCase() + name.slice(1).replace(/_/g, " ");
-}
-
+/** Why someone asks for a person, in the order shown. The other two reasons are only offered after such a question. */
+export const SUPPORT_REASONS = ["REASON_UNCLEAR", "POLICY_NOT_IDENTIFIED", "EVIDENCE_CONFLICTS", "DOCUMENT_UNREADABLE", "CUSTOMER_DISPUTES_REASON", "PERSON_REQUESTED"] as const;
 export const DATE_FIELDS = new Set(["notice_date", "date_of_service", "appeal_deadline"]);
 
-export const STAGES = [
-  "Uploading document",
-  "Validating file",
-  "Extracting information",
-  "Checking extracted fields",
-  "Preparing information for review",
-] as const;
+type Look = { tone: BadgeTone; icon: string };
+export type Meta = Look & { label: string };
+const STATUS_LOOK: Record<DenialStatus, Look> = {
+  UPLOADED: { tone: "info", icon: "●" },
+  PROCESSING: { tone: "info", icon: "◐" },
+  FAILED: { tone: "danger", icon: "✖" },
+  UNREADABLE: { tone: "warning", icon: "?" },
+  NOT_A_DENIAL_NOTICE: { tone: "neutral", icon: "–" },
+  AWAITING_CONFIRMATION: { tone: "warning", icon: "⚠" },
+  MORE_INFORMATION_REQUIRED: { tone: "warning", icon: "⚠" },
+  NEEDS_MANUAL_REVIEW: { tone: "info", icon: "👤" },
+  DETAILS_CONFIRMED: { tone: "success", icon: "✔" },
+  SUPPORT_REQUESTED: { tone: "info", icon: "👤" },
+};
+const ITEM_LOOK: Record<ChecklistItemStatus, Look> = {
+  SATISFIED: { tone: "success", icon: "✔" }, // found in the document, which doesn't mean it is right
+  MISSING: { tone: "danger", icon: "✖" },
+  UNREADABLE: { tone: "warning", icon: "?" },
+  NEEDS_MANUAL_REVIEW: { tone: "info", icon: "👤" },
+};
 
-/** Which of STAGES a running analysis is in. */
-export function stageIndex(stage: JobStage | null): number {
-  if (stage === "VALIDATING_FIELDS") return 3;
-  if (stage === "COMPLETED") return 4;
-  return 2;
+export const itemMeta = (s: ChecklistItemStatus, lang: Language): Meta => ({ label: DENIAL_TEXT[lang].item[s], ...ITEM_LOOK[s] });
+
+/** One status for lists. A confirmed notice that was explained says so; anything that still needs attention wins. */
+export function noticeMeta(n: Pick<DenialSummary, "status" | "explanation_state">, lang: Language): Meta {
+  const t = DENIAL_TEXT[lang];
+  const label = n.status === "DETAILS_CONFIRMED" && n.explanation_state ? t.explanationReady : t.status[n.status];
+  return { label, ...STATUS_LOOK[n.status] };
 }
 
-export function notFoundFields(d: DenialDetail): string[] {
-  return d.fields.filter((f) => f.issue === "ABSENT" && !f.correction).map((f) => fieldLabel(f.field_name));
+export const fieldLabel = (name: string, lang: Language): string => DENIAL_TEXT[lang].field[name] ?? name.replace(/_/g, " ");
+
+const STAGE_AT: Record<JobStage, number> = { EXTRACTING_TEXT: 2, OCR: 2, CLASSIFYING: 3, EXTRACTING_FIELDS: 4, VALIDATING_FIELDS: 5, COMPLETED: 6 };
+/** Which of the page's stages a running analysis is in. A job that is still waiting is about to read the text. */
+export const stageIndex = (stage: JobStage | null): number => (stage ? STAGE_AT[stage] : 2);
+
+export function notFoundFields(d: DenialDetail, lang: Language): string[] {
+  return d.fields.filter((f) => f.issue === "ABSENT" && !f.correction).map((f) => fieldLabel(f.field_name, lang));
 }

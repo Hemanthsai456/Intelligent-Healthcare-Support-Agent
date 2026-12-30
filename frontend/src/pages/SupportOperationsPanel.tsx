@@ -38,6 +38,7 @@ function Rate({ n, of, pct }: { n: number; of: number; pct: number | null }) {
 function Report({ o }: { o: SupportOperations }) {
   const d = o.documents;
   const r = o.rework;
+  const n = o.denial_notices;
   return (
     <>
       <div className="grid-2">
@@ -217,6 +218,40 @@ function Report({ o }: { o: SupportOperations }) {
           </dl>
         </section>
       </div>
+      <section className="card section" aria-label="Denial notices">
+        <h3>Denial notices (period)</h3>
+        <p className="muted small">Counts only. No notice, name or number of a member is shown here.</p>
+        <dl className="facts">
+          <div>
+            <dt>Notices added</dt>
+            <dd>{n.notices}</dd>
+          </div>
+          <div>
+            <dt>Reading</dt>
+            <dd>
+              {n.reading.read_as_denial} read as a denial, {n.reading.type_uncertain} of uncertain type, {n.reading.not_a_denial} not a denial notice,{" "}
+              {n.reading.failed} failed, {n.reading.not_finished} not finished
+            </dd>
+          </div>
+          <div>
+            <dt>Details confirmed by the requester</dt>
+            <dd>{n.confirmed_by_requester}</dd>
+          </div>
+          <div>
+            <dt>Notices explained</dt>
+            <dd>
+              {n.explained}{" "}
+              <span className="muted small">
+                (English {n.explained_by_language.en ?? 0}, Telugu {n.explained_by_language.te ?? 0}, Hindi {n.explained_by_language.hi ?? 0})
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Sent to a support person</dt>
+            <dd>{n.sent_to_a_person}</dd>
+          </div>
+        </dl>
+      </section>
       <section className="card section" aria-label="Limitations">
         <h3>Read these numbers with care</h3>
         <ul className="small">

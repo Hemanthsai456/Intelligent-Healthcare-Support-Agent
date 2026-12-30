@@ -22,6 +22,7 @@ from app.schemas.document import (
     DocumentSummary,
     DocumentText,
     DownloadLink,
+    UploadOptions,
 )
 from app.services import document_service
 from app.services.audit_service import AuditService, get_audit_service
@@ -69,6 +70,13 @@ def upload_document(
 @router.get("", response_model=DocumentPage, responses=_ERRORS, summary="My uploaded documents")
 def list_documents(db: Db, principal: Reader) -> DocumentPage:
     return document_service.list_documents(db, principal)
+
+
+@router.get("/upload-options", response_model=UploadOptions, responses=_ERRORS,
+            summary="Which files can be uploaded: the types and limits this server enforces")
+def upload_options(settings: Config, ocr: Annotated[OcrEngine, Depends(get_ocr_engine)],
+                   principal: Uploader) -> UploadOptions:
+    return document_service.upload_options(settings, ocr)
 
 
 @router.get(

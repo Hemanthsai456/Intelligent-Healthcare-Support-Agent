@@ -81,7 +81,7 @@ test.describe.serial("Denial explanations", () => {
     await signIn(page, ACCOUNTS.member);
     await openExplanation(page, "claim_denial.pdf");
     await inEnglish(page);
-    await page.getByRole("button", { name: "Send to a support person" }).last().click();
+    await page.getByRole("button", { name: "Request Human Support" }).last().click();
     await page.getByLabel(/What should they know/).fill("Please check the benefit rule. (synthetic)");
     await shot(page, "15-ask-a-person");
     await page.getByRole("button", { name: "Send request" }).click();

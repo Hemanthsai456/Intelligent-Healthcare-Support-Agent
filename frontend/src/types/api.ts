@@ -980,6 +980,14 @@ export interface SupportOperations {
     review_items: { open: number; resolved: number };
     checklist_items_for_manual_review: number;
   };
+  denial_notices: {
+    notices: number;
+    reading: Record<"read_as_denial" | "type_uncertain" | "not_a_denial" | "failed" | "not_finished", number>;
+    confirmed_by_requester: number;
+    explained: number;
+    explained_by_language: Partial<Record<Language, number>>;
+    sent_to_a_person: number;
+  };
   rework: {
     uploads: number;
     same_file_uploaded_again: number;
@@ -1134,6 +1142,8 @@ export interface DenialQuote {
   source: DenialSource;
 }
 
+export type DenialWarning = "MEMBER_NUMBER_DIFFERS_FROM_ACCOUNT" | "PAGES_NOT_FULLY_READ" | "TYPE_DIFFERS_FROM_SELECTION";
+
 export interface DenialSummary {
   denial_id: string;
   document_id: string;
@@ -1144,10 +1154,24 @@ export interface DenialSummary {
   stage: JobStage | null;
   reference_number: string | null;
   notice_date: string | null;
-  support_case: { case_id: string; case_number: string; status: string } | null;
+  support_case: { case_id: string; case_number: string; status: CaseStatus } | null;
+  /** The latest explanation, without its text; null when none was written. */
+  explanation_state: {
+    status: "READY" | "LIMITED" | "NEEDS_REVIEW";
+    language: Language;
+    languages: Language[];
+    human_review: "NOT_NEEDED" | "RECOMMENDED";
+    created_at: string;
+  } | null;
   created_at: string;
   updated_at: string;
+  last_activity_at: string;
   data_environment: DataEnvironment;
+}
+
+export interface DenialPage {
+  items: DenialSummary[];
+  next_cursor: string | null;
 }
 
 export interface DenialDetail extends DenialSummary {
@@ -1165,7 +1189,7 @@ export interface DenialDetail extends DenialSummary {
     "reasons" | "unmatched_reason_codes" | "missing_documents" | "information_requests" | "appeal_instructions" | "contact",
     DenialQuote[]
   >;
-  warnings: ("MEMBER_NUMBER_DIFFERS_FROM_ACCOUNT" | "PAGES_NOT_FULLY_READ" | "TYPE_DIFFERS_FROM_SELECTION")[];
+  warnings: DenialWarning[];
   unreadable_pages: number[];
   related_documents: { document_id: string; filename: string; fully_readable: boolean; compared_field_count: number; added_at: string }[];
   processing_history: {
@@ -1178,7 +1202,14 @@ export interface DenialDetail extends DenialSummary {
 // Phase 4: explanations, questions and hand-off (backend app/schemas/denial_explanation.py).
 export type ExplanationBasis = "NOTICE" | "POLICY" | "RECORD" | "INFERRED" | "UNAVAILABLE" | "NEEDS_VERIFICATION" | "GUIDANCE";
 export type ExplanationMethod = "FIXED_TEXT" | "LANGUAGE_MODEL_REWORDED" | "FIXED_TEXT_MODEL_UNAVAILABLE";
-export type RequestedReason = "CUSTOMER_DISPUTES_REASON" | "DECISION_REQUESTED" | "PROFESSIONAL_ADVICE" | "PERSON_REQUESTED";
+export interface DenialCaseLink {
+  case: { case_id: string; case_number: string; status: CaseStatus };
+  already_open: boolean;
+}
+
+export type RequestedReason =
+  | "REASON_UNCLEAR" | "POLICY_NOT_IDENTIFIED" | "EVIDENCE_CONFLICTS" | "DOCUMENT_UNREADABLE"
+  | "CUSTOMER_DISPUTES_REASON" | "DECISION_REQUESTED" | "PROFESSIONAL_ADVICE" | "PERSON_REQUESTED";
 
 export interface ExplanationSentence {
   sentence_id: string;
@@ -1202,7 +1233,21 @@ export interface ExplanationSource {
   applicability_status: string | null;
   traceability: "PAGE" | "SECTION_ONLY" | "RECORD";
   supporting_text: string;
-  opens_in: "UPLOADED_DOCUMENT" | null;
+  opens_in: "UPLOADED_DOCUMENT" | "PLAN_DOCUMENT" | null;
+}
+
+/** A plan document that a notice's explanation or answers cite, opened from the citation. */
+export interface CitedDocument {
+  document_id: string;
+  title: string;
+  version: string;
+  document_type: string;
+  effective_date: string | null;
+  expiration_date: string | null;
+  policy_identifier: string | null;
+  is_latest_version: boolean;
+  sections: { heading: string | null; page: number | null; text: string; chunk_ids: string[] }[];
+  data_environment: DataEnvironment;
 }
 
 export interface DenialExplanation {
@@ -1232,7 +1277,7 @@ export interface DenialExplanation {
     missing_information: string[];
     source_ids: string[];
     support_category: string;
-    support_case: { case_id: string; case_number: string; status: string } | null;
+    support_case: { case_id: string; case_number: string; status: CaseStatus } | null;
   };
   suggested_questions: string[];
   is_current: boolean;
@@ -1257,9 +1302,19 @@ export interface NoticeAnswer {
 }
 
 export interface EscalationResult {
-  case: { case_id: string; case_number: string; status: string };
+  case: { case_id: string; case_number: string; status: CaseStatus };
   already_open: boolean;
   conversation_shared: boolean;
+}
+
+/** What the server accepts for an upload (GET /documents/upload-options). */
+export interface UploadOptions {
+  accepted_types: { mime_type: string; extensions: string[] }[];
+  max_bytes: number;
+  max_pdf_pages: number;
+  max_image_megapixels: number;
+  retention_days: number;
+  scans_readable: boolean;
 }
 
 export interface DenialDetailsUpdate {

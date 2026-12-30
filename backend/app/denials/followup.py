@@ -23,7 +23,7 @@ from app.denials.explanation import (
     as_section,
     exact_quote,
 )
-from app.denials.explanation_text import QUESTIONS
+from app.denials.explanation_text import LANGUAGE_REQUESTS, QUESTIONS
 from app.denials.policy_search import APPLICABLE, Passage
 from app.rag.intent import Route, route, wants_person
 from app.rag.policy_chunking import statements
@@ -65,7 +65,7 @@ _TOPICS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("PROVIDER", _rx(r"\bask\b[^?.]{0,25}\b(provider|doctor|clinic|hospital|physician|pharmacist|office)\b", r"\b(tell|say to) my (doctor|provider)\b", r"(డాక్టర్|ప్రొవైడర్|ఆసుపత్రి|క్లినిక్)\S*[^?.]{0,20}(అడగ|అడగాలి|చెప్పాలి)", r"(डॉक्टर|प्रोवाइडर|अस्पताल|क्लिनिक)[^?.]{0,20}(पूछ|कहना|बता)")),
     ("CONTACT", _rx(r"\bcontact\b|\bphone\b|\bcall\b|\breach\b|\btelephone\b|\bemail address\b", r"సంప్రదిం|ఫోన్|కాల్ చేయ", r"संपर्क|फ़ोन|फोन|कॉल")),
     ("MISSING", _rx(r"\bmissing\b|\bpaperwork\b|\bpapers?\b|\bfor(got|gotten|get) to (send|attach|include)\b|\bdocuments?\b(?! (say|state|rule))|\brecords?\b|\bwhat (do|did|does) (they|the plan) (need|want)\b|\bwhat (is|was) needed\b", r"పత్రా|డాక్యుమెంట్|ఏమి లేదు|ఏ సమాచారం లేదు|కాగిత", r"दस्तावेज़|दस्तावेज|कागज़|कागज|क्या (नहीं है|छूटा|कम है)|कौन सी जानकारी")),
-    ("APPEAL", _rx(r"\bappeal\b|\bask for a review\b|\breconsider|\blook at (it|this|my (claim|request|case)) again\b|\b(second|another|new) (look|review)\b", r"అప్పీల్|మళ్లీ పరిశీల", r"अपील|समीक्षा")),
+    ("APPEAL", _rx(r"\bappeal\b|\b(ask for|request|get|have) a review\b|\breconsider|\blook at (it|this|my (claim|request|case)) again\b|\b(second|another|new) (look|review)\b", r"అప్పీల్|మళ్లీ పరిశీల|సమీక్ష", r"अपील|समीक्षा")),
     ("SOURCES", _rx(r"\bsources?\b|\bwhich page\b|\bwhere (does|did|is|do) (it|this|that|the notice|you)\b|\bproof\b|\bevidence\b|\bhow do you know\b", r"మూల|ఏ పేజీ|ఎక్కడ (ఉంది|రాసి)|ఆధార", r"स्रोत|कौन से पेज|किस पेज|कहाँ लिखा|सबूत")),
     ("POLICY", _rx(r"\b(plan|policy|coverage) (rule|document|clause|say)s?\b|\bpolic(y|ies)\b|\bwhat (does|do) (the|my) plan('s)? (documents? )?says?\b|\brule\b", r"పాలసీ|నియమ", r"पॉलिसी|नियम")),
     ("SIMPLER", _rx(r"\bsimpl(e|er|y|ify)\b|\beasier\b|\bplain (words|english|language)\b|\bshort(er)?\b|\b(don'?t|do not|didn'?t) (understand|get it)\b|\bconfus", r"సులభ|సరళ|అర్థం కాలేదు|అర్థం కావడం లేదు|క్లుప్త", r"सरल|आसान|समझ नहीं|संक्षेप")),
@@ -249,9 +249,11 @@ def _facts(name: str, question: str, detail: DenialDetail, ctx: Context) -> list
 
 
 def suggestions(ctx: Context, language: str, last: str | None = None) -> list[str]:
-    """Questions that this notice can answer, leaving out the one just asked."""
-    keys = ["SIMPLER", "WHY", "MISSING", *(["CODE"] if ctx.codes else []), "PROVIDER", "NEXT", "DEADLINE", "CONTACT"]
-    return [QUESTIONS[k][language] for k in keys if k != last][:6]
+    """Questions that this notice can answer, leaving out the one just asked, and the other two languages."""
+    keys = ["WHY", "SIMPLER", "MISSING", *(["CODE"] if ctx.codes else []), "PROVIDER", "APPEAL", "NEXT", "DEADLINE",
+            "CONTACT"]
+    return [*[QUESTIONS[k][language] for k in keys if k != last][:6],
+            *[LANGUAGE_REQUESTS[k][language] for k in LANGUAGE_REQUESTS if k != language]]
 
 
 __all__ = ["NOTICE", "Answer", "answer", "asked_language", "best_statement", "suggestions", "topic"]

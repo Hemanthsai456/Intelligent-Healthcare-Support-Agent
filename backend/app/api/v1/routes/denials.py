@@ -31,6 +31,7 @@ from app.schemas.denial import (
 )
 from app.schemas.denial_evidence import ClassificationOut, EvidenceKind, EvidencePackage
 from app.schemas.denial_explanation import (
+    CitedDocument,
     DenialExplanation,
     EscalationRequest,
     EscalationResult,
@@ -78,8 +79,9 @@ def create_denial(body: CreateDenialRequest, response: Response, background: Bac
 
 
 @router.get("", response_model=DenialPage, responses=_ERRORS, summary="My denial notices, newest first")
-def list_denials(db: Db, principal: Owner) -> DenialPage:
-    return denial_service.history(db, principal)
+def list_denials(db: Db, principal: Owner, limit: Annotated[int, Query(ge=1, le=50)] = 20,
+                 cursor: Annotated[str | None, Query(max_length=200)] = None) -> DenialPage:
+    return denial_service.history(db, principal, limit, cursor)
 
 
 @router.get("/{denial_id}", response_model=DenialDetail, responses=_ERRORS,
@@ -175,6 +177,12 @@ def escalate_denial(denial_id: UUID, body: EscalationRequest, response: Response
     if result.already_open:
         response.status_code = 200
     return result
+
+
+@router.get("/{denial_id}/cited-documents/{document_id}", response_model=CitedDocument, responses=_ERRORS,
+            summary="A plan document that this notice's explanation or answers cite, to open a citation in context")
+def get_cited_document(denial_id: UUID, document_id: UUID, db: Db, audit: Audit, principal: Reader) -> CitedDocument:
+    return denial_explanation_service.cited_document(db, audit, principal, denial_id, document_id)
 
 
 @router.post("/{denial_id}/related-documents", response_model=DenialDetail, responses=_ERRORS,

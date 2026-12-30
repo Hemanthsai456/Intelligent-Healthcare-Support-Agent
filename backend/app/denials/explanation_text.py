@@ -366,9 +366,16 @@ QUESTIONS: dict[str, Words] = {
     "SIMPLER": _t("Can you explain this in simpler words?", "దీన్ని ఇంకా సులభమైన మాటల్లో చెప్పగలరా?", "क्या आप इसे और सरल शब्दों में समझा सकते हैं?"),
     "WHY": _t("Why was my claim denied?", "నా క్లెయిమ్ ఎందుకు తిరస్కరించారు?", "मेरा क्लेम अस्वीकार क्यों हुआ?"),
     "MISSING": _t("What documents are missing?", "ఏ పత్రాలు లేవు?", "कौन से दस्तावेज़ नहीं हैं?"),
-    "CODE": _t("What does the denial code mean?", "తిరస్కరణ కోడ్ అర్థం ఏమిటి?", "अस्वीकृति कोड का क्या मतलब है?"),
-    "PROVIDER": _t("What should I ask my provider?", "నా డాక్టర్‌ను ఏమి అడగాలి?", "मुझे अपने डॉक्टर से क्या पूछना चाहिए?"),
+    "CODE": _t("What does this denial code mean?", "తిరస్కరణ కోడ్ అర్థం ఏమిటి?", "अस्वीकृति कोड का क्या मतलब है?"),
+    "PROVIDER": _t("What should I ask my healthcare provider?", "నా డాక్టర్‌ను ఏమి అడగాలి?", "मुझे अपने डॉक्टर से क्या पूछना चाहिए?"),
+    "APPEAL": _t("Can I request a review?", "నేను సమీక్ష కోరవచ్చా?", "क्या मैं समीक्षा का अनुरोध कर सकता हूँ?"),
     "DEADLINE": _t("Is there an appeal deadline?", "అప్పీల్‌కు గడువు ఉందా?", "क्या अपील की कोई अंतिम तारीख है?"),
     "CONTACT": _t("How can I contact support?", "సపోర్ట్‌ను ఎలా సంప్రదించాలి?", "मैं सपोर्ट से कैसे संपर्क करूँ?"),
     "NEXT": _t("What can I do next?", "తర్వాత నేను ఏమి చేయాలి?", "अब मुझे क्या करना चाहिए?"),
+}
+# Asking for another language, by the language asked for.
+LANGUAGE_REQUESTS: dict[str, Words] = {
+    "en": _t("Explain this in English.", "దీన్ని ఇంగ్లీషులో వివరించండి.", "इसे अंग्रेज़ी में समझाएँ।"),
+    "te": _t("Explain this in Telugu.", "దీన్ని తెలుగులో వివరించండి.", "इसे तेलुगु में समझाएँ।"),
+    "hi": _t("Explain this in Hindi.", "దీన్ని హిందీలో వివరించండి.", "इसे हिंदी में समझाएँ।"),
 }

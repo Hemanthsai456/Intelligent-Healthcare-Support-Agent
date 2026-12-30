@@ -43,7 +43,6 @@ const PLAN_BENEFITS: QuickAction = { id: "plan", message: "Show benefits for SYN
 const DOCUMENTS: QuickAction = { id: "documents", message: "Which documents do I need?", label: { en: "Required Documents", te: "అవసరమైన డాక్యుమెంట్లు", hi: "ज़रूरी दस्तावेज़" } };
 const AUTHORIZATION: QuickAction = { id: "authorization", message: "How does prior authorization work?", label: { en: "Authorization Process", te: "అనుమతి ప్రక్రియ", hi: "अनुमति की प्रक्रिया" } };
 const UPLOAD: QuickAction = { id: "upload", path: "/documents", label: { en: "Upload Medical Documents", te: "వైద్య డాక్యుమెంట్లు అప్‌లోడ్ చేయాలి", hi: "मेडिकल दस्तावेज़ अपलोड करें" } };
-const DENIAL: QuickAction = { id: "denial", path: "/denials", label: { en: "Understand a Claim Denial", te: "క్లెయిమ్ తిరస్కరణను అర్థం చేసుకోవాలి", hi: "क्लेम अस्वीकृति को समझें" } };
 const PERSON: QuickAction = { id: "person", message: "I want to talk to a person", label: { en: "Talk to a Support Representative", te: "సపోర్ట్ ప్రతినిధితో మాట్లాడాలి", hi: "सपोर्ट प्रतिनिधि से बात करें" } };
 const APPEALS: QuickAction = { id: "appeals", message: "How do I appeal a denied claim?", label: { en: "How Claim Appeals Work", te: "క్లెయిమ్ అప్పీల్ ఎలా పనిచేస్తుంది", hi: "क्लेम अपील कैसे होती है" } };
 
@@ -51,7 +50,6 @@ export const QUICK_ACTIONS: Record<Role, QuickAction[]> = {
   MEMBER: [
     { id: "benefits", message: "Show my plan benefits", label: { en: "Understand My Health Benefits", te: "నా హెల్త్ ప్రయోజనాలు తెలుసుకోవాలి", hi: "मेरे हेल्थ लाभ समझें" } },
     { id: "claims", message: "Show my claims", label: { en: "Check My Claim Status", te: "నా క్లెయిమ్ స్థితి చూడాలి", hi: "मेरे क्लेम की स्थिति देखें" } },
-    DENIAL,
     DOCUMENTS,
     AUTHORIZATION,
     UPLOAD,
@@ -60,7 +58,6 @@ export const QUICK_ACTIONS: Record<Role, QuickAction[]> = {
   ],
   PROVIDER: [
     { id: "readiness", path: "/readiness", label: { en: "Check Paperwork Readiness", te: "పత్రాలు సిద్ధమా చూడాలి", hi: "काग़ज़ात की तैयारी जाँचें" } },
-    DENIAL,
     DOCUMENTS,
     AUTHORIZATION,
     UPLOAD,

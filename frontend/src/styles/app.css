@@ -420,3 +420,49 @@ select, input, textarea { max-width: 100%; }
 .notice-answer { border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-1) var(--space-3) var(--space-2); max-width: 95%; }
 .notice-ask { margin-top: var(--space-3); }
 .notice-ask input { flex: 1 1 220px; min-height: 44px; padding: var(--space-2); font: inherit; border: 1px solid var(--gray-500); border-radius: var(--radius); }
+
+/* Denial help: entry card, start screen, history (Phase 5) */
+.denial-card { width: 100%; max-width: 940px; text-align: left; background: var(--teal-50); border: 1px solid var(--teal-600); border-radius: 12px; }
+.tiles + .denial-card, .denial-card + .tiles { margin-top: var(--space-4); }
+.denial-card-main { width: 100%; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); font: inherit; color: inherit; text-align: left; background: none; border: 0; border-radius: 12px; cursor: pointer; }
+.denial-card-main:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.denial-card-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--white); color: var(--teal-700); }
+.denial-card-words { flex: 1; display: grid; gap: 2px; color: var(--gray-700); }
+.denial-card-words strong { color: var(--navy-900); }
+.denial-card-latest { margin: 0; padding: var(--space-2) var(--space-4); border-top: 1px solid var(--color-border); overflow-wrap: anywhere; }
+@media (max-width: 640px) { .denial-card-main { flex-wrap: wrap; } .denial-card-words { flex-basis: 60%; } }
+.denial-start { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-5); align-items: start; margin-top: var(--space-3); }
+@media (max-width: 860px) { .denial-start { grid-template-columns: minmax(0, 1fr); } }
+.denial-before { background: var(--gray-100); border-radius: var(--radius); padding: var(--space-3) var(--space-4); font-size: var(--text-sm); }
+.denial-before h3 { margin: 0 0 var(--space-1); font-size: var(--text-md); }
+.denial-before ul { margin: 0 0 var(--space-3); padding-left: var(--space-4); }
+.upload-preview { display: block; max-width: 100%; max-height: 220px; border: 1px solid var(--color-border); border-radius: var(--radius); margin-bottom: var(--space-3); }
+.denial-language { flex-wrap: nowrap; }
+.source-page > div + div { margin-top: var(--space-3); }
+.source-page pre { margin: 0; font: inherit; white-space: pre-wrap; }
+.source-heading { margin: 0 0 2px; font-weight: 600; color: var(--navy-900); }
+.denial-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2) var(--space-3); }
+.notice-history td { font-size: var(--text-sm); }
+.notice-history .link-button { text-align: left; overflow-wrap: anywhere; min-width: 130px; }
+.notice-history .notice-actions { flex-direction: column; }
+/* Ten columns need a wide window. Below that every notice is a card with labelled values. */
+@media (max-width: 1399px) {
+  .notice-history, .notice-history tbody { display: block; }
+  .notice-history thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .notice-history tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); }
+  .notice-history td { display: block; border: 0; padding: 4px 12px; }
+  .notice-history td[data-label]::before { content: attr(data-label); display: block; font-size: var(--text-xs); color: var(--color-muted); }
+  .notice-history .notice-actions { flex-direction: row; }
+}
+@media (max-width: 640px) { .denial-actions { justify-content: flex-start; } }
+.notice-actions { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+/* The first screen fits a short window without its own scroll bar. */
+@media (min-width: 761px) and (max-height: 900px) {
+  .chat-welcome:has(> .denial-card) { gap: var(--space-3); padding: var(--space-2) var(--space-3); }
+  .chat-welcome:has(> .denial-card) .welcome-mark { display: none; }
+  .chat-welcome:has(> .denial-card) .welcome-title { font-size: 1.35rem; }
+  .chat-welcome:has(> .denial-card) .welcome-text { font-size: var(--text-sm); line-height: 1.45; }
+  .chat-welcome:has(> .denial-card) .denial-card-main { padding-block: var(--space-2); }
+  .chat-welcome:has(> .denial-card) .denial-card-latest { padding-block: var(--space-1); }
+  .chat-welcome:has(> .denial-card) .quick-action { min-height: 34px; padding-block: 5px; }
+}

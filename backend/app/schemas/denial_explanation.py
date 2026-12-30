@@ -4,14 +4,16 @@ Every sentence says what it rests on and names its sources, and the insurer's ow
 `original_text`, always in the original language. A status describes how well the explanation is supported; it never
 says whether the denial is right."""
 
+from datetime import date
 from typing import Literal
 from uuid import UUID
 
 from pydantic import Field
 
 from app.schemas.common import DATA_ENVIRONMENT, ApiModel, DataEnvironment, RequestModel, UtcDatetime
-from app.schemas.denial import DenialCase
+from app.schemas.denial import DenialCase, RequestedReason
 from app.schemas.denial_evidence import AssessmentStatus
+from app.schemas.knowledge import PlanDocumentSection
 
 Language = Literal["en", "te", "hi"]
 Basis = Literal["NOTICE", "POLICY", "RECORD", "INFERRED", "UNAVAILABLE", "NEEDS_VERIFICATION", "GUIDANCE"]
@@ -25,7 +27,6 @@ EscalationReason = Literal[
     "POLICY_OUT_OF_DATE", "POLICY_VERSION_UNCERTAIN", "MEMBER_OR_PLAN_DIFFERS", "DEADLINE_UNCERTAIN",
     "SEARCH_INCOMPLETE", "EVIDENCE_NEEDS_REVIEW", "VALIDATION_FAILED", "CUSTOMER_DISPUTES_REASON",
     "DECISION_REQUESTED", "PROFESSIONAL_ADVICE", "PERSON_REQUESTED"]
-RequestedReason = Literal["CUSTOMER_DISPUTES_REASON", "DECISION_REQUESTED", "PROFESSIONAL_ADVICE", "PERSON_REQUESTED"]
 AnswerType = Literal["DOCUMENT_GROUNDED", "CLARIFICATION", "INSUFFICIENT_EVIDENCE", "UNSUPPORTED_REQUEST"]
 
 
@@ -57,7 +58,24 @@ class ExplanationSource(ApiModel):
     applicability_status: str | None
     traceability: Literal["PAGE", "SECTION_ONLY", "RECORD"]
     supporting_text: str
-    opens_in: Literal["UPLOADED_DOCUMENT"] | None  # whether the page itself can be shown, or only this passage
+    # Where the passage can be shown in context: on its page of the upload, or in the indexed plan document
+    # (GET /denials/{id}/cited-documents/{document_id}). Null: only this passage.
+    opens_in: Literal["UPLOADED_DOCUMENT", "PLAN_DOCUMENT"] | None
+
+
+class CitedDocument(ApiModel):
+    """The indexed text of a plan document this notice's explanation or answers cite."""
+
+    document_id: UUID
+    title: str
+    version: str
+    document_type: str
+    effective_date: date | None
+    expiration_date: date | None
+    policy_identifier: str | None
+    is_latest_version: bool
+    sections: list[PlanDocumentSection]
+    data_environment: DataEnvironment = DATA_ENVIRONMENT
 
 
 class SourceCheck(ApiModel):

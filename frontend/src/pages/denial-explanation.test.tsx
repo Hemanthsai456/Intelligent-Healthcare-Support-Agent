@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
 import { DenialExplanation } from "../features/denials/DenialExplanation";
+import { DENIAL_TEXT } from "../features/denials/denial-i18n";
 import { EXPLANATION_TEXT } from "../features/denials/explanation-i18n";
 import { apiError, authRoutes, json, mockApi, type Handler } from "../test/fetch-mock";
 import { renderSignedIn } from "../test/render";
@@ -155,7 +156,7 @@ describe("Denial explanation", () => {
     });
     await user.click(await screen.findByRole("button", { name: "Why was this denied?" }));
     const answered = within(await screen.findByRole("group", { name: "Answer" }));
-    await user.click(answered.getByRole("button", { name: "Send to a support person" }));
+    await user.click(answered.getByRole("button", { name: "Request Human Support" }));
     const dialog = within(screen.getByRole("dialog"));
     expect(dialog.getByText(/Nothing is sent to the insurer/)).toBeInTheDocument();
     expect(screen.queryByText(/CASE-2026-000007/)).not.toBeInTheDocument();
@@ -164,7 +165,7 @@ describe("Denial explanation", () => {
     await user.click(dialog.getByRole("button", { name: "Send request" }));
     expect(await screen.findByText("Support case CASE-2026-000007 was created.")).toBeInTheDocument();
     expect(calls.find((c) => c.path.endsWith("/escalate"))?.body).toEqual({ reason: "CUSTOMER_DISPUTES_REASON", include_conversation: false, note: "I had approval" });
-    expect(screen.queryByRole("button", { name: "Send to a support person" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Request Human Support" })).not.toBeInTheDocument();
   });
 
   it("switches between the details and the explanation, also with the keyboard", async () => {
@@ -188,7 +189,7 @@ describe("Denial explanation", () => {
     expect(await screen.findByRole("region", { name: EXPLANATION_TEXT.hi.title })).toBeInTheDocument();
     expect(seen).toEqual(["?language=en", ""]);
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: EXPLANATION_TEXT.hi.person })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: DENIAL_TEXT.hi.askPerson })).not.toBeInTheDocument();
   });
 
   it("opens again in the language that was chosen, not the one written last", async () => {

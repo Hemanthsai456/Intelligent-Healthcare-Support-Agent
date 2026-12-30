@@ -171,6 +171,22 @@ class AnalyzeResponse(ApiModel):
     created_at: UtcDatetime
 
 
+class AcceptedType(ApiModel):
+    mime_type: str
+    extensions: list[str]
+
+
+class UploadOptions(ApiModel):
+    """What this server accepts, so a page never states a limit that isn't the enforced one."""
+
+    accepted_types: list[AcceptedType]
+    max_bytes: int
+    max_pdf_pages: int
+    max_image_megapixels: float
+    retention_days: int
+    scans_readable: bool  # false: OCR is off or missing here, so a scan or photo can't be read
+
+
 class DownloadLink(ApiModel):
     """IHSA 2.0 Phase 10: a short-lived link to download one document through the API (never a bucket URL)."""
 

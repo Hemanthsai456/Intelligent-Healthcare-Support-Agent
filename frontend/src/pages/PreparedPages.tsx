@@ -2,11 +2,13 @@
 import { Link } from "react-router-dom";
 
 import { PageHeader } from "../components/ui";
+import { DenialCard } from "../features/denials/DenialCard";
 
 export function ProviderWorkspacePage() {
   return (
     <>
       <PageHeader title="Provider workspace" description="Start an administrative task for a fictional prior authorization request." />
+      <DenialCard lang="en" />
       <div className="tiles">
         <Link className="tile" to="/benefits">
           <span className="tile-title">Look up plan benefits</span>

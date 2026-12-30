@@ -9,6 +9,7 @@ import { PolicyChangesPage } from "../pages/PolicyChangesPage";
 import { UsersPage } from "../pages/UsersPage";
 import { ChatPage } from "../pages/ChatPage";
 import { ClaimsPage } from "../pages/ClaimsPage";
+import { DenialHistoryPage } from "../pages/DenialHistoryPage";
 import { DenialsPage } from "../pages/DenialsPage";
 import { DocumentsPage } from "../pages/DocumentsPage";
 import { LoginPage } from "../pages/LoginPage";
@@ -53,6 +54,7 @@ export function AppRoutes() {
         {guarded("/policy-changes", <PolicyChangesPage />)}
         {guarded("/documents", <DocumentsPage />)}
         {guarded("/denials", <DenialsPage />)}
+        <Route path="/denials/history" element={<RequirePermission anyOf={anyOf("/denials")}><DenialHistoryPage /></RequirePermission>} />
         {guarded("/readiness", <ReadinessPage />)}
         {guarded("/cases", <CasesPage />)}
         {guarded("/agent", <AgentPage />)}

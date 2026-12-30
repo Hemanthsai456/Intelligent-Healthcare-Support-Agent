@@ -20,6 +20,10 @@ corrects and confirms one, and hands one to a support agent. Set `E2E_SCREENSHOT
 `phase4-explanations.spec.ts` has one of those notices explained in three languages, opens a source on its page, asks
 questions, and sends it to a support agent. It needs the notices from the Phase 2 file, so run them together.
 
+`phase5-workflows.spec.ts` walks the five customer scenarios (success, no reason, unreadable scan, conflict, someone else's
+notice), then the history, phone, tablet and desktop sizes in Hindi, and the administrator and provider views. It uploads its
+own notices, so it also runs alone: `npx playwright test phase5`.
+
 Every screen visited is also scanned with axe-core for WCAG 2.1 A/AA violations.
 
 ## Run it

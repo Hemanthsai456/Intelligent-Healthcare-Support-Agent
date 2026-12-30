@@ -26,7 +26,7 @@ from app.documents.extraction import JobTimeoutError, PdfParseError, extract_pag
 from app.documents.ocr import OcrEngine, get_ocr_engine
 from app.documents.scanning import build_scanner
 from app.documents.storage import FileStorage, StorageError, get_storage
-from app.documents.validation import validate_upload
+from app.documents.validation import ACCEPTED_TYPES, validate_upload
 from app.jobs import queue as job_queue
 from app.models import (
     ChecklistDocument,
@@ -39,6 +39,7 @@ from app.models.document import TERMINAL_JOB_STATUSES
 from app.models.enums import AuditOutcome
 from app.repositories import user_repository
 from app.schemas.document import (
+    AcceptedType,
     AnalyzeResponse,
     DeclaredPurpose,
     DocumentDetail,
@@ -57,6 +58,7 @@ from app.schemas.document import (
     QualityCheck,
     ReviewDecision,
     ReviewItem,
+    UploadOptions,
 )
 from app.services.audit_service import AuditService
 
@@ -300,6 +302,14 @@ def read_own_documents(db: Session, principal: Principal, filename_contains: str
                        "handwritten": p.handwritten, "unclear_words": p.unclear_words} for p in pages],
         })
     return documents
+
+
+def upload_options(settings: Settings, ocr: OcrEngine) -> UploadOptions:
+    return UploadOptions(
+        accepted_types=[AcceptedType(mime_type=m, extensions=e) for m, e in ACCEPTED_TYPES.items()],
+        max_bytes=settings.max_upload_bytes, max_pdf_pages=settings.max_pdf_pages,
+        max_image_megapixels=settings.max_image_megapixels, retention_days=settings.document_retention_days,
+        scans_readable=ocr.available())
 
 
 def upload(

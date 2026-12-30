@@ -35,6 +35,7 @@ from app.models import (
     ConversationSession,
     DenialExplanation,
     DocumentChunk,
+    KnowledgeDocument,
     SupportCase,
     UploadedDocument,
 )
@@ -47,7 +48,7 @@ from app.rag.pipeline import PipelineResult
 from app.schemas import denial_explanation as out
 from app.schemas.denial import DenialDetail, SupportRequest
 from app.schemas.denial_evidence import EvidenceItem, EvidencePackage
-from app.services import denial_evidence_service, denial_service
+from app.services import denial_evidence_service, denial_service, knowledge_service
 from app.services.audit_service import AuditService
 
 logger = logging.getLogger(__name__)
@@ -147,7 +148,8 @@ def _sentence(s: facts.Sentence) -> out.ExplanationSentence:
 
 
 def _source(ref: facts.SourceRef) -> out.ExplanationSource:
-    opens = "UPLOADED_DOCUMENT" if ref.document_id is not None and ref.kind == "DENIAL_NOTICE" else None
+    opens = (None if ref.document_id is None or ref.kind in checks.RECORD_KINDS
+             else "UPLOADED_DOCUMENT" if ref.kind == "DENIAL_NOTICE" else "PLAN_DOCUMENT")
     return out.ExplanationSource.model_validate({
         "source_id": ref.source_id, "kind": ref.kind, "title": ref.title, "document_id": ref.document_id,
         "document_type": ref.document_type or ("DENIAL_NOTICE" if ref.kind == "DENIAL_NOTICE" else None),
@@ -161,16 +163,13 @@ def _sources_of(sentences: list[facts.Sentence], ctx: facts.Context) -> list[out
     return [_source(ref) for i, ref in ctx.sources.items() if i in used]
 
 
-def _category(reasons: list[str]) -> str:
-    return "DOCUMENT_ISSUE" if "DOCUMENT_UNREADABLE" in reasons else "CLAIM_INQUIRY"
-
-
 def _escalation(detail: DenialDetail, package: EvidencePackage, reasons: list[str], missing: list[str],
                 source_ids: list[str]) -> out.EscalationInfo:
     return out.EscalationInfo.model_validate({
         "recommended": bool(reasons), "reasons": reasons, "denial_document_id": detail.document_id,
         "evidence_status": package.evidence_assessment.status, "missing_information": missing,
-        "source_ids": source_ids, "support_category": _category(reasons), "support_case": detail.support_case})
+        "source_ids": source_ids, "support_category": denial_service.support_category(reasons),
+        "support_case": detail.support_case})
 
 
 # --- explanations ----------------------------------------------------------------------------------------
@@ -281,6 +280,34 @@ def get(db: Session, audit: AuditService, principal: Principal, denial_id: UUID,
                                               and row.rules_version == facts.VERSION))
     if notice.owner_user_id != principal.user_id:
         _withhold_records(result, {e.kind for e in package.evidence})
+    return result
+
+
+def cited_document(db: Session, audit: AuditService, principal: Principal, denial_id: UUID, document_id: UUID
+                   ) -> out.CitedDocument:
+    """A plan document that this notice's explanation or answers cite, as it is indexed, so a citation can be opened in
+    context. Any other document is "not found" here, whether or not it exists."""
+    notice, _ = denial_service.load_detail(db, audit, principal, denial_id)
+    owner = notice.owner_user_id == principal.user_id
+    cited = {str(s["document_id"]) for row in db.scalars(
+        select(DenialExplanation).where(DenialExplanation.denial_id == notice.id)) for s in row.content["sources"]
+        if s["document_id"] and s["kind"] != "DENIAL_NOTICE"}
+    session = _conversation(db, notice.id) if owner else None
+    if session is not None and session.expires_at > datetime.now(UTC):
+        cited |= {str(s.document_id) for a in _replies(db, session.id) for s in a.sources
+                  if s.document_id and s.kind != "DENIAL_NOTICE"}
+    doc = db.get(KnowledgeDocument, document_id) if str(document_id) in cited else None
+    if doc is None:
+        audit.record("ACCESS_DENIED", AuditOutcome.DENIED, actor=principal, resource_type="knowledge_document",
+                     resource_ref=str(document_id), reason_code="NOT_PERMITTED")
+        raise NotFoundError()
+    result = out.CitedDocument(
+        document_id=doc.id, title=doc.title, version=doc.version, document_type=doc.document_type,
+        effective_date=doc.effective_date, expiration_date=doc.expiration_date,
+        policy_identifier=doc.policy_identifier, is_latest_version=doc.lifecycle_status == "ACTIVE",
+        sections=knowledge_service.sections(doc))
+    audit.record("PLAN_DOCUMENT_VIEWED", AuditOutcome.SUCCESS, actor=principal, resource_type="knowledge_document",
+                 resource_ref=str(doc.id))
     return result
 
 
@@ -410,7 +437,7 @@ def ask(db: Session, audit: AuditService, settings: Settings, embedder: Embedder
             evidence_status={followup.DOCUMENT_GROUNDED: "SUPPORTED",
                              followup.INSUFFICIENT: "INSUFFICIENT"}.get(answer_type, "NOT_APPLICABLE"),
             citation_check="PARTIALLY_REMOVED" if report.problems else "PASSED",
-            escalation_reason=_CASE_REASON.get(found.escalation or ""))
+            escalation_reason=denial_service.case_reason(found.escalation, []) if found.escalation else None)
 
     result = Supervisor(db, settings, embedder, generator).denial_turn(question, turn)
     found, kept, cited = state["found"], state["kept"], state["cited"]
@@ -463,23 +490,6 @@ def conversation(db: Session, audit: AuditService, principal: Principal, denial_
 
 # --- hand-off to a person ----------------------------------------------------------------------------------
 
-_CASE_REASON = {"PERSON_REQUESTED": "USER_REQUESTED_HUMAN", "CUSTOMER_DISPUTES_REASON": "CONFLICTING_INFORMATION",
-                "DECISION_REQUESTED": "OUT_OF_SCOPE", "PROFESSIONAL_ADVICE": "OUT_OF_SCOPE"}
-
-
-def _case_reason(requested: str, reasons: list[str]) -> str:
-    if requested == "PERSON_REQUESTED":
-        if "EVIDENCE_CONFLICTS" in reasons:
-            return "CONFLICTING_INFORMATION"
-        if "DOCUMENT_UNREADABLE" in reasons:
-            return "DOCUMENT_REQUIRES_REVIEW"
-    return _CASE_REASON[requested]
-
-
-def _words(names: list[str]) -> str:
-    return ", ".join(n.replace("_", " ").lower() for n in names)
-
-
 def escalate(db: Session, audit: AuditService, principal: Principal, denial_id: UUID, body: out.EscalationRequest
              ) -> out.EscalationResult:
     """Opens a support case through the existing workflow. "Sent" is only ever said about a case that exists."""
@@ -496,15 +506,18 @@ def escalate(db: Session, audit: AuditService, principal: Principal, denial_id: 
                   and db.scalar(select(func.count()).select_from(ConversationMessage)
                                 .where(ConversationMessage.session_id == session.id)))
     where = "; ".join(f"{s.title}{f', page {s.page_number}' if s.page_number else ''}" for s in sources[:6])
-    details = [f"Help requested with a denial notice ({_words([body.reason])}).",
-               f"Points to check: {_words(info.reasons)}." if info.reasons else "",
-               f"Evidence: {_words([info.evidence_status])}.",
-               f"Missing or unclear: {_words(info.missing_information[:10])}." if info.missing_information else "",
+    details = [f"Help requested with a denial notice ({denial_service.words([body.reason])}).",
+               f"Points to check: {denial_service.words(info.reasons)}." if info.reasons else "",
+               f"Evidence: {denial_service.words([info.evidence_status])}.",
+               (f"Missing or unclear: {denial_service.words(info.missing_information[:10])}."
+                if info.missing_information else ""),
                f"Sources: {where}." if where else ""]
     note = pii.mask(body.note, pii.NEVER_NEEDED_IN_CHAT)[0] if body.note else None
     link = denial_service.request_support(
-        db, audit, principal, denial_id, SupportRequest(note=note), summary=" ".join(d for d in details if d),
-        category=_category(reasons), escalation_reason=_case_reason(body.reason, reasons),
+        db, audit, principal, denial_id, SupportRequest(note=note, reason=body.reason),
+        summary=" ".join(d for d in details if d),
+        category=denial_service.support_category(reasons),
+        escalation_reason=denial_service.case_reason(body.reason, reasons),
         session_id=session.id if shared and session is not None else None)
     case = db.get(SupportCase, link.case.case_id)
     info.recommended, info.reasons, info.support_case = True, reasons, link.case  # type: ignore[assignment]

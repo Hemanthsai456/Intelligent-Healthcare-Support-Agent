@@ -103,7 +103,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions<T> = {
 }
 
 /** A multipart POST that reports upload progress, which fetch can't do. Same session, errors and checks. */
-export async function uploadRequest<T>(path: string, form: FormData, options: { onProgress: (percent: number) => void; validate: Validator<T> }): Promise<T> {
+export async function uploadRequest<T>(path: string, form: FormData, options: { onProgress: (percent: number) => void; signal?: AbortSignal; validate: Validator<T> }): Promise<T> {
   const token = hooks.getToken();
   const response = await new Promise<Response>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -123,6 +123,9 @@ export async function uploadRequest<T>(path: string, form: FormData, options: { 
     };
     xhr.onerror = () => reject(new ApiError({ kind: "network", message: "Network request failed" }));
     xhr.ontimeout = () => reject(new ApiError({ kind: "timeout", message: "Request timed out" }));
+    // Stopped before the whole file was sent, so the server never has a complete file to store.
+    xhr.onabort = () => reject(new ApiError({ kind: "aborted", message: "Request cancelled" }));
+    options.signal?.addEventListener("abort", () => xhr.abort(), { once: true });
     xhr.send(form);
   });
   return readResponse(response, token, options);

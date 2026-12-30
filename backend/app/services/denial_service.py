@@ -8,12 +8,13 @@ extracted value, never over it."""
 
 from __future__ import annotations
 
+import base64
 import time
 from datetime import UTC, datetime
 from typing import Any, cast
 from uuid import UUID, uuid4
 
-from sqlalchemy import select
+from sqlalchemy import select, tuple_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
@@ -29,6 +30,7 @@ from app.documents.storage import FileStorage, StorageError
 from app.models import (
     DenialAnalysis,
     DenialCorrection,
+    DenialExplanation,
     DenialNotice,
     DenialRelatedDocument,
     DenialStatement,
@@ -55,6 +57,7 @@ from app.schemas.denial import (
     DenialStatus,
     DenialSummary,
     DetailsRequest,
+    ExplanationState,
     ProcessingRun,
     RelatedDocument,
     Source,
@@ -114,6 +117,12 @@ class RelatedDocumentError(AppError):
     status_code = 422
     code = "VALIDATION_ERROR"
     message = "That document can't be compared with this notice."
+
+
+class PageCursorInvalidError(AppError):
+    status_code = 422
+    code = "VALIDATION_ERROR"
+    message = "The page cursor isn't valid."
 
 
 # --- access -------------------------------------------------------------------------------------------
@@ -339,12 +348,24 @@ def _detail(db: Session, notice: DenialNotice, doc: UploadedDocument, principal:
         return f.normalized_value if f else None
 
     owner = notice.owner_user_id == principal.user_id
+    explained = db.scalars(select(DenialExplanation).where(DenialExplanation.denial_id == notice.id)
+                           .order_by(DenialExplanation.created_at.desc()).limit(1)).first()
+    languages = db.scalars(select(DenialExplanation.language).where(
+        DenialExplanation.denial_id == notice.id).distinct()).all() if explained else []
+    moments = [notice.updated_at, *([job.completed_at or job.created_at] if job else []),
+               *([explained.created_at] if explained else [])]
     return DenialDetail(
         denial_id=notice.id, document_id=doc.id, original_filename=doc.original_filename,
         chosen_type=cast(Any, notice.chosen_type), notice_type=cast(Any, notice_type),
         status=_status(notice, job, analysis, fields, case, warnings), stage=cast(Any, job.stage) if job else None,
         reference_number=value("claim_number") or value("authorization_number"), notice_date=value("notice_date"),
         support_case=case, created_at=notice.created_at, updated_at=notice.updated_at,
+        last_activity_at=max(moments),
+        explanation_state=ExplanationState(
+            status=cast(Any, explained.status), language=cast(Any, explained.language),
+            languages=[cast(Any, x) for x in ("en", "te", "hi") if x in languages],
+            human_review=cast(Any, explained.human_review_status), created_at=explained.created_at)
+        if explained else None,
         error_detail=job.error_detail if job else None,
         classification=DenialClassification(
             status=cast(Any, analysis.status), notice_type=cast(Any, analysis.notice_type),
@@ -379,15 +400,30 @@ def load_detail(db: Session, audit: AuditService, principal: Principal, denial_i
     return notice, _detail(db, notice, doc, principal)
 
 
-def history(db: Session, principal: Principal, limit: int = 20) -> DenialPage:
-    rows = db.execute(select(DenialNotice, UploadedDocument)
-                      .join(UploadedDocument, UploadedDocument.id == DenialNotice.uploaded_document_id)
-                      .where(DenialNotice.owner_user_id == principal.user_id, UploadedDocument.deleted_at.is_(None),
-                             UploadedDocument.expires_at > datetime.now(UTC))
-                      .order_by(DenialNotice.updated_at.desc()).limit(limit)).all()
+def _decode_cursor(cursor: str) -> tuple[datetime, UUID]:
+    try:
+        added, denial_id = base64.urlsafe_b64decode(cursor.encode()).decode().split("|")
+        return datetime.fromisoformat(added), UUID(denial_id)
+    except ValueError:
+        raise PageCursorInvalidError(details=[{"field": "cursor", "issue": "invalid"}]) from None
+
+
+def history(db: Session, principal: Principal, limit: int = 20, cursor: str | None = None) -> DenialPage:
+    """The caller's own notices, last added first. That order doesn't change while someone pages through it."""
+    query = (select(DenialNotice, UploadedDocument)
+             .join(UploadedDocument, UploadedDocument.id == DenialNotice.uploaded_document_id)
+             .where(DenialNotice.owner_user_id == principal.user_id, UploadedDocument.deleted_at.is_(None),
+                    UploadedDocument.expires_at > datetime.now(UTC)))
+    if cursor:
+        query = query.where(tuple_(DenialNotice.created_at, DenialNotice.id) < _decode_cursor(cursor))
+    found = db.execute(query.order_by(DenialNotice.created_at.desc(), DenialNotice.id.desc()).limit(limit + 1)).all()
+    rows, more = found[:limit], len(found) > limit
+    last = rows[-1][0] if rows else None
+    following = (base64.urlsafe_b64encode(f"{last.created_at.isoformat()}|{last.id}".encode()).decode()
+                 if more and last else None)
     # The status depends on the same facts as the detail, so it is worked out by the same code.
     return DenialPage(items=[DenialSummary(**_detail(db, n, d, principal).model_dump(
-        include=set(DenialSummary.model_fields))) for n, d in rows])
+        include=set(DenialSummary.model_fields))) for n, d in rows], next_cursor=following)
 
 
 # --- changes ------------------------------------------------------------------------------------------
@@ -564,8 +600,30 @@ def remove_related(db: Session, audit: AuditService, principal: Principal, denia
     return _detail(db, notice, doc, principal)
 
 
+_CASE_REASON = {
+    "PERSON_REQUESTED": "USER_REQUESTED_HUMAN", "CUSTOMER_DISPUTES_REASON": "CONFLICTING_INFORMATION",
+    "EVIDENCE_CONFLICTS": "CONFLICTING_INFORMATION", "DOCUMENT_UNREADABLE": "DOCUMENT_REQUIRES_REVIEW",
+    "REASON_UNCLEAR": "NO_ADEQUATE_ANSWER", "POLICY_NOT_IDENTIFIED": "NO_ADEQUATE_ANSWER",
+    "DECISION_REQUESTED": "OUT_OF_SCOPE", "PROFESSIONAL_ADVICE": "OUT_OF_SCOPE"}
+
+
+def case_reason(requested: str, found: list[str]) -> str:
+    """The support case's reason. A plain "I want a person" takes the more useful reason when one was found."""
+    if requested == "PERSON_REQUESTED":
+        requested = next((r for r in ("EVIDENCE_CONFLICTS", "DOCUMENT_UNREADABLE") if r in found), requested)
+    return _CASE_REASON[requested]
+
+
+def words(names: list[str]) -> str:
+    return ", ".join(n.replace("_", " ").lower() for n in names)
+
+
+def support_category(reasons: list[str]) -> str:
+    return "DOCUMENT_ISSUE" if "DOCUMENT_UNREADABLE" in reasons else "CLAIM_INQUIRY"
+
+
 def request_support(db: Session, audit: AuditService, principal: Principal, denial_id: UUID,
-                    body: SupportRequest, *, summary: str | None = None, category: str = "CLAIM_INQUIRY",
+                    body: SupportRequest, *, summary: str | None = None, category: str | None = None,
                     escalation_reason: str | None = None, session_id: UUID | None = None) -> CaseLink:
     """Opens a support case for the notice, or returns the one that is already open. The explanation service passes its
     own summary, category and reason, and the questions about the notice when the customer shares them."""
@@ -578,15 +636,16 @@ def request_support(db: Session, audit: AuditService, principal: Principal, deni
     needs = [f.field_name.replace("_", " ") for f in detail.fields
              if f.issue and (f.required or f.issue == "CONFLICTING_VALUES")]
     given = summary is not None
-    summary = summary or "Help requested with a denial notice."
+    why = "" if body.reason == "PERSON_REQUESTED" else f" ({words([body.reason])})"
+    summary = summary or f"Help requested with a denial notice{why}."
     if needs and not given:
         summary += f" Needs attention: {', '.join(needs)}."
     if body.note:
         summary += f" Note from the requester: {body.note}"
     request = CreateCaseRequest(
-        category=cast(Any, category), summary=summary[:2000],
-        escalation_reason=cast(Any, escalation_reason or (
-            "CONFLICTING_INFORMATION" if conflicts else "USER_REQUESTED_HUMAN")),
+        category=cast(Any, category or support_category([body.reason])), summary=summary[:2000],
+        escalation_reason=cast(Any, escalation_reason or case_reason(
+            body.reason, ["EVIDENCE_CONFLICTS"] if conflicts else [])),
         related_session_id=session_id,
         document_ids=[doc.id, *(r.document_id for r in detail.related_documents)])
     try:

@@ -187,5 +187,5 @@ unavailable or returns wrong text, instructions hidden in a notice, access by ot
   "I couldn't find an answer".
 - Appeal instructions are only found under a heading. A sentence in the middle of a paragraph can be missed; the text then
   says that no section was found, not that there is no right to appeal.
-- The rest of the denial page (buttons, extracted details) is in English.
+- The rest of the denial page (buttons, extracted details) is in English. *Changed in [Phase 5](phase-5-customer-workflows.md).*
 - The data has no link between providers and members, so a provider's notice is only checked against the plan it prints.

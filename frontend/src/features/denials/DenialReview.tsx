@@ -3,32 +3,29 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 
 import { MetaBadge } from "../../components/status";
-import { Alert, Button, ErrorState } from "../../components/ui";
+import { Alert, Button } from "../../components/ui";
 import { formatDate, formatDateTime } from "../../lib/format";
 import { denialsService } from "../../services";
-import type { DenialDetail, DenialField, DenialFieldGroup, DenialNoticeType, DenialQuote, DenialSource } from "../../types/api";
-import { CONFIRMABLE_TYPES, DATE_FIELDS, GROUP_TEXT, ISSUE_TEXT, ITEM_STATUS_META, NOTICE_TYPE_TEXT, fieldLabel, notFoundFields } from "./denial-text";
+import type { DenialDetail, DenialField, DenialFieldGroup, DenialNoticeType, DenialQuote, DenialSource, Language } from "../../types/api";
+import { DENIAL_TEXT } from "./denial-i18n";
+import { useDenialLanguage } from "./denial-language";
+import { CONFIRMABLE_TYPES, DATE_FIELDS, fieldLabel, itemMeta, notFoundFields } from "./denial-text";
+import { DenialError } from "./parts";
 
-const WARNING_TEXT = {
-  MEMBER_NUMBER_DIFFERS_FROM_ACCOUNT: "The member number in this notice isn't the one on your account. Check that you uploaded the right document.",
-  PAGES_NOT_FULLY_READ: "Some pages couldn't be fully read, so details may be incomplete. A clearer copy may help.",
-  TYPE_DIFFERS_FROM_SELECTION: "The notice looks like a different kind of denial from the one you chose. Check the document type below.",
-};
-
-function SourceNote({ source, showName }: { source: DenialSource | null; showName?: boolean }) {
+function SourceNote({ source, showName, lang }: { source: DenialSource | null; showName?: boolean; lang: Language }) {
   if (!source?.page) return null;
   return (
     <span className="muted small">
-      {showName && `${source.filename}, `}page {source.page}
-      {source.method === "OCR" && " · read from a scan"}
+      {showName && `${source.filename}, `}{DENIAL_TEXT[lang].page(source.page)}
+      {source.method === "OCR" && ` · ${DENIAL_TEXT[lang].fromScan}`}
     </span>
   );
 }
 
-function CorrectionForm({ field, busy, onSave, onCancel }: { field: DenialField; busy: boolean; onSave: (value: string) => void; onCancel: () => void }) {
+function CorrectionForm({ field, lang, busy, onSave, onCancel }: { field: DenialField; lang: Language; busy: boolean; onSave: (value: string) => void; onCancel: () => void }) {
   const [value, setValue] = useState(field.correction?.value ?? field.normalized_value ?? field.extracted_value ?? "");
   const id = `correct-${field.field_name}`;
-  const label = `Correct value for ${fieldLabel(field.field_name).toLowerCase()}`;
+  const t = DENIAL_TEXT[lang];
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (value.trim()) onSave(value.trim());
@@ -36,7 +33,7 @@ function CorrectionForm({ field, busy, onSave, onCancel }: { field: DenialField;
   return (
     <form className="denial-correct" onSubmit={submit}>
       <label htmlFor={id} className="small">
-        {label}
+        {t.correctValue(fieldLabel(field.field_name, lang))}
       </label>
       {field.field_name === "denial_reason" ? (
         <textarea id={id} rows={3} maxLength={1000} value={value} onChange={(e) => setValue(e.target.value)} />
@@ -45,31 +42,33 @@ function CorrectionForm({ field, busy, onSave, onCancel }: { field: DenialField;
       )}
       <div className="row">
         <Button type="submit" className="btn-sm" busy={busy} disabled={!value.trim()}>
-          Save correction
+          {t.saveCorrection}
         </Button>
         <Button variant="ghost" className="btn-sm" onClick={onCancel} type="button">
-          Cancel
+          {t.cancel}
         </Button>
       </div>
     </form>
   );
 }
 
-function FieldRow({ field, onCorrect, busy }: { field: DenialField; onCorrect?: (name: string, value: string) => Promise<boolean>; busy: boolean }) {
+function FieldRow({ field, lang, onCorrect, busy }: { field: DenialField; lang: Language; onCorrect?: (name: string, value: string) => Promise<boolean>; busy: boolean }) {
+  const t = DENIAL_TEXT[lang];
+  const name = fieldLabel(field.field_name, lang);
   const [editing, setEditing] = useState(false);
   // A date printed in digits is also shown written out, because 12/03 can be read two ways.
   const isDate = field.normalized_value && DATE_FIELDS.has(field.field_name) && /^\d/.test(field.extracted_value ?? "");
   return (
-    <li className="denial-field" aria-label={fieldLabel(field.field_name)}>
+    <li className="denial-field" aria-label={name}>
       <div className="denial-field-head">
-        <span className="denial-field-name">{fieldLabel(field.field_name)}</span>
-        <MetaBadge meta={ITEM_STATUS_META[field.status]} />
+        <span className="denial-field-name">{name}</span>
+        <MetaBadge meta={itemMeta(field.status, lang)} />
       </div>
       {field.conflicting_values.length > 0 ? (
         <ul className="plain-list">
           {field.conflicting_values.map((v, i) => (
             <li key={i}>
-              <span className="denial-value">{v.value}</span> <SourceNote source={v.source} showName />
+              <span className="denial-value">{v.value}</span> <SourceNote source={v.source} showName lang={lang} />
             </li>
           ))}
         </ul>
@@ -78,32 +77,32 @@ function FieldRow({ field, onCorrect, busy }: { field: DenialField; onCorrect?: 
           <p className="denial-line">
             <span className="denial-value">{field.extracted_value}</span>
             {isDate && field.normalized_value !== field.extracted_value && <span className="muted small"> ({formatDate(field.normalized_value!)})</span>}{" "}
-            <SourceNote source={field.source} />
+            <SourceNote source={field.source} lang={lang} />
           </p>
         )
       )}
-      {(field.issue || field.message) && <p className="muted small denial-line">{field.conflicting_values.length > 0 ? ISSUE_TEXT.CONFLICTING_VALUES : (field.message ?? ISSUE_TEXT[field.issue!])}</p>}
+      {(field.issue || field.message) && <p className="muted small denial-line">{field.conflicting_values.length > 0 ? t.issue.CONFLICTING_VALUES : field.issue && (lang !== "en" || !field.message) ? t.issue[field.issue] : field.message}</p>}
       {field.correction && (
         <p className="small denial-line">
-          <strong>Your correction:</strong> <span className="denial-value">{field.correction.value}</span>{" "}
+          <strong>{t.yourCorrection}</strong> <span className="denial-value">{field.correction.value}</span>{" "}
           <span className="muted">
-            · {field.correction.corrected_by}, {formatDateTime(field.correction.corrected_at)} · not checked with the insurer
+            · {field.correction.corrected_by}, {formatDateTime(field.correction.corrected_at)} · {t.notChecked}
           </span>
         </p>
       )}
       {onCorrect &&
         (editing ? (
-          <CorrectionForm field={field} busy={busy} onCancel={() => setEditing(false)} onSave={(value) => void onCorrect(field.field_name, value).then((ok) => ok && setEditing(false))} />
+          <CorrectionForm field={field} lang={lang} busy={busy} onCancel={() => setEditing(false)} onSave={(value) => void onCorrect(field.field_name, value).then((ok) => ok && setEditing(false))} />
         ) : (
-          <button type="button" className="link-button small" aria-label={`Edit ${fieldLabel(field.field_name).toLowerCase()}`} onClick={() => setEditing(true)}>
-            Edit
+          <button type="button" className="link-button small" aria-label={t.editField(name)} onClick={() => setEditing(true)}>
+            {t.edit}
           </button>
         ))}
     </li>
   );
 }
 
-function Quotes({ title, items, empty }: { title: string; items: DenialQuote[]; empty?: string }) {
+function Quotes({ title, items, empty, lang }: { title: string; items: DenialQuote[]; empty?: string; lang: Language }) {
   if (items.length === 0 && !empty) return null;
   return (
     <div className="denial-quotes">
@@ -115,11 +114,11 @@ function Quotes({ title, items, empty }: { title: string; items: DenialQuote[]; 
           {items.map((q, i) => (
             <li key={i}>
               {q.code && <span className="mono">{q.code}: </span>}
-              <q>{q.quote}</q> <SourceNote source={q.source} />
+              <q>{q.quote}</q> <SourceNote source={q.source} lang={lang} />
               {q.issue && (
                 <>
                   {" "}
-                  <MetaBadge meta={ITEM_STATUS_META[q.status]} /> <span className="muted small">{ISSUE_TEXT[q.issue]}</span>
+                  <MetaBadge meta={itemMeta(q.status, lang)} /> <span className="muted small">{DENIAL_TEXT[lang].issue[q.issue]}</span>
                 </>
               )}
             </li>
@@ -130,13 +129,14 @@ function Quotes({ title, items, empty }: { title: string; items: DenialQuote[]; 
   );
 }
 
-function Group({ group, fields, children, ...row }: { group: DenialFieldGroup; fields: DenialField[]; children?: ReactNode; onCorrect?: (n: string, v: string) => Promise<boolean>; busy: boolean }) {
+function Group({ group, fields, children, ...row }: { group: DenialFieldGroup; fields: DenialField[]; lang: Language; children?: ReactNode; onCorrect?: (n: string, v: string) => Promise<boolean>; busy: boolean }) {
   // Something found, required or corrected is shown; the rest is listed once under "Missing information".
   const shown = fields.filter((f) => f.group === group && f.field_name !== "denial_reason" && (f.issue !== "ABSENT" || f.required || f.correction));
   const reason = group === "DENIAL" ? fields.find((f) => f.field_name === "denial_reason") : undefined;
+  const t = DENIAL_TEXT[row.lang];
   return (
-    <section className="denial-group" aria-label={GROUP_TEXT[group]}>
-      <h3>{GROUP_TEXT[group]}</h3>
+    <section className="denial-group" aria-label={t.group[group]}>
+      <h3>{t.group[group]}</h3>
       {shown.length > 0 || reason ? (
         <ul className="denial-fields">
           {[...shown, ...(reason ? [reason] : [])].map((f) => (
@@ -144,7 +144,7 @@ function Group({ group, fields, children, ...row }: { group: DenialFieldGroup; f
           ))}
         </ul>
       ) : (
-        !children && <p className="muted small">Nothing was found for this section.</p>
+        !children && <p className="muted small">{t.nothingFound}</p>
       )}
       {children}
     </section>
@@ -152,6 +152,10 @@ function Group({ group, fields, children, ...row }: { group: DenialFieldGroup; f
 }
 
 export function DenialReview({ denial, readOnly = false, onUpdated, actions }: { denial: DenialDetail; readOnly?: boolean; onUpdated?: (d: DenialDetail) => void; actions?: ReactNode }) {
+  // A support agent works in English; the person who added the notice chooses.
+  const chosenLang = useDenialLanguage();
+  const lang: Language = readOnly ? "en" : chosenLang;
+  const t = DENIAL_TEXT[lang];
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [chosen, setChosen] = useState<DenialNoticeType | "">("");
@@ -177,34 +181,34 @@ export function DenialReview({ denial, readOnly = false, onUpdated, actions }: {
   const needsType = !c.confirmed_notice_type && (c.status !== "DETECTED" || c.notice_type === "UNKNOWN_DOCUMENT_TYPE");
   const conflicts = denial.fields.filter((f) => f.issue === "CONFLICTING_VALUES");
   const s = denial.statements;
-  const rows = { fields: denial.fields, onCorrect, busy };
+  const rows = { fields: denial.fields, onCorrect, busy, lang };
+  const notFound = notFoundFields(denial, lang);
 
   return (
     <>
       {editable && !denial.confirmed_at && (
-        <Alert tone="info" title="We have processed your document">
-          Please review the information below before continuing. It is copied from the document and hasn't been checked with the insurer.
+        <Alert tone="info" title={t.processedTitle}>
+          {t.processed}
         </Alert>
       )}
       {denial.warnings.map((w) => (
         <Alert key={w} tone="warning">
-          {readOnly && w === "MEMBER_NUMBER_DIFFERS_FROM_ACCOUNT" ? "The member number in this notice isn't the one on the requester's account." : WARNING_TEXT[w]}
+          {readOnly && w === "MEMBER_NUMBER_DIFFERS_FROM_ACCOUNT" ? "The member number in this notice isn't the one on the requester's account." : t.warnings[w]}
         </Alert>
       ))}
       {conflicts.length > 0 && (
-        <Alert tone="warning" title="Some details disagree">
-          Different values were found for: {conflicts.map((f) => fieldLabel(f.field_name).toLowerCase()).join(", ")}. All of them are kept. A person needs to
-          check which one is right.
+        <Alert tone="warning" title={t.conflictTitle}>
+          {t.conflict(conflicts.map((f) => fieldLabel(f.field_name, lang).toLowerCase()).join(", "))}
         </Alert>
       )}
       <p>
-        Document type: <strong>{NOTICE_TYPE_TEXT[denial.notice_type ?? c.notice_type]}</strong>{" "}
-        <span className="muted small">{c.confirmed_notice_type ? (readOnly ? "chosen by the requester" : "chosen by you") : c.status === "DETECTED" ? "detected from the wording" : "not certain"}</span>
+        {t.docType}: <strong>{t.type[denial.notice_type ?? c.notice_type]}</strong>{" "}
+        <span className="muted small">{c.confirmed_notice_type ? (readOnly ? "chosen by the requester" : t.chosenByYou) : c.status === "DETECTED" ? t.detected : t.notCertain}</span>
       </p>
       {c.evidence.length > 0 && (
         <details className="section small">
-          <summary>Why this type</summary>
-          <ul>
+          <summary>{t.whyType}</summary>
+          <ul lang="en">
             {c.evidence.map((e) => (
               <li key={e}>{e}</li>
             ))}
@@ -214,51 +218,52 @@ export function DenialReview({ denial, readOnly = false, onUpdated, actions }: {
       <div className="denial-groups">
         <Group group="MEMBER_AND_CLAIM" {...rows} />
         <Group group="DENIAL" {...rows}>
-          {s.reasons.length > 1 && <Quotes title="All reasons stated" items={s.reasons} />}
-          {s.reasons.length === 1 && s.reasons[0]!.code && <p className="small">Reason code: <span className="mono">{s.reasons[0]!.code}</span></p>}
-          <Quotes title="Reason codes without a description" items={s.unmatched_reason_codes} />
+          {s.reasons.length > 1 && <Quotes lang={lang} title={t.allReasons} items={s.reasons} />}
+          {s.reasons.length === 1 && s.reasons[0]!.code && <p className="small">{t.reasonCode}: <span className="mono">{s.reasons[0]!.code}</span></p>}
+          <Quotes lang={lang} title={t.codesOnly} items={s.unmatched_reason_codes} />
         </Group>
         <Group group="POLICY" {...rows} />
         <Group group="REVIEW" {...rows}>
-          <Quotes title="How to ask for a review" items={s.appeal_instructions} empty="No review or appeal instructions were found in the notice." />
-          <Quotes title="Contact" items={s.contact} />
+          <Quotes lang={lang} title={t.howToReview} items={s.appeal_instructions} empty={t.noReview} />
+          <Quotes lang={lang} title={t.contact} items={s.contact} />
         </Group>
-        <section className="denial-group" aria-label="Missing information">
-          <h3>Missing information</h3>
-          <Quotes title="Documents the notice says are missing" items={s.missing_documents} />
-          <Quotes title="Information the notice asks for" items={s.information_requests} />
-          {notFoundFields(denial).length > 0 ? (
+        <section className="denial-group" aria-label={t.missingTitle}>
+          <h3>{t.missingTitle}</h3>
+          <Quotes lang={lang} title={t.missingDocs} items={s.missing_documents} />
+          <Quotes lang={lang} title={t.infoAsked} items={s.information_requests} />
+          {notFound.length > 0 ? (
             <p className="small">
-              <strong>Not found in the document:</strong> {notFoundFields(denial).join(", ")}.
+              <strong>{t.notFound}</strong> {notFound.join(", ")}.
             </p>
           ) : (
-            <p className="muted small">Every detail we look for was found.</p>
+            <p className="muted small">{t.allFound}</p>
           )}
-          {denial.unreadable_pages.length > 0 && <p className="small">Pages not fully read: {denial.unreadable_pages.join(", ")}.</p>}
+          {denial.unreadable_pages.length > 0 && <p className="small">{t.pagesNotRead(denial.unreadable_pages.join(", "))}</p>}
         </section>
       </div>
       {editable && (
-        <section className="denial-confirm" aria-label="Confirm the details">
+        <section className="denial-confirm" aria-label={t.confirmLabel}>
           {needsType && (
             <div className="field">
-              <label htmlFor="confirm-type">What kind of notice is this?</label>
+              <label htmlFor="confirm-type">{t.whichKind}</label>
               <select id="confirm-type" value={chosen} onChange={(e) => setChosen(e.target.value as DenialNoticeType | "")}>
-                <option value="">Choose…</option>
-                {CONFIRMABLE_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {NOTICE_TYPE_TEXT[t]}
+                <option value="">{t.pick}</option>
+                {CONFIRMABLE_TYPES.map((k) => (
+                  <option key={k} value={k}>
+                    {t.type[k]}
                   </option>
                 ))}
               </select>
             </div>
           )}
-          {Boolean(error) && <ErrorState error={error} />}
+          {Boolean(error) && <DenialError error={error} lang={lang} />}
+          {!denial.confirmed_at && <p className="muted small">{t.confirmFirst}</p>}
           <div className="row">
             {denial.confirmed_at ? (
-              <p className="small denial-line">✔ You confirmed these details on {formatDateTime(denial.confirmed_at)}.</p>
+              <p className="small denial-line">✔ {t.confirmedOn(formatDateTime(denial.confirmed_at))}</p>
             ) : (
               <Button busy={busy} disabled={needsType && !chosen} onClick={() => void save({ job_id: jobId, confirm: true, ...(chosen ? { notice_type: chosen } : {}) })}>
-                Confirm these details
+                {t.confirm}
               </Button>
             )}
             {actions}

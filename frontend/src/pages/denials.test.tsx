@@ -16,7 +16,7 @@ const run = { job_id: "j-1", status: "COMPLETED" as const, stage: "COMPLETED" as
 
 const notice = (extra: Partial<DenialDetail> = {}): DenialDetail => ({
   denial_id: "n-1", document_id: "d-1", original_filename: "notice.pdf", chosen_type: "MEDICAL_CLAIM", notice_type: "CLAIM_DENIAL_NOTICE",
-  status: "AWAITING_CONFIRMATION", stage: "COMPLETED", reference_number: "SYN-CLM-2026-000105", notice_date: "2026-12-18", support_case: null,
+  status: "AWAITING_CONFIRMATION", stage: "COMPLETED", reference_number: "SYN-CLM-2026-000105", notice_date: "2026-12-18", support_case: null, explanation_state: null, last_activity_at: "2026-12-29T10:00:00Z",
   created_at: "2026-12-29T10:00:00Z", updated_at: "2026-12-29T10:00:00Z", data_environment: "SYNTHETIC_PROTOTYPE", error_detail: null,
   classification: { status: "DETECTED", notice_type: "CLAIM_DENIAL_NOTICE", confidence: 0.95, evidence: ["The decision is stated as denied"], confirmed_notice_type: null },
   confirmed_at: null,
@@ -137,7 +137,7 @@ describe("Denial help", () => {
     mockApi(routes({ "GET /denials/n-1": () => { const s = stages[n++]; return json(200, s ? notice({ status: "PROCESSING", stage: s, classification: null, fields: [] }) : notice()); } }));
     await openPage("/denials?notice=n-1");
     expect(await screen.findByText(/This page is a scan/)).toBeInTheDocument();
-    expect(screen.getByText("Extracting information").closest("li")).toHaveAttribute("aria-current", "step");
+    expect(screen.getByText("Extracting text").closest("li")).toHaveAttribute("aria-current", "step");
     expect(screen.queryByText(/%/)).not.toBeInTheDocument();
     await waitFor(() => expect(screen.getByText("Checking extracted fields").closest("li")).toHaveAttribute("aria-current", "step"), { timeout: 3000 });
     expect(await screen.findByText("We have processed your document", {}, { timeout: 3000 })).toBeInTheDocument();

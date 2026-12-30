@@ -101,6 +101,8 @@ const OPS = {
     poor_quality: 0, poor_quality_rate_pct: 0, duplicate_text: 2, duplicate_text_rate_pct: 22.2, used_ocr: 3,
     processing_ms_text_layer: P(6, 20, 40), processing_ms_ocr: P(3, 2500, 4000), review_items: { open: 2, resolved: 1 },
     checklist_items_for_manual_review: 4 },
+  denial_notices: { notices: 9, reading: { read_as_denial: 5, type_uncertain: 1, not_a_denial: 1, failed: 2, not_finished: 0 }, confirmed_by_requester: 4,
+    explained: 3, explained_by_language: { en: 3, te: 1 }, sent_to_a_person: 2 },
   rework: { uploads: 12, same_file_uploaded_again: 2, same_file_uploaders: 1, same_file_rate_pct: 16.7, repeated_questions: 3,
     repeated_question_users: 2, requesters_with_several_cases_same_category: 1, cases_from_those_requesters: 2, claims_with_several_cases: 1 },
   limitations: ["Synthetic prototype data: the volumes are small."],
@@ -125,6 +127,9 @@ describe("support operations tab", () => {
     expect(timing).toHaveTextContent("— / — (n = 2)"); // fewer than 3 resolved: withheld, not 0
     expect(screen.getByRole("region", { name: "Document processing" })).toHaveTextContent("1 of 10 (10%)");
     expect(screen.getByRole("region", { name: "Avoidable rework" })).toHaveTextContent("2 of 12 (16.7%)");
+    const denials = screen.getByRole("region", { name: "Denial notices" });
+    expect(denials).toHaveTextContent("5 read as a denial, 1 of uncertain type, 1 not a denial notice, 2 failed, 0 not finished");
+    expect(denials).toHaveTextContent("3 (English 3, Telugu 1, Hindi 0)");
     expect(screen.getByText("Synthetic prototype data: the volumes are small.")).toBeInTheDocument();
   });
 });

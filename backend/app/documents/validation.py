@@ -22,6 +22,7 @@ _SIGNATURES = {
     "image/png": (b"\x89PNG\r\n\x1a\n",),
     "image/jpeg": (b"\xff\xd8\xff",),
 }
+ACCEPTED_TYPES = {mime: [e for e, m in _EXTENSIONS.items() if m == mime] for mime in _SIGNATURES}
 _PIL_FORMAT = {"image/png": "PNG", "image/jpeg": "JPEG"}
 _UNSAFE_NAME = re.compile(r"[^\w.\- ()]+")
 

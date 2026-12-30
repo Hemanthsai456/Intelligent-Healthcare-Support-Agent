@@ -78,17 +78,17 @@ def _append(text: str, chunk: str) -> str:
     return f"{text}\n\n{chunk}"
 
 
-def _sections(doc: KnowledgeDocument) -> list[PlanDocumentSection]:
-    sections: list[PlanDocumentSection] = []
+def sections(doc: KnowledgeDocument) -> list[PlanDocumentSection]:
+    found: list[PlanDocumentSection] = []
     for chunk in sorted(doc.chunks, key=lambda c: c.chunk_index):
-        last = sections[-1] if sections else None
+        last = found[-1] if found else None
         if last and last.heading == chunk.section_heading and last.page == chunk.page_start:
             last.text = _append(last.text, chunk.content)
             last.chunk_ids.append(chunk.id)
         else:
-            sections.append(PlanDocumentSection(heading=chunk.section_heading, page=chunk.page_start,
-                                                text=chunk.content, chunk_ids=[chunk.id]))
-    return sections
+            found.append(PlanDocumentSection(heading=chunk.section_heading, page=chunk.page_start,
+                                             text=chunk.content, chunk_ids=[chunk.id]))
+    return found
 
 
 def get_document(db: Session, audit: AuditService, principal: Principal, document_id: UUID) -> PlanDocumentDetail:
@@ -98,11 +98,10 @@ def get_document(db: Session, audit: AuditService, principal: Principal, documen
         audit.record("ACCESS_DENIED", AuditOutcome.DENIED, actor=principal, resource_type="knowledge_document",
                      resource_ref=str(document_id), reason_code="NOT_PERMITTED")
         raise NotFoundError()
-    sections = _sections(doc)
     audit.record("PLAN_DOCUMENT_VIEWED", AuditOutcome.SUCCESS, actor=principal, resource_type="knowledge_document",
                  resource_ref=str(doc.id))
     summary = _summary(doc, _plan_names(db), principal)
-    return PlanDocumentDetail(**summary.model_dump(), sections=sections, retrieved_at=datetime.now(UTC))
+    return PlanDocumentDetail(**summary.model_dump(), sections=sections(doc), retrieved_at=datetime.now(UTC))
 
 
 # --- IHSA 2.0 Phase 5: filtered search and policy version comparison -----------------------------------
@@ -206,7 +205,7 @@ def compare_versions(db: Session, audit: AuditService, principal: Principal, doc
         raise NotFoundError()
 
     def as_sections(d: KnowledgeDocument) -> list[policy_diff.Section]:
-        return [policy_diff.Section(s.heading, s.text) for s in _sections(d)]
+        return [policy_diff.Section(s.heading, s.text) for s in sections(d)]
 
     before, after = as_sections(old), as_sections(new)
     changes = policy_diff.compare(before, after)

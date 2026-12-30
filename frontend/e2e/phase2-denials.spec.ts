@@ -61,8 +61,8 @@ test.describe.serial("Denial notice intake", () => {
     await expect(row(page, "Date of service")).toContainText("2026-12-10");
     await expect(row(page, "Date of service")).toContainText("2026-12-12");
     await shot(page, "5-conflicting-values");
-    await page.getByRole("button", { name: "Ask a person for help" }).click();
-    await page.getByLabel(/What do you need help with/).fill("Which date is right? (synthetic)");
+    await page.getByRole("button", { name: "Request Human Support" }).click();
+    await page.getByLabel(/What should they know/).fill("Which date is right? (synthetic)");
     await page.getByRole("button", { name: "Send request" }).click();
     const open = page.getByText("A person will look at this").locator("..");
     await expect(open).toBeVisible();

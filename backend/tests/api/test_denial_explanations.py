@@ -211,7 +211,7 @@ def test_a_wrong_page_a_contradiction_and_a_lost_reason_are_caught(built):
 
 def test_a_policy_text_that_changed_is_not_cited(explain, api):  # noqa: F811
     d, first = explain()
-    cited = {s["document_id"] for s in first["sources"] if s["document_id"] and not s["opens_in"]}
+    cited = {s["document_id"] for s in first["sources"] if s["opens_in"] == "PLAN_DOCUMENT"}
     with get_session_factory()() as s, s.begin():
         before = dict(s.execute(select(DocumentChunk.id, DocumentChunk.content)
                                 .where(DocumentChunk.document_id.in_(cited))).tuples().all())

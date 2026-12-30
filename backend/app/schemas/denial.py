@@ -117,6 +117,16 @@ class DenialCase(ApiModel):
     status: str
 
 
+class ExplanationState(ApiModel):
+    """The latest explanation of a notice, without its text. It may rest on older details: opening it checks that."""
+
+    status: Literal["READY", "LIMITED", "NEEDS_REVIEW"]
+    language: Literal["en", "te", "hi"]  # the one written last
+    languages: list[Literal["en", "te", "hi"]]  # every one it can be opened in
+    human_review: Literal["NOT_NEEDED", "RECOMMENDED"]  # "requested" is what support_case says
+    created_at: UtcDatetime
+
+
 class DenialSummary(ApiModel):
     denial_id: UUID
     document_id: UUID
@@ -128,8 +138,10 @@ class DenialSummary(ApiModel):
     reference_number: str | None
     notice_date: str | None
     support_case: DenialCase | None
+    explanation_state: ExplanationState | None = None
     created_at: UtcDatetime
     updated_at: UtcDatetime
+    last_activity_at: UtcDatetime  # the newest of: a change to the notice, reading it, explaining it
     data_environment: DataEnvironment = DATA_ENVIRONMENT
 
 
@@ -149,6 +161,7 @@ class DenialDetail(DenialSummary):
 
 class DenialPage(ApiModel):
     items: list[DenialSummary]
+    next_cursor: str | None = None
 
 
 class CreateDenialRequest(RequestModel):
@@ -187,7 +200,13 @@ class RelatedDocumentRequest(RequestModel):
     document_id: UUID
 
 
+# Why the requester wants a person. It describes the request; it is never evidence about the denial.
+RequestedReason = Literal["REASON_UNCLEAR", "POLICY_NOT_IDENTIFIED", "EVIDENCE_CONFLICTS", "DOCUMENT_UNREADABLE",
+                          "CUSTOMER_DISPUTES_REASON", "DECISION_REQUESTED", "PROFESSIONAL_ADVICE", "PERSON_REQUESTED"]
+
+
 class SupportRequest(RequestModel):
+    reason: RequestedReason = "PERSON_REQUESTED"
     note: str | None = Field(default=None, min_length=1, max_length=500)
 
 

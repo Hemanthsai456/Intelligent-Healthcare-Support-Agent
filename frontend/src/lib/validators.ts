@@ -291,7 +291,7 @@ export const isSimilarCases = (v: unknown): v is import("../types/api").SimilarC
 
 export const isSupportOperations = (v: unknown): v is import("../types/api").SupportOperations =>
   isObj(v) && isObj(v.backlog) && isObj(v.backlog.by_age) && Array.isArray(v.workload) && isObj(v.timing) &&
-  isObj(v.documents) && isObj(v.rework) && Array.isArray(v.limitations);
+  isObj(v.documents) && isObj(v.denial_notices) && isObj(v.rework) && Array.isArray(v.limitations);
 
 // IHSA 2.0 Phase 10: explanations.
 export const isAnswerExplanation = (v: unknown): v is import("../types/api").AnswerExplanation =>
@@ -320,8 +320,16 @@ export const isDenialDetail = (v: unknown): v is DenialDetail =>
     Array.isArray((v.statements as Obj)[k])) &&
   Array.isArray(v.warnings) && Array.isArray(v.unreadable_pages) && Array.isArray(v.related_documents) && Array.isArray(v.processing_history);
 
-export const isDenialPage = (v: unknown): v is { items: DenialSummary[] } =>
+export const isDenialPage = (v: unknown): v is import("../types/api").DenialPage =>
   isObj(v) && Array.isArray(v.items) && v.items.every(isDenialSummary);
+
+export const isUploadOptions = (v: unknown): v is import("../types/api").UploadOptions =>
+  isObj(v) && typeof v.max_bytes === "number" && typeof v.max_pdf_pages === "number" && typeof v.scans_readable === "boolean" &&
+  Array.isArray(v.accepted_types) && v.accepted_types.every((t) => isObj(t) && isStr(t.mime_type) && Array.isArray(t.extensions));
+
+export const isCitedDocument = (v: unknown): v is import("../types/api").CitedDocument =>
+  isObj(v) && isStr(v.document_id) && isStr(v.title) && isStr(v.version) && Array.isArray(v.sections) &&
+  v.sections.every((s) => isObj(s) && isStr(s.text));
 
 const isSentence = (v: unknown) =>
   isObj(v) && isStr(v.sentence_id) && isStr(v.text) && isStr(v.basis) && Array.isArray(v.source_ids) && isStrOrNull(v.original_text);
@@ -344,5 +352,5 @@ export const isNoticeConversation = (v: unknown): v is { items: import("../types
 export const isEscalationResult = (v: unknown): v is import("../types/api").EscalationResult =>
   isObj(v) && isObj(v.case) && isStr(v.case.case_number) && typeof v.already_open === "boolean" && typeof v.conversation_shared === "boolean";
 
-export const isDenialCaseLink = (v: unknown): v is { case: { case_id: string; case_number: string; status: string }; already_open: boolean } =>
+export const isDenialCaseLink = (v: unknown): v is import("../types/api").DenialCaseLink =>
   isObj(v) && isObj(v.case) && isStr(v.case.case_number) && typeof v.already_open === "boolean";

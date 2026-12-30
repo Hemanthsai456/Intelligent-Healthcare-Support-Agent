@@ -11,7 +11,7 @@ from app.denials import explanation_checks as checks
 from app.denials import explanation_prompt as prompt
 from app.denials import explanation_writer as writer
 from app.denials import followup, reasons
-from app.denials.explanation_text import LABELS, QUESTIONS, SECTIONS, TEXT
+from app.denials.explanation_text import LABELS, LANGUAGE_REQUESTS, QUESTIONS, SECTIONS, TEXT
 from app.rag.errors import AIServiceUnavailableError
 
 LANGS = ("en", "te", "hi")
@@ -19,7 +19,7 @@ TELUGU, HINDI = re.compile("[\u0c00-\u0c7f]"), re.compile("[\u0900-\u0963\u0966-
 NOTICE = SimpleNamespace(fields=[])
 
 
-@pytest.mark.parametrize("table", [SECTIONS, TEXT, LABELS, QUESTIONS])
+@pytest.mark.parametrize("table", [SECTIONS, TEXT, LABELS, QUESTIONS, LANGUAGE_REQUESTS])
 def test_every_text_exists_in_three_languages_with_the_same_values(table):
     for key, by_language in table.items():
         assert set(by_language) == set(LANGS), key
@@ -163,6 +163,21 @@ def test_questions_are_sorted_by_topic(topic, question):
 @pytest.mark.parametrize(("topic", "lang"), [(t, lang) for t in QUESTIONS for lang in LANGS])
 def test_every_suggested_question_leads_to_its_own_topic(topic, lang):
     assert followup.topic(QUESTIONS[topic][lang], NOTICE) == topic
+
+
+@pytest.mark.parametrize(("asked", "lang"), [(a, lang) for a in LANGS for lang in LANGS])
+def test_asking_for_another_language_is_an_explanation_in_that_language(asked, lang):
+    question = LANGUAGE_REQUESTS[asked][lang]
+    assert followup.asked_language(question) == asked and followup.topic(question, NOTICE) == "WHY"
+
+
+def test_suggestions_offer_a_review_and_the_other_languages():
+    ctx = SimpleNamespace(codes=["DN-01"])
+    en = followup.suggestions(ctx, "en")
+    assert en[0] == "Why was my claim denied?" and "Can I request a review?" in en
+    assert en[-2:] == ["Explain this in Telugu.", "Explain this in Hindi."]
+    assert QUESTIONS["WHY"]["te"] not in followup.suggestions(ctx, "te", "WHY")
+    assert "What does this denial code mean?" not in followup.suggestions(SimpleNamespace(codes=[]), "en")
 
 
 def test_the_language_asked_for_is_recognised():

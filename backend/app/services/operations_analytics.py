@@ -21,13 +21,18 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import Float, and_, cast, func, literal_column, or_, select
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session, aliased
 
+from app.documents.denial import DETECTED, NEEDS_CONFIRMATION, NOT_DENIAL
 from app.models import (
     AuthorizationChecklist,
     AuthorizationChecklistItem,
     ConversationMessage,
     ConversationSession,
+    DenialAnalysis,
+    DenialExplanation,
+    DenialNotice,
     DocumentProcessingJob,
     DocumentReviewItem,
     SupportCase,
@@ -72,6 +77,47 @@ def _percentiles(db: Session, value, *where) -> dict[str, Any]:
 
 def _check(code: str, *statuses: str):
     return or_(*(DocumentProcessingJob.quality_checks.contains([{"code": code, "status": s}]) for s in statuses))
+
+
+def _denials(db: Session, start: datetime, end: datetime) -> dict[str, Any]:
+    """Counts about the denial notices added in the period. No notice, person or reason is named."""
+    added = and_(DenialNotice.created_at >= start, DenialNotice.created_at < end)
+    latest = (select(DocumentProcessingJob.id, DocumentProcessingJob.status, DocumentProcessingJob.uploaded_document_id)
+              .ext(distinct_on(DocumentProcessingJob.uploaded_document_id))
+              .order_by(DocumentProcessingJob.uploaded_document_id, DocumentProcessingJob.created_at.desc())
+              .subquery())
+    reading: dict[str, int] = {}
+    confirmed = 0
+    for status, outcome, n, n_confirmed in db.execute(
+        select(latest.c.status, DenialAnalysis.status, func.count(),
+               func.count().filter(DenialNotice.confirmed_job_id == latest.c.id))
+        .select_from(DenialNotice).outerjoin(latest, latest.c.uploaded_document_id == DenialNotice.uploaded_document_id)
+        .outerjoin(DenialAnalysis, DenialAnalysis.job_id == latest.c.id).where(added)
+        .group_by(latest.c.status, DenialAnalysis.status)
+    ):
+        key = ("failed" if status == "FAILED" else "read_as_denial" if outcome == DETECTED
+               else "type_uncertain" if outcome == NEEDS_CONFIRMATION else "not_a_denial" if outcome == NOT_DENIAL
+               else "not_finished")
+        reading[key] = reading.get(key, 0) + n
+        confirmed += n_confirmed
+
+    def explained(column) -> dict[str, int]:
+        return {k: n for k, n in db.execute(
+            select(column, func.count(func.distinct(DenialExplanation.denial_id)))
+            .join(DenialNotice, DenialNotice.id == DenialExplanation.denial_id).where(added).group_by(column)).all()}
+
+    return {
+        "notices": sum(reading.values()),
+        "reading": {k: reading.get(k, 0) for k in ("read_as_denial", "type_uncertain", "not_a_denial", "failed",
+                                                   "not_finished")},
+        "confirmed_by_requester": confirmed,
+        "explained": db.scalar(select(func.count(func.distinct(DenialExplanation.denial_id)))
+                               .join(DenialNotice, DenialNotice.id == DenialExplanation.denial_id).where(added)),
+        "explained_by_language": explained(DenialExplanation.language),
+        "sent_to_a_person": db.scalar(select(func.count(func.distinct(SupportCase.related_denial_id)))
+                                      .join(DenialNotice, DenialNotice.id == SupportCase.related_denial_id)
+                                      .where(added)),
+    }
 
 
 def support_operations(db: Session, date_from: date | None, date_to: date | None,
@@ -224,6 +270,7 @@ def support_operations(db: Session, date_from: date | None, date_to: date | None
             "review_items": {"open": review_items.get("OPEN", 0), "resolved": review_items.get("RESOLVED", 0)},
             "checklist_items_for_manual_review": manual_items,
         },
+        "denial_notices": _denials(db, start, end),
         "rework": {
             "uploads": uploads,
             "same_file_uploaded_again": reuploads,
