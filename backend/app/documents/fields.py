@@ -371,6 +371,11 @@ def _parse_date(raw: str) -> date | None:
     return None
 
 
+def dates_in(text: str) -> list[str]:
+    """Every date printed in the text, in the forms the extraction knows."""
+    return re.findall(_DAY, text)
+
+
 def format_check(spec: FieldSpec, raw: str, active_codes: set[str]) -> tuple[str | None, str | None]:
     """(normalized_value, None) when the format is acceptable, else (None, message)."""
     value = raw.strip()

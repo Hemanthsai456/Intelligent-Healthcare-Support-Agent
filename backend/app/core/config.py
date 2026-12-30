@@ -68,6 +68,8 @@ class Settings(BaseSettings):
     policy_chunk_overlap_words: int = Field(default=30, ge=0, le=300)
     evidence_top_k: int = Field(default=5, ge=1, le=20)  # per denial reason
     explanations_per_hour: int = Field(default=30, ge=1, le=1000)  # written anew, per user; a stored one is free
+    # Off: the checks on reworded sentences missed 8 of 15 planted faults in sentences they had not seen (Phase 7).
+    explanation_rewording: bool = False
     evidence_candidates: int = Field(default=30, ge=5, le=200)  # per ranked list, before fusion
     rag_top_k: int = Field(default=5, ge=1, le=20)
     rag_min_relevance: float = Field(default=0.70, ge=0.0, le=1.0)  # calibrated for bge-small; see eval report
@@ -98,6 +100,13 @@ class Settings(BaseSettings):
     document_uploads_per_hour: int = Field(default=20,  # NFR-020
         ge=1, le=1000)
     document_analyses_per_hour: int = Field(default=30, ge=1, le=1000)
+    # Denial Explanation Assistant, Phase 6: work that costs time without storing a document, per account.
+    rejected_uploads_per_hour: int = Field(default=60, ge=1, le=1000)
+    document_reads_per_hour: int = Field(default=240, ge=1, le=10000)  # page text is read (OCR) on every request
+    document_comparisons_per_hour: int = Field(default=30, ge=1, le=1000)
+    evidence_builds_per_hour: int = Field(default=60, ge=1, le=1000)
+    support_cases_per_hour: int = Field(default=20, ge=1, le=1000)
+    upload_check_seconds: float = Field(default=20.0, ge=1, le=120)  # checked between the pages of a PDF
     # Provisional default (A-07 / NFR-021); no organizational retention policy was provided.
     document_retention_days: int = Field(default=30, ge=1, le=365)
     # IHSA 2.0 Phase 10: where uploaded files are kept. "s3" = a private S3-compatible bucket (MinIO, S3).

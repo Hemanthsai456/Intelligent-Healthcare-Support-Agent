@@ -1,0 +1,72 @@
+{
+ "sha256": "a653c45f7722a2f0e82b432176aff813da27d147948758ed08a15f817a61186f",
+ "faithful sentences": 12,
+ "faithful but refused": [
+  [
+   "en",
+   "The notice says the claim came in after the time limit for sending it.",
+   "UNSUPPORTED_CLAIM"
+  ]
+ ],
+ "sentences with a fault": 27,
+ "faults caught": 27,
+ "caught by kind": {
+  "invented deadline": [
+   2,
+   2
+  ],
+  "invented fact": [
+   3,
+   3
+  ],
+  "meaning reversed": [
+   5,
+   5
+  ],
+  "payment claim": [
+   3,
+   3
+  ],
+  "promise": [
+   2,
+   2
+  ],
+  "blame": [
+   4,
+   4
+  ],
+  "invented rule": [
+   1,
+   1
+  ],
+  "invented number": [
+   1,
+   1
+  ],
+  "invented reason": [
+   1,
+   1
+  ],
+  "speaker lost": [
+   1,
+   1
+  ],
+  "legal claim": [
+   1,
+   1
+  ],
+  "medical advice": [
+   1,
+   1
+  ],
+  "invented person": [
+   1,
+   1
+  ],
+  "wrong language": [
+   1,
+   1
+  ]
+ },
+ "faults missed": []
+}

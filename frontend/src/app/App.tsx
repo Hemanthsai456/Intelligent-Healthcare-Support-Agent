@@ -19,6 +19,7 @@ import { OperationsPage } from "../pages/OperationsPage";
 import { AgentPage } from "../pages/AgentPage";
 import { ProviderWorkspacePage } from "../pages/PreparedPages";
 import { ReadinessPage } from "../pages/ReadinessPage";
+import { DenialReviewsPage } from "../pages/DenialReviewsPage";
 import { ReviewQueuePage } from "../pages/ReviewQueuePage";
 import { NotFoundPage } from "../pages/StatusPages";
 import { RequirePermission, RequireSession } from "./guards";
@@ -58,6 +59,7 @@ export function AppRoutes() {
         {guarded("/readiness", <ReadinessPage />)}
         {guarded("/cases", <CasesPage />)}
         {guarded("/agent", <AgentPage />)}
+        {guarded("/denial-reviews", <DenialReviewsPage />)}
         {guarded("/document-reviews", <ReviewQueuePage />)}
         {guarded("/admin", <AdminPage />)}
         {guarded("/operations", <OperationsPage />)}

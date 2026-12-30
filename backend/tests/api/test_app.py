@@ -88,6 +88,11 @@ def test_implemented_routes_match_the_contract(app):
         ("POST", "/api/v1/denials/{denial_id}/explanation/questions"),
         ("GET", "/api/v1/denials/{denial_id}/explanation/questions"),
         ("POST", "/api/v1/denials/{denial_id}/explanation/escalate"),
+        # Denial Explanation Assistant, Phase 6: human review.
+        ("GET", "/api/v1/denial-reviews"), ("GET", "/api/v1/denials/{denial_id}/review"),
+        ("POST", "/api/v1/denials/{denial_id}/review/fields"),
+        ("POST", "/api/v1/denials/{denial_id}/review/information-request"),
+        ("POST", "/api/v1/denials/{denial_id}/review/explanation"),
         # Denial Explanation Assistant, Phase 5: upload limits and the plan document behind a source.
         ("GET", "/api/v1/documents/upload-options"),
         ("GET", "/api/v1/denials/{denial_id}/cited-documents/{document_id}"),
@@ -104,7 +109,7 @@ def test_every_non_public_route_requires_authentication(app):
                 continue
             assert get_current_principal in set(_flatten(route.dependant)), f"{method} {path} lacks auth"
             checked += 1
-    assert checked == 71
+    assert checked == 76
 
 
 def test_openapi_documents_the_response_schemas(client):

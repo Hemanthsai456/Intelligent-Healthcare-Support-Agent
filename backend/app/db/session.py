@@ -17,6 +17,7 @@ def build_engine(settings: Settings) -> Engine:
         pool_size=settings.db_pool_size,
         max_overflow=settings.db_max_overflow,
         pool_pre_ping=True,
+        hide_parameters=True,  # a database error never carries the values of the statement into the log
         connect_args={"connect_timeout": settings.db_connect_timeout_seconds},
     )
 
@@ -45,6 +46,7 @@ def get_side_session_factory() -> sessionmaker[Session]:
         pool_size=settings.db_side_pool_size,
         max_overflow=settings.db_side_max_overflow,
         pool_pre_ping=True,
+        hide_parameters=True,  # a database error never carries the values of the statement into the log
         connect_args={"connect_timeout": settings.db_connect_timeout_seconds},
     )
     return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)

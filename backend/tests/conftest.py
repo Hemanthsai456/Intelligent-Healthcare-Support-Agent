@@ -46,6 +46,9 @@ os.environ.update({
     "DOCUMENT_STORAGE_DIR": ".local/test-uploads",
     "OCR_ENGINE": "disabled",
     "JWT_ACCESS_TOKEN_MINUTES": "30",
+    # The whole suite shares a few accounts; the hourly limits themselves are tested with their own settings.
+    "SUPPORT_CASES_PER_HOUR": "1000",
+    "EVIDENCE_BUILDS_PER_HOUR": "1000",
 })
 
 

@@ -52,6 +52,12 @@ def recent_login_failures_for_ip(db: Session, ip_hash: str, since: datetime) -> 
     return int(row[0]), row[1]
 
 
+def login_block_recorded(db: Session, email_hash: str, since: datetime) -> bool:
+    return bool(db.scalar(select(AuditLog.id).where(
+        AuditLog.action == "AUTH_LOGIN_BLOCKED", AuditLog.occurred_at >= since,
+        AuditLog.event_metadata["email_hash"].astext == email_hash).limit(1)))
+
+
 def increment_failed_login(db: Session, user_id: UUID) -> None:
     db.execute(
         update(User)

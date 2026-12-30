@@ -39,7 +39,7 @@ def settings(app, api):  # noqa: F811
     def use(**changes):
         app.dependency_overrides[get_settings] = lambda: get_settings().model_copy(update={
             "document_uploads_per_hour": 1000, "document_analyses_per_hour": 1000, "explanations_per_hour": 1000,
-            "chat_rate_limit_per_minute": 1000, **changes})
+            "chat_rate_limit_per_minute": 1000, "explanation_rewording": True, **changes})
     use()
     return use
 
@@ -255,6 +255,15 @@ def test_a_model_may_reword_but_not_add(explain, model):
     model(lambda s: s + " Your appeal will be approved within 30 days.")
     _, e = explain()
     assert "approved" not in words(e) and e["generation_method"] == "FIXED_TEXT_MODEL_UNAVAILABLE"
+
+
+def test_the_model_is_not_asked_unless_rewording_is_switched_on(explain, api, settings, model):  # noqa: F811
+    assert get_settings().explanation_rewording is False  # the default
+    settings(explanation_rewording=False)
+    seen = model(lambda s: s)
+    d, e = explain()
+    a = ask(api, d, "Why was it denied?")
+    assert seen == [] and e["generation_method"] == "FIXED_TEXT" and a["answer_type"] == "DOCUMENT_GROUNDED"
 
 
 def test_when_the_model_fails_the_fixed_text_is_shown_and_tried_again_later(explain, api, model):  # noqa: F811

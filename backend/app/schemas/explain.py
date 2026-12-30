@@ -3,12 +3,11 @@ stored when the result was produced; nothing is re-run or guessed after the fact
 
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
 from app.schemas.chat import WorkflowStep
-from app.schemas.common import ApiModel
+from app.schemas.common import ApiModel, UtcDatetime
 from app.schemas.readiness import EvidenceLink, ItemReview
 from app.schemas.requirements import RequirementSource
 
@@ -71,7 +70,7 @@ class CitedSource(ApiModel):
 class AnswerExplanation(ApiModel):
     message_id: UUID
     question: str | None
-    answered_at: datetime
+    answered_at: UtcDatetime
     answer_type: str | None
     evidence_status: str | None
     citation_check: str | None
@@ -115,5 +114,5 @@ class ItemExplanation(ApiModel):
     next_step: str | None
     review: ItemReview | None
     rules_version: str
-    created_at: datetime
+    created_at: UtcDatetime
     limits: list[str]

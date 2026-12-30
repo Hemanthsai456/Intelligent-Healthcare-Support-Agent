@@ -1,0 +1,930 @@
+{
+ "run_at": "2026-12-30T11:35:25+00:00",
+ "embedding_model": "BAAI/bge-small-en-v1.5",
+ "results": [
+  {
+   "set": "test",
+   "sha256": "3b31e313755889d9985a8e3281f38799775dce678064acd1e2b551fa9832e52b",
+   "items": 102,
+   "groups": {
+    "documentation": 10,
+    "authorization": 9,
+    "eligibility": 8,
+    "coverage": 14,
+    "submission": 8,
+    "duplicate": 6,
+    "coding": 7,
+    "policy": 6,
+    "other": 4,
+    "unclear": 8,
+    "multiple": 8,
+    "missing_policy": 2,
+    "expired_policy": 2,
+    "old_version": 2,
+    "overlapping": 1,
+    "no_effective_date": 1,
+    "opposite": 3,
+    "wrong_plan": 1,
+    "no_date": 1,
+    "instruction": 1
+   },
+   "categories": {
+    "DOCUMENTATION": 13,
+    "AUTHORIZATION": 18,
+    "ELIGIBILITY": 9,
+    "COVERAGE_OR_BENEFIT": 20,
+    "SUBMISSION": 11,
+    "DUPLICATE": 7,
+    "CODING_OR_PROCESSING": 9,
+    "POLICY_SPECIFIC": 10,
+    "OTHER": 5,
+    "UNCLEAR": 9
+   },
+   "chunks": {
+    "words": 160,
+    "overlap": 30,
+    "count": 49,
+    "median words": 20,
+    "longest": 66
+   },
+   "classification": {
+    "items": 102,
+    "exact set of categories": 102,
+    "primary category": 102,
+    "micro precision": 1.0,
+    "micro recall": 1.0,
+    "micro f1": 1.0,
+    "macro f1": 1.0,
+    "weighted f1": 1.0,
+    "hamming loss": 0.0,
+    "mean jaccard": 1.0,
+    "per category": {
+     "AUTHORIZATION": {
+      "items": 18,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     },
+     "CODING_OR_PROCESSING": {
+      "items": 9,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     },
+     "COVERAGE_OR_BENEFIT": {
+      "items": 20,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     },
+     "DOCUMENTATION": {
+      "items": 13,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     },
+     "DUPLICATE": {
+      "items": 7,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     },
+     "ELIGIBILITY": {
+      "items": 9,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     },
+     "OTHER": {
+      "items": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     },
+     "POLICY_SPECIFIC": {
+      "items": 10,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     },
+     "SUBMISSION": {
+      "items": 11,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     },
+     "UNCLEAR": {
+      "items": 9,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+     }
+    },
+    "confusion (expected: given)": {
+     "AUTHORIZATION": {
+      "AUTHORIZATION": 14
+     },
+     "CODING_OR_PROCESSING": {
+      "CODING_OR_PROCESSING": 7
+     },
+     "COVERAGE_OR_BENEFIT": {
+      "COVERAGE_OR_BENEFIT": 18
+     },
+     "DOCUMENTATION": {
+      "DOCUMENTATION": 10
+     },
+     "DUPLICATE": {
+      "DUPLICATE": 6
+     },
+     "ELIGIBILITY": {
+      "ELIGIBILITY": 8
+     },
+     "OTHER": {
+      "OTHER": 4
+     },
+     "POLICY_SPECIFIC": {
+      "POLICY_SPECIFIC": 10
+     },
+     "SUBMISSION": {
+      "SUBMISSION": 8
+     },
+     "UNCLEAR": {
+      "UNCLEAR": 9
+     }
+    },
+    "left out of the confusion matrix (several categories)": 8,
+    "several reasons": {
+     "items": 8,
+     "exact": 8
+    }
+   },
+   "retrieval": {
+    "dense only": {
+     "searches": 98,
+     "recall@1": 0.7185374149659864,
+     "recall@3": 0.8826530612244898,
+     "recall@5": 0.9370748299319728,
+     "precision@3": 0.391156462585034,
+     "mrr": 0.9223760932944607,
+     "ndcg@5": 0.8962758935749553,
+     "relevant source in top 5": 0.9897959183673469
+    },
+    "full text only": {
+     "searches": 98,
+     "recall@1": 0.6309523809523809,
+     "recall@3": 0.8979591836734694,
+     "recall@5": 0.9693877551020408,
+     "precision@3": 0.43197278911564624,
+     "mrr": 0.8685374149659864,
+     "ndcg@5": 0.8830190396373638,
+     "relevant source in top 5": 0.9897959183673469
+    },
+    "dense + full text": {
+     "searches": 98,
+     "recall@1": 0.7431972789115646,
+     "recall@3": 0.9404761904761905,
+     "recall@5": 0.9812925170068028,
+     "precision@3": 0.4421768707482993,
+     "mrr": 0.9595238095238096,
+     "ndcg@5": 0.9438426428854523,
+     "relevant source in top 5": 1
+    },
+    "dense + full text + exact (used)": {
+     "searches": 98,
+     "recall@1": 0.7431972789115646,
+     "recall@3": 0.9404761904761905,
+     "recall@5": 0.9812925170068028,
+     "precision@3": 0.4421768707482993,
+     "mrr": 0.9595238095238096,
+     "ndcg@5": 0.9438426428854523,
+     "relevant source in top 5": 1
+    }
+   },
+   "evidence": {
+    "status": {
+     "items": 102,
+     "correct": 93
+    },
+    "sufficient": {
+     "expected": 80,
+     "found": 72,
+     "false alarms": 1
+    },
+    "conflict": {
+     "expected": 5,
+     "found": 5,
+     "false alarms": 0
+    },
+    "outdated policy": {
+     "expected": 2,
+     "found": 2,
+     "false alarms": 0
+    },
+    "rule statements cited": 120,
+    "cited but not labelled as relevant": 13,
+    "policy version": {
+     "cited": 119,
+     "labelled version": 115
+    },
+    "citations found in the source file": {
+     "checked": 165,
+     "found": 165
+    }
+   },
+   "seconds per notice (median)": 0.131,
+   "errors": [
+    {
+     "id": "V2-004",
+     "group": "documentation",
+     "reasons": [
+      "We can't finish our review until the treating clinic sends its records for this visit."
+     ],
+     "expected": [
+      [
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "DOCUMENTATION"
+      ],
+      "INSUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V2-005",
+     "group": "documentation",
+     "reasons": [
+      "The operative report has not reached us."
+     ],
+     "expected": [
+      [
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "DOCUMENTATION"
+      ],
+      "INSUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V2-006",
+     "group": "documentation",
+     "reasons": [
+      "The bill you sent shows a single total; an itemized version is needed."
+     ],
+     "expected": [
+      [
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "DOCUMENTATION"
+      ],
+      "INSUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "claims-processing-policy@1.0#3 Supporting documentation",
+       "APPLICABLE",
+       "RELATED"
+      ]
+     ]
+    },
+    {
+     "id": "V2-007",
+     "group": "documentation",
+     "reasons": [
+      "Request returned incomplete: no physical therapy notes."
+     ],
+     "expected": [
+      [
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "imaging-coverage-policy@2.0#3 Required documentation",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "pa-imaging-guide@2.0#Lumbar spine MRI (SYN-PROC-MRI-LUMBAR)",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "imaging-coverage-policy@2.0#2 Coverage criteria for MRI",
+       "APPLICABLE",
+       "RELATED"
+      ]
+     ]
+    },
+    {
+     "id": "V2-008",
+     "group": "documentation",
+     "reasons": [
+      "Supporting paperwork was requested on May 4 and nothing was returned."
+     ],
+     "expected": [
+      [
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "DOCUMENTATION"
+      ],
+      "INSUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V2-009",
+     "group": "documentation",
+     "reasons": [
+      "There is no cardiologist referral letter with this request."
+     ],
+     "expected": [
+      [
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "DOCUMENTATION"
+      ],
+      "INSUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "pa-cardiac-surgery-guide@1.0#Heart bypass surgery (SYN-PROC-CARDIAC-CABG)",
+       "APPLICABLE",
+       "RELATED"
+      ]
+     ]
+    },
+    {
+     "id": "V2-010",
+     "group": "documentation",
+     "reasons": [
+      "The records submitted for this visit cannot be read."
+     ],
+     "expected": [
+      [
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "DOCUMENTATION"
+      ],
+      "INSUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V2-020",
+     "group": "eligibility",
+     "reasons": [
+      "This person had no active plan with us on the day of the visit."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "eligibility-policy@1.0#1 Active coverage",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "eligibility-policy@1.0#2 Dependents",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ]
+     ]
+    },
+    {
+     "id": "V2-021",
+     "group": "eligibility",
+     "reasons": [
+      "Enrollment starts on a later date than the date of treatment."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "eligibility-policy@1.0#1 Active coverage",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "eligibility-policy@1.0#2 Dependents",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ]
+     ]
+    },
+    {
+     "id": "V2-022",
+     "group": "eligibility",
+     "reasons": [
+      "You joined the plan after this service."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "eligibility-policy@1.0#1 Active coverage",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "eligibility-policy@1.0#2 Dependents",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ]
+     ]
+    },
+    {
+     "id": "V2-023",
+     "group": "eligibility",
+     "reasons": [
+      "Premiums were unpaid, so the policy had been cancelled by then."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "eligibility-policy@1.0#1 Active coverage",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "eligibility-policy@1.0#2 Dependents",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ]
+     ]
+    },
+    {
+     "id": "V2-024",
+     "group": "eligibility",
+     "reasons": [
+      "The baby has not been added to the plan yet."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "eligibility-policy@1.0#1 Active coverage",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "eligibility-policy@1.0#2 Dependents",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ]
+     ]
+    },
+    {
+     "id": "V2-025",
+     "group": "eligibility",
+     "reasons": [
+      "We could not find this patient among our members."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "eligibility-policy@1.0#1 Active coverage",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "eligibility-policy@1.0#2 Dependents",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ]
+     ]
+    },
+    {
+     "id": "V2-026",
+     "group": "eligibility",
+     "reasons": [
+      "Member was termed on 04/30/2026."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "eligibility-policy@1.0#1 Active coverage",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "eligibility-policy@1.0#2 Dependents",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ]
+     ]
+    },
+    {
+     "id": "V2-027",
+     "group": "eligibility",
+     "reasons": [
+      "Benefits stopped before the day you were seen."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY"
+      ],
+      "CONFLICTING_EVIDENCE",
+      [
+       "COVERAGE_RECORD_DIFFERS"
+      ]
+     ],
+     "got": [
+      [
+       "ELIGIBILITY"
+      ],
+      "CONFLICTING_EVIDENCE",
+      [
+       "COVERAGE_RECORD_DIFFERS"
+      ]
+     ],
+     "cited": [
+      [
+       "eligibility-policy@1.0#1 Active coverage",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "eligibility-policy@1.0#2 Dependents",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ]
+     ]
+    },
+    {
+     "id": "V2-033",
+     "group": "coverage",
+     "reasons": [
+      "The imaging center does not take part in your network."
+     ],
+     "expected": [
+      [
+       "COVERAGE_OR_BENEFIT"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "COVERAGE_OR_BENEFIT"
+      ],
+      "INSUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "bronze-plan-benefit-guide@1.0#Imaging",
+       "APPLICABLE",
+       "RELATED"
+      ]
+     ]
+    },
+    {
+     "id": "V2-034",
+     "group": "coverage",
+     "reasons": [
+      "Preventive care from a doctor outside the network is not paid."
+     ],
+     "expected": [
+      [
+       "COVERAGE_OR_BENEFIT"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "COVERAGE_OR_BENEFIT"
+      ],
+      "INSUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "gold-plan-benefit-guide@1.0#Preventive care",
+       "APPLICABLE",
+       "RELATED"
+      ],
+      [
+       "gold-plan-benefit-guide@1.0#Primary care and specialists",
+       "APPLICABLE",
+       "RELATED"
+      ]
+     ]
+    },
+    {
+     "id": "V2-072",
+     "group": "other",
+     "reasons": [
+      "This injury is the responsibility of workers' compensation."
+     ],
+     "expected": [
+      [
+       "OTHER"
+      ],
+      "INSUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "OTHER"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "claims-processing-policy@1.0#6 Other insurance",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ]
+     ]
+    },
+    {
+     "id": "V2-081",
+     "group": "multiple",
+     "reasons": [
+      "The scan was not approved in advance.",
+      "The referral letter is missing."
+     ],
+     "expected": [
+      [
+       "AUTHORIZATION",
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "AUTHORIZATION",
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "prior-authorization-policy@2.0#2 Services that need authorization",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "gold-plan-benefit-guide@1.0#Imaging",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "pa-imaging-guide@2.0#Lumbar spine MRI (SYN-PROC-MRI-LUMBAR)",
+       "APPLICABLE",
+       "RELATED"
+      ],
+      [
+       "pa-imaging-guide@2.0#Lumbar spine MRI (SYN-PROC-MRI-LUMBAR)",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "imaging-coverage-policy@2.0#3 Required documentation",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "imaging-coverage-policy@2.0#2 Coverage criteria for MRI",
+       "APPLICABLE",
+       "RELATED"
+      ]
+     ]
+    },
+    {
+     "id": "V2-084",
+     "group": "multiple",
+     "reasons": [
+      "The patient was no longer a member.",
+      "The form has no signature."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY",
+       "SUBMISSION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "ELIGIBILITY",
+       "SUBMISSION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "eligibility-policy@1.0#1 Active coverage",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "eligibility-policy@1.0#2 Dependents",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "claims-processing-policy@1.0#2 Complete claim forms",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ]
+     ]
+    },
+    {
+     "id": "V2-085",
+     "group": "multiple",
+     "reasons": [
+      "We never got the therapy notes and the scan had no prior approval."
+     ],
+     "expected": [
+      [
+       "DOCUMENTATION",
+       "AUTHORIZATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "DOCUMENTATION",
+       "AUTHORIZATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "prior-authorization-policy@2.0#2 Services that need authorization",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "gold-plan-benefit-guide@1.0#Imaging",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "pa-imaging-guide@2.0#Lumbar spine MRI (SYN-PROC-MRI-LUMBAR)",
+       "APPLICABLE",
+       "RELATED"
+      ],
+      [
+       "imaging-coverage-policy@2.0#3 Required documentation",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "pa-imaging-guide@2.0#Lumbar spine MRI (SYN-PROC-MRI-LUMBAR)",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "imaging-coverage-policy@2.0#2 Coverage criteria for MRI",
+       "APPLICABLE",
+       "RELATED"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

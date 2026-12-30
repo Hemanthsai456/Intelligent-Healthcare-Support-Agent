@@ -1,5 +1,5 @@
 """Measures denial reason classification, hybrid retrieval and the evidence assessment (Phase 3).
-Run: python -m scripts.evaluate_denial_evidence --set dev|test [--chunks] [--out results.json]
+Run: python -m scripts.evaluate_denial_evidence --set dev|test [--data denials_v2] [--chunks] [--out results.json]
 
 It builds its own database (ihsa_denial_eval, dropped afterwards) with the seeded synthetic members and plans, both
 document collections and the real embedding model. Every item becomes a PDF notice that goes through the real API:
@@ -79,6 +79,10 @@ def notice(item: dict[str, Any], number: int) -> bytes:
     return doc.tobytes()
 
 
+CATEGORIES = ("DOCUMENTATION", "AUTHORIZATION", "ELIGIBILITY", "COVERAGE_OR_BENEFIT", "SUBMISSION", "DUPLICATE",
+              "CODING_OR_PROCESSING", "POLICY_SPECIFIC", "OTHER", "UNCLEAR")
+
+
 def _check(ok: bool, message: str = "indexing failed") -> None:
     if not ok:
         raise RuntimeError(message)
@@ -127,13 +131,25 @@ def classification(rows: list[dict[str, Any]]) -> dict[str, Any]:
         p = n["tp"] / (n["tp"] + n["fp"]) if n["tp"] + n["fp"] else 0.0
         q = n["tp"] / (n["tp"] + n["fn"]) if n["tp"] + n["fn"] else 0.0
         per[c] = {"items": n["tp"] + n["fn"], "precision": p, "recall": q, "f1": 2 * p * q / (p + q) if p + q else 0.0}
+    # Only notices with one expected and one given category have a single cell in a confusion matrix.
+    single = [r for r in rows if len(r["expected"]["categories"]) == 1 and len(set(r["categories"])) == 1]
+    confusion: dict[str, Counter] = defaultdict(Counter)
+    for r in single:
+        confusion[r["expected"]["categories"][0]][r["categories"][0]] += 1
     tp, fp, fn = (sum(n[k] for n in counts.values()) for k in ("tp", "fp", "fn"))
     several = [r for r in rows if len(r["expected"]["categories"]) > 1]
     exact = [set(r["expected"]["categories"]) == set(r["categories"]) for r in rows]
     return {"items": len(rows), "exact set of categories": sum(exact),
             "primary category": sum(r["expected"]["categories"][0] == r["primary"] for r in rows),
             "micro precision": tp / (tp + fp), "micro recall": tp / (tp + fn), "micro f1": 2 * tp / (2 * tp + fp + fn),
-            "macro f1": statistics.mean(v["f1"] for v in per.values()), "per category": per,
+            "macro f1": statistics.mean(v["f1"] for v in per.values()),
+            "weighted f1": sum(v["f1"] * v["items"] for v in per.values()) / (tp + fn),
+            "hamming loss": (fp + fn) / (len(rows) * len(CATEGORIES)),
+            "mean jaccard": statistics.mean(
+                len(set(r["expected"]["categories"]) & set(r["categories"])) /
+                len(set(r["expected"]["categories"]) | set(r["categories"])) for r in rows),
+            "per category": per, "confusion (expected: given)": {k: dict(v) for k, v in sorted(confusion.items())},
+            "left out of the confusion matrix (several categories)": len(rows) - len(single),
             "several reasons": {"items": len(several),
                                 "exact": sum(set(r["expected"]["categories"]) == set(r["categories"])
                                              for r in several)}}
@@ -186,7 +202,8 @@ def evidence_scores(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def run(name: str, chunks: tuple[int, int] | None, variants: dict[str, tuple[str, ...]]) -> dict[str, Any]:
+def run(name: str, chunks: tuple[int, int] | None, variants: dict[str, tuple[str, ...]],
+        data: Path = DATA) -> dict[str, Any]:
     from fastapi.testclient import TestClient
 
     from app.core.config import get_settings
@@ -198,7 +215,8 @@ def run(name: str, chunks: tuple[int, int] | None, variants: dict[str, tuple[str
     from app.services import denial_evidence_service, policy_index_service
 
     settings = get_settings().model_copy(
-        update={"document_uploads_per_hour": 10**6, "document_analyses_per_hour": 10**6})
+        update=dict.fromkeys(("document_uploads_per_hour", "document_analyses_per_hour",
+                              "evidence_builds_per_hour"), 10**6))
     if chunks:
         settings = settings.model_copy(
             update={"policy_chunk_words": chunks[0], "policy_chunk_overlap_words": chunks[1]})
@@ -213,7 +231,7 @@ def run(name: str, chunks: tuple[int, int] | None, variants: dict[str, tuple[str
         calls.append(args)
         return real(db, embedder, **args)
 
-    raw = (DATA / f"{name}.json").read_bytes()
+    raw = (data / f"{name}.json").read_bytes()
     items = json.loads(raw)["items"]
     rows, searches, seconds = [], [], []
     denial_evidence_service.policy_search.search = recording  # type: ignore[assignment]
@@ -327,6 +345,7 @@ def compare_chunks(out: Path | None) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--set", choices=("dev", "test"), default="dev")
+    parser.add_argument("--data", choices=("denials_v1", "denials_v2", "denials_v3"), default="denials_v1")
     parser.add_argument("--chunks", action="store_true", help="compare chunk sizes (dev set only)")
     parser.add_argument("--words", help="one chunk setting, for example 100,20 (dev set only)")
     parser.add_argument("--out", type=Path)
@@ -336,7 +355,7 @@ def main() -> int:
     if args.chunks:
         return compare_chunks(args.out)
     chunks = tuple(int(n) for n in args.words.split(",")) if args.words else None
-    database = DATABASE + ("_{}_{}".format(*chunks) if chunks else "")
+    database = DATABASE + args.data.removeprefix("denials") + ("_{}_{}".format(*chunks) if chunks else "")
     storage = f".local/eval-denials-{database}"
     admin = sa.create_engine(ADMIN_URL, isolation_level="AUTOCOMMIT")
     url = sa.make_url(ADMIN_URL).set(database=database).render_as_string(hide_password=False)
@@ -365,7 +384,7 @@ def main() -> int:
             seed(db, os.environ["SEED_USER_PASSWORD"])
             _check(not ingest_corpus(db, get_embedder(), Path(s.rag_knowledge_dir), chunk_words=s.rag_chunk_words,
                                      overlap_words=s.rag_chunk_overlap_words).failed)
-        results = [run(args.set, chunks, VARIANTS)]
+        results = [run(args.set, chunks, VARIANTS, DATA.parent / args.data)]
         get_engine().dispose()
     finally:
         with admin.connect() as c:

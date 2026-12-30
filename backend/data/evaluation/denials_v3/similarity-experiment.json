@@ -1,0 +1,27 @@
+{
+ "learned from": 195,
+ "measured on": 78,
+ "strength": 0.1,
+ "accuracy, one left out": 0.856,
+ "margin": 0.18,
+ "right with the rules": 29,
+ "right with rules, then similarity": 58,
+ "suggestions right": 30,
+ "suggestions wrong": [
+  {
+   "reason": "Only ten extra visits were authorized and this was the eleventh.",
+   "expected": "AUTHORIZATION",
+   "suggested": "COVERAGE_OR_BENEFIT"
+  },
+  {
+   "reason": "Service previously adjudicated under claim ending 0042.",
+   "expected": "DUPLICATE",
+   "suggested": "SUBMISSION"
+  },
+  {
+   "reason": "Not allowed per plan terms.",
+   "expected": "UNCLEAR",
+   "suggested": "COVERAGE_OR_BENEFIT"
+  }
+ ]
+}

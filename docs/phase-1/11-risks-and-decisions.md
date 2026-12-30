@@ -6,7 +6,7 @@ Likelihood and impact: High / Medium / Low. Priority = combined judgement (P1 hi
 
 | ID | Risk | Likelihood | Impact | Priority | Mitigation | Verification | Owner / workstream |
 |---|---|---|---|---|---|---|---|
-| R-01 | Approved LLM service unavailable, delayed or unaffordable | M | H | P1 | `LLMAdapter` with `StubLLM` for development/tests; local-model fallback (e.g., via Ollama) evaluated in Phase 4; no feature depends on one provider's proprietary API | Adapter contract tests run against stub and at least one real provider | AI (Phase 4) |
+| R-01 | Approved LLM service unavailable, delayed or unaffordable | M | H | P1 | `LLMAdapter` with `StubLLM` for development/tests; answers without any language model (extractive mode, built in Phase 4); no feature depends on one provider's proprietary API | Adapter contract tests run against stub and at least one real provider | AI (Phase 4) |
 | R-02 | Hallucinated answers | M | H | P1 | Grounding-only prompts, sufficiency gate, citation validation, insufficient-evidence downgrade, tool values rendered from records | AT-015–AT-017; citation-support sampling | AI (Phase 4/8) |
 | R-03 | Poor retrieval quality | M | H | P1 | Hybrid search, heading-aware chunking, chunk-size experiments, eval set with gold chunks; reranker only if justified | recall@6, MRR (doc 07 §2.10) | AI (Phase 4) |
 | R-04 | Conflicting or outdated documents | M | M | P2 | Versioning, single active version per key, superseded exclusion, conflict flagging | AT-013, AT-018 | AI (Phase 4) |

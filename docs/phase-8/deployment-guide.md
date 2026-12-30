@@ -1,5 +1,7 @@
 # Phase 8 — Deployment Guide
 
+> Older document. The current one is [setup and deployment](../setup-and-deployment.md).
+
 Two supported paths:
 - **(A) Native local development** on Windows. This is the path verified end to end in this project.
 - **(B) Docker Compose.** The files are provided, but they were **not executed here, because Docker isn't installed**. Treat the first run as a verification step.

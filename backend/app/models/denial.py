@@ -30,6 +30,7 @@ GENERATION_METHODS = ("FIXED_TEXT", "LANGUAGE_MODEL_REWORDED", "FIXED_TEXT_MODEL
 EXPLANATION_STATUSES = ("READY", "LIMITED", "NEEDS_REVIEW")
 VALIDATION_STATUSES = ("PASSED", "PASSED_WITH_REMOVALS", "FAILED")
 HUMAN_REVIEW_STATUSES = ("NOT_NEEDED", "RECOMMENDED")  # "requested" is read from the support case itself
+REVIEW_KINDS = ("FIELD_CONFIRMED", "FIELD_CORRECTED", "FIELD_NOT_IN_NOTICE", "INFORMATION_REQUESTED", "EXPLANATION")
 STATEMENT_STATUSES = ("VALID", "LOW_CONFIDENCE", "ILLEGIBLE", "INCONSISTENT")
 
 
@@ -174,3 +175,43 @@ class DenialExplanation(UUIDPrimaryKey, CreatedAt, Base):
     human_review_status: Mapped[str] = mapped_column(Text)
     evidence_refs: Mapped[list[str]] = mapped_column(JSONB)  # ids of the package's items and of notice passages
     content: Mapped[dict[str, Any]] = mapped_column(JSONB)
+
+
+class DenialReviewEntry(UUIDPrimaryKey, CreatedAt, Base):
+    """What a support agent found or wrote while working on the notice's case (Phase 6). Append-only: a database trigger
+    refuses updates, and a second look at the same field adds a row. The notice, the extracted values and the
+    automatic explanation stay as they are. The rows are deleted with the notice, because they quote it."""
+
+    __tablename__ = "denial_review_entries"
+    __table_args__ = (
+        CheckConstraint(f"kind IN ({_in(REVIEW_KINDS)})", name="kind_valid"),
+        CheckConstraint(f"(kind IN ({_in(REVIEW_KINDS[:3])})) = (field_name IS NOT NULL)", name="field_iff_finding"),
+        CheckConstraint("kind <> 'FIELD_CORRECTED' OR (reviewed_value IS NOT NULL AND reason IS NOT NULL AND "
+                        "source_page >= 1 AND source_quote IS NOT NULL AND evidence_check IS NOT NULL)",
+                        name="correction_complete"),
+        CheckConstraint("evidence_check IS NULL OR evidence_check IN ('FOUND_ON_PAGE', 'NOT_MACHINE_READABLE', "
+                        "'VALUES_IN_SOURCES', 'VALUES_CONFIRMED_BY_REVIEWER')",
+                        name="evidence_check_valid"),
+        CheckConstraint("(kind = 'EXPLANATION') = (explanation_text IS NOT NULL AND language IS NOT NULL)",
+                        name="explanation_complete"),
+        CheckConstraint(f"language IS NULL OR language IN ({_in(EXPLANATION_LANGUAGES)})", name="language_valid"),
+        Index("ix_denial_review_entries_denial_created", "denial_id", "created_at"),
+    )
+
+    denial_id: Mapped[UUID] = mapped_column(ForeignKey("denial_notices.id", ondelete="CASCADE"))
+    case_id: Mapped[UUID] = mapped_column(ForeignKey("support_cases.id", ondelete="CASCADE"))
+    job_id: Mapped[UUID] = mapped_column(ForeignKey("document_processing_jobs.id", ondelete="CASCADE"))
+    reviewer_user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    kind: Mapped[str] = mapped_column(Text)
+    field_name: Mapped[str | None] = mapped_column(String(60))
+    original_value: Mapped[str | None] = mapped_column(Text)  # what was extracted, copied at that moment
+    reviewed_value: Mapped[str | None] = mapped_column(String(1000))
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    source_page: Mapped[int | None]
+    source_quote: Mapped[str | None] = mapped_column(String(1000))
+    evidence_check: Mapped[str | None] = mapped_column(Text)
+    requested_items: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    language: Mapped[str | None] = mapped_column(String(2))
+    explanation_text: Mapped[str | None] = mapped_column(Text)
+    # The automatic explanation the reviewer had in front of them, if there was one.
+    explanation_id: Mapped[UUID | None] = mapped_column(ForeignKey("denial_explanations.id", ondelete="CASCADE"))

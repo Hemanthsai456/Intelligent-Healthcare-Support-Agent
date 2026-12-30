@@ -59,6 +59,8 @@ ALLOWED_METADATA_KEYS = frozenset({
     "assessment_status", "evidence_count", "reason_categories",
     # Denial explanations (Phase 4): statuses, languages, counts and the topic name; never a question or an answer.
     "generation_method", "validation_status", "explanation_status", "question_topic", "problem_count",
+    # Human review (Phase 6): the kind of evidence check and counts; never a value, a reason or an explanation.
+    "evidence_check", "requested_count",
 })
 
 

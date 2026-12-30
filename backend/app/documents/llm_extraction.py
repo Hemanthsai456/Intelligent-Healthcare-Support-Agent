@@ -54,6 +54,13 @@ OUTPUT_SCHEMA = {
 }
 _WS = re.compile(r"\s+")
 _PAGE_CHAR_BUDGET = 6000
+_OUR_TAG = re.compile(r"<(?=\s*/?\s*(?:document|page)\b)", re.I)
+
+
+def _contained(text: str) -> str:
+    """Page text can't close or forge the tags that mark it as untrusted. Other text stays as printed, because the
+    model has to quote it word for word."""
+    return _OUR_TAG.sub("&lt;", text)
 
 
 def _norm(text: str) -> str:
@@ -89,7 +96,7 @@ class AnthropicFieldExtractor:
             return LlmExtraction({}, 0)
         wanted = {s.name for s in specs}
         document = "\n".join(
-            f'<page number="{p.page_number}">\n{p.text[:_PAGE_CHAR_BUDGET]}\n</page>' for p in readable
+            f'<page number="{p.page_number}">\n{_contained(p.text[:_PAGE_CHAR_BUDGET])}\n</page>' for p in readable
         )
         user = (
             f"Fields to extract: {', '.join(sorted(wanted))}\n\n<document>\n{document}\n</document>"

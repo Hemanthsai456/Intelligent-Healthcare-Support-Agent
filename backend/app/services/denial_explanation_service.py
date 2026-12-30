@@ -67,7 +67,7 @@ class ExplanationNotPreparedError(NotFoundError):
 # --- are the sources what they were? ---------------------------------------------------------------------
 
 
-def _file_pages(db: Session, settings: Settings, storage: FileStorage, document_id: UUID) -> dict[int, str]:
+def file_pages(db: Session, settings: Settings, storage: FileStorage, document_id: UUID) -> dict[int, str]:
     """The text layer of a stored file, page by page. Pages that needed OCR are left out: reading them again could give
     slightly different words, so their quotes are compared with the text that was stored."""
     doc = db.get(UploadedDocument, document_id)
@@ -112,7 +112,7 @@ def _verify_sources(db: Session, settings: Settings, storage: FileStorage, sourc
                 result["not_found"] += 1
                 continue
             if ref.document_id not in files:
-                files[ref.document_id] = _file_pages(db, settings, storage, UUID(ref.document_id))
+                files[ref.document_id] = file_pages(db, settings, storage, UUID(ref.document_id))
             page = files[ref.document_id].get(ref.page or 0)
             if page is None:
                 result["in_stored_text"] += 1
@@ -129,7 +129,12 @@ def _verify_sources(db: Session, settings: Settings, storage: FileStorage, sourc
 # --- wording and checks ----------------------------------------------------------------------------------
 
 
-def _checked(chosen: list[facts.Fact], lang: str, generator: Generator, ctx: facts.Context, detail: DenialDetail,
+def _rewriter(settings: Settings, generator: Generator) -> Generator | None:
+    """The language model that may reword sentences, or None: the fixed wording is then used as it is."""
+    return generator if settings.explanation_rewording else None
+
+
+def _checked(chosen: list[facts.Fact], lang: str, generator: Generator | None, ctx: facts.Context, detail: DenialDetail,
              package: EvidencePackage, unverified: frozenset[str], *, whole: bool
              ) -> tuple[list[facts.Sentence], checks.Report, writer.Written]:
     written = writer.write(chosen, lang, generator)
@@ -214,7 +219,8 @@ def explain(db: Session, audit: AuditService, settings: Settings, embedder: Embe
 
     ctx = facts.build(detail, package)
     source_check, unverified = _verify_sources(db, settings, storage, list(ctx.sources.values()))
-    kept, report, written = _checked(ctx.facts, body.language, generator, ctx, detail, package, unverified, whole=True)
+    kept, report, written = _checked(ctx.facts, body.language, _rewriter(settings, generator), ctx, detail, package,
+                                     unverified, whole=True)
     reasons, status = list(ctx.escalation), ctx.status
     if report.status == checks.FAILED:
         reasons, status = ["VALIDATION_FAILED", *reasons], facts.NEEDS_REVIEW
@@ -426,7 +432,8 @@ def ask(db: Session, audit: AuditService, settings: Settings, embedder: Embedder
                                                         for e in found.evidence}})
         wanted = [cited.sources[i] for i in dict.fromkeys(i for f in found.facts for i in f.sources)]
         _, unverified = _verify_sources(db, settings, storage, wanted)
-        kept, report, written = _checked(found.facts, lang, generator, cited, detail, scope, unverified, whole=False)
+        kept, report, written = _checked(found.facts, lang, _rewriter(settings, generator), cited, detail, scope,
+                                         unverified, whole=False)
         answer_type = found.answer_type
         if not kept:
             kept = facts.render([facts.Fact("A1", "answer", "f_not_found", facts.UNAVAILABLE)], lang)

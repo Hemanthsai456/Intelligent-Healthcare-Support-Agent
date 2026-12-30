@@ -27,7 +27,8 @@ EscalationReason = Literal[
     "OUT_OF_SCOPE",
     "USER_INITIATED",
 ]
-CaseStatus = Literal["OPEN", "ASSIGNED", "IN_PROGRESS", "AWAITING_USER", "RESOLVED", "CLOSED", "CANCELLED"]
+CaseStatus = Literal["OPEN", "ASSIGNED", "IN_PROGRESS", "AWAITING_USER", "ESCALATED", "RESOLVED", "CLOSED",
+                     "CANCELLED"]
 
 
 class CreateCaseRequest(RequestModel):
@@ -46,6 +47,7 @@ class UpdateCaseRequest(RequestModel):
     version: int = Field(ge=1)
     status: CaseStatus | None = None
     note: str | None = Field(default=None, min_length=1, max_length=2000)
+    internal: bool = False  # the note is for staff only
     resolution_note: str | None = Field(default=None, min_length=1, max_length=2000)
     assign_to_me: bool = False
     release: bool = False
@@ -65,6 +67,7 @@ class CaseEvent(ApiModel):
     from_status: str | None
     to_status: str | None
     note: str | None
+    is_internal: bool = False
     actor_display_name: str
     created_at: UtcDatetime
 

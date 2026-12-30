@@ -5,7 +5,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "node_modules", "e2e-report", "test-results"] },
+  { ignores: ["dist", "node_modules", "e2e-report", "test-results", "coverage"] },
   {
     // The Playwright suite runs in Node, not in the browser.
     files: ["e2e/**/*.ts", "playwright.config.ts"],

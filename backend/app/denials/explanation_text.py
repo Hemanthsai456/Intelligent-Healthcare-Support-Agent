@@ -125,7 +125,7 @@ _RULES: dict[str, tuple[Words, Words, Words]] = {
     "other_insurance": (
         _t("The notice says another insurance may have to handle this claim first.", "ఈ క్లెయిమ్‌ను ముందుగా మరో ఇన్సూరెన్స్ పరిశీలించాల్సి ఉండవచ్చని నోటీసు చెబుతోంది.",
            "नोटिस के अनुसार इस क्लेम को पहले किसी दूसरे बीमा को देखना पड़ सकता है।"),
-        _t("The plan says another insurance may come first.", "ముందుగా మరో ఇన్సూరెన్స్ పరిశీలించాలని ప్లాన్ చెబుతోంది.", "प्लान का कहना है कि पहले दूसरा बीमा आ सकता है।"),
+        _t("The plan says another insurance may come first.", "ముందుగా మరో ఇన్సూరెన్స్ పరిశీలించాల్సి ఉండవచ్చని ప్లాన్ చెబుతోంది.", "प्लान का कहना है कि पहले दूसरा बीमा आ सकता है।"),
         _t("Ask the plan which other insurance it has on record for you.", "మీ పేరుతో ఏ ఇతర ఇన్సూరెన్స్ నమోదై ఉందో ప్లాన్‌ను అడగండి.",
            "प्लान से पूछें कि उसके रिकॉर्ड में आपका कौन सा दूसरा बीमा दर्ज है।")),
     "unclear": (

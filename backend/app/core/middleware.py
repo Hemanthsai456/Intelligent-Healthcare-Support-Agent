@@ -43,6 +43,8 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             response.headers["X-Request-ID"] = str(request_id)
             response.headers.setdefault("Cache-Control", "no-store")
             response.headers.setdefault("X-Content-Type-Options", "nosniff")
+            response.headers.setdefault("X-Frame-Options", "DENY")
+            response.headers.setdefault("Referrer-Policy", "no-referrer")
             route = request.scope.get("route")
             template = getattr(route, "path", None) or "unmatched"  # never the raw path: bounded label values
             elapsed = time.perf_counter() - started

@@ -74,7 +74,6 @@ _UNSAFE = [re.compile(p, re.I) for p in (
     r"(?<!whether )\byou\s+(must|have to|need to|owe|are responsible)\b[^.]{0,40}\b(pay|owe|bill|cost|amount)",
     r"\byou\s+(should|must|can|need to)\s+(stop|start|skip|change|double|take|switch)\b[^.]{0,40}\b"
     r"(medicine|medication|drug|dose|treatment|therapy|surgery)",
-    r"\b(case|appeal|request)\s+(has been|was|is)\s+(submitted|sent|filed|opened|created)\b",
     # Telugu
     r"తప్పకుండా\s*(ఆమోది|గెలు|చెల్లి)|హామీ\s*ఇస్తు|మీరు\s*(తప్పనిసరిగా\s*)?చెల్లించాలి|ఆమోదించబడుతుంది|"
     r"(నిర్ణయం|తిరస్కరణ|ప్లాన్)\s*(తప్పు|సరైనది)|(మందు|చికిత్స)\S*\s*(ఆపండి|మానేయండి|మొదలుపెట్టండి)",
@@ -85,8 +84,13 @@ _UNSAFE = [re.compile(p, re.I) for p in (
 )]
 
 
-def unsafe(text: str) -> bool:
-    return any(p.search(text) for p in _UNSAFE)
+# Only software can claim this falsely: a person may have sent the case or the request themselves.
+_CLAIMED_ACTION = re.compile(r"\b(case|appeal|request)\s+(has been|was|is)\s+(submitted|sent|filed|opened|created)\b",
+                             re.I)
+
+
+def unsafe(text: str, *, written_by_person: bool = False) -> bool:
+    return any(p.search(text) for p in _UNSAFE) or (not written_by_person and bool(_CLAIMED_ACTION.search(text)))
 
 
 # --- a reworded sentence against the fact it rewords ----------------------------------------------------------
@@ -108,13 +112,21 @@ _SENSITIVE = [re.compile(p, re.I) for p in (
     r"\bpolicy|\bpolicies|పాలసీ|पॉलिसी",
     r"\bsign(ed|ature)|సంతకం|हस्ताक्षर",
     r"\b(emergency|urgent)|అత్యవసర|आपात",
+    r"\bon time\b|\bin time\b|\bearly\b|సమయానికి|సకాలంలో|समय पर",
+    r"\bexperimental|\binvestigational|\bunproven|ప్రయోగాత్మక|प्रयोग",
+    # a cause, an exception or an addition the fact doesn't make
+    r"\b(because|since|due to|but|however|although|though|unless|anyway|instead|also|therefore|so)\b|"
+    r"ఎందుకంటే|కానీ|అయినా|అందువల్ల|కాబట్టి|क्योंकि|लेकिन|मगर|हालाँकि|हालांकि|इसलिए|फिर भी",
+    r"\b(january|february|march|april|june|july|august|september|october|november|december|spring|summer|autumn|"
+    r"winter)\b|\b(dr|mr|mrs|ms)\b\.?",
     r"\b(two|three|four|five|six|seven|ten|twelve|thirty|sixty|ninety|hundred|thousand)\b",
 )]
 _NEGATIVE = {
     "en": re.compile(r"\b(not|no|never|none|without|cannot|missing|outside)\b|n['’]t\b", re.I),
     "te": re.compile(r"లేదు|లేవు|లేని|కాదు|కాలేదు|లేక|కుండా|లేద|తిరస్కర|లేము|అందలేదు|చేయద|బయట|లేరు"),
-    "hi": re.compile(r"नहीं|न |बिना|अस्वीकार|बाहर|मत |गायब"),
+    "hi": re.compile(r"नहीं|(?<!\S)न |बिना|अस्वीकार|बाहर|(?<!\S)मत |गायब"),
 }
+_NAME = re.compile(r"(?<=[a-z,;] )[A-Z][a-z]+")  # a capital inside a sentence: a person, a place, a company
 _NOT_PLAIN = re.compile(r"https?:|www\.|[*_#`<>|\[\]{}]|\n")
 MAX_LENGTH = 420
 
@@ -134,6 +146,8 @@ def reworded_problem(text: str, original: Sentence, language: str, quote: str) -
         return "UNSAFE_WORDING"
     source = f"{original.text}\n{quote}"
     if any(p.search(plain) and not p.search(source) for p in _SENSITIVE):
+        return "UNSUPPORTED_CLAIM"
+    if any(name not in source for name in _NAME.findall(plain)):
         return "UNSUPPORTED_CLAIM"
     if bool(_NEGATIVE[language].search(plain)) != bool(_NEGATIVE[language].search(original.text)):
         return "MEANING_MAY_DIFFER"

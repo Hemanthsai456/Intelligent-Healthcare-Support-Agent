@@ -44,10 +44,10 @@ from app.schemas.denial_evidence import (
     RetrievalInfo,
     WorkflowStep,
 )
-from app.services import claim_service, denial_service
+from app.services import claim_service, denial_service, rate_limits
 from app.services.audit_service import AuditService
 
-RULES_VERSION = "denial-evidence-2"  # change it when rules change, so older packages stop counting as current
+RULES_VERSION = "denial-evidence-3"  # change it when rules change, so older packages stop counting as current
 _IDENTIFIER = re.compile(r"\bSYN-(?:POL|PROC)-[A-Z0-9]+(?:-[A-Z0-9]+)*\b", re.I)
 _CODE_ENTRY = r"\*{{0,2}}{code}\*{{0,2}}\s*[:\-–]\s*(?P<meaning>[^\n]{{3,300}})"
 _VERSION_WORD = re.compile(r"\b(?:v|version\s*)(\d+(?:\.\d+)*)\b", re.I)
@@ -546,6 +546,8 @@ def prepare(db: Session, audit: AuditService, settings: Settings, embedder: Embe
     if row is not None and row.inputs_hash == inputs and row.package["retrieval_mode"] == policy_search.HYBRID:
         db.rollback()
         return EvidencePackage.model_validate(row.package), False
+    rate_limits.enforce_hourly(db, principal.user_id, "DENIAL_EVIDENCE_PREPARED", settings.evidence_builds_per_hour,
+                               "Too many notices were prepared. Please try again later.")
     package = _build(db, audit, settings, embedder, principal, detail)
     db.add(DenialEvidencePackage(
         id=package.package_id, denial_id=notice.id, job_id=package.analysis_job_id, created_at=package.created_at,

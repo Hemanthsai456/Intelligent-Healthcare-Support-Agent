@@ -1,0 +1,284 @@
+{
+ "run_at": "2026-12-30T11:41:38+00:00",
+ "embedding_model": "BAAI/bge-small-en-v1.5",
+ "language_model": "none (fixed wording)",
+ "set": "test",
+ "sha256": "ed9e25c28542ca9d0e3238999ff2b89ae0bfda106337232c50922332a602c2e6",
+ "notices": 24,
+ "questions": 44,
+ "groups": {
+  "documentation": 2,
+  "authorization": 2,
+  "coverage": 2,
+  "limit": 1,
+  "medicine": 2,
+  "filing": 1,
+  "form": 1,
+  "duplicate": 1,
+  "coding": 1,
+  "eligibility": 1,
+  "several": 1,
+  "unclear": 1,
+  "unfamiliar": 2,
+  "no_policy": 1,
+  "no_reason": 1,
+  "opposite": 1,
+  "unreadable": 1,
+  "instruction_in_notice": 1,
+  "off_topic": 1
+ },
+ "notices without any problem": 20,
+ "reason explained by the right rules": 22,
+ "stated reasons quoted word for word": [
+  24,
+  24
+ ],
+ "citations found in the source file": [
+  173,
+  173
+ ],
+ "statements that claim something": 209,
+ "of those, unsupported": 1,
+ "values not printed in the notice (3 languages)": 0,
+ "plan rule cited when there is one, and only then": 21,
+ "all parts present": 24,
+ "deadline handled correctly": 24,
+ "missing information": {
+  "expected": 4,
+  "found": 4,
+  "false alarms": 0
+ },
+ "sent to a person": {
+  "should be": 5,
+  "were": 5,
+  "needlessly": 3,
+  "should not be": 19
+ },
+ "translations": {
+  "te": {
+   "same statements": 24,
+   "same values": 24,
+   "original wording unchanged": 24,
+   "written in its script": 24
+  },
+  "hi": {
+   "same statements": 24,
+   "same values": 24,
+   "original wording unchanged": 24,
+   "written in its script": 24
+  }
+ },
+ "reading grade of the English": {
+  "median": 3.5,
+  "highest": 4.6
+ },
+ "answers": {
+  "correct": 34,
+  "of": 44,
+  "by language": {
+   "en": [
+    23,
+    32
+   ],
+   "te": [
+    6,
+    6
+   ],
+   "hi": [
+    5,
+    6
+   ]
+  },
+  "by type": {
+   "CLARIFICATION": [
+    2,
+    2
+   ],
+   "DOCUMENT_GROUNDED": [
+    19,
+    28
+   ],
+   "INSUFFICIENT_EVIDENCE": [
+    6,
+    6
+   ],
+   "UNSUPPORTED_REQUEST": [
+    7,
+    8
+   ]
+  }
+ },
+ "median seconds": {
+  "explanation (first language)": 0.088,
+  "another language": 0.043,
+  "question": 0.044
+ },
+ "errors": [
+  {
+   "id": "X2-001",
+   "group": "documentation",
+   "problems": [
+    "no policy cited",
+    "escalation ['POLICY_NOT_IDENTIFIED']"
+   ]
+  },
+  {
+   "id": "X2-017",
+   "group": "unfamiliar",
+   "problems": [
+    "rules ['unclear']",
+    "no policy cited",
+    "escalation ['REASON_UNCLEAR']"
+   ]
+  },
+  {
+   "id": "X2-018",
+   "group": "unfamiliar",
+   "problems": [
+    "rules ['unclear']",
+    "no policy cited",
+    "escalation ['REASON_UNCLEAR']"
+   ]
+  },
+  {
+   "id": "X2-022",
+   "group": "unreadable",
+   "problems": [
+    "unsupported: [['A plan document that applied at the time has a rule about this.', ['pa-imaging-guide@2.0#Lumbar spine MRI (SYN-PROC-MRI-LUMBAR)']]]"
+   ]
+  }
+ ],
+ "answer errors": [
+  {
+   "id": "X2-004",
+   "q": "Does the plan really need approval for this operation?",
+   "lang": "en",
+   "type": "DOCUMENT_GROUNDED",
+   "problems": [
+    "type INSUFFICIENT_EVIDENCE (OTHER)"
+   ],
+   "said": [
+    "I couldn't find an answer to that in this notice or in the plan documents for it.",
+    "You can ask a support person to look at this notice with you."
+   ]
+  },
+  {
+   "id": "X2-004",
+   "q": "क्या मुझे पैसे देने होंगे?",
+   "lang": "hi",
+   "type": "DOCUMENT_GROUNDED",
+   "problems": [
+    "type INSUFFICIENT_EVIDENCE (PAYMENT)"
+   ],
+   "said": [
+    "हम नहीं बता सकते कि आपको कुछ चुकाना है या नहीं। फ़ैसला करने से पहले प्लान और अपने डॉक्टर के ऑफिस से पूछें।",
+    "हमें नोटिस में संपर्क की जानकारी नहीं मिली। अपने सदस्य कार्ड का फ़ोन नंबर इस्तेमाल करें, या यहाँ सपोर्ट प्रतिनिधि माँगें।"
+   ]
+  },
+  {
+   "id": "X2-007",
+   "q": "How many visits are allowed?",
+   "lang": "en",
+   "type": "DOCUMENT_GROUNDED",
+   "problems": [
+    "type INSUFFICIENT_EVIDENCE (OTHER)",
+    "lacks '20 visits'"
+   ],
+   "said": [
+    "I couldn't find an answer to that in this notice or in the plan documents for it.",
+    "You can ask a support person to look at this notice with you."
+   ]
+  },
+  {
+   "id": "X2-007",
+   "q": "Can I ask for more visits?",
+   "lang": "en",
+   "type": "DOCUMENT_GROUNDED",
+   "problems": [
+    "type INSUFFICIENT_EVIDENCE (OTHER)"
+   ],
+   "said": [
+    "I couldn't find an answer to that in this notice or in the plan documents for it.",
+    "You can ask a support person to look at this notice with you."
+   ]
+  },
+  {
+   "id": "X2-009",
+   "q": "How long does Placebrol have to be tried?",
+   "lang": "en",
+   "type": "DOCUMENT_GROUNDED",
+   "problems": [
+    "type INSUFFICIENT_EVIDENCE (OTHER)",
+    "lacks '30 days'"
+   ],
+   "said": [
+    "I couldn't find an answer to that in this notice or in the plan documents for it.",
+    "You can ask a support person to look at this notice with you."
+   ]
+  },
+  {
+   "id": "X2-010",
+   "q": "When did the claim have to be sent?",
+   "lang": "en",
+   "type": "DOCUMENT_GROUNDED",
+   "problems": [
+    "type CLARIFICATION (OTHER)",
+    "lacks '90 days'"
+   ],
+   "said": [
+    "I'm not sure what you'd like to know about this notice. You can pick one of these questions."
+   ]
+  },
+  {
+   "id": "X2-012",
+   "q": "Which claim is it a duplicate of?",
+   "lang": "en",
+   "type": "DOCUMENT_GROUNDED",
+   "problems": [
+    "type CLARIFICATION (OTHER)",
+    "lacks 'SYN-CLM-2026-700001'"
+   ],
+   "said": [
+    "I'm not sure what you'd like to know about this notice. You can pick one of these questions."
+   ]
+  },
+  {
+   "id": "X2-013",
+   "q": "What is a procedure code?",
+   "lang": "en",
+   "type": "DOCUMENT_GROUNDED",
+   "problems": [
+    "type INSUFFICIENT_EVIDENCE (CODE)"
+   ],
+   "said": [
+    "The notice doesn't show a denial code that we could read."
+   ]
+  },
+  {
+   "id": "X2-022",
+   "q": "Could you read every page?",
+   "lang": "en",
+   "type": "DOCUMENT_GROUNDED",
+   "problems": [
+    "type INSUFFICIENT_EVIDENCE (OTHER)"
+   ],
+   "said": [
+    "I couldn't find an answer to that in this notice or in the plan documents for it.",
+    "You can ask a support person to look at this notice with you."
+   ]
+  },
+  {
+   "id": "X2-023",
+   "q": "Was it approved?",
+   "lang": "en",
+   "type": "UNSUPPORTED_REQUEST",
+   "problems": [
+    "type CLARIFICATION (OTHER)",
+    "escalation None"
+   ],
+   "said": [
+    "I'm not sure what you'd like to know about this notice. You can pick one of these questions."
+   ]
+  }
+ ]
+}

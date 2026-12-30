@@ -1,0 +1,200 @@
+{
+ "run_at": "2026-12-30T11:53:57+00:00",
+ "computer": "Windows 11, 12 logical processors, 16 GB, database on the same computer",
+ "language model": "none (fixed wording)",
+ "seconds, one at a time": 25.8,
+ "seconds, 5 people at once": 6.9,
+ "too large: connection closed before the answer was read": 3,
+ "steps": {
+  "sign in": {
+   "requests": 20,
+   "average ms": 75.5,
+   "median ms": 73.1,
+   "p95 ms": 98.4,
+   "slowest ms": 98.4,
+   "errors": 0
+  },
+  "upload": {
+   "requests": 25,
+   "average ms": 18.5,
+   "median ms": 18.2,
+   "p95 ms": 21.4,
+   "slowest ms": 21.8,
+   "errors": 0
+  },
+  "read the notice": {
+   "requests": 25,
+   "average ms": 102.2,
+   "median ms": 102.0,
+   "p95 ms": 111.8,
+   "slowest ms": 115.2,
+   "errors": 0
+  },
+  "find reasons and plan rules": {
+   "requests": 25,
+   "average ms": 54.6,
+   "median ms": 57.5,
+   "p95 ms": 69.4,
+   "slowest ms": 70.8,
+   "errors": 0
+  },
+  "explain in English": {
+   "requests": 25,
+   "average ms": 44.4,
+   "median ms": 45.5,
+   "p95 ms": 50.9,
+   "slowest ms": 52.7,
+   "errors": 0
+  },
+  "explain in Telugu": {
+   "requests": 25,
+   "average ms": 47.2,
+   "median ms": 47.6,
+   "p95 ms": 52.6,
+   "slowest ms": 55.7,
+   "errors": 0
+  },
+  "answer a question": {
+   "requests": 25,
+   "average ms": 50.4,
+   "median ms": 51.0,
+   "p95 ms": 57.0,
+   "slowest ms": 58.9,
+   "errors": 0
+  },
+  "answer with a new search": {
+   "requests": 25,
+   "average ms": 70.0,
+   "median ms": 69.8,
+   "p95 ms": 80.0,
+   "slowest ms": 82.8,
+   "errors": 0
+  },
+  "open the history": {
+   "requests": 100,
+   "average ms": 116.0,
+   "median ms": 110.2,
+   "p95 ms": 166.2,
+   "slowest ms": 183.8,
+   "errors": 0
+  },
+  "upload (5 at once)": {
+   "requests": 20,
+   "average ms": 83.1,
+   "median ms": 85.2,
+   "p95 ms": 117.5,
+   "slowest ms": 117.5,
+   "errors": 0
+  },
+  "read the notice (5 at once)": {
+   "requests": 20,
+   "average ms": 543.1,
+   "median ms": 549.5,
+   "p95 ms": 867.8,
+   "slowest ms": 867.8,
+   "errors": 0
+  },
+  "find reasons and plan rules (5 at once)": {
+   "requests": 20,
+   "average ms": 184.0,
+   "median ms": 173.1,
+   "p95 ms": 250.4,
+   "slowest ms": 250.4,
+   "errors": 0
+  },
+  "explain in English (5 at once)": {
+   "requests": 20,
+   "average ms": 214.7,
+   "median ms": 207.0,
+   "p95 ms": 326.4,
+   "slowest ms": 326.4,
+   "errors": 0
+  },
+  "explain in Telugu (5 at once)": {
+   "requests": 20,
+   "average ms": 197.8,
+   "median ms": 202.0,
+   "p95 ms": 244.1,
+   "slowest ms": 244.1,
+   "errors": 0
+  },
+  "answer a question (5 at once)": {
+   "requests": 20,
+   "average ms": 209.8,
+   "median ms": 216.4,
+   "p95 ms": 276.0,
+   "slowest ms": 276.0,
+   "errors": 0
+  },
+  "answer with a new search (5 at once)": {
+   "requests": 20,
+   "average ms": 226.4,
+   "median ms": 239.8,
+   "p95 ms": 277.0,
+   "slowest ms": 277.0,
+   "errors": 0
+  },
+  "upload, 20 pages": {
+   "requests": 5,
+   "average ms": 28.1,
+   "median ms": 24.4,
+   "p95 ms": 44.7,
+   "slowest ms": 44.7,
+   "errors": 0
+  },
+  "read 20 pages": {
+   "requests": 5,
+   "average ms": 114.2,
+   "median ms": 104.7,
+   "p95 ms": 153.9,
+   "slowest ms": 153.9,
+   "errors": 0
+  },
+  "upload, scan": {
+   "requests": 3,
+   "average ms": 20.9,
+   "median ms": 23.3,
+   "p95 ms": 26.2,
+   "slowest ms": 26.2,
+   "errors": 0
+  },
+  "read a scan (local OCR)": {
+   "requests": 3,
+   "average ms": 6551.4,
+   "median ms": 7122.6,
+   "p95 ms": 7997.9,
+   "slowest ms": 7997.9,
+   "errors": 0
+  },
+  "refuse a damaged file": {
+   "requests": 15,
+   "average ms": 14.0,
+   "median ms": 12.5,
+   "p95 ms": 20.9,
+   "slowest ms": 20.9,
+   "errors": 0
+  },
+  "refuse a file that is too large": {
+   "requests": 3,
+   "average ms": 9.8,
+   "median ms": 9.7,
+   "p95 ms": 10.1,
+   "slowest ms": 10.1,
+   "errors": 0
+  }
+ },
+ "backend memory MB": {
+  "after start": 207,
+  "highest": 1547
+ },
+ "backend CPU %, 100 = one core": {
+  "average": 675,
+  "highest": 1198
+ },
+ "database query ms": {
+  "notices of one person, newest first": 0.134,
+  "latest explanation of a notice": 0.036,
+  "latest evidence of a notice": 0.037,
+  "audit events of a notice": 0.219
+ }
+}

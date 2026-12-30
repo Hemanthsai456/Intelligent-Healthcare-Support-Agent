@@ -121,6 +121,9 @@ and the claim record says 2026-04-02.
 
 ## 5. Evaluation
 
+> **Newer result, Phase 7:** on 75 new notices in other wording only 26 were exactly right. The figures below come from a set the
+> author of the rules wrote and are too optimistic. See the [Phase 7 report](phase-7-report.md).
+
 84 synthetic notices in [`data/evaluation/denials_v1`](../../backend/data/evaluation/denials_v1/README.md): 24 for
 development, 60 for testing. Each is made into a PDF and goes through the real API, so reading errors count too. The
 test notices were written before the pipeline ran on them, and the code was frozen before the first run.

@@ -457,11 +457,11 @@ class ItemAlreadyReviewedError(AppError):
 
 
 def _assigned_checklists(db: Session, principal: Principal) -> dict[UUID, list[str]]:
-    """Checklist id → case numbers, for the caller's assigned, non-cancelled cases."""
+    """Checklist id → case numbers, for the caller's assigned cases that aren't finished."""
     if principal.role != "SUPPORT_AGENT":
         return {}
     rows = db.execute(select(SupportCase.related_checklist_id, SupportCase.case_number).where(
-        SupportCase.assigned_to_user_id == principal.user_id, SupportCase.status != "CANCELLED",
+        SupportCase.assigned_to_user_id == principal.user_id, SupportCase.status.not_in(("CLOSED", "CANCELLED")),
         SupportCase.related_checklist_id.is_not(None))).all()
     out: dict[UUID, list[str]] = {}
     for checklist_id, number in rows:

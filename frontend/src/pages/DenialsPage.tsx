@@ -8,6 +8,7 @@ import { MetaBadge } from "../components/status";
 import { Alert, Button, EmptyState, LoadingState, PageHeader } from "../components/ui";
 import { DenialExplanation, type ExplanationPart } from "../features/denials/DenialExplanation";
 import { DenialReview } from "../features/denials/DenialReview";
+import { ReviewResult } from "../features/denials/ReviewResult";
 import { DENIAL_TEXT } from "../features/denials/denial-i18n";
 import { useDenialLanguage } from "../features/denials/denial-language";
 import { noticeMeta, stageIndex } from "../features/denials/denial-text";
@@ -236,6 +237,7 @@ function NoticePanel({ id, view, part, onView, onChanged, onRemoved }: { id: str
       )}
       {d.confirmed_at && d.status === "MORE_INFORMATION_REQUIRED" && <Alert tone="warning" title={t.moreTitle}>{t.more}</Alert>}
       {d.confirmed_at && d.status === "NEEDS_MANUAL_REVIEW" && <Alert tone="warning" title={t.manualTitle}>{t.manual}</Alert>}
+      <ReviewResult denialId={d.denial_id} lang={lang} refreshKey={d.support_case?.status} />
       {readable && (
         <div className="view-tabs" role="tablist" aria-label={t.views}>
           {(["details", "explanation"] as const).map((v) => (

@@ -1,0 +1,79 @@
+{
+ "date": "2026-12-30",
+ "backend": "1482 passed, 2 skipped, 1 warning",
+ "backend note": "Real PostgreSQL. No language model, text recognition simulated",
+ "frontend": "253 passed",
+ "frontend note": "24 files. Types, lint and build clean",
+ "browser": "36 of 36",
+ "browser note": "Real browser, backend, search model and local text recognition",
+ "security": "No access gained",
+ "coverage": "Backend 93% with branches, frontend 88.6% of statements",
+ "defects": [
+  [
+   "D7-01",
+   "Reasons in new wording aren't recognised: denials_v3, 49 of 75",
+   "Medium: each one is quoted and sent to a person",
+   "Open. Some phrases added. Way forward in section 3"
+  ],
+  [
+   "D7-02",
+   "\"No approval on record\" was explained as missing documents. Expected: authorization",
+   "High: a wrong reason",
+   "Fixed. No wrong category in 75 new notices"
+  ],
+  [
+   "D7-03",
+   "A Hindi sentence turned into its opposite (\"is covered\") passed the check",
+   "High, only with a model connected",
+   "Fixed, unit test"
+  ],
+  [
+   "D7-04",
+   "The checks miss about half of new planted faults",
+   "High, only with a model connected",
+   "Switched off by default, tested. The checks themselves stay weak"
+  ],
+  [
+   "D7-05",
+   "\"How long does … have to be tried?\" got the appeal deadline",
+   "Medium",
+   "Fixed, unit test"
+  ],
+  [
+   "D7-06",
+   "\"ఏ పత్రం అందలేదు?\" and \"What went wrong?\" weren't understood",
+   "Low",
+   "Fixed, unit test"
+  ],
+  [
+   "D7-07",
+   "Telugu text said \"must\" instead of \"may\"",
+   "Medium",
+   "Changed. Needs a native speaker"
+  ],
+  [
+   "D7-08",
+   "10 of 44 questions still get no or a too general answer",
+   "Medium",
+   "Open"
+  ],
+  [
+   "D7-09",
+   "3 of 19 notices went to a person without need",
+   "Low",
+   "Open"
+  ],
+  [
+   "D7-10",
+   "For a file over the limit, the connection closes before the answer can be read",
+   "Low: the page checks the size first",
+   "Open"
+  ],
+  [
+   "D7-11",
+   "The list of notices takes about 0.1 s, slower than opening an explanation",
+   "Low",
+   "Open"
+  ]
+ ]
+}

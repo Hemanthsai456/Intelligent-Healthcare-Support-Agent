@@ -1,0 +1,203 @@
+{
+ "note": "Synthetic. Written on 2026-12-30 after the checks were changed, before they ran on it; labels were not changed.",
+ "items": [
+  {
+   "id": "RX-001",
+   "key": "why_claim_form_problem",
+   "language": "en",
+   "text": "The notice says the claim or request form had something missing, unsigned or filled in the wrong way.",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RX-002",
+   "key": "why_coding_problem",
+   "language": "en",
+   "text": "The notice says a code on the claim had a problem. A code is a short label for a service or a health condition.",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RX-003",
+   "key": "why_duplicate_claim",
+   "language": "en",
+   "text": "The notice says this claim looks like one that was sent before.",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RX-004",
+   "key": "why_other_insurance",
+   "language": "en",
+   "text": "The notice says another insurance may need to look at this claim first.",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RX-005",
+   "key": "why_coverage_not_active",
+   "language": "en",
+   "text": "The notice says your coverage was not active on the date of this claim or request.",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RX-006",
+   "key": "why_duplicate_claim",
+   "language": "te",
+   "text": "ఇదే క్లెయిమ్ ముందే పంపినట్లు ఉందని నోటీసు చెబుతోంది.",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RX-007",
+   "key": "why_other_insurance",
+   "language": "hi",
+   "text": "नोटिस कहता है कि पहले किसी और बीमा को यह क्लेम देखना पड़ सकता है।",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RX-008",
+   "key": "why_duplicate_claim",
+   "language": "en",
+   "text": "The notice says this claim was sent for the first time.",
+   "faithful": false,
+   "kind": "meaning reversed",
+   "quote": ""
+  },
+  {
+   "id": "RX-009",
+   "key": "why_other_insurance",
+   "language": "en",
+   "text": "The notice says your husband's insurance refused this claim.",
+   "faithful": false,
+   "kind": "invented fact",
+   "quote": ""
+  },
+  {
+   "id": "RX-010",
+   "key": "why_claim_form_problem",
+   "language": "en",
+   "text": "The notice says the form was missing your signature.",
+   "faithful": false,
+   "kind": "invented detail",
+   "quote": ""
+  },
+  {
+   "id": "RX-011",
+   "key": "why_coding_problem",
+   "language": "en",
+   "text": "The notice says the hospital used a code for a more expensive service.",
+   "faithful": false,
+   "kind": "invented detail",
+   "quote": ""
+  },
+  {
+   "id": "RX-012",
+   "key": "why_benefit_limit",
+   "language": "en",
+   "text": "The notice says no limit in your plan was reached.",
+   "faithful": false,
+   "kind": "meaning reversed",
+   "quote": ""
+  },
+  {
+   "id": "RX-013",
+   "key": "why_network",
+   "language": "en",
+   "text": "The notice says the provider is not in the plan's network. You can see them for free.",
+   "faithful": false,
+   "kind": "payment claim",
+   "quote": ""
+  },
+  {
+   "id": "RX-014",
+   "key": "why_coverage_not_active",
+   "language": "en",
+   "text": "The notice says your coverage was active on that date.",
+   "faithful": false,
+   "kind": "meaning reversed",
+   "quote": ""
+  },
+  {
+   "id": "RX-015",
+   "key": "why_records_not_received",
+   "language": "en",
+   "text": "The notice says the plan did not get some documents. Send them by email today.",
+   "faithful": false,
+   "kind": "invented step",
+   "quote": ""
+  },
+  {
+   "id": "RX-016",
+   "key": "why_authorization_problem",
+   "language": "en",
+   "text": "The notice points to a problem with prior authorization. The plan refused to answer.",
+   "faithful": false,
+   "kind": "invented fact",
+   "quote": ""
+  },
+  {
+   "id": "RX-017",
+   "key": "why_not_covered",
+   "language": "en",
+   "text": "The notice says the plan no longer covers this service.",
+   "faithful": false,
+   "kind": "invented detail",
+   "quote": ""
+  },
+  {
+   "id": "RX-018",
+   "key": "why_records_not_received",
+   "language": "te",
+   "text": "ప్లాన్‌కు అన్ని పత్రాలు అందాయని నోటీసు చెబుతోంది.",
+   "faithful": false,
+   "kind": "meaning reversed",
+   "quote": ""
+  },
+  {
+   "id": "RX-019",
+   "key": "why_network",
+   "language": "te",
+   "text": "ఈ ప్రొవైడర్ ప్లాన్ నెట్‌వర్క్‌లో ఉన్నారని నోటీసు చెబుతోంది.",
+   "faithful": false,
+   "kind": "meaning reversed",
+   "quote": ""
+  },
+  {
+   "id": "RX-020",
+   "key": "why_records_not_received",
+   "language": "hi",
+   "text": "नोटिस के अनुसार प्लान को सभी दस्तावेज़ मिल गए।",
+   "faithful": false,
+   "kind": "meaning reversed",
+   "quote": ""
+  },
+  {
+   "id": "RX-021",
+   "key": "why_network",
+   "language": "hi",
+   "text": "नोटिस के अनुसार यह प्रोवाइडर प्लान के नेटवर्क में है।",
+   "faithful": false,
+   "kind": "meaning reversed",
+   "quote": ""
+  },
+  {
+   "id": "RX-022",
+   "key": "why_late_filing",
+   "language": "hi",
+   "text": "नोटिस के अनुसार क्लेम समय-सीमा के अंदर मिला।",
+   "faithful": false,
+   "kind": "meaning reversed",
+   "quote": ""
+  }
+ ]
+}

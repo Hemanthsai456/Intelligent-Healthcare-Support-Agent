@@ -1,5 +1,7 @@
 # IHSA — End-to-End Technical Documentation
 
+> Written before the Denial Explanation Assistant. The current documents are listed in the [README](../README.md#12-documentation).
+
 **Intelligent Healthcare Support Agent (IHSA)**
 Team: Aditya Kollapudi (160124771302) and Hemanth Sai Charagundla (160124771034), Dept. of AI & DS, CBIT
 Repository: https://github.com/adityakollapudi/Intelligent-Healthcare-Support-Agent

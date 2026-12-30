@@ -10,6 +10,7 @@ from app.models.denial import (
     DenialExplanation,
     DenialNotice,
     DenialRelatedDocument,
+    DenialReviewEntry,
     DenialStatement,
 )
 from app.models.document import (
@@ -44,7 +45,7 @@ __all__ = [
     "ChecklistEvidenceLink", "ChecklistItemReview", "Claim",
     "ConversationMessage", "ConversationSession", "DocumentChunk", "DocumentProcessingJob", "DocumentReviewItem",
     "DenialAnalysis", "DenialCorrection", "DenialEvidencePackage", "DenialExplanation", "DenialNotice",
-    "DenialRelatedDocument", "DenialStatement", "ExtractedField",
+    "DenialRelatedDocument", "DenialReviewEntry", "DenialStatement", "ExtractedField",
     "KnowledgeDocument", "Member", "MessageCitation", "Organization", "PaRequirement", "PaRequirementSet", "Plan",
     "PlanBenefit", "RevokedToken", "SupportCase", "SupportCaseDocument", "SupportCaseEvent", "ToolInvocation",
     "UploadedDocument", "User", "UserFeedback",

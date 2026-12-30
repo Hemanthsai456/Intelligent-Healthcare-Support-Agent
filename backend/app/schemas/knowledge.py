@@ -1,10 +1,10 @@
 """Plan documents shown to customers so they can check the assistant's answers."""
 
-from datetime import date, datetime
+from datetime import date
 from typing import Literal
 from uuid import UUID
 
-from app.schemas.common import DATA_ENVIRONMENT, ApiModel, DataEnvironment
+from app.schemas.common import DATA_ENVIRONMENT, ApiModel, DataEnvironment, UtcDatetime
 
 
 class PlanDocumentSummary(ApiModel):
@@ -26,7 +26,7 @@ class PlanDocumentSection(ApiModel):
 
 class PlanDocumentDetail(PlanDocumentSummary):
     sections: list[PlanDocumentSection]
-    retrieved_at: datetime
+    retrieved_at: UtcDatetime
     data_environment: DataEnvironment = DATA_ENVIRONMENT
 
 

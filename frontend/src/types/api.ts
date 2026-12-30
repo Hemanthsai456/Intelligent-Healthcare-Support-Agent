@@ -174,7 +174,7 @@ export const CASE_CATEGORIES = [
 ] as const;
 export type CaseCategory = (typeof CASE_CATEGORIES)[number];
 
-export const CASE_STATUSES = ["OPEN", "ASSIGNED", "IN_PROGRESS", "AWAITING_USER", "RESOLVED", "CLOSED", "CANCELLED"] as const;
+export const CASE_STATUSES = ["OPEN", "ASSIGNED", "IN_PROGRESS", "AWAITING_USER", "ESCALATED", "RESOLVED", "CLOSED", "CANCELLED"] as const;
 export type CaseStatus = (typeof CASE_STATUSES)[number];
 
 export interface SupportCaseProposal {
@@ -332,6 +332,8 @@ export interface CaseEvent {
   from_status: string | null;
   to_status: string | null;
   note: string | null;
+  /** A note for staff; the requester never gets it. */
+  is_internal?: boolean;
   actor_display_name: string;
   created_at: string;
 }
@@ -386,12 +388,13 @@ export interface CaseDetail {
 
 export type CaseAction =
   | "assign_to_me" | "start" | "release" | "request_info" | "resume" | "resolve" | "reopen" | "close"
-  | "cancel" | "add_note" | "assign" | "unassign";
+  | "cancel" | "add_note" | "assign" | "unassign" | "escalate";
 
 export interface CaseUpdate {
   version: number;
   status?: CaseStatus;
   note?: string;
+  internal?: boolean;
   resolution_note?: string;
   assign_to_me?: boolean;
   release?: boolean;
@@ -1197,6 +1200,83 @@ export interface DenialDetail extends DenialSummary {
     pages_text_layer: number; pages_ocr: number; created_at: string; completed_at: string | null;
   }[];
   can_edit: boolean;
+}
+
+// Phase 6: human review (backend app/schemas/denial_review.py).
+export type ReviewScope = "queue" | "assigned" | "all";
+export type ReviewTrigger =
+  | "REASON_UNCLEAR" | "EXTRACTION_UNRELIABLE" | "FIELDS_CONFLICT" | "POLICY_NOT_FOUND" | "POLICY_CONFLICT" | "EVIDENCE_OUTDATED"
+  | "CUSTOMER_DISPUTES" | "VALIDATION_FAILED" | "TRANSLATION_UNCERTAIN" | "PERSON_REQUESTED" | "DECISION_REQUESTED";
+export type FindingKind = "FIELD_CONFIRMED" | "FIELD_CORRECTED" | "FIELD_NOT_IN_NOTICE";
+
+export interface DenialFinding {
+  entry_id: string;
+  field_name: string;
+  kind: FindingKind;
+  original_value: string | null;
+  reviewed_value: string | null;
+  reason: string | null;
+  source_page: number | null;
+  source_quote: string | null;
+  evidence_check: "FOUND_ON_PAGE" | "NOT_MACHINE_READABLE" | null;
+  reviewed_by: string;
+  reviewed_at: string;
+  is_current: boolean;
+}
+
+export interface DenialReviewState {
+  denial_id: string;
+  case: DenialSummary["support_case"];
+  case_version: number | null;
+  can_review: boolean;
+  triggers: ReviewTrigger[];
+  open_points: { field: string; issue: "NEEDS_REVIEW" | "MISSING" }[];
+  findings: DenialFinding[];
+  information_requests: {
+    entry_id: string; items: { kind: "DOCUMENT" | "INFORMATION"; description: string }[]; note: string | null; requested_by: string; requested_at: string;
+  }[];
+  explanations: {
+    entry_id: string; language: Language; text: string; value_check: "VALUES_IN_SOURCES" | "VALUES_CONFIRMED_BY_REVIEWER";
+    written_by: string; written_at: string; is_current: boolean;
+  }[];
+  data_environment: DataEnvironment;
+}
+
+export interface ReviewQueueRow {
+  case_id: string;
+  case_number: string;
+  case_status: CaseStatus;
+  denial_id: string;
+  member_reference: string | null;
+  notice_type: DenialNoticeType | null;
+  reason_category: string | null;
+  original_reason: string | null;
+  appeal_deadline: string | null;
+  content_withheld: boolean;
+  extraction_status: "NOT_READ" | "IN_PROGRESS" | "FAILED" | "PARTLY_READ" | "CONFLICTING_VALUES" | "DETAILS_MISSING" | "COMPLETE";
+  evidence_status: string | null;
+  explanation_status: "READY" | "LIMITED" | "NEEDS_REVIEW" | null;
+  triggers: ReviewTrigger[];
+  assigned_to: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DenialReviewQueue {
+  items: ReviewQueueRow[];
+  total: number;
+  data_environment: DataEnvironment;
+}
+
+export interface FieldReviewInput {
+  case_version: number;
+  job_id: string;
+  field_name: string;
+  kind: FindingKind;
+  value?: string;
+  reason?: string;
+  source_page?: number;
+  source_quote?: string;
 }
 
 // Phase 4: explanations, questions and hand-off (backend app/schemas/denial_explanation.py).

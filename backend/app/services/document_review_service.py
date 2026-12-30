@@ -44,13 +44,13 @@ class ReviewAlreadyResolvedError(AppError):
 
 
 def _linked_documents(db: Session, principal: Principal) -> dict[UUID, list[str]]:
-    """Document id → case numbers, for the caller's assigned, non-cancelled cases."""
+    """Document id → case numbers, for the caller's assigned cases that aren't finished."""
     if principal.role != "SUPPORT_AGENT":
         return {}
     rows = db.execute(
         select(SupportCaseDocument.uploaded_document_id, SupportCase.case_number)
         .join(SupportCase, SupportCase.id == SupportCaseDocument.case_id)
-        .where(SupportCase.assigned_to_user_id == principal.user_id, SupportCase.status != "CANCELLED")
+        .where(SupportCase.assigned_to_user_id == principal.user_id, SupportCase.status.not_in(("CLOSED", "CANCELLED")))
     ).all()
     linked: dict[UUID, list[str]] = {}
     for document_id, case_number in rows:

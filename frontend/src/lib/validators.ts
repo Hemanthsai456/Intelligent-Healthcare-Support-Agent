@@ -352,5 +352,13 @@ export const isNoticeConversation = (v: unknown): v is { items: import("../types
 export const isEscalationResult = (v: unknown): v is import("../types/api").EscalationResult =>
   isObj(v) && isObj(v.case) && isStr(v.case.case_number) && typeof v.already_open === "boolean" && typeof v.conversation_shared === "boolean";
 
+export const isDenialReview = (v: unknown): v is import("../types/api").DenialReviewState =>
+  isObj(v) && isStr(v.denial_id) && typeof v.can_review === "boolean" &&
+  ["triggers", "open_points", "findings", "information_requests", "explanations"].every((k) => Array.isArray(v[k]));
+
+export const isDenialReviewQueue = (v: unknown): v is import("../types/api").DenialReviewQueue =>
+  isObj(v) && typeof v.total === "number" && Array.isArray(v.items) &&
+  v.items.every((i) => isObj(i) && isStr(i.case_id) && isStr(i.case_number) && isStr(i.denial_id) && Array.isArray(i.triggers));
+
 export const isDenialCaseLink = (v: unknown): v is import("../types/api").DenialCaseLink =>
   isObj(v) && isObj(v.case) && isStr(v.case.case_number) && typeof v.already_open === "boolean";

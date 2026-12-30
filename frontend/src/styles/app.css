@@ -466,3 +466,18 @@ select, input, textarea { max-width: 100%; }
   .chat-welcome:has(> .denial-card) .denial-card-latest { padding-block: var(--space-1); }
   .chat-welcome:has(> .denial-card) .quick-action { min-height: 34px; padding-block: 5px; }
 }
+
+/* Human review (Denial Explanation Assistant, Phase 6) */
+.review-workspace h4 { margin: 0 0 var(--space-2); }
+.review-workspace .review-page { max-height: 520px; margin: var(--space-2) 0 0; }
+.review-workspace .denial-correct select { width: auto; }
+.review-workspace .denial-correct .grow { flex: 1 1 200px; width: auto; }
+.review-findings > li { padding: var(--space-2) 0; border-top: 1px solid var(--gray-100); overflow-wrap: anywhere; }
+.review-result { margin: var(--space-3) 0; }
+.human-explanation { background: var(--teal-50); border: 1px solid var(--teal-600); border-radius: var(--radius); padding: var(--space-3) var(--space-4); margin: var(--space-3) 0; overflow-wrap: anywhere; }
+.human-explanation p { margin: 0 0 var(--space-1); }
+.human-label { font-weight: 600; color: var(--teal-700); }
+.review-queue .mono { white-space: nowrap; }
+.review-queue .link-button { text-align: left; }
+.review-queue ul { margin: 0; }
+@media (min-width: 1101px) { .review-workspace .two-col > section:first-child { position: sticky; top: var(--space-3); } }

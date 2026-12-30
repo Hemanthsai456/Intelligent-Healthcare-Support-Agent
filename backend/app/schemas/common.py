@@ -7,12 +7,12 @@ DataEnvironment = Literal["SYNTHETIC_PROTOTYPE"]
 DATA_ENVIRONMENT: DataEnvironment = "SYNTHETIC_PROTOTYPE"
 
 
-def _utc_iso(value: datetime) -> str:
+def utc_iso(value: datetime) -> str:
     return value.astimezone(UTC).isoformat().replace("+00:00", "Z")
 
 
 # Timestamps are always serialized as ISO 8601 UTC with a trailing Z (doc 06 §1).
-UtcDatetime = Annotated[datetime, PlainSerializer(_utc_iso, return_type=str)]
+UtcDatetime = Annotated[datetime, PlainSerializer(utc_iso, return_type=str)]
 
 # Public identifier patterns (doc 05 §2).
 CLAIM_NUMBER_PATTERN = r"^SYN-CLM-\d{4}-\d{6}$"

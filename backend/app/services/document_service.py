@@ -60,6 +60,7 @@ from app.schemas.document import (
     ReviewItem,
     UploadOptions,
 )
+from app.services import rate_limits
 from app.services.audit_service import AuditService
 
 logger = logging.getLogger(__name__)
@@ -336,6 +337,9 @@ def upload(
     if recent >= settings.document_uploads_per_hour:
         raise RateLimitedError("Too many uploads. Please try again later.", headers={"Retry-After": "600"})
 
+    rate_limits.enforce_hourly(db, principal.user_id, "DOCUMENT_UPLOAD_REJECTED", settings.rejected_uploads_per_hour,
+                               "Too many files were refused. Please try again later.")
+
     try:
         checked = validate_upload(filename, content_type, data, settings)
     except AppError as exc:
@@ -519,6 +523,8 @@ def read_text(db: Session, audit: AuditService, settings: Settings, storage: Fil
     doc, _ = authorize_read(db, audit, principal, document_id)
     if doc.scan_status == "QUARANTINED":
         raise DocumentQuarantinedError()
+    rate_limits.enforce_hourly(db, principal.user_id, "DOCUMENT_TEXT_VIEWED", settings.document_reads_per_hour,
+                               "Too many pages were opened. Please try again later.")
     deadline = time.monotonic() + settings.job_timeout_seconds
     try:
         pages = extract_pages(storage.read(doc.storage_key), doc.mime_type, settings, ocr, deadline)

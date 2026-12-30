@@ -12,7 +12,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 from app.models.mixins import CreatedAt, Synthetic, Timestamps, UUIDPrimaryKey
 
-CASE_STATUSES = ("OPEN", "ASSIGNED", "IN_PROGRESS", "AWAITING_USER", "RESOLVED", "CLOSED", "CANCELLED")
+CASE_STATUSES = ("OPEN", "ASSIGNED", "IN_PROGRESS", "AWAITING_USER", "ESCALATED", "RESOLVED", "CLOSED",
+                 "CANCELLED")
 CASE_CATEGORIES = (
     "BENEFITS_QUESTION",
     "CLAIM_INQUIRY",
@@ -32,7 +33,7 @@ ESCALATION_REASONS = (
     "OUT_OF_SCOPE",
     "USER_INITIATED",
 )
-CASE_EVENT_TYPES = ("CREATED", "ASSIGNED", "UNASSIGNED", "STATUS_CHANGED", "NOTE_ADDED")
+CASE_EVENT_TYPES = ("CREATED", "ASSIGNED", "UNASSIGNED", "STATUS_CHANGED", "NOTE_ADDED", "REVIEWED")
 RULE_TYPES = ("FIELD_PRESENT", "FIELD_PATTERN", "DATE_WITHIN_DAYS", "DOCUMENT_TYPE_PRESENT", "MANUAL_ONLY")
 TOOL_NAMES = ("get_claim_status", "get_plan_benefits", "get_required_documents", "create_support_case")
 TOOL_RESULT_STATUSES = (
@@ -84,6 +85,8 @@ class SupportCase(UUIDPrimaryKey, Timestamps, Base):
     )
     # Denial Explanation Assistant: the notice this case is about (the creator's own).
     related_denial_id: Mapped[UUID | None] = mapped_column(ForeignKey("denial_notices.id", ondelete="SET NULL"))
+    # Why the customer asked for a person about that notice, as they chose it.
+    requested_reason: Mapped[str | None] = mapped_column(String(30))
     evidence_references: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
     resolution_note: Mapped[str | None] = mapped_column(String(2000))
     idempotency_key: Mapped[UUID]
@@ -123,6 +126,7 @@ class SupportCaseEvent(UUIDPrimaryKey, CreatedAt, Base):
     from_assignee_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
     to_assignee_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
     note: Mapped[str | None] = mapped_column(String(2000))
+    is_internal: Mapped[bool] = mapped_column(server_default=text("false"))  # the note is for staff, not the creator
 
 
 class PaRequirementSet(UUIDPrimaryKey, Synthetic, CreatedAt, Base):

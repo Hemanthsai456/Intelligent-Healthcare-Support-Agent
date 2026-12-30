@@ -27,6 +27,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.authz.dependencies import Principal
 from app.authz.permissions import Permission
 from app.cases import handoff, similar, workflow
+from app.core.config import get_settings
 from app.core.exceptions import AppError, ForbiddenError, NotFoundError
 from app.models import (
     AuthorizationChecklist,
@@ -55,11 +56,13 @@ from app.schemas.support_case import (
     SimilarCases,
     UpdateCaseRequest,
 )
+from app.services import rate_limits
 from app.services.audit_service import AuditService
 
 logger = logging.getLogger(__name__)
 EXCERPT_MESSAGES = 6  # doc 06 §3.8: last 6 messages, assigned agent only
-_REVIEW_STATE = {"IN_PROGRESS": "UNDER_REVIEW", "AWAITING_USER": "UNDER_REVIEW", "RESOLVED": "REVIEW_COMPLETED",
+_REVIEW_STATE = {"IN_PROGRESS": "UNDER_REVIEW", "AWAITING_USER": "UNDER_REVIEW", "ESCALATED": "UNDER_REVIEW",
+                 "RESOLVED": "REVIEW_COMPLETED",
                  "CLOSED": "REVIEW_COMPLETED", "CANCELLED": "NOT_SUBMITTED"}
 
 
@@ -99,6 +102,12 @@ class CaseUpdateInvalidError(AppError):
     message = "The update is missing required information."
 
 
+class ReviewIncompleteError(AppError):
+    status_code = 409
+    code = "REVIEW_INCOMPLETE"
+    message = "The notice hasn't been fully reviewed yet, so the case can't be resolved."
+
+
 class InvalidScopeError(AppError):
     status_code = 403
     code = "FORBIDDEN"
@@ -128,7 +137,7 @@ def _deny(audit: AuditService, principal: Principal, resource_type: str, ref: st
 
 def create_case(
     db: Session, audit: AuditService, principal: Principal, body: CreateCaseRequest, idempotency_key: UUID,
-    *, denial_id: UUID | None = None,
+    *, denial_id: UUID | None = None, requested_reason: str | None = None,
 ) -> tuple[CaseDetail, bool]:
     """Returns (case, created). created=False means an idempotent replay of an earlier request.
     denial_id is set only by the denial service, which has checked that the notice is the caller's."""
@@ -138,6 +147,8 @@ def create_case(
         if existing.request_hash != request_hash:
             raise IdempotencyKeyReusedError()
         return _detail(db, existing, principal), False
+    rate_limits.enforce_hourly(db, principal.user_id, "SUPPORT_CASE_CREATED", get_settings().support_cases_per_hour,
+                               "Too many support cases were created. Please try again later.")
 
     related_claim_id = None
     if body.related_session_id is not None:
@@ -173,6 +184,7 @@ def create_case(
             related_claim_id=related_claim_id,
             related_checklist_id=body.related_checklist_id,
             related_denial_id=denial_id,
+            requested_reason=requested_reason,
             idempotency_key=idempotency_key,
             request_hash=request_hash,
         )
@@ -251,19 +263,23 @@ def default_scope(p: Principal) -> str:
     raise InvalidScopeError()
 
 
-def list_cases(db: Session, principal: Principal, *, scope: str | None = None, statuses: list[str] | None = None,
-               category: str | None = None, case_number: str | None = None, created_from: datetime | None = None,
-               created_to: datetime | None = None, limit: int = 20, cursor: str | None = None) -> CasePage:
+def scoped(principal: Principal, scope: str | None):
+    """The cases a scope covers for this caller; a scope they may not use is refused."""
     scope = scope or default_scope(principal)
     if scope not in SCOPES or not principal.has(SCOPES[scope]):
         raise InvalidScopeError()
     query = select(SupportCase)
     if scope == "mine":
-        query = query.where(SupportCase.created_by_user_id == principal.user_id)
-    elif scope == "queue":
-        query = query.where(SupportCase.status == "OPEN", SupportCase.assigned_to_user_id.is_(None))
-    elif scope == "assigned":
-        query = query.where(SupportCase.assigned_to_user_id == principal.user_id)
+        return query.where(SupportCase.created_by_user_id == principal.user_id)
+    if scope == "queue":
+        return query.where(SupportCase.status == "OPEN", SupportCase.assigned_to_user_id.is_(None))
+    return query.where(SupportCase.assigned_to_user_id == principal.user_id) if scope == "assigned" else query
+
+
+def list_cases(db: Session, principal: Principal, *, scope: str | None = None, statuses: list[str] | None = None,
+               category: str | None = None, case_number: str | None = None, created_from: datetime | None = None,
+               created_to: datetime | None = None, limit: int = 20, cursor: str | None = None) -> CasePage:
+    query = scoped(principal, scope)
     if statuses:
         query = query.where(SupportCase.status.in_(statuses))
     if category:
@@ -314,11 +330,12 @@ def get_case(db: Session, audit: AuditService, principal: Principal, case_id: UU
 
 def case_linked(db: Session, principal: Principal, *, checklist_id: UUID | None = None,
                 document_id: UUID | None = None) -> bool:
-    """True when `principal` is the assigned agent of a non-cancelled case linking the resource."""
+    """True when `principal` is the assigned agent of a case linking the resource that isn't finished. Closing or
+    cancelling the case ends the agent's access to the customer's documents."""
     if principal.role != "SUPPORT_AGENT":
         return False
     q = select(func.count()).select_from(SupportCase).where(
-        SupportCase.assigned_to_user_id == principal.user_id, SupportCase.status != "CANCELLED")
+        SupportCase.assigned_to_user_id == principal.user_id, SupportCase.status.not_in(workflow.TERMINAL))
     if checklist_id is not None:
         q = q.where(SupportCase.related_checklist_id == checklist_id)
     if document_id is not None:
@@ -364,6 +381,7 @@ def update_case(db: Session, audit: AuditService, principal: Principal, case_id:
         status=body.status, note=body.note, resolution_note=body.resolution_note, assign_to_me=body.assign_to_me,
         release=body.release, set_assignee=body.assigned_to_user_id is not None or body.unassign,
         assignee=body.assigned_to_user_id, assignee_is_active_agent=assignee_ok, reason=body.reason,
+        internal=body.internal,
     )
     state = workflow.CaseState(case.status, case.created_by_user_id, case.assigned_to_user_id, case.resolved_at)
     try:
@@ -379,6 +397,12 @@ def update_case(db: Session, audit: AuditService, principal: Principal, case_id:
                                                                    f"{exc.details.get('to')}"}]),
         }
         reject(errors.get(exc.kind, CaseUpdateInvalidError(exc.message)), exc.kind)
+
+    if outcome.new_status == "RESOLVED" and case.status != "RESOLVED" and case.related_denial_id:
+        from app.services import denial_review_service  # local import: avoids a service import cycle
+
+        if open_points := denial_review_service.open_points(db, principal, case):
+            reject(ReviewIncompleteError(details=open_points), "REVIEW_INCOMPLETE")
 
     now = datetime.now(UTC)
     old_status = case.status
@@ -396,7 +420,8 @@ def update_case(db: Session, audit: AuditService, principal: Principal, case_id:
     case.updated_at = now
     for e in outcome.events:
         db.add(SupportCaseEvent(case_id=case.id, actor_user_id=principal.user_id, **e))
-        action = {"ASSIGNED": "SUPPORT_CASE_ASSIGNED", "UNASSIGNED": "SUPPORT_CASE_UNASSIGNED",
+        action = "SUPPORT_CASE_ESCALATED" if e["to_status"] == "ESCALATED" else {
+                  "ASSIGNED": "SUPPORT_CASE_ASSIGNED", "UNASSIGNED": "SUPPORT_CASE_UNASSIGNED",
                   "NOTE_ADDED": "SUPPORT_CASE_NOTE_ADDED"}.get(e["event_type"], "SUPPORT_CASE_STATUS_CHANGED")
         meta = {"from_status": e["from_status"], "to_status": e["to_status"]} if e["to_status"] else {}
         audit.add_to_transaction(db, action, AuditOutcome.SUCCESS, actor=principal, resource_type="support_case",
@@ -418,6 +443,13 @@ def update_case(db: Session, audit: AuditService, principal: Principal, case_id:
     db.expire_all()
     fresh = _load(db, case_id)
     return _detail(db, fresh, principal)
+
+
+def add_review_event(db: Session, case: SupportCase, principal: Principal, note: str) -> None:
+    """A review step in the case's history. The caller holds the row lock, audits the step and commits."""
+    case.version += 1
+    case.updated_at = datetime.now(UTC)
+    db.add(SupportCaseEvent(case_id=case.id, actor_user_id=principal.user_id, event_type="REVIEWED", note=note))
 
 
 # --- agents and detail -------------------------------------------------------------------------------
@@ -446,6 +478,7 @@ def _detail(db: Session, case: SupportCase, principal: Principal) -> CaseDetail:
     users = {u.id: u for u in db.scalars(select(User).where(User.id.in_(
         {e.actor_user_id for e in case.events} | {case.created_by_user_id} | ({case.assigned_to_user_id} - {None}))))}
     full = view == "full"
+    staff = case.created_by_user_id != principal.user_id
     claim = db.get(Claim, case.related_claim_id) if case.related_claim_id and full else None
     documents: list[CaseDocument] = []
     excerpt: list[ExcerptMessage] = []
@@ -454,7 +487,8 @@ def _detail(db: Session, case: SupportCase, principal: Principal) -> CaseDetail:
         if ids:
             documents = [CaseDocument(document_id=d.id, original_filename=d.original_filename)
                          for d in db.scalars(select(UploadedDocument).where(UploadedDocument.id.in_(ids)))]
-        if case.related_session_id and case.assigned_to_user_id == principal.user_id:
+        if (case.related_session_id and case.assigned_to_user_id == principal.user_id
+                and case.status not in workflow.TERMINAL):
             rows = db.scalars(select(ConversationMessage)
                               .where(ConversationMessage.session_id == case.related_session_id)
                               .order_by(ConversationMessage.created_at.desc()).limit(EXCERPT_MESSAGES)).all()
@@ -478,10 +512,14 @@ def _detail(db: Session, case: SupportCase, principal: Principal) -> CaseDetail:
         version=case.version,
         events=[
             CaseEvent(event_type=e.event_type, from_status=e.from_status, to_status=e.to_status,
-                      note=e.note if full else None,  # notes: creator and assigned agent only (doc 05 §2.18)
+                      # Notes: creator and assigned agent only (doc 05 §2.18). A staff note never reaches the creator;
+                      # the reason for an escalation also reaches the administrator, who has to act on it.
+                      note=e.note if (full and (staff or not e.is_internal))
+                      or (e.to_status == "ESCALATED" and principal.has(Permission.CASES_ASSIGN_ANY)) else None,
+                      is_internal=e.is_internal and staff,
                       actor_display_name=users[e.actor_user_id].display_name if e.actor_user_id in users
                       else "Unknown", created_at=e.created_at)
-            for e in case.events
+            for e in case.events if staff or not (e.is_internal and e.event_type == "NOTE_ADDED")
         ],
         created_at=case.created_at,
         updated_at=case.updated_at,
@@ -505,7 +543,7 @@ _SIMILAR_CACHE = similar.EmbeddingCache()
 def get_handoff(db: Session, audit: AuditService, principal: Principal, case_id: UUID) -> CaseHandoff:
     """Source-linked summary for the assigned agent only (it quotes the linked conversation and records)."""
     case = _load(db, case_id)
-    if case is None or case.assigned_to_user_id != principal.user_id \
+    if case is None or case.assigned_to_user_id != principal.user_id or case.status in workflow.TERMINAL \
             or not principal.has(Permission.CASES_READ_ASSIGNED):
         _deny(audit, principal, "support_case", str(case_id), "NOT_EXISTS" if case is None else "NOT_ASSIGNED")
     result = handoff.build(db, case)

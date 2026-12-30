@@ -18,7 +18,7 @@ import {
   isEscalationResult,
   isNoticeAnswer,
   isNoticeConversation,
-  isDenialPage,
+  isDenialPage, isDenialReview, isDenialReviewQueue,
   isCitedDocument,
   isUploadOptions,
   isDocumentDetail,
@@ -113,7 +113,7 @@ import type {
   DenialDetailsUpdate,
   CitedDocument,
   DenialCaseLink,
-  DenialPage,
+  DenialPage, DenialReviewQueue, DenialReviewState, FieldReviewInput, ReviewScope,
   UploadOptions,
 } from "../types/api";
 
@@ -421,4 +421,14 @@ export const denialsService = {
     }),
   escalate: (id: string, body: { reason: RequestedReason; note?: string; include_conversation: boolean }) =>
     apiRequest<EscalationResult>(denialPath(id, "/explanation/escalate"), { method: "POST", body, validate: isEscalationResult }),
+  // Phase 6: human review.
+  reviewQueue: (query: { scope: ReviewScope; limit: number; offset: number }, signal?: AbortSignal) =>
+    apiRequest<DenialReviewQueue>("/denial-reviews", { query, signal, validate: isDenialReviewQueue }),
+  review: (id: string, signal?: AbortSignal) => apiRequest<DenialReviewState>(denialPath(id, "/review"), { signal, validate: isDenialReview }),
+  reviewField: (id: string, body: FieldReviewInput) =>
+    apiRequest<DenialReviewState>(denialPath(id, "/review/fields"), { method: "POST", body, validate: isDenialReview }),
+  requestInformation: (id: string, body: { case_version: number; items: { kind: "DOCUMENT" | "INFORMATION"; description: string }[]; note?: string }) =>
+    apiRequest<DenialReviewState>(denialPath(id, "/review/information-request"), { method: "POST", body, validate: isDenialReview }),
+  writeExplanation: (id: string, body: { case_version: number; job_id: string; language: Language; text: string; values_confirmed: boolean }) =>
+    apiRequest<DenialReviewState>(denialPath(id, "/review/explanation"), { method: "POST", body, validate: isDenialReview }),
 };

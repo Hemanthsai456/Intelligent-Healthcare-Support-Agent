@@ -19,13 +19,14 @@ EXPECTED_TABLES = {"organizations", "users", "members", "plans", "plan_benefits"
                    "user_feedback", "document_review_items", "checklist_evidence_links",
                    "checklist_item_reviews", "denial_notices", "denial_analyses", "denial_statements",
                    "denial_corrections", "denial_related_documents", "denial_evidence_packages", "denial_explanations",
+                   "denial_review_entries",
                    "background_jobs", "worker_heartbeats", "alembic_version"}
 
 
 def test_fresh_migration_creates_expected_tables(database, db_session):
     tables = set(inspect(db_session.get_bind()).get_table_names())
     assert tables == EXPECTED_TABLES
-    assert db_session.scalar(text("SELECT version_num FROM alembic_version")) == "0015"
+    assert db_session.scalar(text("SELECT version_num FROM alembic_version")) == "0016"
 
 
 def test_models_and_migrated_schema_do_not_drift(database, db_session):

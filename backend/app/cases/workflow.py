@@ -15,6 +15,8 @@ Actors: CREATOR (case creator), AGENT (support agent; ASSIGNED_AGENT when it's t
 | IN_PROGRESS               | AWAITING_USER| assigned agent                        | note              |
 | AWAITING_USER             | IN_PROGRESS  | assigned agent; creator's note (auto) | —                 |
 | IN_PROGRESS               | RESOLVED     | assigned agent                        | resolution_note   |
+| IN_PROGRESS/AWAITING_USER | ESCALATED    | assigned agent (gives the case up)    | note (staff only) |
+| ESCALATED                 | ASSIGNED     | admin (assign)                        | active agent      |
 | RESOLVED                  | IN_PROGRESS  | creator (≤14 days), assigned agent    | note              |
 | RESOLVED                  | CLOSED       | assigned agent, admin                 | admin: reason     |
 | any non-terminal          | CANCELLED    | admin                                 | reason            |
@@ -27,6 +29,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 TERMINAL = {"CLOSED", "CANCELLED"}
+ASSIGNABLE = ("OPEN", "ASSIGNED", "IN_PROGRESS", "AWAITING_USER", "ESCALATED")  # by an administrator
 REOPEN_WINDOW = timedelta(days=14)
 CREATOR, AGENT, ADMIN = "CREATOR", "AGENT", "ADMIN"
 
@@ -78,6 +81,7 @@ class Change:
     resolution_note: str | None = None
     assign_to_me: bool = False
     release: bool = False
+    internal: bool = False  # the note is for staff only
     set_assignee: bool = False  # admin assignment requested (assignee may be None = unassign)
     assignee: UUID | None = None
     assignee_is_active_agent: bool = False
@@ -110,10 +114,10 @@ def allowed_actions(case: CaseState, actor: Actor, now: datetime | None = None) 
             out.append("assign_to_me")
         if mine:
             out.append("add_note")
-            out += {"ASSIGNED": ["start", "release"], "IN_PROGRESS": ["request_info", "resolve"],
-                    "AWAITING_USER": ["resume"], "RESOLVED": ["reopen", "close"]}.get(s, [])
+            out += {"ASSIGNED": ["start", "release"], "IN_PROGRESS": ["request_info", "resolve", "escalate"],
+                    "AWAITING_USER": ["resume", "escalate"], "RESOLVED": ["reopen", "close"]}.get(s, [])
     elif kind == ADMIN:
-        out += ["assign"] if s in ("OPEN", "ASSIGNED", "IN_PROGRESS", "AWAITING_USER") else []
+        out += ["assign"] if s in ASSIGNABLE else []
         out += ["unassign"] if s == "ASSIGNED" else []
         out += ["close"] if s == "RESOLVED" else []
         out.append("cancel")
@@ -166,7 +170,7 @@ def apply(case: CaseState, actor: Actor, change: Change, now: datetime | None = 
         else:
             if not change.assignee_is_active_agent:
                 raise WorkflowError("INVALID_ASSIGNEE", "Cases can only be assigned to an active support agent.")
-            if s not in ("OPEN", "ASSIGNED", "IN_PROGRESS", "AWAITING_USER"):
+            if s not in ASSIGNABLE:
                 raise _invalid(s, "ASSIGNED", [])
             if case.assigned_to == change.assignee:
                 raise WorkflowError("NO_CHANGE", "The case is already assigned to that agent.")
@@ -204,6 +208,14 @@ def apply(case: CaseState, actor: Actor, change: Change, now: datetime | None = 
             if not change.note:
                 raise _missing("note")
             move("AWAITING_USER", note=change.note)
+        elif target == "ESCALATED":
+            if not (cur in ("IN_PROGRESS", "AWAITING_USER") and is_assigned_agent):
+                raise _deny_or_invalid(kind, is_assigned_agent, cur, target)
+            if not change.note:
+                raise _missing("note")
+            # The agent gives the case up, and with it the access to the customer's documents.
+            move("ESCALATED", note=change.note, assignee=None)
+            out.events[-1]["is_internal"] = True
         elif target == "RESOLVED":
             if not (cur == "IN_PROGRESS" and is_assigned_agent):
                 raise _deny_or_invalid(kind, is_assigned_agent, cur, target)
@@ -229,12 +241,15 @@ def apply(case: CaseState, actor: Actor, change: Change, now: datetime | None = 
     note_used = bool(change.note) and any(e["note"] == change.note for e in out.events)
 
     # --- note -----------------------------------------------------------------------------------
+    if change.internal and not (kind == AGENT and change.note):
+        raise _forbidden("Only a support agent can add a note for staff.")
     if change.note and not note_used:
         if kind == CREATOR or is_assigned_agent:
             if out.new_status in TERMINAL:
                 raise _invalid(out.new_status, out.new_status, [])
             out.events.append({"event_type": "NOTE_ADDED", "from_status": None, "to_status": None,
-                               "from_assignee_id": None, "to_assignee_id": None, "note": change.note})
+                               "from_assignee_id": None, "to_assignee_id": None, "note": change.note,
+                               **({"is_internal": True} if change.internal else {})})
             if kind == CREATOR and out.new_status == "AWAITING_USER":
                 move("IN_PROGRESS")  # the creator answered the agent's question
         elif not out.events:

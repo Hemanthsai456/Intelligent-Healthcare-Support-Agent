@@ -33,15 +33,20 @@ def login(
     now = datetime.now(UTC)
     window = timedelta(minutes=settings.login_failure_window_minutes)
 
-    failures, oldest = user_repository.recent_login_failures(db, email_hash, now - window)
-    if failures >= settings.login_max_failures:
-        retry_after = math.ceil(((oldest or now) + window - now).total_seconds())
-        raise RateLimitedError(max(retry_after, 1))
-    if ip_hash is not None:
-        ip_failures, ip_oldest = user_repository.recent_login_failures_for_ip(db, ip_hash, now - window)
-        if ip_failures >= settings.login_max_failures * 4:
-            retry_after = math.ceil(((ip_oldest or now) + window - now).total_seconds())
-            raise RateLimitedError(max(retry_after, 1))
+    def check_limit() -> None:
+        failures, oldest = user_repository.recent_login_failures(db, email_hash, now - window)
+        blocked = failures >= settings.login_max_failures
+        if not blocked and ip_hash is not None:
+            failures, oldest = user_repository.recent_login_failures_for_ip(db, ip_hash, now - window)
+            blocked = failures >= settings.login_max_failures * 4
+        if not blocked:
+            return
+        if not user_repository.login_block_recorded(db, email_hash, now - window):  # once, however often it is tried
+            audit.record("AUTH_LOGIN_BLOCKED", AuditOutcome.DENIED, resource_type="user", reason_code="RATE_LIMITED",
+                         metadata={"email_hash": email_hash, **({"ip_hash": ip_hash} if ip_hash else {})})
+        raise RateLimitedError(max(math.ceil(((oldest or now) + window - now).total_seconds()), 1))
+
+    check_limit()
 
     user = user_repository.get_by_email(db, email)
     password_ok = verify_password(password, user.password_hash if user else None)
@@ -58,6 +63,7 @@ def login(
                      resource_type="user", reason_code=reason, metadata=meta)
         raise InvalidCredentialsError()
 
+    check_limit()  # again: guesses sent at the same moment all passed the first check
     user.failed_login_count = 0
     user.last_login_at = now
     db.commit()

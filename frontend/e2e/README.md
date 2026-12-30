@@ -24,6 +24,13 @@ questions, and sends it to a support agent. It needs the notices from the Phase 
 notice), then the history, phone, tablet and desktop sizes in Hindi, and the administrator and provider views. It uploads its
 own notices, so it also runs alone: `npx playwright test phase5`.
 
+`phase6-review.spec.ts` has a member ask for a person, an agent review and resolve the notice, and the member read the result.
+It also checks that other accounts see nothing. It uploads its own copy of a notice, so it runs alone too: `npx playwright test phase6`.
+
+`phase7-evaluation.spec.ts` drops a notice for which two versions of a plan document apply, uses the explanation with the keyboard
+alone, tries another member's sign-in on every address of the notice, and reads its audit history as an administrator. It makes its
+own PDF, so it runs alone too: `npx playwright test phase7`.
+
 Every screen visited is also scanned with axe-core for WCAG 2.1 A/AA violations.
 
 ## Run it
@@ -53,5 +60,8 @@ Stop the backend afterwards:
 - Password: the synthetic accounts' seed password, from `E2E_PASSWORD` or `SEED_USER_PASSWORD` in
   `backend/.env`. It is never printed.
 - Report: `e2e-report/index.html`; traces and screenshots of failures in `test-results/` (both git-ignored).
+
+`phase8-tour.spec.ts` is the demonstration: one notice from sign-in to the review by an agent. With `TOUR_SCREENSHOTS` set to a folder it saves the pictures
+of `docs/screenshots`.
 
 Not covered: the assistant's Telugu and Hindi views, the staff readiness review screens, and any browser other than Chrome.

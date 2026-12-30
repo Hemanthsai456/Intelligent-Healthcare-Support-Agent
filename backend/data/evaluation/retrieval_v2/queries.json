@@ -1,0 +1,680 @@
+{
+ "note": "Synthetic. Written on 2026-12-30 before the search ran on it. Labels are never changed after scoring.",
+ "items": [
+  {
+   "id": "R2-001",
+   "kind": "benefit",
+   "query": "is acupuncture something my plan pays for",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "gold-coverage-exclusions@1.0#2."
+   ]
+  },
+  {
+   "id": "R2-002",
+   "kind": "benefit",
+   "query": "cosmetic operation for looks only",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "gold-coverage-exclusions@1.0#2."
+   ]
+  },
+  {
+   "id": "R2-003",
+   "kind": "benefit",
+   "query": "hearing aid coverage",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "gold-coverage-exclusions@1.0#2."
+   ]
+  },
+  {
+   "id": "R2-004",
+   "kind": "benefit",
+   "query": "dental implant payment",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "bronze-coverage-exclusions@1.0#2."
+   ]
+  },
+  {
+   "id": "R2-005",
+   "kind": "benefit",
+   "query": "bariatric operation to lose weight",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "bronze-coverage-exclusions@1.0#2."
+   ]
+  },
+  {
+   "id": "R2-006",
+   "kind": "benefit",
+   "query": "chiropractor visits per year",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "gold-coverage-exclusions@1.0#3."
+   ]
+  },
+  {
+   "id": "R2-007",
+   "kind": "benefit",
+   "query": "how many physiotherapy sessions are allowed each year",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "gold-coverage-exclusions@1.0#3.",
+    "gold-plan-benefit-guide@1.0#Physical"
+   ]
+  },
+  {
+   "id": "R2-008",
+   "kind": "benefit",
+   "query": "how many physiotherapy sessions are allowed each year",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "bronze-coverage-exclusions@1.0#3.",
+    "bronze-plan-benefit-guide@1.0#Physical"
+   ]
+  },
+  {
+   "id": "R2-009",
+   "kind": "benefit",
+   "query": "share of the cost I pay for a scan",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "gold-plan-benefit-guide@1.0#Imaging"
+   ]
+  },
+  {
+   "id": "R2-010",
+   "kind": "benefit",
+   "query": "share of the cost I pay for a scan",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "bronze-plan-benefit-guide@1.0#Imaging"
+   ]
+  },
+  {
+   "id": "R2-011",
+   "kind": "benefit",
+   "query": "yearly check-up with a doctor outside the network",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "gold-coverage-exclusions@1.0#2.",
+    "gold-plan-benefit-guide@1.0#Preventive"
+   ]
+  },
+  {
+   "id": "R2-012",
+   "kind": "benefit",
+   "query": "going to the ER, what do I owe",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "gold-plan-benefit-guide@1.0#Emergency"
+   ]
+  },
+  {
+   "id": "R2-013",
+   "kind": "benefit",
+   "query": "going to the ER, what do I owe",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "bronze-plan-benefit-guide@1.0#Emergency"
+   ]
+  },
+  {
+   "id": "R2-014",
+   "kind": "benefit",
+   "query": "most I can be charged in one year",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "gold-plan-benefit-guide@1.0#Deductible"
+   ]
+  },
+  {
+   "id": "R2-015",
+   "kind": "benefit",
+   "query": "scan at a centre that is not in the network",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "bronze-plan-benefit-guide@1.0#Imaging",
+    "bronze-coverage-exclusions@1.0#2."
+   ]
+  },
+  {
+   "id": "R2-016",
+   "kind": "authorization",
+   "query": "which operations need permission beforehand",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "prior-authorization-policy@2.0#2 Services",
+    "prior-authorization-policy@2.0#1 General"
+   ]
+  },
+  {
+   "id": "R2-017",
+   "kind": "authorization",
+   "query": "what happens when permission was not requested before treatment",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "prior-authorization-policy@2.0#1 General"
+   ]
+  },
+  {
+   "id": "R2-018",
+   "kind": "authorization",
+   "query": "does an X-ray need approval",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "prior-authorization-policy@2.0#2 Services"
+   ]
+  },
+  {
+   "id": "R2-019",
+   "kind": "authorization",
+   "query": "emergency treatment without approval",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "prior-authorization-policy@2.0#2 Services"
+   ]
+  },
+  {
+   "id": "R2-020",
+   "kind": "authorization",
+   "query": "how early must a request be sent before the service",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "prior-authorization-policy@2.0#1 General",
+    "pa-imaging-guide@2.0#Submission"
+   ]
+  },
+  {
+   "id": "R2-021",
+   "kind": "authorization",
+   "query": "heart bypass request, which papers",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "pa-cardiac-surgery-guide@1.0#Heart"
+   ]
+  },
+  {
+   "id": "R2-022",
+   "kind": "authorization",
+   "query": "extra physical therapy visits beyond the limit request contents",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "pa-physical-therapy-guide@1.0#Extended"
+   ]
+  },
+  {
+   "id": "R2-023",
+   "kind": "authorization",
+   "query": "how many more visits does an extension give",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "pa-physical-therapy-guide@1.0#Number"
+   ]
+  },
+  {
+   "id": "R2-024",
+   "kind": "authorization",
+   "query": "exception after a missed authorization",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "prior-authorization-policy@2.0#1 General"
+   ]
+  },
+  {
+   "id": "R2-025",
+   "kind": "claim processing",
+   "query": "last day to send in a bill",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "claims-processing-policy@1.0#1 Filing"
+   ]
+  },
+  {
+   "id": "R2-026",
+   "kind": "claim processing",
+   "query": "reimbursement asked for more than a year later",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "claims-processing-policy@1.0#1 Filing"
+   ]
+  },
+  {
+   "id": "R2-027",
+   "kind": "claim processing",
+   "query": "form came back without a signature",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "claims-processing-policy@1.0#2 Complete"
+   ]
+  },
+  {
+   "id": "R2-028",
+   "kind": "claim processing",
+   "query": "provider identifier missing on the form",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "claims-processing-policy@1.0#2 Complete"
+   ]
+  },
+  {
+   "id": "R2-029",
+   "kind": "claim processing",
+   "query": "proof that I paid and a detailed bill",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "claims-processing-policy@1.0#3 Supporting"
+   ]
+  },
+  {
+   "id": "R2-030",
+   "kind": "claim processing",
+   "query": "medical records were asked for",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "claims-processing-policy@1.0#3 Supporting"
+   ]
+  },
+  {
+   "id": "R2-031",
+   "kind": "claim processing",
+   "query": "same visit billed two times",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "claims-processing-policy@1.0#4 Duplicate"
+   ]
+  },
+  {
+   "id": "R2-032",
+   "kind": "claim processing",
+   "query": "diagnosis and procedure do not fit together",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "claims-processing-policy@1.0#5 Codes"
+   ]
+  },
+  {
+   "id": "R2-033",
+   "kind": "claim processing",
+   "query": "supplies charged separately from the operation",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "claims-processing-policy@1.0#5 Codes"
+   ]
+  },
+  {
+   "id": "R2-034",
+   "kind": "claim processing",
+   "query": "two insurers, who pays first",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "claims-processing-policy@1.0#6 Other"
+   ]
+  },
+  {
+   "id": "R2-035",
+   "kind": "claim processing",
+   "query": "insurance ended last month",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "eligibility-policy@1.0#1 Active"
+   ]
+  },
+  {
+   "id": "R2-036",
+   "kind": "claim processing",
+   "query": "newborn child joining the plan",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "eligibility-policy@1.0#2 Dependents"
+   ]
+  },
+  {
+   "id": "R2-037",
+   "kind": "medical policy",
+   "query": "weeks of therapy before a back scan",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "imaging-coverage-policy@2.0#2 Coverage",
+    "pa-imaging-guide@2.0#Lumbar"
+   ]
+  },
+  {
+   "id": "R2-038",
+   "kind": "medical policy",
+   "query": "brain scan requirements",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "imaging-coverage-policy@2.0#2 Coverage"
+   ]
+  },
+  {
+   "id": "R2-039",
+   "kind": "medical policy",
+   "query": "full body CT for screening",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "imaging-coverage-policy@2.0#4 Imaging"
+   ]
+  },
+  {
+   "id": "R2-040",
+   "kind": "medical policy",
+   "query": "papers to include with a lumbar MRI request",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "imaging-coverage-policy@2.0#3 Required",
+    "pa-imaging-guide@2.0#Lumbar"
+   ]
+  },
+  {
+   "id": "R2-041",
+   "kind": "medical policy",
+   "query": "Samplivex rule",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "gold-drug-list@1.0#2."
+   ]
+  },
+  {
+   "id": "R2-042",
+   "kind": "medical policy",
+   "query": "medicine that is not on the list",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "gold-drug-list@1.0#1.",
+    "gold-drug-list@1.0#2.",
+    "gold-drug-list@1.0#3."
+   ]
+  },
+  {
+   "id": "R2-043",
+   "kind": "medical policy",
+   "query": "letter from the prescriber for an exception",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "gold-drug-list@1.0#3."
+   ]
+  },
+  {
+   "id": "R2-044",
+   "kind": "medical policy",
+   "query": "overnight sleep test in a clinic",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "sleep-study-policy@1.0#1.",
+    "sleep-study-policy@1.0#2."
+   ]
+  },
+  {
+   "id": "R2-045",
+   "kind": "older version",
+   "query": "weeks of therapy before a back scan",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2025-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "imaging-coverage-policy@1.0#2 Coverage",
+    "pa-imaging-guide@1.0#Lumbar"
+   ]
+  },
+  {
+   "id": "R2-046",
+   "kind": "older version",
+   "query": "exception after a missed authorization",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2025-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "prior-authorization-policy@1.0#1 General"
+   ]
+  },
+  {
+   "id": "R2-047",
+   "kind": "older version",
+   "query": "which operations need permission beforehand",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2025-02-01",
+   "exact_terms": [],
+   "relevant": [
+    "prior-authorization-policy@1.0#2 Services",
+    "prior-authorization-policy@1.0#1 General"
+   ]
+  },
+  {
+   "id": "R2-048",
+   "kind": "older version",
+   "query": "papers to include with a lumbar MRI request",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2025-09-30",
+   "exact_terms": [],
+   "relevant": [
+    "imaging-coverage-policy@1.0#3 Required",
+    "pa-imaging-guide@1.0#Lumbar"
+   ]
+  },
+  {
+   "id": "R2-049",
+   "kind": "older version",
+   "query": "power wheelchair approval",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2025-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "medical-equipment-policy@1.0#1."
+   ]
+  },
+  {
+   "id": "R2-050",
+   "kind": "older version",
+   "query": "glucose monitor conditions",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2025-06-15",
+   "exact_terms": [],
+   "relevant": [
+    "medical-equipment-policy@1.0#2."
+   ]
+  },
+  {
+   "id": "R2-051",
+   "kind": "identifier",
+   "query": "SYN-POL-CLM-100",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [
+    "SYN-POL-CLM-100"
+   ],
+   "relevant": [
+    "claims-processing-policy@1.0#"
+   ]
+  },
+  {
+   "id": "R2-052",
+   "kind": "identifier",
+   "query": "SYN-PROC-KNEE-TKR",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [
+    "SYN-PROC-KNEE-TKR"
+   ],
+   "relevant": [
+    "prior-authorization-policy@2.0#2 Services"
+   ]
+  },
+  {
+   "id": "R2-053",
+   "kind": "identifier",
+   "query": "SYN-POL-UM-001",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [
+    "SYN-POL-UM-001"
+   ],
+   "relevant": [
+    "prior-authorization-policy@2.0#"
+   ]
+  },
+  {
+   "id": "R2-054",
+   "kind": "identifier",
+   "query": "SYN-PROC-CARDIAC-CABG",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [
+    "SYN-PROC-CARDIAC-CABG"
+   ],
+   "relevant": [
+    "prior-authorization-policy@2.0#2 Services",
+    "pa-cardiac-surgery-guide@1.0#Heart"
+   ]
+  },
+  {
+   "id": "R2-055",
+   "kind": "identifier",
+   "query": "SYN-POL-GOLD-RX",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [
+    "SYN-POL-GOLD-RX"
+   ],
+   "relevant": [
+    "gold-drug-list@1.0#"
+   ]
+  },
+  {
+   "id": "R2-056",
+   "kind": "unrelated",
+   "query": "space travel insurance for astronauts",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": []
+  },
+  {
+   "id": "R2-057",
+   "kind": "unrelated",
+   "query": "best pizza near the office",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": []
+  },
+  {
+   "id": "R2-058",
+   "kind": "unrelated",
+   "query": "pet vaccination for my dog",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": []
+  },
+  {
+   "id": "R2-059",
+   "kind": "unrelated",
+   "query": "football match results",
+   "plan": "SYN-PLAN-GOLD-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": []
+  },
+  {
+   "id": "R2-060",
+   "kind": "unrelated",
+   "query": "how to repair a bicycle",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "date": "2026-06-15",
+   "exact_terms": [],
+   "relevant": []
+  }
+ ]
+}

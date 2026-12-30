@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import io
 import re
+import time
 import unicodedata
 import warnings
 from dataclasses import dataclass
@@ -94,7 +95,10 @@ def _check_pdf(data: bytes, settings: Settings) -> int:
                 raise MalformedFileError(
                     "PAGE_LIMIT_EXCEEDED", f"The PDF has more than {settings.max_pdf_pages} pages."
                 )
+            deadline = time.monotonic() + settings.upload_check_seconds
             for page in doc:  # parse every page now, so a corrupt page is rejected before storage
+                if time.monotonic() > deadline:
+                    raise MalformedFileError("TOO_SLOW_TO_READ", "The PDF is too complex to be read.")
                 page.get_text("text")
             return doc.page_count
     except MalformedFileError:

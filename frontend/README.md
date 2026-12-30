@@ -1,9 +1,9 @@
-# IHSA Frontend (Phases 3–7)
+# IHSA Frontend
 
 React + TypeScript + Vite user interface for the **Intelligent Healthcare Support Agent**, an internship prototype that uses **synthetic data only** and is not an Evernorth product. Architecture and decisions are in [`docs/phase-3/frontend-implementation.md`](../docs/phase-3/frontend-implementation.md).
 
 ## Prerequisites
-- Node.js 20+ (developed with Node 24.13, npm 11.6)
+- Node.js 24.15 or newer in the 24 line; 22.22.2+ and 26 also work
 - The IHSA backend running (see [`backend/README.md`](../backend/README.md)): PostgreSQL started, migrations applied, demo data seeded, `uvicorn app.main:app` on port 8000
 
 ## Setup and run

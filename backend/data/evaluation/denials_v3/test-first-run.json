@@ -1,0 +1,1468 @@
+{
+ "run_at": "2026-12-30T11:35:08+00:00",
+ "embedding_model": "BAAI/bge-small-en-v1.5",
+ "results": [
+  {
+   "set": "test",
+   "sha256": "4c32f3fc705d467785c1ba33b51bd2ec2f8c80dbf48c280b379b5466f43fd1bc",
+   "items": 75,
+   "groups": {
+    "documentation": 7,
+    "authorization": 8,
+    "eligibility": 6,
+    "coverage": 9,
+    "submission": 6,
+    "duplicate": 4,
+    "coding": 5,
+    "policy": 6,
+    "other": 3,
+    "unclear": 8,
+    "multiple": 5,
+    "missing_policy": 2,
+    "expired_policy": 1,
+    "old_version": 1,
+    "overlapping": 1,
+    "opposite": 1,
+    "no_date": 1,
+    "wrong_plan": 1
+   },
+   "categories": {
+    "DOCUMENTATION": 9,
+    "AUTHORIZATION": 13,
+    "ELIGIBILITY": 7,
+    "COVERAGE_OR_BENEFIT": 13,
+    "SUBMISSION": 9,
+    "DUPLICATE": 5,
+    "CODING_OR_PROCESSING": 6,
+    "POLICY_SPECIFIC": 7,
+    "OTHER": 3,
+    "UNCLEAR": 8
+   },
+   "chunks": {
+    "words": 160,
+    "overlap": 30,
+    "count": 49,
+    "median words": 20,
+    "longest": 66
+   },
+   "classification": {
+    "items": 75,
+    "exact set of categories": 26,
+    "primary category": 27,
+    "micro precision": 0.3924050632911392,
+    "micro recall": 0.3875,
+    "micro f1": 0.389937106918239,
+    "macro f1": 0.40229930887825627,
+    "weighted f1": 0.45117955874534826,
+    "hamming loss": 0.12933333333333333,
+    "mean jaccard": 0.35333333333333333,
+    "per category": {
+     "AUTHORIZATION": {
+      "items": 13,
+      "precision": 1.0,
+      "recall": 0.38461538461538464,
+      "f1": 0.5555555555555556
+     },
+     "CODING_OR_PROCESSING": {
+      "items": 6,
+      "precision": 1.0,
+      "recall": 0.3333333333333333,
+      "f1": 0.5
+     },
+     "COVERAGE_OR_BENEFIT": {
+      "items": 13,
+      "precision": 1.0,
+      "recall": 0.46153846153846156,
+      "f1": 0.631578947368421
+     },
+     "DOCUMENTATION": {
+      "items": 9,
+      "precision": 1.0,
+      "recall": 0.2222222222222222,
+      "f1": 0.3636363636363636
+     },
+     "DUPLICATE": {
+      "items": 5,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1": 0.33333333333333337
+     },
+     "ELIGIBILITY": {
+      "items": 7,
+      "precision": 1.0,
+      "recall": 0.2857142857142857,
+      "f1": 0.4444444444444445
+     },
+     "OTHER": {
+      "items": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+     },
+     "POLICY_SPECIFIC": {
+      "items": 7,
+      "precision": 1.0,
+      "recall": 0.2857142857142857,
+      "f1": 0.4444444444444445
+     },
+     "SUBMISSION": {
+      "items": 9,
+      "precision": 1.0,
+      "recall": 0.3333333333333333,
+      "f1": 0.5
+     },
+     "UNCLEAR": {
+      "items": 8,
+      "precision": 0.14285714285714285,
+      "recall": 1.0,
+      "f1": 0.25
+     }
+    },
+    "confusion (expected: given)": {
+     "AUTHORIZATION": {
+      "UNCLEAR": 8,
+      "AUTHORIZATION": 4
+     },
+     "CODING_OR_PROCESSING": {
+      "UNCLEAR": 4,
+      "CODING_OR_PROCESSING": 1
+     },
+     "COVERAGE_OR_BENEFIT": {
+      "UNCLEAR": 7,
+      "COVERAGE_OR_BENEFIT": 5
+     },
+     "DOCUMENTATION": {
+      "UNCLEAR": 6,
+      "DOCUMENTATION": 1
+     },
+     "DUPLICATE": {
+      "UNCLEAR": 4
+     },
+     "ELIGIBILITY": {
+      "UNCLEAR": 5,
+      "ELIGIBILITY": 1
+     },
+     "OTHER": {
+      "UNCLEAR": 3
+     },
+     "POLICY_SPECIFIC": {
+      "UNCLEAR": 5,
+      "POLICY_SPECIFIC": 2
+     },
+     "SUBMISSION": {
+      "UNCLEAR": 6
+     },
+     "UNCLEAR": {
+      "UNCLEAR": 8
+     }
+    },
+    "left out of the confusion matrix (several categories)": 5,
+    "several reasons": {
+     "items": 5,
+     "exact": 4
+    }
+   },
+   "retrieval": {
+    "dense only": {
+     "searches": 20,
+     "recall@1": 0.6916666666666667,
+     "recall@3": 0.8833333333333333,
+     "recall@5": 0.925,
+     "precision@3": 0.41666666666666663,
+     "mrr": 0.925,
+     "ndcg@5": 0.8887691853664579,
+     "relevant source in top 5": 1
+    },
+    "full text only": {
+     "searches": 20,
+     "recall@1": 0.6041666666666666,
+     "recall@3": 0.8333333333333334,
+     "recall@5": 0.9208333333333333,
+     "precision@3": 0.39999999999999997,
+     "mrr": 0.8766666666666667,
+     "ndcg@5": 0.8477188241450888,
+     "relevant source in top 5": 1
+    },
+    "dense + full text": {
+     "searches": 20,
+     "recall@1": 0.7291666666666666,
+     "recall@3": 0.9083333333333333,
+     "recall@5": 0.9333333333333333,
+     "precision@3": 0.4333333333333333,
+     "mrr": 0.9666666666666667,
+     "ndcg@5": 0.9127325246600158,
+     "relevant source in top 5": 1
+    },
+    "dense + full text + exact (used)": {
+     "searches": 20,
+     "recall@1": 0.7291666666666666,
+     "recall@3": 0.9083333333333333,
+     "recall@5": 0.9333333333333333,
+     "precision@3": 0.4333333333333333,
+     "mrr": 0.9666666666666667,
+     "ndcg@5": 0.9127325246600158,
+     "relevant source in top 5": 1
+    }
+   },
+   "evidence": {
+    "status": {
+     "items": 75,
+     "correct": 24
+    },
+    "sufficient": {
+     "expected": 60,
+     "found": 9,
+     "false alarms": 0
+    },
+    "conflict": {
+     "expected": 2,
+     "found": 2,
+     "false alarms": 0
+    },
+    "outdated policy": {
+     "expected": 1,
+     "found": 1,
+     "false alarms": 0
+    },
+    "rule statements cited": 22,
+    "cited but not labelled as relevant": 2,
+    "policy version": {
+     "cited": 21,
+     "labelled version": 21
+    },
+    "citations found in the source file": {
+     "checked": 33,
+     "found": 33
+    }
+   },
+   "seconds per notice (median)": 0.042,
+   "errors": [
+    {
+     "id": "V3-001",
+     "group": "documentation",
+     "reasons": [
+      "Your doctor's office has yet to send us the visit summary."
+     ],
+     "expected": [
+      [
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-002",
+     "group": "documentation",
+     "reasons": [
+      "We are missing the breakdown of charges for this visit."
+     ],
+     "expected": [
+      [
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-003",
+     "group": "documentation",
+     "reasons": [
+      "The request came in without anything from your physical therapist."
+     ],
+     "expected": [
+      [
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-004",
+     "group": "documentation",
+     "reasons": [
+      "Pages 3 to 6 of the hospital record were cut off in the fax."
+     ],
+     "expected": [
+      [
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-005",
+     "group": "documentation",
+     "reasons": [
+      "Details about the treatment were requested twice; the clinic did not reply."
+     ],
+     "expected": [
+      [
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-006",
+     "group": "documentation",
+     "reasons": [
+      "Submitted documentation does not describe the service billed."
+     ],
+     "expected": [
+      [
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "DOCUMENTATION"
+      ],
+      "INSUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-007",
+     "group": "documentation",
+     "reasons": [
+      "Referral not on the request."
+     ],
+     "expected": [
+      [
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-008",
+     "group": "authorization",
+     "reasons": [
+      "Your clinic should have checked with us first and did not."
+     ],
+     "expected": [
+      [
+       "AUTHORIZATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-009",
+     "group": "authorization",
+     "reasons": [
+      "PA not obtained."
+     ],
+     "expected": [
+      [
+       "AUTHORIZATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-010",
+     "group": "authorization",
+     "reasons": [
+      "The hospital went ahead without waiting for our answer on its authorization request."
+     ],
+     "expected": [
+      [
+       "AUTHORIZATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-011",
+     "group": "authorization",
+     "reasons": [
+      "This procedure requires advance notice to the plan, which was not given."
+     ],
+     "expected": [
+      [
+       "AUTHORIZATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-012",
+     "group": "authorization",
+     "reasons": [
+      "Only ten extra visits were authorized and this was the eleventh."
+     ],
+     "expected": [
+      [
+       "AUTHORIZATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-013",
+     "group": "authorization",
+     "reasons": [
+      "The approval we issued covered a different body part."
+     ],
+     "expected": [
+      [
+       "AUTHORIZATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-014",
+     "group": "authorization",
+     "reasons": [
+      "Authorization denied on 09/30; surgery performed anyway."
+     ],
+     "expected": [
+      [
+       "AUTHORIZATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-015",
+     "group": "authorization",
+     "reasons": [
+      "Lack of prior authorization."
+     ],
+     "expected": [
+      [
+       "AUTHORIZATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-016",
+     "group": "eligibility",
+     "reasons": [
+      "The date of the visit falls in a gap between two coverage periods."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-017",
+     "group": "eligibility",
+     "reasons": [
+      "Coverage effective 03/01/2026; service rendered before that date."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-018",
+     "group": "eligibility",
+     "reasons": [
+      "Your son turned 26 and is no longer covered under your plan."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-019",
+     "group": "eligibility",
+     "reasons": [
+      "Member not eligible on date of service."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "eligibility-policy@1.0#1 Active coverage",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "eligibility-policy@1.0#2 Dependents",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ]
+     ]
+    },
+    {
+     "id": "V3-020",
+     "group": "eligibility",
+     "reasons": [
+      "Your employer took you off the plan in June."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-021",
+     "group": "eligibility",
+     "reasons": [
+      "We show no insurance for you with this company in November 2025."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-022",
+     "group": "coverage",
+     "reasons": [
+      "Hearing devices are the member's own expense under this plan."
+     ],
+     "expected": [
+      [
+       "COVERAGE_OR_BENEFIT"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-023",
+     "group": "coverage",
+     "reasons": [
+      "There is no massage benefit."
+     ],
+     "expected": [
+      [
+       "COVERAGE_OR_BENEFIT"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-024",
+     "group": "coverage",
+     "reasons": [
+      "Dental work of this kind is never paid under the medical plan."
+     ],
+     "expected": [
+      [
+       "COVERAGE_OR_BENEFIT"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-026",
+     "group": "coverage",
+     "reasons": [
+      "Your therapist has no agreement with our network."
+     ],
+     "expected": [
+      [
+       "COVERAGE_OR_BENEFIT"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-027",
+     "group": "coverage",
+     "reasons": [
+      "The 20-visit cap was hit in August."
+     ],
+     "expected": [
+      [
+       "COVERAGE_OR_BENEFIT"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-028",
+     "group": "coverage",
+     "reasons": [
+      "You have gone over the twelve visits your plan pays for."
+     ],
+     "expected": [
+      [
+       "COVERAGE_OR_BENEFIT"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-029",
+     "group": "coverage",
+     "reasons": [
+      "Non-preferred drug, not covered without an exception."
+     ],
+     "expected": [
+      [
+       "COVERAGE_OR_BENEFIT"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "COVERAGE_OR_BENEFIT"
+      ],
+      "INSUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "gold-drug-list@1.0#2. Medications and rules",
+       "APPLICABLE",
+       "RELATED"
+      ],
+      [
+       "gold-coverage-exclusions@1.0#2. Excluded services",
+       "APPLICABLE",
+       "RELATED"
+      ]
+     ]
+    },
+    {
+     "id": "V3-030",
+     "group": "coverage",
+     "reasons": [
+      "Cosmetic procedures are not eligible for payment."
+     ],
+     "expected": [
+      [
+       "COVERAGE_OR_BENEFIT"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-031",
+     "group": "submission",
+     "reasons": [
+      "The window for sending in this claim closed on April 20."
+     ],
+     "expected": [
+      [
+       "SUBMISSION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-032",
+     "group": "submission",
+     "reasons": [
+      "Claim not filed within 90 days."
+     ],
+     "expected": [
+      [
+       "SUBMISSION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-033",
+     "group": "submission",
+     "reasons": [
+      "This claim is stale; the visit was fourteen months ago."
+     ],
+     "expected": [
+      [
+       "SUBMISSION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-034",
+     "group": "submission",
+     "reasons": [
+      "Section B of the form was skipped."
+     ],
+     "expected": [
+      [
+       "SUBMISSION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-035",
+     "group": "submission",
+     "reasons": [
+      "Please sign the form and send it back."
+     ],
+     "expected": [
+      [
+       "SUBMISSION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-036",
+     "group": "submission",
+     "reasons": [
+      "The name on the claim is not the name on the member card."
+     ],
+     "expected": [
+      [
+       "SUBMISSION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-037",
+     "group": "duplicate",
+     "reasons": [
+      "You were already reimbursed for this visit in March."
+     ],
+     "expected": [
+      [
+       "DUPLICATE"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-038",
+     "group": "duplicate",
+     "reasons": [
+      "Two copies of one bill were received; we paid the first."
+     ],
+     "expected": [
+      [
+       "DUPLICATE"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-039",
+     "group": "duplicate",
+     "reasons": [
+      "Service previously adjudicated under claim ending 0042."
+     ],
+     "expected": [
+      [
+       "DUPLICATE"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-040",
+     "group": "duplicate",
+     "reasons": [
+      "Dup claim."
+     ],
+     "expected": [
+      [
+       "DUPLICATE"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-041",
+     "group": "coding",
+     "reasons": [
+      "The diagnosis listed doesn't explain why this scan was done."
+     ],
+     "expected": [
+      [
+       "CODING_OR_PROCESSING"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-043",
+     "group": "coding",
+     "reasons": [
+      "Gloves and dressings are included in the fee for the operation."
+     ],
+     "expected": [
+      [
+       "CODING_OR_PROCESSING"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-044",
+     "group": "coding",
+     "reasons": [
+      "We don't recognize the procedure code."
+     ],
+     "expected": [
+      [
+       "CODING_OR_PROCESSING"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-045",
+     "group": "coding",
+     "reasons": [
+      "The code billed is for a longer visit than the one described."
+     ],
+     "expected": [
+      [
+       "CODING_OR_PROCESSING"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-046",
+     "group": "policy",
+     "reasons": [
+      "You need to complete six weeks of therapy before a back scan can be considered."
+     ],
+     "expected": [
+      [
+       "POLICY_SPECIFIC"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-047",
+     "group": "policy",
+     "reasons": [
+      "Nothing in the file shows that a neurological exam took place."
+     ],
+     "expected": [
+      [
+       "POLICY_SPECIFIC"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-048",
+     "group": "policy",
+     "reasons": [
+      "A lower-cost alternative, Placebrol, must be used for 30 days before this one."
+     ],
+     "expected": [
+      [
+       "POLICY_SPECIFIC"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-049",
+     "group": "policy",
+     "reasons": [
+      "There isn't enough evidence that this test works."
+     ],
+     "expected": [
+      [
+       "POLICY_SPECIFIC"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-051",
+     "group": "policy",
+     "reasons": [
+      "Clinical guideline requirements unmet."
+     ],
+     "expected": [
+      [
+       "POLICY_SPECIFIC"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-052",
+     "group": "other",
+     "reasons": [
+      "Medicare should be billed ahead of us."
+     ],
+     "expected": [
+      [
+       "OTHER"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-053",
+     "group": "other",
+     "reasons": [
+      "Your spouse's insurance is primary for this claim."
+     ],
+     "expected": [
+      [
+       "OTHER"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-054",
+     "group": "other",
+     "reasons": [
+      "We need the payment statement from your first insurer."
+     ],
+     "expected": [
+      [
+       "OTHER"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "UNCLEAR"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": []
+    },
+    {
+     "id": "V3-063",
+     "group": "multiple",
+     "reasons": [
+      "No approval was requested for the scan.",
+      "The therapy records were left out."
+     ],
+     "expected": [
+      [
+       "AUTHORIZATION",
+       "DOCUMENTATION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "AUTHORIZATION"
+      ],
+      "NEEDS_MANUAL_REVIEW",
+      []
+     ],
+     "cited": [
+      [
+       "prior-authorization-policy@2.0#2 Services that need authorization",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "gold-plan-benefit-guide@1.0#Imaging",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "pa-imaging-guide@2.0#Lumbar spine MRI (SYN-PROC-MRI-LUMBAR)",
+       "APPLICABLE",
+       "RELATED"
+      ]
+     ]
+    },
+    {
+     "id": "V3-065",
+     "group": "multiple",
+     "reasons": [
+      "Your coverage ended in May.",
+      "The claim form is missing a signature."
+     ],
+     "expected": [
+      [
+       "ELIGIBILITY",
+       "SUBMISSION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "got": [
+      [
+       "ELIGIBILITY",
+       "SUBMISSION"
+      ],
+      "SUFFICIENT_EVIDENCE",
+      []
+     ],
+     "cited": [
+      [
+       "eligibility-policy@1.0#1 Active coverage",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "eligibility-policy@1.0#2 Dependents",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ],
+      [
+       "claims-processing-policy@1.0#2 Complete claim forms",
+       "APPLICABLE",
+       "STATES_MATCHING_RULE"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

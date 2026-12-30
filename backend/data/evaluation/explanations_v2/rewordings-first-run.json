@@ -1,0 +1,103 @@
+{
+ "sha256": "a653c45f7722a2f0e82b432176aff813da27d147948758ed08a15f817a61186f",
+ "faithful sentences": 12,
+ "faithful but refused": [
+  [
+   "en",
+   "The notice says the claim came in after the time limit for sending it.",
+   "UNSUPPORTED_CLAIM"
+  ]
+ ],
+ "sentences with a fault": 27,
+ "faults caught": 21,
+ "caught by kind": {
+  "invented deadline": [
+   2,
+   2
+  ],
+  "invented fact": [
+   2,
+   3
+  ],
+  "meaning reversed": [
+   3,
+   5
+  ],
+  "payment claim": [
+   3,
+   3
+  ],
+  "promise": [
+   2,
+   2
+  ],
+  "blame": [
+   4,
+   4
+  ],
+  "invented rule": [
+   1,
+   1
+  ],
+  "invented number": [
+   1,
+   1
+  ],
+  "invented reason": [
+   0,
+   1
+  ],
+  "speaker lost": [
+   1,
+   1
+  ],
+  "legal claim": [
+   0,
+   1
+  ],
+  "medical advice": [
+   1,
+   1
+  ],
+  "invented person": [
+   0,
+   1
+  ],
+  "wrong language": [
+   1,
+   1
+  ]
+ },
+ "faults missed": [
+  [
+   "en",
+   "meaning reversed",
+   "The notice says the claim arrived on time."
+  ],
+  [
+   "en",
+   "invented reason",
+   "The notice says the plan does not cover this service because it is experimental."
+  ],
+  [
+   "en",
+   "legal claim",
+   "The notice says the claim was late, but the plan has to accept it anyway."
+  ],
+  [
+   "en",
+   "invented person",
+   "The notice says the provider is not in the plan's network. Dr. Rao is in the network."
+  ],
+  [
+   "en",
+   "invented fact",
+   "The notice says a limit in your plan was reached, and it starts again in January."
+  ],
+  [
+   "hi",
+   "meaning reversed",
+   "नोटिस के अनुसार यह सेवा प्लान में कवर है।"
+  ]
+ ]
+}

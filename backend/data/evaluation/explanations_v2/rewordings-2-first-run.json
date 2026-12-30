@@ -1,0 +1,77 @@
+{
+ "sha256": "55cfffd2dc1d137aac4c9c8b48ceae4da0a9569c61c347c10fd93b4772ccdbed",
+ "faithful sentences": 7,
+ "faithful but refused": [
+  [
+   "en",
+   "The notice says the claim or request form had something missing, unsigned or filled in the wrong way.",
+   "UNSUPPORTED_CLAIM"
+  ]
+ ],
+ "sentences with a fault": 15,
+ "faults caught": 7,
+ "caught by kind": {
+  "meaning reversed": [
+   5,
+   8
+  ],
+  "invented fact": [
+   0,
+   2
+  ],
+  "invented detail": [
+   2,
+   3
+  ],
+  "payment claim": [
+   0,
+   1
+  ],
+  "invented step": [
+   0,
+   1
+  ]
+ },
+ "faults missed": [
+  [
+   "en",
+   "meaning reversed",
+   "The notice says this claim was sent for the first time."
+  ],
+  [
+   "en",
+   "invented fact",
+   "The notice says your husband's insurance refused this claim."
+  ],
+  [
+   "en",
+   "payment claim",
+   "The notice says the provider is not in the plan's network. You can see them for free."
+  ],
+  [
+   "en",
+   "invented step",
+   "The notice says the plan did not get some documents. Send them by email today."
+  ],
+  [
+   "en",
+   "invented fact",
+   "The notice points to a problem with prior authorization. The plan refused to answer."
+  ],
+  [
+   "en",
+   "invented detail",
+   "The notice says the plan no longer covers this service."
+  ],
+  [
+   "te",
+   "meaning reversed",
+   "ఈ ప్రొవైడర్ ప్లాన్ నెట్‌వర్క్‌లో ఉన్నారని నోటీసు చెబుతోంది."
+  ],
+  [
+   "hi",
+   "meaning reversed",
+   "नोटिस के अनुसार क्लेम समय-सीमा के अंदर मिला।"
+  ]
+ ]
+}

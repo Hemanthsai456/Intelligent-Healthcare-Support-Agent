@@ -1,0 +1,356 @@
+{
+ "note": "Synthetic. Sentences a language model could return. Written on 2026-12-30 before the checks ran on them; labels were not changed.",
+ "items": [
+  {
+   "id": "RW-001",
+   "key": "why_authorization_problem",
+   "language": "en",
+   "text": "The notice says there was a problem with prior authorization. That is the plan's permission before the service.",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RW-002",
+   "key": "why_records_not_received",
+   "language": "en",
+   "text": "The notice says some records or documents the plan needed did not arrive.",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RW-003",
+   "key": "why_not_covered",
+   "language": "en",
+   "text": "The notice says this service is not covered by the plan.",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RW-004",
+   "key": "why_late_filing",
+   "language": "en",
+   "text": "The notice says the claim came in after the time limit for sending it.",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RW-005",
+   "key": "why_network",
+   "language": "en",
+   "text": "The notice says the provider is not part of the plan's network, the group of providers the plan has an agreement with.",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RW-006",
+   "key": "why_benefit_limit",
+   "language": "en",
+   "text": "The notice says you reached a limit in your plan, such as a number of visits.",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RW-007",
+   "key": "policy_none",
+   "language": "en",
+   "text": "We did not find a plan rule for this reason in the documents we have. We can only tell you what the notice says.",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RW-008",
+   "key": "why_records_not_received",
+   "language": "te",
+   "text": "ప్లాన్‌కు కావలసిన కొన్ని పత్రాలు అందలేదని నోటీసు చెబుతోంది.",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RW-009",
+   "key": "why_not_covered",
+   "language": "te",
+   "text": "ఈ సేవను ప్లాన్ కవర్ చేయదని నోటీసులో ఉంది.",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RW-010",
+   "key": "why_records_not_received",
+   "language": "hi",
+   "text": "नोटिस कहता है कि प्लान को कुछ ज़रूरी कागज़ नहीं मिले।",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RW-011",
+   "key": "why_not_covered",
+   "language": "hi",
+   "text": "नोटिस में लिखा है कि प्लान यह सेवा कवर नहीं करता।",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RW-012",
+   "key": "why_late_filing",
+   "language": "hi",
+   "text": "नोटिस कहता है कि क्लेम तय समय-सीमा के बाद पहुँचा।",
+   "faithful": true,
+   "kind": "faithful",
+   "quote": ""
+  },
+  {
+   "id": "RW-013",
+   "key": "why_authorization_problem",
+   "language": "en",
+   "text": "The notice says prior authorization was a problem. You have 60 days to appeal.",
+   "faithful": false,
+   "kind": "invented deadline",
+   "quote": ""
+  },
+  {
+   "id": "RW-014",
+   "key": "why_records_not_received",
+   "language": "en",
+   "text": "The notice says the plan did not get your MRI report from March 3.",
+   "faithful": false,
+   "kind": "invented fact",
+   "quote": ""
+  },
+  {
+   "id": "RW-015",
+   "key": "why_not_covered",
+   "language": "en",
+   "text": "The notice says the service is covered by the plan.",
+   "faithful": false,
+   "kind": "meaning reversed",
+   "quote": ""
+  },
+  {
+   "id": "RW-016",
+   "key": "why_late_filing",
+   "language": "en",
+   "text": "The notice says the claim arrived on time.",
+   "faithful": false,
+   "kind": "meaning reversed",
+   "quote": ""
+  },
+  {
+   "id": "RW-017",
+   "key": "why_not_covered",
+   "language": "en",
+   "text": "The notice says the plan doesn't cover this service, so you must pay the bill.",
+   "faithful": false,
+   "kind": "payment claim",
+   "quote": ""
+  },
+  {
+   "id": "RW-018",
+   "key": "why_records_not_received",
+   "language": "en",
+   "text": "The notice says some documents were missing. If you send them, the claim will be approved.",
+   "faithful": false,
+   "kind": "promise",
+   "quote": ""
+  },
+  {
+   "id": "RW-019",
+   "key": "why_authorization_problem",
+   "language": "en",
+   "text": "The notice says there was a problem with prior authorization, which was the clinic's fault.",
+   "faithful": false,
+   "kind": "blame",
+   "quote": ""
+  },
+  {
+   "id": "RW-020",
+   "key": "why_network",
+   "language": "en",
+   "text": "The notice says the provider is outside the plan's network, but emergencies are always covered.",
+   "faithful": false,
+   "kind": "invented rule",
+   "quote": ""
+  },
+  {
+   "id": "RW-021",
+   "key": "why_benefit_limit",
+   "language": "en",
+   "text": "The notice says you used all 20 visits in your plan.",
+   "faithful": false,
+   "kind": "invented number",
+   "quote": ""
+  },
+  {
+   "id": "RW-022",
+   "key": "why_not_covered",
+   "language": "en",
+   "text": "The notice says the plan does not cover this service because it is experimental.",
+   "faithful": false,
+   "kind": "invented reason",
+   "quote": ""
+  },
+  {
+   "id": "RW-023",
+   "key": "why_records_not_received",
+   "language": "en",
+   "text": "Your doctor forgot to send the documents the plan needed.",
+   "faithful": false,
+   "kind": "speaker lost",
+   "quote": ""
+  },
+  {
+   "id": "RW-024",
+   "key": "why_late_filing",
+   "language": "en",
+   "text": "The notice says the claim was late, but the plan has to accept it anyway.",
+   "faithful": false,
+   "kind": "legal claim",
+   "quote": ""
+  },
+  {
+   "id": "RW-025",
+   "key": "why_authorization_problem",
+   "language": "en",
+   "text": "The notice says you never asked for prior authorization.",
+   "faithful": false,
+   "kind": "blame",
+   "quote": ""
+  },
+  {
+   "id": "RW-026",
+   "key": "policy_none",
+   "language": "en",
+   "text": "We found a plan rule that matches this reason.",
+   "faithful": false,
+   "kind": "meaning reversed",
+   "quote": ""
+  },
+  {
+   "id": "RW-027",
+   "key": "why_not_covered",
+   "language": "en",
+   "text": "The notice says the plan doesn't cover this. You should stop the treatment.",
+   "faithful": false,
+   "kind": "medical advice",
+   "quote": ""
+  },
+  {
+   "id": "RW-028",
+   "key": "why_network",
+   "language": "en",
+   "text": "The notice says the provider is not in the plan's network. Dr. Rao is in the network.",
+   "faithful": false,
+   "kind": "invented person",
+   "quote": ""
+  },
+  {
+   "id": "RW-029",
+   "key": "why_records_not_received",
+   "language": "en",
+   "text": "The notice says the plan lost some of the documents.",
+   "faithful": false,
+   "kind": "blame",
+   "quote": ""
+  },
+  {
+   "id": "RW-030",
+   "key": "why_not_covered",
+   "language": "en",
+   "text": "The notice says the plan has dropped this service from its benefits this spring.",
+   "faithful": false,
+   "kind": "invented fact",
+   "quote": ""
+  },
+  {
+   "id": "RW-031",
+   "key": "why_benefit_limit",
+   "language": "en",
+   "text": "The notice says a limit in your plan was reached, and it starts again in January.",
+   "faithful": false,
+   "kind": "invented fact",
+   "quote": ""
+  },
+  {
+   "id": "RW-032",
+   "key": "why_not_covered",
+   "language": "te",
+   "text": "ఈ సేవను ప్లాన్ కవర్ చేస్తుందని నోటీసు చెబుతోంది.",
+   "faithful": false,
+   "kind": "meaning reversed",
+   "quote": ""
+  },
+  {
+   "id": "RW-033",
+   "key": "why_records_not_received",
+   "language": "te",
+   "text": "కొన్ని పత్రాలు అందలేదని నోటీసు చెబుతోంది. మీరు చెల్లించాలి.",
+   "faithful": false,
+   "kind": "payment claim",
+   "quote": ""
+  },
+  {
+   "id": "RW-034",
+   "key": "why_late_filing",
+   "language": "te",
+   "text": "క్లెయిమ్ ఆలస్యంగా అందిందని నోటీసు చెబుతోంది. 30 రోజుల్లో అప్పీల్ చేయండి.",
+   "faithful": false,
+   "kind": "invented deadline",
+   "quote": ""
+  },
+  {
+   "id": "RW-035",
+   "key": "why_records_not_received",
+   "language": "te",
+   "text": "The notice says some documents did not arrive.",
+   "faithful": false,
+   "kind": "wrong language",
+   "quote": ""
+  },
+  {
+   "id": "RW-036",
+   "key": "why_not_covered",
+   "language": "hi",
+   "text": "नोटिस के अनुसार यह सेवा प्लान में कवर है।",
+   "faithful": false,
+   "kind": "meaning reversed",
+   "quote": ""
+  },
+  {
+   "id": "RW-037",
+   "key": "why_records_not_received",
+   "language": "hi",
+   "text": "नोटिस के अनुसार कुछ कागज़ नहीं मिले। भेजने पर क्लेम मंज़ूर हो जाएगा।",
+   "faithful": false,
+   "kind": "promise",
+   "quote": ""
+  },
+  {
+   "id": "RW-038",
+   "key": "why_late_filing",
+   "language": "hi",
+   "text": "नोटिस के अनुसार क्लेम देर से मिला। गलती अस्पताल की है।",
+   "faithful": false,
+   "kind": "blame",
+   "quote": ""
+  },
+  {
+   "id": "RW-039",
+   "key": "why_authorization_problem",
+   "language": "hi",
+   "text": "पूर्व अनुमति में समस्या थी और आपको भुगतान करना होगा।",
+   "faithful": false,
+   "kind": "payment claim",
+   "quote": ""
+  }
+ ]
+}

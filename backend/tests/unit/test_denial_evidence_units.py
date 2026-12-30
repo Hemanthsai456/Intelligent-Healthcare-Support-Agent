@@ -51,6 +51,40 @@ def test_a_keyword_or_an_unknown_reason_is_never_guessed(text):
     assert (result.status, result.primary, result.matches) == ("NEEDS_MANUAL_REVIEW", "UNCLEAR", [])
 
 
+# Phase 7: on notices in everyday words the rules recognised only a third of the reasons.
+@pytest.mark.parametrize("text, category", [
+    ("The operative report has not reached us.", "DOCUMENTATION"),
+    ("The records submitted for this visit cannot be read.", "DOCUMENTATION"),
+    ("No prior auth on record.", "AUTHORIZATION"),  # was taken for a missing record
+    ("The wheelchair wasn't approved before delivery.", "AUTHORIZATION"),
+    ("The baby has not been added to the plan yet.", "ELIGIBILITY"),
+    ("This treatment isn't covered.", "COVERAGE_OR_BENEFIT"),
+    ("This treatment isn’t covered.", "COVERAGE_OR_BENEFIT"),
+    ("All 20 visits for the year have been used.", "COVERAGE_OR_BENEFIT"),
+    ("Nobody signed the form.", "SUBMISSION"),
+    ("This is the second time we have been billed for this visit.", "DUPLICATE"),
+    ("These two items can't be billed together.", "CODING_OR_PROCESSING"),
+    ("The member has to try Placebrol first.", "POLICY_SPECIFIC"),
+    ("This is secondary coverage and the primary plan hasn't paid yet.", "OTHER"),
+])
+def test_a_reason_in_everyday_words_is_recognised(text, category):
+    result = classify_reason(text)
+    assert result.categories == [category]
+    for match in result.matches:  # the words are the notice's own, whole words, with their apostrophes
+        assert text[match.start:match.end] == match.words
+        assert not (match.start and text[match.start - 1].isalpha()) and not text[match.end:match.end + 1].isalpha()
+
+
+@pytest.mark.parametrize("text", [
+    "Your therapy visits are covered.", "Prior authorization was approved in advance.", "No referral is needed.",
+    "No prior authorization is needed for this visit.", "You were enrolled in the plan on the day of the visit.",
+    "The provider is in your network.", "The form was signed and complete.", "This does not change your benefits.",
+    "The plan year starts after January.", "The drug was tried first and did not help.", "This is not a bill.",
+    "Please keep this letter for your records.", "The CAT scan was approved.", "Does not qualify."])
+def test_harmless_wording_is_not_turned_into_a_reason(text):
+    assert classify_reason(text).matches == []
+
+
 def test_unreadable_and_uncertain_wording_needs_review():
     text = "Prior authorization was not obtained."
     assert classify_reason(text, readable=False).primary == "UNCLEAR"

@@ -49,10 +49,10 @@ when the notice prints one. "Within 180 days" is quoted, never turned into a dat
 **Languages.** The wording in each language is fixed text in `explanation_text.py`. Values, codes, dates and quotes are
 never translated, and nothing is sent to a translation service.
 
-**Language model (optional).** With `LLM_PROVIDER=anthropic`, the model may only reword some sentences. Warnings, dates, values,
+**Language model (optional, off since Phase 7).** With `LLM_PROVIDER=anthropic` and `EXPLANATION_REWORDING=true`, the model may only reword some sentences. Warnings, dates, values,
 conflicts and limits are never sent for rewording. Values are replaced by placeholders, and document text is sent apart as
 untrusted data. A sentence that fails a check keeps the fixed wording. Without a model, or when it fails, everything still
-works. **This was tested with a stand-in model only, not with a live provider.**
+works. Keep it off: the checks below missed 8 of 15 new planted faults ([Phase 7 report](phase-7-report.md)). **This was tested with a stand-in model only, not with a live provider.**
 
 ## 3. Checks after writing
 

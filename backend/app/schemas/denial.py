@@ -3,7 +3,6 @@
 A response says what the notice states, with page and position, what couldn't be found or read, and what the owner
 corrected. It never explains the denial, and never says whether the denial is right."""
 
-from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
@@ -213,4 +212,4 @@ class SupportRequest(RequestModel):
 class CaseLink(ApiModel):
     case: DenialCase
     already_open: bool
-    created_at: datetime | None = None
+    created_at: UtcDatetime | None = None

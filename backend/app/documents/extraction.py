@@ -110,7 +110,12 @@ def _pdf_pages(data: bytes, settings: Settings, ocr: OcrEngine, deadline: float)
             max_pixels = settings.max_image_megapixels * 1_000_000
             if est_pixels > max_pixels > 0:
                 dpi = max(72, int(dpi * math.sqrt(max_pixels / est_pixels)))
-            png = page.get_pixmap(dpi=dpi).tobytes("png")
+            try:
+                png = page.get_pixmap(dpi=dpi).tobytes("png")
+            except Exception:  # noqa: BLE001 - a page that can't be drawn is unreadable, not a failed document
+                pages.append(PageText(index, native, "TEXT_LAYER" if native else None,
+                                      PARTIAL if native else UNREADABLE, "PAGE_PARSE_ERROR"))
+                continue
             pages.append(_ocr_page(index, png, native, settings, ocr, deadline))
     return pages
 

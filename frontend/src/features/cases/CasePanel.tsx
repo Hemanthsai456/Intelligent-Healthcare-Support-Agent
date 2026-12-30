@@ -16,6 +16,8 @@ import { adminService, denialsService, documentsService, readinessService, suppo
 import type { CaseAction, CaseDetail, CaseStatus, CaseUpdate } from "../../types/api";
 import { DenialExplanation } from "../denials/DenialExplanation";
 import { DenialReview } from "../denials/DenialReview";
+import { ReviewResult } from "../denials/ReviewResult";
+import { ReviewWorkspace } from "../denials/ReviewWorkspace";
 import { HandoffSummary, SimilarCases } from "./StaffAids";
 
 const STATUS_TONE: Record<CaseStatus, BadgeTone> = {
@@ -23,6 +25,7 @@ const STATUS_TONE: Record<CaseStatus, BadgeTone> = {
   ASSIGNED: "info",
   IN_PROGRESS: "info",
   AWAITING_USER: "warning",
+  ESCALATED: "warning",
   RESOLVED: "success",
   CLOSED: "neutral",
   CANCELLED: "neutral",
@@ -34,19 +37,20 @@ export const CASE_STATUS_HELP: Record<CaseStatus, string> = {
   ASSIGNED: "An agent has taken the case but hasn't started work yet.",
   IN_PROGRESS: "An agent is working on the case.",
   AWAITING_USER: "The agent asked the requester for more information.",
+  ESCALATED: "The agent passed the case on. An administrator assigns someone else.",
   RESOLVED: "The agent provided a resolution. The requester can reopen it for 14 days.",
   CLOSED: "Finished.",
   CANCELLED: "Withdrawn or cancelled.",
 };
 
 export function CaseStatusBadge({ status }: { status: CaseStatus }) {
-  return <StatusBadge label={humanize(status)} tone={STATUS_TONE[status]} icon={status === "AWAITING_USER" ? "⚠" : "●"} />;
+  return <StatusBadge label={humanize(status)} tone={STATUS_TONE[status]} icon={status === "AWAITING_USER" || status === "ESCALATED" ? "⚠" : "●"} />;
 }
 
 interface ActionSpec {
   label: string;
   title: string;
-  build: (input: { text: string; agent: string }, isAdmin: boolean) => Omit<CaseUpdate, "version">;
+  build: (input: { text: string; agent: string; internal: boolean }, isAdmin: boolean) => Omit<CaseUpdate, "version">;
   /** Which text input the dialog needs, if any, and whether it is required. */
   input?: { label: string; required: boolean | "admin" };
   agentPicker?: boolean;
@@ -70,6 +74,12 @@ const ACTIONS: Record<CaseAction, ActionSpec> = {
     input: { label: "Resolution (shown to the requester)", required: true },
     build: ({ text }) => ({ status: "RESOLVED", resolution_note: text }),
   },
+  escalate: {
+    label: "Escalate",
+    title: "Pass this case on?",
+    input: { label: "Why does someone else need to look at it? (staff only; you will lose access to the case)", required: true },
+    build: ({ text }) => ({ status: "ESCALATED", note: text }),
+  },
   reopen: {
     label: "Reopen",
     title: "Reopen this case?",
@@ -89,7 +99,7 @@ const ACTIONS: Record<CaseAction, ActionSpec> = {
     input: { label: "Reason", required: "admin" },
     build: ({ text }, isAdmin) => ({ status: "CANCELLED", ...(isAdmin ? { reason: text } : text ? { note: text } : {}) }),
   },
-  add_note: { label: "Add note", title: "Add a note", input: { label: "Note", required: true }, build: ({ text }) => ({ note: text }) },
+  add_note: { label: "Add note", title: "Add a note", input: { label: "Note", required: true }, build: ({ text, internal }) => ({ note: text, ...(internal ? { internal: true } : {}) }) },
   assign: {
     label: "Assign…",
     title: "Assign this case",
@@ -100,16 +110,18 @@ const ACTIONS: Record<CaseAction, ActionSpec> = {
   unassign: { label: "Unassign", title: "Return this case to the queue?", build: () => ({ unassign: true }) },
 };
 
-function ActionDialog({ action, detail, isAdmin, onDone, onClose }: {
+function ActionDialog({ action, detail, isAdmin, isStaff, onDone, onClose }: {
   action: CaseAction;
   detail: CaseDetail;
   isAdmin: boolean;
+  isStaff: boolean;
   onDone: (updated: CaseDetail) => void;
   onClose: () => void;
 }) {
   const spec = ACTIONS[action];
   const [text, setText] = useState("");
   const [agent, setAgent] = useState("");
+  const [internal, setInternal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [touched, setTouched] = useState(false);
@@ -129,7 +141,7 @@ function ActionDialog({ action, detail, isAdmin, onDone, onClose }: {
     setBusy(true);
     setError(null);
     try {
-      onDone(await supportCasesService.update(detail.case_id, { version: detail.version, ...spec.build({ text: text.trim(), agent }, isAdmin) }));
+      onDone(await supportCasesService.update(detail.case_id, { version: detail.version, ...spec.build({ text: text.trim(), agent, internal }, isAdmin) }));
     } catch (err) {
       setError(err);
     } finally {
@@ -168,6 +180,9 @@ function ActionDialog({ action, detail, isAdmin, onDone, onClose }: {
           </label>
           <textarea id="case-action-text" rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
         </div>
+      )}
+      {action === "add_note" && isStaff && (
+        <label className="row"><input type="checkbox" checked={internal} onChange={(e) => setInternal(e.target.checked)} /> Only for staff. The requester won't see it.</label>
       )}
       {touched && invalid && <p className="field-error">Please fill in the required information.</p>}
       {stale && (
@@ -210,7 +225,7 @@ function LinkedDocument({ id, name }: { id: string; name: string }) {
   );
 }
 
-function LinkedDenial({ id }: { id: string }) {
+function LinkedDenial({ id, detail, reviewer, onChanged }: { id: string; detail: CaseDetail; reviewer: boolean; onChanged: () => void }) {
   const req = useRequest((signal) => denialsService.get(id, signal));
   useEffect(() => {
     void req.run();
@@ -219,11 +234,19 @@ function LinkedDenial({ id }: { id: string }) {
   if (req.state.status === "loading") return <LoadingState label="Loading denial notice…" />;
   if (req.state.status === "error") return <ErrorState error={req.state.error} />;
   if (req.state.status !== "success") return null;
-  if (!req.state.data.fields.length) return <p className="muted small">No details were extracted from this notice.</p>;
+  const denial = req.state.data;
+  const caseKey = `${detail.status}-${detail.version}`;
   return (
     <>
-      <DenialReview denial={req.state.data} readOnly />
-      <DenialExplanation denialId={id} readOnly />
+      {reviewer ? <ReviewWorkspace denial={denial} caseKey={caseKey} onChanged={onChanged} /> : <ReviewResult denialId={id} lang="en" refreshKey={caseKey} />}
+      {!denial.fields.length ? (
+        <p className="muted small">No details were extracted from this notice.</p>
+      ) : reviewer ? (
+        <details className="section"><summary>Automatic reading in full</summary><DenialReview denial={denial} readOnly /></details>
+      ) : (
+        <DenialReview denial={denial} readOnly />
+      )}
+      {denial.fields.length > 0 && <DenialExplanation denialId={id} readOnly />}
     </>
   );
 }
@@ -349,7 +372,15 @@ export function CasePanel({ caseId, isAdmin = false, onChanged, onClose }: {
       {c.related_denial_id && c.view === "full" && (
         <details className="section" open>
           <summary>Linked denial notice</summary>
-          <LinkedDenial id={c.related_denial_id} />
+          <LinkedDenial
+            id={c.related_denial_id}
+            detail={c}
+            reviewer={c.assigned_to?.id === user?.id && can("documents:review:case_linked")}
+            onChanged={() => {
+              void detail.refresh();
+              onChanged?.(c);
+            }}
+          />
         </details>
       )}
       {c.related_checklist_id && c.view === "full" && (
@@ -366,6 +397,7 @@ export function CasePanel({ caseId, isAdmin = false, onChanged, onClose }: {
             {formatDateTime(e.created_at)}: {humanize(e.event_type)}
             {e.to_status && ` (${humanize(e.to_status)})`} by {e.actor_display_name}
             {e.note && <span className="muted"> · {e.note}</span>}
+            {e.is_internal && <strong className="small"> (staff only)</strong>}
           </li>
         ))}
       </ol>
@@ -379,6 +411,7 @@ export function CasePanel({ caseId, isAdmin = false, onChanged, onClose }: {
           action={action}
           detail={c}
           isAdmin={isAdmin}
+          isStaff={isStaff}
           onClose={() => {
             setAction(null);
             void detail.run();

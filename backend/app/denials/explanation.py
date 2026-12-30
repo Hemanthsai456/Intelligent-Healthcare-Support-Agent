@@ -23,7 +23,7 @@ from app.denials.policy_search import APPLICABLE, OUT_OF_PERIOD
 from app.schemas.denial import DenialDetail, DenialField, Source
 from app.schemas.denial_evidence import EvidenceItem, EvidencePackage, ReasonOut
 
-VERSION = "denial-explanation-1"  # part of what makes a stored explanation current
+VERSION = "denial-explanation-2"  # part of what makes a stored explanation current
 NOTICE, POLICY, RECORD, INFERRED = "NOTICE", "POLICY", "RECORD", "INFERRED"
 UNAVAILABLE, VERIFY, GUIDANCE = "UNAVAILABLE", "NEEDS_VERIFICATION", "GUIDANCE"
 BASES = (NOTICE, POLICY, RECORD, INFERRED, UNAVAILABLE, VERIFY, GUIDANCE)

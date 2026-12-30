@@ -36,7 +36,8 @@ def _rx(pattern: str) -> re.Pattern[str]:
 _GAP = r"[^.;]{0,90}?"
 _AUTH = (r"(?:(?:prior|pre-?|advance)[ -]?(?:authori[sz]ation|approval|certification|consent|permission)|"
          r"pre-?cert(?:ification)?|authori[sz]ation|approval\s+in\s+advance)")
-_RECORD = (r"(?:(?:clinical|medical|supporting|required|requested|additional)\s+)*(?:documentation|documents?|records?|"
+_RECORD = (r"(?:(?:clinical|medical|supporting|required|requested|additional)\s+)*(?:documentation|documents?|"
+           r"(?<!\bon\s)(?<!\bour\s)records?|"
            r"(?:clinical|progress|therapy|office|chart|doctor'?s)\s+notes?|itemi[sz]ed\s+bills?|receipts?|"
            r"referral(?:\s+letter)?|(?:operative|lab(?:oratory)?|test|imaging|pathology)\s+(?:reports?|results?)|"
            r"proof\s+of\s+\w+|treatment\s+plan|letter\s+of\s+medical\s+necessity|clinical\s+information|"
@@ -185,11 +186,112 @@ RULES: tuple[Rule, ...] = (
 )
 RULE = {r.key: r for r in RULES}
 
+# The same problems in everyday words. The first version only knew the usual insurance phrases: on 102 notices in other
+# words it recognised a third of the reasons (Phase 7). Each pattern still needs a thing and what went wrong with it.
+_ASKED = (rf"(?:{_AUTH}|(?:prior|pre)[- ]?auth\b|pre-?approval|approval|permission|clearance|"
+          r"pre-?service\s+review|go-?ahead)")
+_PAPER = (rf"(?:{_RECORD}|paperwork|(?:chart|therapy|clinical|doctor'?s?)?\s*notes|itemi[sz]ed\s+\w+|"
+          r"(?:provider|doctor|physician)'?s?\s+order|referral|lab\s+results?|x-?ray\s+images?)")
+_PERSON = (r"(?:patient|person|member|subscriber|dependent|child|baby|newborn|infant|spouse|husband|wife|son|daughter|"
+           r"you|he|she|they)")
+_PLAN = r"(?:plan|coverage|policy|membership|insurance|enrol?lment|benefits)"
+_DRUG = r"(?:drug|medicine|medication|tablet|capsule|prescription)s?"
+_COUNTED = r"(?:visits|sessions|days|treatments|appointments)"
+_EVERYDAY: dict[str, re.Pattern[str]] = {
+    "duplicate_claim": _rx(
+        r"\A\W*dup(?:licate)?(?:\s+(?:claim|bill|charge))?\W*\Z|\b(?:already|previously)\s+(?:adjudicated|reimbursed)\b|\b(?:same|identical)\s+(?:service|visit|claim|charge|bill|date|treatment)\b[^.;]{0,60}?\b(?:"
+        r"already|earlier|previous(?:ly)?|twice|two\s+times)\b|\b(?:billed|charged|submitted|sent|appears?|listed|"
+        r"received|claimed)\b[^.;]{0,40}?\b(?:twice|two\s+times|more\s+than\s+once|a\s+second\s+time)\b|\b(?:repeat(?:ed)?|"
+        r"second)\s+(?:bill(?:ing)?|copy|claim|submission|invoice)\b|\bsecond\s+time\b[^.;]{0,50}?\b(?:bill|claim|charg|"
+        r"submi)\w*|\b(?:already|previously)\s+(?:been\s+)?(?:settled|closed|handled|decided)\b"),
+    "late_filing": _rx(
+        r"\b(?:claim|bill|invoice|reimbursement\s+request)s?\b[^.;]{0,60}?(?:\b(?:after|past|missed|beyond)\b[^.;]{0,25}?"
+        r"\b(?:last\s+day|cut-?off|due\s+date|deadline|closing\s+date|time\s+(?:limit|allowed))\b|\b(?:over|more\s+than)\s+"
+        r"\w+\s+(?:years?|months?|weeks?|days?)\s+(?:after|later)\b|\btoo\s+(?:late|old)\b)|"
+        r"\breimbursement\s+request\b[^.;]{0,40}?\bover\s+a\s+year\b|\bpast\s+(?:the\s+)?timely\s+filing\b|"
+        r"\bclaim\s+(?:was\s+)?not\s+(?:filed|submitted|received)\s+within\b"),
+    "claim_form_problem": _rx(
+        r"\b(?:nobody|no\s+one)\b[^.;]{0,20}?\bsigned\b|\bform\b[^.;]{0,60}?\b(?:not\s+(?:been\s+)?(?:signed|filled|"
+        r"completed?)|unsigned|half|partly|blank|empty|incorrect(?:ly)?|wrong(?:ly)?|errors?|mistakes?)\b|"
+        r"\b(?:(?:member|subscriber|provider|patient|group|tax)(?:'s)?\s+(?:id\w*|number|name|date\s+of\s+birth|"
+        r"birth\s+date)|npi|date\s+of\s+birth)\b[^.;]{0,50}?\b(?:blank|not\s+(?:belong|match|filled|entered)|mistyped|"
+        r"misspell?ed|misspelt)\b"),
+    "coverage_not_active": _rx(
+        rf"\bno\s+(?:active|current|valid)\s+{_PLAN}\b|\b{_PERSON}\b[^.;]{{0,30}}?\bno\s+longer\s+covered\b|\b{_PLAN}\b(?!\s+year)[^.;]{{0,40}}?\b(?:starts?|started|begins?|began|"
+        rf"took\s+effect)\b[^.;]{{0,40}}?\b(?:later|after)\b|\b(?:joined|enrolled|signed\s+up)\b[^.;]{{0,40}}?\b(?:after|"
+        rf"later)\b|\b{_PLAN}\b[^.;]{{0,40}}?\b(?:stopped|ran\s+out)\b[^.;]{{0,30}}?\b(?:before|prior|earlier)\b|"
+        rf"\b{_PERSON}\b[^.;]{{0,50}}?\b(?:not|never)\s+(?:yet\s+)?(?:been\s+)?(?:added|registered|insured|on\s+(?:the|"
+        rf"this|your)\s+(?:plan|policy))\b|\bnot\s+(?:find|locate|identify)\b[^.;]{{0,30}}?\b{_PERSON}\b|"
+        rf"\b{_PERSON}\b[^.;]{{0,30}}?\b(?:termed|disenrolled|uninsured|(?:left|dropped\s+from)\s+the\s+plan)\b"),
+    "network": _rx(
+        r"\b(?:outside|not\s+(?:\w+\s+){0,4}?(?:in|with|of|to))\s+(?:of\s+)?(?:(?:the|your|our|this|its)\s+)?(?:plan(?:'s)?"
+        r"\s+)?network\b|\b(?:no\s+contract|not\s+contracted)\s+with\s+(?:us|the\s+plan|your\s+plan|this\s+plan)\b"),
+    "benefit_limit": _rx(
+        rf"\ball\s+(?:\w+\s+){{0,4}}?{_COUNTED}\b[^.;]{{0,40}}?\bused\b|\b{_COUNTED}\b[^.;]{{0,50}}?\b(?:run\s+out|ran\s+out|"
+        rf"used\s+up|gone|none\s+(?:is|are)?\s*left)\b|\bno\s+(?:more\s+)?(?:\w+\s+)?{_COUNTED}\s+(?:left|remain\w*)\b|"
+        rf"\b(?:only\s+)?\d+\s+(?:{_COUNTED}\s+)?(?:a\s+year\s+)?(?:is|are)\s+(?:allowed|covered)\b"),
+    "not_on_drug_list": _rx(
+        rf"\b{_DRUG}\b[^.;]{{0,40}}?\bnot\b[^.;]{{0,30}}?\b(?:list(?:ed)?|formulary)\b|\bnot\s+list\b[^.;]{{0,25}}?\b{_DRUG}\b|"
+        rf"\bnot\s+on\b[^.;]{{0,20}}?\b(?:preferred|approved|covered)\s+(?:{_DRUG}\s+)?list\b"),
+    "not_covered": _rx(
+        r"\bnot\s+(?:being\s+)?covered\b|\bnon-?covered\b|\A\W*excluded\b|\b(?:plan|policy|benefits?|coverage)\b[^.;]{0,30}?"
+        r"\b(?:leaves?\s+out|excludes?|exclusion|not\s+(?:cover|include|pay\s+for|offer))\b|\bno\s+(?:benefits?|coverage)\b"
+        r"[^.;]{0,25}?\b(?:for|under)\b|\boutside\s+(?:of\s+)?(?:your|the|this)\s+(?:plan|benefits?|coverage)\b|"
+        r"\bnot\s+(?:an?\s+)?(?:benefit\b|part\s+of\s+(?:your|the|this)\s+(?:plan|benefits?|coverage)\b)"),
+    "coding_problem": _rx(
+        r"\b(?:invalid|incorrect|wrong|outdated)\s+(?:cpt|hcpcs|icd(?:-?10)?|dx|modifier|code)\b|\b(?:codes?|modifiers?|cpt|"
+        r"hcpcs)\b[^.;]{0,60}?\b(?:retired|expired|discontinued|no\s+longer|not\s+(?:exist|go|fit|belong|allowed|in\s+use))\b|"
+        r"\bnot\s+(?:be\s+)?(?:billed|charged|paid)\s+(?:on\s+(?:its|their)\s+own|separately|together|alone|individually)\b|"
+        r"\b(?:part\s+of|included\s+in)\s+(?:the\s+)?(?:\w+\s+){0,2}(?:price|fee|payment|rate)\b|"
+        r"\b(?:code|cpt|hcpcs|procedure)\s*[/-]?\s*(?:to\s+)?diagnosis\s+(?:code\s+)?mismatch\b"),
+    "criteria_not_met": _rx(
+        r"\bonly\s+(?:\w+\s+){1,2}(?:weeks?|days?|months?)\b[^.;]{0,50}?\b(?:therapy|treatment|medication|care)\b|"
+        r"\b(?:less|fewer)\s+than\b[^.;]{0,30}?\b(?:weeks?|days?|months?)\b[^.;]{0,30}?\b(?:therapy|treatment|medication)\b|"
+        r"\b(?:has|have|needs?|must)\s+(?:to\s+)?(?:first\s+)?try\b|(?<!\bwas\s)(?<!\bwere\s)\btr(?:y|ied)\b[^.;]{0,30}?\bfirst\b|"
+        r"\b(?:guidelines?|criteria|medical\s+policy|rules?)\b[^.;]{0,50}?\bnot\s+(?:been\s+)?(?:done|met|shown|followed|"
+        r"performed|completed)\b|\bno\s+(?:\w+\s+)?(?:improvement|progress)\b|\b(?:improvement|progress)\b[^.;]{0,20}?\bnot\b|"
+        r"\b(?:study|scan|test|surgery|service|treatment|drug)\b[^.;]{0,20}?\bnot\s+qualify\b|\bunproven\b|"
+        r"\bnot\s+(?:clinically|medically)\s+(?:needed|appropriate)\b"),
+    "authorization_problem": _rx(
+        rf"\b(?:no|without|missing|lack\s+of)\s+(?:\w+\s+){{0,2}}?{_ASKED}\b|\bPA\s+not\s+(?:obtained|requested|on\s+file)\b|\b{_ASKED}\b[^.;]{{0,50}}?\b(?:(?:not|never)\s+(?:been\s+)?"
+        rf"(?:given|asked|sought|requested|obtained|granted|received|on\s+file)|missing|absent|expired|(?:belongs?\s+to|for)\s+"
+        rf"an?(?:other)?\s+(?:different\s+)?(?:service|patient|person|date))\b|\bnot\s+(?:been\s+)?(?:pre-?)?(?:approved|"
+        rf"authori[sz]ed|agreed|cleared)\b[^.;]{{0,30}}?\b(?:in\s+advance|before(?:hand)?|first|ahead)\b|"
+        rf"\b(?:before|without)\s+(?:we|us|the\s+plan)\s+(?:had\s+)?(?:agree\w*|approv\w+|authori[sz]\w+)|"
+        rf"\bnot\s+(?:told|notified|informed|contacted|asked)\b[^.;]{{0,50}}?\b(?:before(?:hand)?|in\s+advance|ahead)\b|"
+        rf"\bneed(?:s|ed)?\s+(?:our\s+)?{_ASKED}\s+(?:first|before)\b"),
+    "records_not_received": _rx(
+        rf"\b{_PAPER}\b[^.;]{{0,70}}?\b(?:(?:not|never)\s+(?:\w+\s+){{0,2}}?(?:arriv\w+|come|reach\w*|sent|accompan\w+|enclosed|"
+        rf"read|readable|returned|supplied)|unreadable)\b|\b(?:wait\w*|until)\b[^.;]{{0,60}}?\b{_PAPER}\b|\b{_PAPER}\b"
+        rf"[^.;]{{0,30}}?\b(?:requested|asked)\b[^.;]{{0,50}}?\b(?:nothing|not|never|no\s+(?:reply|answer|response))\b|"
+        rf"\b(?:still\s+need|need\s+to\s+see)\b[^.;]{{0,30}}?\b{_PAPER}\b|\b{_PAPER}\s+(?:is|are)\s+(?:still\s+)?needed\b|"
+        rf"\b(?:never|not)\s+(?:got|get|gotten|seen?|have)\b[^.;]{{0,30}}?\b{_PAPER}\b|\bno\s+(?:\w+\s+){{0,3}}?{_PAPER}\b"),
+    "other_insurance": _rx(
+        r"\b(?:other|another|primary|secondary)\s+(?:health\s+|medical\s+)?(?:plan|insur\w+|coverage|payer)\b[^.;]{0,40}?"
+        r"\b(?:before|first|primary|paid|pays?)\b|\bsecondary\s+(?:coverage|payer|insurance)\b|\b(?:bill|send|submit)\b"
+        r"[^.;]{0,30}?\bprimary\s+(?:plan|insur\w+|payer)\b"),
+}
+_SHORT = re.compile(r"\b(ca|wo|sha)n['’]t\b|\b(can)not\b|n['’]t\b", re.I)
+_FULL = {"ca": "can not", "wo": "will not", "sha": "shall not", "can": "can not"}
+
+
+def _spelled_out(text: str) -> tuple[str, list[int]]:
+    """"isn't" as "is not", with the position in the original for every character (and for the end)."""
+    out, places, at = [], [], 0
+    for m in _SHORT.finditer(text):
+        short = m.group(1) or m.group(2)
+        full = _FULL[short.lower()] if short else " not"
+        out += [text[at:m.start()], full]
+        places += [*range(at, m.start()), *[m.start()] * len(full)]
+        at = m.end()
+    return "".join([*out, text[at:]]), [*places, *range(at, len(text) + 1)]
+
 # The statement is about something that went right, or that isn't the reason.
 _NOT_THE_PROBLEM = _rx(rf"(?<!\bno\s)(?<!\bno prior\s)\b{_AUTH}\s+(?:was|has\s+been|is)\s+(?:already"
                        rf"\s+)?(?:obtained|approved|on\s+file|"
                        rf"received|granted|not\s+(?:required|"
                        rf"needed))\b|\b{_RECORD}\s+(?:was|were|has\s+been|have\s+been)\s+(?:already\s+)?(?:received|reviewed|complete)\b|"
+                       rf"\bno\s+(?:{_AUTH}|{_RECORD})\s+(?:is|was|are|were)\s+(?:needed|required|missing)\b|"
                        r"\bnot\s+an?\s+duplicate\b|\b(?:is|was)\s+(?:active|eligible|in\s+network|filed\s+on\s+time)\b|"
                        r"\bcoverage\s+(?:is|was)\s+(?:active|in\s+effect)\b")
 _CLAUSE = re.compile(r"(?<=[.;!?])\s+|,?\s+\b(?:but|however|although|though)\b\s+", re.I)
@@ -226,6 +328,7 @@ class ReasonResult:
 def match_rules(text: str) -> list[CategoryMatch]:
     """Every rule the wording states, in the order it is stated."""
     found: list[CategoryMatch] = []
+    original, (text, places) = text, _spelled_out(text)
     at = 0
     parts = []
     for cut in _CLAUSE.finditer(text):
@@ -237,15 +340,21 @@ def match_rules(text: str) -> list[CategoryMatch]:
         good = [m.span() for m in _NOT_THE_PROBLEM.finditer(clause)]
         hits: dict[str, re.Match[str]] = {}
         for rule in RULES:
-            m = rule.pattern.search(clause)
+            m = rule.pattern.search(clause) or _EVERYDAY[rule.key].search(clause)
             if m and not any(a <= m.start() < b or m.start() <= a < m.end() for a, b in good):
                 hits[rule.key] = m
         for key, stronger in _YIELDS.items():
             if key in hits and any(s in hits and hits[s].start() < hits[key].end() and hits[key].start() < hits[s].end()
                                    for s in stronger):
                 del hits[key]
-        found += [CategoryMatch(RULE[k].category, k, EXPLICIT, m.group(0), start + m.start(), start + m.end(),
-                                CONFIDENCE[EXPLICIT]) for k, m in hits.items()]
+        for k, m in hits.items():
+            a = places[start + m.start()]
+            while a and original[a - 1].isalpha():  # a match on the "not" of "wasn't" starts at the word
+                a -= 1
+            b = places[start + m.end() - 1] + 1
+            if text[start + m.end() - 4:start + m.end()] == " not":
+                b = places[start + m.end()]  # the whole "n't", as printed
+            found.append(CategoryMatch(RULE[k].category, k, EXPLICIT, original[a:b], a, b, CONFIDENCE[EXPLICIT]))
     unique: dict[str, CategoryMatch] = {}
     for hit in sorted(found, key=lambda h: h.start):
         unique.setdefault(hit.rule, hit)

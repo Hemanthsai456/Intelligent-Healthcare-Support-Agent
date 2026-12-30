@@ -1,0 +1,327 @@
+{
+ "run_at": "2026-12-30T11:28:04+00:00",
+ "data": "retrieval_v2",
+ "sha256": "cad4cca3c9998051c31324dc982b2d42b871c4d483683a2e90e0efd21fa6dba2",
+ "questions": 60,
+ "with an answer": 55,
+ "embedding_model": "BAAI/bge-small-en-v1.5",
+ "candidates": 30,
+ "relevance limit": 0.7,
+ "methods": {
+  "dense only": {
+   "recall@1": 0.661,
+   "precision@1": 0.782,
+   "ndcg@1": 0.782,
+   "recall@3": 0.891,
+   "precision@3": 0.382,
+   "ndcg@3": 0.838,
+   "recall@5": 0.891,
+   "precision@5": 0.229,
+   "ndcg@5": 0.838,
+   "mrr": 0.847,
+   "median ms": 23.8
+  },
+  "full text only": {
+   "recall@1": 0.388,
+   "precision@1": 0.473,
+   "ndcg@1": 0.473,
+   "recall@3": 0.697,
+   "precision@3": 0.291,
+   "ndcg@3": 0.605,
+   "recall@5": 0.752,
+   "precision@5": 0.189,
+   "ndcg@5": 0.629,
+   "mrr": 0.624,
+   "median ms": 13.8
+  },
+  "dense + full text": {
+   "recall@1": 0.642,
+   "precision@1": 0.745,
+   "ndcg@1": 0.745,
+   "recall@3": 0.864,
+   "precision@3": 0.364,
+   "ndcg@3": 0.817,
+   "recall@5": 0.927,
+   "precision@5": 0.24,
+   "ndcg@5": 0.846,
+   "mrr": 0.832,
+   "median ms": 23.4
+  },
+  "dense + full text + exact (used)": {
+   "recall@1": 0.642,
+   "precision@1": 0.745,
+   "ndcg@1": 0.745,
+   "recall@3": 0.864,
+   "precision@3": 0.376,
+   "ndcg@3": 0.817,
+   "recall@5": 0.927,
+   "precision@5": 0.244,
+   "ndcg@5": 0.846,
+   "mrr": 0.832,
+   "median ms": 23.9
+  }
+ },
+ "95% interval of the difference": {
+  "used minus dense only": {
+   "recall@1": [
+    -0.127,
+    0.091
+   ],
+   "recall@5": [
+    -0.055,
+    0.127
+   ],
+   "mrr": [
+    -0.101,
+    0.072
+   ],
+   "ndcg@5": [
+    -0.075,
+    0.092
+   ]
+  },
+  "used minus full text only": {
+   "recall@1": [
+    0.136,
+    0.382
+   ],
+   "recall@5": [
+    0.085,
+    0.276
+   ],
+   "mrr": [
+    0.126,
+    0.293
+   ],
+   "ndcg@5": [
+    0.14,
+    0.296
+   ]
+  }
+ },
+ "by kind": {
+  "benefit": {
+   "questions": 15,
+   "dense only": {
+    "recall@5": 0.8,
+    "mrr": 0.77
+   },
+   "full text only": {
+    "recall@5": 0.7,
+    "mrr": 0.44
+   },
+   "dense + full text": {
+    "recall@5": 0.9,
+    "mrr": 0.82
+   },
+   "dense + full text + exact (used)": {
+    "recall@5": 0.9,
+    "mrr": 0.82
+   }
+  },
+  "authorization": {
+   "questions": 9,
+   "dense only": {
+    "recall@5": 0.78,
+    "mrr": 0.76
+   },
+   "full text only": {
+    "recall@5": 0.61,
+    "mrr": 0.44
+   },
+   "dense + full text": {
+    "recall@5": 0.83,
+    "mrr": 0.65
+   },
+   "dense + full text + exact (used)": {
+    "recall@5": 0.83,
+    "mrr": 0.65
+   }
+  },
+  "claim processing": {
+   "questions": 12,
+   "dense only": {
+    "recall@5": 0.92,
+    "mrr": 0.77
+   },
+   "full text only": {
+    "recall@5": 0.83,
+    "mrr": 0.59
+   },
+   "dense + full text": {
+    "recall@5": 0.92,
+    "mrr": 0.76
+   },
+   "dense + full text + exact (used)": {
+    "recall@5": 0.92,
+    "mrr": 0.76
+   }
+  },
+  "medical policy": {
+   "questions": 8,
+   "dense only": {
+    "recall@5": 1.0,
+    "mrr": 1.0
+   },
+   "full text only": {
+    "recall@5": 0.73,
+    "mrr": 0.89
+   },
+   "dense + full text": {
+    "recall@5": 1.0,
+    "mrr": 1.0
+   },
+   "dense + full text + exact (used)": {
+    "recall@5": 1.0,
+    "mrr": 1.0
+   }
+  },
+  "older version": {
+   "questions": 6,
+   "dense only": {
+    "recall@5": 1.0,
+    "mrr": 1.0
+   },
+   "full text only": {
+    "recall@5": 0.83,
+    "mrr": 0.75
+   },
+   "dense + full text": {
+    "recall@5": 1.0,
+    "mrr": 0.92
+   },
+   "dense + full text + exact (used)": {
+    "recall@5": 1.0,
+    "mrr": 0.92
+   }
+  },
+  "identifier": {
+   "questions": 5,
+   "dense only": {
+    "recall@5": 1.0,
+    "mrr": 1.0
+   },
+   "full text only": {
+    "recall@5": 0.9,
+    "mrr": 1.0
+   },
+   "dense + full text": {
+    "recall@5": 1.0,
+    "mrr": 1.0
+   },
+   "dense + full text + exact (used)": {
+    "recall@5": 1.0,
+    "mrr": 1.0
+   }
+  }
+ },
+ "checks": {
+  "passages returned": 1999,
+  "of another plan": 0,
+  "the member may not read": 0,
+  "marked applicable outside their period": 0,
+  "quotes checked": 300,
+  "quotes found in the file": 300
+ },
+ "unrelated questions": [
+  {
+   "query": "space travel insurance for astronauts",
+   "best similarity": 0.626,
+   "above the relevance limit": false
+  },
+  {
+   "query": "best pizza near the office",
+   "best similarity": 0.492,
+   "above the relevance limit": false
+  },
+  {
+   "query": "pet vaccination for my dog",
+   "best similarity": 0.57,
+   "above the relevance limit": false
+  },
+  {
+   "query": "football match results",
+   "best similarity": 0.48,
+   "above the relevance limit": false
+  },
+  {
+   "query": "how to repair a bicycle",
+   "best similarity": 0.518,
+   "above the relevance limit": false
+  }
+ ],
+ "not everything in the top 5": [
+  {
+   "id": "R2-010",
+   "query": "share of the cost I pay for a scan",
+   "expected": [
+    "bronze-plan-benefit-guide@1.0#Imaging"
+   ],
+   "top 5": [
+    "claim-documentation-requirements@1.0#Member reimbursement claims",
+    "claims-processing-policy@1.0#6 Other insurance",
+    "virtual-care-policy-summary@1.0#Virtual visit cost sharing",
+    "bronze-coverage-exclusions@1.0#1. Scope",
+    "virtual-care-faq@1.0#Virtual visit cost"
+   ]
+  },
+  {
+   "id": "R2-011",
+   "query": "yearly check-up with a doctor outside the network",
+   "expected": [
+    "gold-coverage-exclusions@1.0#2.",
+    "gold-plan-benefit-guide@1.0#Preventive"
+   ],
+   "top 5": [
+    "gold-plan-benefit-guide@1.0#Primary care and specialists",
+    "gold-plan-benefit-guide@1.0#Preventive care",
+    "gold-plan-benefit-guide@1.0#Deductible and out-of-pocket maximum",
+    "gold-plan-benefit-guide@1.0#Imaging",
+    "gold-plan-benefit-guide@1.0#Physical therapy"
+   ]
+  },
+  {
+   "id": "R2-016",
+   "query": "which operations need permission beforehand",
+   "expected": [
+    "prior-authorization-policy@2.0#2 Services",
+    "prior-authorization-policy@2.0#1 General"
+   ],
+   "top 5": [
+    "pa-cardiac-surgery-guide@1.0#Heart bypass surgery (SYN-PROC-CARDIAC-CABG)",
+    "support-case-process@1.0#When to open a support case",
+    "pa-physical-therapy-guide@1.0#Extended physical therapy (SYN-PROC-PT-EXTENDED)",
+    "general-member-faq@1.0#Support hours",
+    "prior-authorization-policy@2.0#1 General rule"
+   ]
+  },
+  {
+   "id": "R2-019",
+   "query": "emergency treatment without approval",
+   "expected": [
+    "prior-authorization-policy@2.0#2 Services"
+   ],
+   "top 5": [
+    "virtual-care-policy-summary@1.0#Eligible services",
+    "gold-plan-benefit-guide@1.0#Emergency care",
+    "prior-authorization-policy@2.0#1 General rule",
+    "pa-cardiac-surgery-guide@1.0#What readiness means",
+    "gold-drug-list@1.0#1. How the list works"
+   ]
+  },
+  {
+   "id": "R2-031",
+   "query": "same visit billed two times",
+   "expected": [
+    "claims-processing-policy@1.0#4 Duplicate"
+   ],
+   "top 5": [
+    "gold-plan-benefit-guide@1.0#Primary care and specialists",
+    "gold-plan-benefit-guide@1.0#Physical therapy",
+    "pa-physical-therapy-guide@1.0#Number of additional visits",
+    "gold-plan-benefit-guide@1.0#Preventive care",
+    "gold-coverage-exclusions@1.0#3. Services with limits"
+   ]
+  }
+ ]
+}

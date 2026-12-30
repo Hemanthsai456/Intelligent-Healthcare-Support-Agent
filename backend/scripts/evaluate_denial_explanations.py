@@ -31,8 +31,8 @@ import sqlalchemy as sa
 from scripts.evaluate_denial_evidence import ADMIN_URL, MEMBERS, _check, _normal, is_relevant, traceable
 
 DATA = Path("data/evaluation/explanations_v1")
-DATABASE = "ihsa_explanation_eval"
-STORAGE = ".local/eval-explanations"
+DATABASE = f"ihsa_explanation_eval_{os.getpid()}"  # two sets can run side by side
+STORAGE = f".local/eval-explanations-{os.getpid()}"
 TITLES = {"claim": "Notice of Claim Denial", "auth": "Notice of Prior Authorization Denial",
           "drug": "Medication Denial Letter", "service": "Notice of Service Denial"}
 LANGUAGES = ("en", "te", "hi")
@@ -233,7 +233,7 @@ def score_answer(q: dict[str, Any], reply: dict[str, Any]) -> list[str]:
     return problems
 
 
-def run(name: str) -> dict[str, Any]:
+def run(name: str, data: Path = DATA) -> dict[str, Any]:
     from fastapi.testclient import TestClient
 
     from app.core.config import get_settings
@@ -244,6 +244,7 @@ def run(name: str) -> dict[str, Any]:
     from app.services import policy_index_service
 
     many = {k: 10**6 for k in ("document_uploads_per_hour", "document_analyses_per_hour", "explanations_per_hour",
+                               "evidence_builds_per_hour",
                                "chat_rate_limit_per_minute")}
     settings = get_settings().model_copy(update=many)
     with get_session_factory()() as db, db.begin():
@@ -254,7 +255,7 @@ def run(name: str) -> dict[str, Any]:
         names = {str(d.id): f"{d.document_key}@{d.version}" for d in docs}
     app = create_app()
     app.dependency_overrides[get_settings] = lambda: settings
-    raw = (DATA / f"{name}.json").read_bytes()
+    raw = (data / f"{name}.json").read_bytes()
     items = json.loads(raw)["items"]
     rows, answers, first, others, asked = [], [], [], [], []
     with TestClient(app) as client:
@@ -338,6 +339,7 @@ def summary(name: str, raw: bytes, rows: list[dict[str, Any]], answers: list[dic
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--set", choices=("dev", "test"), default="dev")
+    parser.add_argument("--data", choices=("explanations_v1", "explanations_v2"), default="explanations_v1")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     admin = sa.create_engine(ADMIN_URL, isolation_level="AUTOCOMMIT")
@@ -368,7 +370,7 @@ def main() -> int:
             _check(not ingest_corpus(db, get_embedder(), Path(s.rag_knowledge_dir), chunk_words=s.rag_chunk_words,
                                      overlap_words=s.rag_chunk_overlap_words).failed)
         result = {"run_at": datetime.now(UTC).isoformat(timespec="seconds"), "embedding_model": s.embedding_model,
-                  "language_model": "none (fixed wording)", **run(args.set)}
+                  "language_model": "none (fixed wording)", **run(args.set, DATA.parent / args.data)}
         get_engine().dispose()
     finally:
         with admin.connect() as c:

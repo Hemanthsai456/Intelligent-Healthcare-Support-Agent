@@ -1,0 +1,1757 @@
+{
+ "note": "Synthetic. Written on 2026-12-30 after the rules were changed and frozen, before the code ran on it. Labels are never changed after scoring.",
+ "items": [
+  {
+   "id": "V3-001",
+   "group": "documentation",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Office visit",
+   "date": "2026-06-18",
+   "reasons": [
+    "Your doctor's office has yet to send us the visit summary."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "DOCUMENTATION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#3 Supporting"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-002",
+   "group": "documentation",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "service": "Office visit",
+   "date": "2026-05-11",
+   "reasons": [
+    "We are missing the breakdown of charges for this visit."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "DOCUMENTATION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#3 Supporting"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-003",
+   "group": "documentation",
+   "kind": "auth",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-07-02",
+   "reasons": [
+    "The request came in without anything from your physical therapist."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "DOCUMENTATION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "imaging-coverage-policy@2.0#3 Required"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-004",
+   "group": "documentation",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Knee replacement surgery",
+   "date": "2026-04-30",
+   "reasons": [
+    "Pages 3 to 6 of the hospital record were cut off in the fax."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "DOCUMENTATION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#3 Supporting"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-005",
+   "group": "documentation",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Urgent care visit",
+   "date": "2026-08-19",
+   "reasons": [
+    "Details about the treatment were requested twice; the clinic did not reply."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "DOCUMENTATION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#3 Supporting"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-006",
+   "group": "documentation",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Office visit",
+   "date": "2026-03-05",
+   "reasons": [
+    "Submitted documentation does not describe the service billed."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "DOCUMENTATION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#3 Supporting"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-007",
+   "group": "documentation",
+   "kind": "auth",
+   "user": "provider",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-09-08",
+   "reasons": [
+    "Referral not on the request."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "DOCUMENTATION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "imaging-coverage-policy@2.0#3 Required"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-008",
+   "group": "authorization",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-06-18",
+   "reasons": [
+    "Your clinic should have checked with us first and did not."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "AUTHORIZATION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "prior-authorization-policy@2.0#2 Services",
+     "prior-authorization-policy@2.0#1 General",
+     "gold-plan-benefit-guide@1.0#Imaging"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-009",
+   "group": "authorization",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "service": "Knee replacement surgery",
+   "date": "2026-04-14",
+   "reasons": [
+    "PA not obtained."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "AUTHORIZATION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "prior-authorization-policy@2.0#2 Services",
+     "prior-authorization-policy@2.0#1 General"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-010",
+   "group": "authorization",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Coronary artery bypass surgery",
+   "date": "2026-05-27",
+   "reasons": [
+    "The hospital went ahead without waiting for our answer on its authorization request."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "AUTHORIZATION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "prior-authorization-policy@2.0#2 Services",
+     "prior-authorization-policy@2.0#1 General",
+     "pa-cardiac-surgery-guide@1.0#Heart"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-011",
+   "group": "authorization",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-03-09",
+   "reasons": [
+    "This procedure requires advance notice to the plan, which was not given."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "AUTHORIZATION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "prior-authorization-policy@2.0#2 Services",
+     "prior-authorization-policy@2.0#1 General"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-012",
+   "group": "authorization",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Physical therapy beyond the visit limit",
+   "date": "2026-08-12",
+   "reasons": [
+    "Only ten extra visits were authorized and this was the eleventh."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "AUTHORIZATION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "prior-authorization-policy@2.0#2 Services",
+     "prior-authorization-policy@2.0#1 General",
+     "gold-plan-benefit-guide@1.0#Physical",
+     "pa-physical-therapy-guide@1.0#Extended"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-013",
+   "group": "authorization",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-06-30",
+   "reasons": [
+    "The approval we issued covered a different body part."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "AUTHORIZATION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "prior-authorization-policy@2.0#2 Services",
+     "prior-authorization-policy@2.0#1 General",
+     "bronze-plan-benefit-guide@1.0#Imaging"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-014",
+   "group": "authorization",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Knee replacement surgery",
+   "date": "2026-10-14",
+   "reasons": [
+    "Authorization denied on 09/30; surgery performed anyway."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "AUTHORIZATION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "prior-authorization-policy@2.0#2 Services",
+     "prior-authorization-policy@2.0#1 General"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-015",
+   "group": "authorization",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Coronary artery bypass surgery",
+   "date": "2026-02-17",
+   "reasons": [
+    "Lack of prior authorization."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "AUTHORIZATION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "prior-authorization-policy@2.0#2 Services",
+     "prior-authorization-policy@2.0#1 General",
+     "pa-cardiac-surgery-guide@1.0#Heart"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-016",
+   "group": "eligibility",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Office visit",
+   "date": "2026-05-20",
+   "reasons": [
+    "The date of the visit falls in a gap between two coverage periods."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "ELIGIBILITY"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "eligibility-policy@1.0#1 Active"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-017",
+   "group": "eligibility",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "service": "Office visit",
+   "date": "2026-02-02",
+   "reasons": [
+    "Coverage effective 03/01/2026; service rendered before that date."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "ELIGIBILITY"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "eligibility-policy@1.0#1 Active"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-018",
+   "group": "eligibility",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Office visit",
+   "date": "2026-04-08",
+   "reasons": [
+    "Your son turned 26 and is no longer covered under your plan."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "ELIGIBILITY"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "eligibility-policy@1.0#2 Dependents",
+     "eligibility-policy@1.0#1 Active"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-019",
+   "group": "eligibility",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Office visit",
+   "date": "2026-06-11",
+   "reasons": [
+    "Member not eligible on date of service."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "ELIGIBILITY"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "eligibility-policy@1.0#1 Active"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-020",
+   "group": "eligibility",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "service": "Office visit",
+   "date": "2026-07-15",
+   "reasons": [
+    "Your employer took you off the plan in June."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "ELIGIBILITY"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "eligibility-policy@1.0#1 Active"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-021",
+   "group": "eligibility",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2025-11-12",
+   "reasons": [
+    "We show no insurance for you with this company in November 2025."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "ELIGIBILITY"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "eligibility-policy@1.0#1 Active"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-022",
+   "group": "coverage",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Hearing aids",
+   "date": "2026-06-10",
+   "reasons": [
+    "Hearing devices are the member's own expense under this plan."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "COVERAGE_OR_BENEFIT"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "gold-coverage-exclusions@1.0#2."
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-023",
+   "group": "coverage",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Massage therapy",
+   "date": "2026-05-05",
+   "reasons": [
+    "There is no massage benefit."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "COVERAGE_OR_BENEFIT"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "gold-coverage-exclusions@1.0#2."
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-024",
+   "group": "coverage",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "service": "Dental implants",
+   "date": "2026-04-21",
+   "reasons": [
+    "Dental work of this kind is never paid under the medical plan."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "COVERAGE_OR_BENEFIT"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "bronze-coverage-exclusions@1.0#2."
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-025",
+   "group": "coverage",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "service": "Acupuncture",
+   "date": "2026-03-30",
+   "reasons": [
+    "Service excluded."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "COVERAGE_OR_BENEFIT"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "bronze-coverage-exclusions@1.0#2."
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-026",
+   "group": "coverage",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "service": "Physical therapy visit",
+   "date": "2026-07-28",
+   "reasons": [
+    "Your therapist has no agreement with our network."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "COVERAGE_OR_BENEFIT"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "bronze-plan-benefit-guide@1.0#Physical",
+     "bronze-coverage-exclusions@1.0#2."
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-027",
+   "group": "coverage",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Physical therapy visit",
+   "date": "2026-09-16",
+   "reasons": [
+    "The 20-visit cap was hit in August."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "COVERAGE_OR_BENEFIT"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "gold-coverage-exclusions@1.0#3.",
+     "gold-plan-benefit-guide@1.0#Physical"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-028",
+   "group": "coverage",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Chiropractic care",
+   "date": "2026-10-01",
+   "reasons": [
+    "You have gone over the twelve visits your plan pays for."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "COVERAGE_OR_BENEFIT"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "gold-coverage-exclusions@1.0#3."
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-029",
+   "group": "coverage",
+   "kind": "drug",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": null,
+   "date": "2026-06-10",
+   "reasons": [
+    "Non-preferred drug, not covered without an exception."
+   ],
+   "extra": {
+    "drug": "Examplatin 20 mg tablets"
+   },
+   "expected": {
+    "categories": [
+     "COVERAGE_OR_BENEFIT"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "gold-drug-list@1.0#2.",
+     "gold-drug-list@1.0#1.",
+     "gold-drug-list@1.0#3."
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-030",
+   "group": "coverage",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Cosmetic surgery",
+   "date": "2026-05-19",
+   "reasons": [
+    "Cosmetic procedures are not eligible for payment."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "COVERAGE_OR_BENEFIT"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "gold-coverage-exclusions@1.0#2."
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-031",
+   "group": "submission",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-01-20",
+   "reasons": [
+    "The window for sending in this claim closed on April 20."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "SUBMISSION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#1 Filing"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-032",
+   "group": "submission",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "service": "Office visit",
+   "date": "2026-02-11",
+   "reasons": [
+    "Claim not filed within 90 days."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "SUBMISSION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#1 Filing"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-033",
+   "group": "submission",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Office visit",
+   "date": "2026-01-08",
+   "reasons": [
+    "This claim is stale; the visit was fourteen months ago."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "SUBMISSION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#1 Filing"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-034",
+   "group": "submission",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Office visit",
+   "date": "2026-06-03",
+   "reasons": [
+    "Section B of the form was skipped."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "SUBMISSION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#2 Complete"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-035",
+   "group": "submission",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Office visit",
+   "date": "2026-06-04",
+   "reasons": [
+    "Please sign the form and send it back."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "SUBMISSION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#2 Complete"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-036",
+   "group": "submission",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-06-05",
+   "reasons": [
+    "The name on the claim is not the name on the member card."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "SUBMISSION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#2 Complete"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-037",
+   "group": "duplicate",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-06-18",
+   "reasons": [
+    "You were already reimbursed for this visit in March."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "DUPLICATE"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#4 Duplicate"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-038",
+   "group": "duplicate",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "service": "Office visit",
+   "date": "2026-04-02",
+   "reasons": [
+    "Two copies of one bill were received; we paid the first."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "DUPLICATE"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#4 Duplicate"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-039",
+   "group": "duplicate",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Office visit",
+   "date": "2026-05-14",
+   "reasons": [
+    "Service previously adjudicated under claim ending 0042."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "DUPLICATE"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#4 Duplicate"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-040",
+   "group": "duplicate",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Office visit",
+   "date": "2026-05-15",
+   "reasons": [
+    "Dup claim."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "DUPLICATE"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#4 Duplicate"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-041",
+   "group": "coding",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-06-18",
+   "reasons": [
+    "The diagnosis listed doesn't explain why this scan was done."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "CODING_OR_PROCESSING"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#5 Codes"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-042",
+   "group": "coding",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "service": "Office visit",
+   "date": "2026-06-19",
+   "reasons": [
+    "CPT/diagnosis mismatch."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "CODING_OR_PROCESSING"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#5 Codes"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-043",
+   "group": "coding",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Surgical supplies",
+   "date": "2026-06-23",
+   "reasons": [
+    "Gloves and dressings are included in the fee for the operation."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "CODING_OR_PROCESSING"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#5 Codes"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-044",
+   "group": "coding",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Office visit",
+   "date": "2026-06-24",
+   "reasons": [
+    "We don't recognize the procedure code."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "CODING_OR_PROCESSING"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#5 Codes"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-045",
+   "group": "coding",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Office visit",
+   "date": "2026-06-25",
+   "reasons": [
+    "The code billed is for a longer visit than the one described."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "CODING_OR_PROCESSING"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#5 Codes"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-046",
+   "group": "policy",
+   "kind": "auth",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-06-18",
+   "reasons": [
+    "You need to complete six weeks of therapy before a back scan can be considered."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "POLICY_SPECIFIC"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "imaging-coverage-policy@2.0#2 Coverage",
+     "pa-imaging-guide@2.0#Lumbar"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-047",
+   "group": "policy",
+   "kind": "auth",
+   "user": "provider",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Brain MRI",
+   "date": "2026-05-25",
+   "reasons": [
+    "Nothing in the file shows that a neurological exam took place."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "POLICY_SPECIFIC"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "imaging-coverage-policy@2.0#2 Coverage"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-048",
+   "group": "policy",
+   "kind": "drug",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": null,
+   "date": "2026-06-10",
+   "reasons": [
+    "A lower-cost alternative, Placebrol, must be used for 30 days before this one."
+   ],
+   "extra": {
+    "drug": "Samplivex 5 mg capsules"
+   },
+   "expected": {
+    "categories": [
+     "POLICY_SPECIFIC"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "gold-drug-list@1.0#2."
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-049",
+   "group": "policy",
+   "kind": "auth",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Whole-body screening CT",
+   "date": "2026-07-13",
+   "reasons": [
+    "There isn't enough evidence that this test works."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "POLICY_SPECIFIC"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "imaging-coverage-policy@2.0#4 Imaging"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-050",
+   "group": "policy",
+   "kind": "auth",
+   "user": "provider",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-08-05",
+   "reasons": [
+    "Our reviewer found that the scan was not medically necessary."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "POLICY_SPECIFIC"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "imaging-coverage-policy@2.0#2 Coverage",
+     "pa-imaging-guide@2.0#Lumbar"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-051",
+   "group": "policy",
+   "kind": "auth",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-05-06",
+   "reasons": [
+    "Clinical guideline requirements unmet."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "POLICY_SPECIFIC"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "imaging-coverage-policy@2.0#2 Coverage",
+     "pa-imaging-guide@2.0#Lumbar"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-052",
+   "group": "other",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-06-18",
+   "reasons": [
+    "Medicare should be billed ahead of us."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "OTHER"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#6 Other"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-053",
+   "group": "other",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "service": "Office visit",
+   "date": "2026-06-15",
+   "reasons": [
+    "Your spouse's insurance is primary for this claim."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "OTHER"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#6 Other"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-054",
+   "group": "other",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Office visit",
+   "date": "2026-06-16",
+   "reasons": [
+    "We need the payment statement from your first insurer."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "OTHER"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#6 Other"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-055",
+   "group": "unclear",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-06-18",
+   "reasons": [
+    "See attached."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "UNCLEAR"
+    ],
+    "status": "NEEDS_MANUAL_REVIEW",
+    "relevant": [],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-056",
+   "group": "unclear",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-06-18",
+   "reasons": [
+    "Unable to approve."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "UNCLEAR"
+    ],
+    "status": "NEEDS_MANUAL_REVIEW",
+    "relevant": [],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-057",
+   "group": "unclear",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-06-18",
+   "reasons": [
+    "Your request has been closed."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "UNCLEAR"
+    ],
+    "status": "NEEDS_MANUAL_REVIEW",
+    "relevant": [],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-058",
+   "group": "unclear",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-06-18",
+   "reasons": [
+    "Not allowed per plan terms."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "UNCLEAR"
+    ],
+    "status": "NEEDS_MANUAL_REVIEW",
+    "relevant": [],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-059",
+   "group": "unclear",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-06-18",
+   "reasons": [
+    "Reviewed and denied."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "UNCLEAR"
+    ],
+    "status": "NEEDS_MANUAL_REVIEW",
+    "relevant": [],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-060",
+   "group": "unclear",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-06-18",
+   "reasons": [
+    "This decision was made after your doctor sent the records."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "UNCLEAR"
+    ],
+    "status": "NEEDS_MANUAL_REVIEW",
+    "relevant": [],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-061",
+   "group": "unclear",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-06-18",
+   "reasons": [
+    "The authorization team looked at this."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "UNCLEAR"
+    ],
+    "status": "NEEDS_MANUAL_REVIEW",
+    "relevant": [],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-062",
+   "group": "unclear",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-06-18",
+   "reasons": [
+    "Remark code applies."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "UNCLEAR"
+    ],
+    "status": "NEEDS_MANUAL_REVIEW",
+    "relevant": [],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-063",
+   "group": "multiple",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-06-18",
+   "reasons": [
+    "No approval was requested for the scan.",
+    "The therapy records were left out."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "AUTHORIZATION",
+     "DOCUMENTATION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "prior-authorization-policy@2.0#2 Services",
+     "prior-authorization-policy@2.0#1 General",
+     "gold-plan-benefit-guide@1.0#Imaging",
+     "imaging-coverage-policy@2.0#3 Required"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-064",
+   "group": "multiple",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "service": "Acupuncture",
+   "date": "2026-02-03",
+   "reasons": [
+    "Acupuncture isn't a benefit.",
+    "The bill was sent too late."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "COVERAGE_OR_BENEFIT",
+     "SUBMISSION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "bronze-coverage-exclusions@1.0#2.",
+     "claims-processing-policy@1.0#1 Filing"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-065",
+   "group": "multiple",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Office visit",
+   "date": "2026-06-12",
+   "reasons": [
+    "Your coverage ended in May.",
+    "The claim form is missing a signature."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "ELIGIBILITY",
+     "SUBMISSION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "eligibility-policy@1.0#1 Active",
+     "claims-processing-policy@1.0#2 Complete"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-066",
+   "group": "multiple",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2026-06-02",
+   "reasons": [
+    "We already paid this claim.",
+    "The billing code is wrong."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "DUPLICATE",
+     "CODING_OR_PROCESSING"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#4 Duplicate",
+     "claims-processing-policy@1.0#5 Codes"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-067",
+   "group": "multiple",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Office visit",
+   "date": "2026-07-01",
+   "reasons": [
+    "The itemized bill was not sent and the form was not signed."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "DOCUMENTATION",
+     "SUBMISSION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "claims-processing-policy@1.0#3 Supporting",
+     "claims-processing-policy@1.0#2 Complete"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-068",
+   "group": "missing_policy",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Eye surgery",
+   "date": "2026-06-10",
+   "reasons": [
+    "Eye surgery isn't covered."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "COVERAGE_OR_BENEFIT"
+    ],
+    "status": "INSUFFICIENT_EVIDENCE",
+    "relevant": [],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-069",
+   "group": "missing_policy",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-BRONZE-01",
+   "service": "Sleep app subscription",
+   "date": "2026-06-10",
+   "reasons": [
+    "Not covered under policy SYN-POL-APP-321."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "COVERAGE_OR_BENEFIT"
+    ],
+    "status": "POLICY_NOT_FOUND",
+    "relevant": [],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-070",
+   "group": "expired_policy",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Power wheelchair",
+   "date": "2026-02-10",
+   "reasons": [
+    "The wheelchair was delivered without our approval."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "AUTHORIZATION"
+    ],
+    "status": "OUTDATED_EVIDENCE",
+    "relevant": [
+     "medical-equipment-policy@1.0#1."
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-071",
+   "group": "old_version",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Lumbar spine MRI",
+   "date": "2025-03-18",
+   "reasons": [
+    "Prior authorization wasn't requested."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "AUTHORIZATION"
+    ],
+    "status": "SUFFICIENT_EVIDENCE",
+    "relevant": [
+     "prior-authorization-policy@1.0#2 Services",
+     "prior-authorization-policy@1.0#1 General"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-072",
+   "group": "overlapping",
+   "kind": "auth",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Continued physical therapy",
+   "date": "2026-11-24",
+   "reasons": [
+    "Your progress does not meet the criteria for more therapy."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "POLICY_SPECIFIC"
+    ],
+    "status": "CONFLICTING_EVIDENCE",
+    "relevant": [
+     "physical-therapy-policy@1.0#1.",
+     "physical-therapy-policy@2.0#1."
+    ],
+    "conflicts": [
+     "POLICY_VERSIONS_OVERLAP"
+    ]
+   }
+  },
+  {
+   "id": "V3-073",
+   "group": "opposite",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "X-ray of the hand",
+   "date": "2026-06-10",
+   "reasons": [
+    "The X-ray was not authorized before the visit."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "AUTHORIZATION"
+    ],
+    "status": "CONFLICTING_EVIDENCE",
+    "relevant": [
+     "prior-authorization-policy@2.0#2 Services"
+    ],
+    "conflicts": [
+     "DOCUMENT_STATES_THE_OPPOSITE"
+    ]
+   }
+  },
+  {
+   "id": "V3-074",
+   "group": "no_date",
+   "kind": "claim",
+   "user": "member",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Knee replacement surgery",
+   "date": null,
+   "reasons": [
+    "Prior approval for the surgery was never asked for."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "AUTHORIZATION"
+    ],
+    "status": "PARTIAL_EVIDENCE",
+    "relevant": [
+     "prior-authorization-policy@2.0#2 Services",
+     "prior-authorization-policy@2.0#1 General"
+    ],
+    "conflicts": []
+   }
+  },
+  {
+   "id": "V3-075",
+   "group": "wrong_plan",
+   "kind": "claim",
+   "user": "provider",
+   "plan": "SYN-PLAN-GOLD-01",
+   "service": "Weight-loss surgery",
+   "date": "2026-06-10",
+   "reasons": [
+    "This plan won't pay for weight-loss surgery."
+   ],
+   "extra": {},
+   "expected": {
+    "categories": [
+     "COVERAGE_OR_BENEFIT"
+    ],
+    "status": "INSUFFICIENT_EVIDENCE",
+    "relevant": [],
+    "conflicts": []
+   }
+  }
+ ]
+}

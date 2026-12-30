@@ -284,6 +284,7 @@ def test_audit_events_are_admin_only_read_only_and_minimal(client, auth, api):
                           "outcome", "reason_code", "metadata"}
     assert BODY["summary"] not in str(page)
     first = client.get("/api/v1/admin/audit-events", params={"limit": 2}, headers=auth(ADMIN_A)).json()
+    assert all(e["occurred_at"].endswith("Z") for e in first["items"])  # UTC, like every other time
     second = client.get("/api/v1/admin/audit-events", params={"limit": 2, "cursor": first["next_cursor"]},
                         headers=auth(ADMIN_A)).json()
     assert first["items"][-1]["id"] > second["items"][0]["id"]

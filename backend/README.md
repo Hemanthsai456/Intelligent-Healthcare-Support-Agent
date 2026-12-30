@@ -1,4 +1,6 @@
-# IHSA Backend (Phases 2–8)
+# IHSA Backend
+
+> The current overview is in [setup](../docs/setup-and-deployment.md), [API](../docs/api-reference.md), [database](../docs/database-design.md) and [testing](../docs/testing-and-evaluation.md). This page keeps details of the earlier phases.
 
 FastAPI + PostgreSQL backend for the **Intelligent Healthcare Support Agent**: an independent internship case-study prototype that uses **synthetic data only**. It is not an Evernorth product and connects to no real system.
 
@@ -150,12 +152,12 @@ Claim statuses: `RECEIVED`, `UNDER_PROCESSING`, `PENDING_INFORMATION`, `PROCESSE
 
 ```powershell
 alembic upgrade head                                   # apply
-alembic current                                        # show applied revision (0006)
+alembic current                                        # show applied revision (0016)
 alembic check                                          # fail if models and migrations drift
 alembic revision --autogenerate -m "describe_change"   # new revision: always review the file
 alembic downgrade -1                                   # dev/test databases only
 ```
-Each phase adds its own tables in a new revision: `0001` is the Phase 2 foundation, `0002` adds the knowledge base and conversations (Phase 4), and later revisions add tools, documents, case review and `0006` answer feedback (Phase 8). Never run downgrades against a database you can't recreate.
+Each phase adds its own tables in a new revision: `0001` is the Phase 2 foundation, `0002` adds the knowledge base and conversations (Phase 4), and later revisions add tools, documents, case review, `0006` answer feedback (Phase 8), and up to `0016` for IHSA 2.0 and the denial assistant. Never run downgrades against a database you can't recreate.
 
 ## Tests
 

@@ -28,12 +28,13 @@ from app.models import (
 )
 from app.models.document import JOB_STATUSES, READINESS_STATUSES
 from app.models.support import CASE_CATEGORIES, CASE_STATUSES, ESCALATION_REASONS, TOOL_RESULT_STATUSES
+from app.schemas.common import utc_iso
 
 MAX_RANGE_DAYS = 366
 SMALL_GROUP = 3  # field-issue groups below this are reported as "<3" (doc 06 §3.9)
 MIN_DISTINCT_USERS = 2  # knowledge-gap topics seen by fewer users are suppressed
 EVIDENCE_STATUSES = ("SUPPORTED", "INSUFFICIENT", "CONFLICTING", "VERIFIED_RECORD", "NOT_APPLICABLE")
-OPEN_WORK = ("OPEN", "ASSIGNED", "IN_PROGRESS", "AWAITING_USER")
+OPEN_WORK = ("OPEN", "ASSIGNED", "IN_PROGRESS", "AWAITING_USER", "ESCALATED")
 
 
 class InvalidPeriodError(AppError):
@@ -244,7 +245,7 @@ def audit_events(db: Session, *, date_from: datetime | None, date_to: datetime |
     page = rows[:limit]
     return {
         "items": [
-            {"id": e.id, "occurred_at": e.occurred_at.isoformat(timespec="seconds"),
+            {"id": e.id, "occurred_at": utc_iso(e.occurred_at.replace(microsecond=0)),
              "request_id": str(e.request_id) if e.request_id else None,
              "actor": {"id": str(e.actor_user_id), "display_name": name or "Unknown", "role": e.actor_role}
              if e.actor_user_id else None,

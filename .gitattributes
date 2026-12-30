@@ -7,3 +7,7 @@ backend/data/evaluation/final_v5/** -text
 backend/data/evaluation/final_v6/** -text
 backend/data/evaluation/denials_v1/** -text
 backend/data/evaluation/explanations_v1/** -text
+backend/data/evaluation/denials_v2/** -text
+backend/data/evaluation/retrieval_v2/** -text
+backend/data/evaluation/explanations_v2/** -text
+backend/data/evaluation/denials_v3/** -text

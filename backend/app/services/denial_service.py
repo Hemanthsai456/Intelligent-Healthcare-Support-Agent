@@ -66,12 +66,12 @@ from app.schemas.denial import (
     SupportRequest,
 )
 from app.schemas.support_case import CreateCaseRequest
-from app.services import document_service, support_case_service
+from app.services import document_service, rate_limits, support_case_service
 from app.services.audit_service import AuditService
 
 REASON_FIELD = "denial_reason"
 MAX_RELATED = 5
-_SCHEMA = {s.name: s for s in field_rules.SCHEMAS["DENIAL_NOTICE"]}
+SCHEMA = {s.name: s for s in field_rules.SCHEMAS["DENIAL_NOTICE"]}
 FIELD_GROUPS = {
     **dict.fromkeys(("member_name", "patient_name", "member_number", "claim_number", "authorization_number",
                      "plan_name", "plan_identifier", "insurer_name", "provider_name"), "MEMBER_AND_CLAIM"),
@@ -475,10 +475,20 @@ def reprocess(db: Session, audit: AuditService, settings: Settings, principal: P
     return _detail(db, notice, doc, principal), background
 
 
-def _checked_correction(name: str, value: str) -> str:
+def detail_of(db: Session, notice: DenialNotice, doc: UploadedDocument, principal: Principal) -> DenialDetail:
+    """For the review service, which decides itself what of it the caller may see. No access check here."""
+    return _detail(db, notice, doc, principal)
+
+
+def page_count(db: Session, detail: DenialDetail) -> int:
+    job = document_service.latest_job(db, detail.document_id)
+    return max((p["page_number"] for p in (job.page_details if job else None) or []), default=0)
+
+
+def checked_correction(name: str, value: str) -> str:
     """The value as typed (trimmed). Dates and identifiers must have the field's format."""
     value = " ".join(value.split())
-    spec = _SCHEMA.get(name)
+    spec = SCHEMA.get(name)
     if name != REASON_FIELD and spec is None:
         raise CorrectionInvalidError(details=[{"field": name[:60], "issue": "This field can't be corrected"}])
     if not value:
@@ -501,7 +511,7 @@ def save_details(db: Session, audit: AuditService, principal: Principal, denial_
         db.rollback()
         raise DenialNotReadyError()
     try:
-        checked = {c.field_name: _checked_correction(c.field_name, c.value) for c in body.corrections}
+        checked = {c.field_name: checked_correction(c.field_name, c.value) for c in body.corrections}
     except CorrectionInvalidError:
         db.rollback()
         raise
@@ -567,6 +577,9 @@ def add_related(db: Session, audit: AuditService, settings: Settings, storage: F
     if existing is None and len(_related(db, notice.id)) >= MAX_RELATED:
         db.rollback()
         raise RelatedDocumentError(f"At most {MAX_RELATED} documents can be compared with a notice.")
+    rate_limits.enforce_hourly(db, principal.user_id, "DENIAL_DOCUMENT_COMPARED",
+                               settings.document_comparisons_per_hour,
+                               "Too many documents were compared. Please try again later.")
     try:
         pages = extract_pages(storage.read(other.storage_key), other.mime_type, settings, ocr,
                               time.monotonic() + settings.job_timeout_seconds)
@@ -649,7 +662,8 @@ def request_support(db: Session, audit: AuditService, principal: Principal, deni
         related_session_id=session_id,
         document_ids=[doc.id, *(r.document_id for r in detail.related_documents)])
     try:
-        case, _ = support_case_service.create_case(db, audit, principal, request, uuid4(), denial_id=notice.id)
+        case, _ = support_case_service.create_case(db, audit, principal, request, uuid4(), denial_id=notice.id,
+                                                      requested_reason=body.reason)
     except (support_case_service.CaseCreationFailedError, IntegrityError):
         existing = _open_cases(db, [denial_id]).get(denial_id)  # another request opened it first
         if existing is None:
