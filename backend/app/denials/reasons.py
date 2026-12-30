@@ -34,8 +34,8 @@ def _rx(pattern: str) -> re.Pattern[str]:
 
 
 _GAP = r"[^.;]{0,90}?"
-_AUTH = (r"(?:(?:prior|pre-?|advance)[ -]?(?:authori[sz]ation|approval|certification)|pre-?cert(?:ification)?|"
-         r"authori[sz]ation|approval\s+in\s+advance)")
+_AUTH = (r"(?:(?:prior|pre-?|advance)[ -]?(?:authori[sz]ation|approval|certification|consent|permission)|"
+         r"pre-?cert(?:ification)?|authori[sz]ation|approval\s+in\s+advance)")
 _RECORD = (r"(?:(?:clinical|medical|supporting|required|requested|additional)\s+)*(?:documentation|documents?|records?|"
            r"(?:clinical|progress|therapy|office|chart|doctor'?s)\s+notes?|itemi[sz]ed\s+bills?|receipts?|"
            r"referral(?:\s+letter)?|(?:operative|lab(?:oratory)?|test|imaging|pathology)\s+(?:reports?|results?)|"
@@ -99,7 +99,7 @@ RULES: tuple[Rule, ...] = (
              r"\b(?:once|twice)\b"), topic="duplicate claim already processed"),
     Rule("late_filing", SUBMISSION,
          _rx(r"\b(?:timely\s+filing|filing\s+(?:limit|deadline)|submission\s+deadline|deadline\s+for\s+(?:filing|submitting)\w*)\b|"
-             r"\b(?:claims?|requests?|appeal|bill)\b[^.;]{0,60}?\b(?:filed|submitted|received|sent)\s+(?:too\s+)?(?:late|after)\b|"
+             r"\b(?:claims?|requests?|appeal|bill)\b[^.;]{0,60}?\b(?:filed|submitted|received|sent|arrived)\s+(?:in\s+)?(?:too\s+)?(?:late|after)\b|"
              r"\blate\s+(?:submission|filing)\b|\b(?:claim|request|bill)\b[^.;]{0,40}?\bmore\s+than\s+\d+\s+days\s+after\b"),
          # how long an appeal may take isn't the deadline for a claim
          _rx(r"\A(?![\s\S]*\bappeal)[\s\S]*?(?:\b(?:within|after)\s+\d+\s+(?:calendar\s+|business\s+)?days\b|\bfiling\s+(?:limit|deadline)\b)"),
@@ -110,7 +110,7 @@ RULES: tuple[Rule, ...] = (
              r"unsigned|incomplete|missing)|\bsignature\b[^.;]{0,40}?\b(?:missing|absent|required|not\s+(?:present|provided))|"
              r"\b(?:missing|no)\s+(?:\w+\s+)?signature\b|\b(?:wrong|incorrect)\s+(?:payer|plan|address|form)\b|"
              r"\b(?:incorrect|invalid|wrong|missing)\s+(?:member|provider|subscriber|npi|tax)\s*(?:id|identification|number|identifier|npi)"
-             r"\b|\b(?:member|provider|subscriber)\s+(?:id|identification|number|identifier)\b[^.;]{0,50}?\b(?:incorrect|invalid|missing|"
+             r"\b|\b(?:member|provider|subscriber)\s+(?:id|identification|number|identifier)\b[^.;]{0,50}?\b(?:incorrect|invalid|missing|wrong|"
              r"not\s+(?:valid|provided|included)|does\s+not\s+match)"),
          _rx(r"\b(?:signed|signature|complete[d]?\s+(?:claim\s+)?form|claim\s+form|member\s+number|provider\s+(?:number|identifier))\b"),
          topic="claim form required information signature"),
@@ -131,7 +131,8 @@ RULES: tuple[Rule, ...] = (
          _rx(r"\b(?:visit|benefit|annual|session|day|dollar|treatment|plan)\s+(?:limits?|maximums?|allowance)\b[^.;]{0,60}?\b(?:reached|"
              r"exceed\w*|met|used|exhausted)|\b(?:exceed\w*|reached|exhausted|used\s+(?:up\s+)?all|more\s+than|over|beyond)\b[^.;]{0,50}?"
              r"\b(?:limits?|maximums?|allowance|allowed\s+(?:number|visits)|visits\s+(?:allowed|covered))\b|\bbenefits?\s+(?:has|have|"
-             r"had)\s+been\s+(?:exhausted|used)"),
+             r"had)\s+been\s+(?:exhausted|used)|\bnumber\s+of\s+(?:\w+\s+){0,2}(?:visits|sessions|days|treatments)\b[^.;]{0,40}?\b(?:used|"
+             r"reached|exhausted|exceeded)\b"),
          _LIMIT, service=True, topic="visit limit per plan year benefit maximum"),
     Rule("not_on_drug_list", COVERAGE,
          _rx(r"\bnot\s+(?:on|listed\s+(?:on|in)|included\s+(?:on|in)|part\s+of)\b[^.;]{0,40}?\b(?:formulary|(?:drug|medication)\s+list|"
@@ -142,7 +143,7 @@ RULES: tuple[Rule, ...] = (
              r"[^.;]{0,60}?\b(?:(?:is|are|was|were)\s+)?(?:not\s+(?:an?\s+)?(?:covered|(?:listed|included)\s+(?:in|under|as)\b[^.;]{0,40}?"
              r"\b(?:benefits?|plan|coverage))|excluded|non-?covered)|\bplan\s+(?:does\s+not|doesn'?t)\s+(?:cover|include|pay\s+for)|"
              r"\b(?:plan|benefit|coverage)\s+exclusion\b|\bnot\s+a\s+(?:covered\s+benefit|benefit\b)|\bexcluded\s+(?:service|benefit|from)|"
-             r"\b(?:is|are|was|were)\s+(?:not\s+(?:a\s+)?covered\b|an?\s+exclusion\b)|\bexcludes\s+(?:this|the|these|such)\b"),
+             r"\b(?:is|are|was|were)\s+(?:not\s+(?:a\s+)?covered\b|an?\s+exclusion\b)|\b(?:excludes|does\s+not\s+cover)\s+(?:this|the|these|such)\b"),
          _NOT_COVERED, _COVERED, service=True, topic="excluded services not covered by the plan"),
     Rule("coding_problem", CODING,
          _rx(rf"\b{_CODE}\b[^.;]{{0,80}}?\b(?:invalid|incorrect|wrong|not\s+(?:valid|match\w*|consistent|supported|recogni[sz]ed)|"
@@ -167,7 +168,8 @@ RULES: tuple[Rule, ...] = (
              rf"secured)|missing|expired|absent|never\s+(?:obtained|requested)|required\s+(?:but|and)|(?:is|was)\s+(?:required|needed))\b|"
              rf"\b(?:no|without|lack(?:s|ed|ing)?|missing|absence\s+of|did\s+not\s+(?:have|get|obtain|request|receive)|failure\s+to\s+"
              rf"(?:obtain|get|request))\s+(?:an?\s+|the\s+|required\s+|valid\s+|approved\s+|any\s+){{0,3}}{_AUTH}\b|"
-             rf"\brequires?\s+(?:an?\s+)?{_AUTH}\b|\b(?:beyond|exceed\w*|more\s+than|outside)\b[^.;]{{0,40}}?\b(?:authori[sz]ed|authori[sz]ation)\b"),
+             rf"\b(?:requires?|needs)\s+(?:an?\s+)?{_AUTH}\b|\b{_AUTH}\b{_GAP}\b(?:requested|obtained|asked\s+for|received)\s+(?:only\s+)?after\b|"
+             rf"\bwithout\s+(?:\w+(?:'s)?\s+){{1,3}}{_AUTH}\b|\b(?:beyond|exceed\w*|more\s+than|outside)\b[^.;]{{0,40}}?\b(?:authori[sz]ed|authori[sz]ation)\b"),
          _AUTH_REQUIRED, _AUTH_NOT_REQUIRED, service=True, topic="prior authorization required before the service"),
     Rule("records_not_received", DOCUMENTATION,
          _rx(rf"\b{_RECORD}\b[^.;]{{0,80}}?\b{_ABSENT}\b|\b{_NOT_GIVEN}\s+(?:\w+\s+){{0,4}}?{_RECORD}\b|\b(?:missing|incomplete|insufficient|"

@@ -14,6 +14,10 @@ import {
   isChecklistPage,
   isDenialCaseLink,
   isDenialDetail,
+  isDenialExplanation,
+  isEscalationResult,
+  isNoticeAnswer,
+  isNoticeConversation,
   isDenialPage,
   isDocumentDetail,
   isReadinessReviewQueue,
@@ -100,6 +104,10 @@ import type {
   ReadinessReviewQueueItem,
   DenialChosenType,
   DenialDetail,
+  DenialExplanation,
+  EscalationResult,
+  NoticeAnswer,
+  RequestedReason,
   DenialDetailsUpdate,
   DenialSummary,
 } from "../types/api";
@@ -368,7 +376,7 @@ export const adminService = {
     }),
 };
 
-// Denial notices: what a notice states, corrections and confirmation. No endpoint explains or judges a denial.
+// Denial notices: what a notice states, its explanation, and questions about it. No endpoint judges a denial.
 const denialPath = (id: string, rest = "") => `/denials/${encodeURIComponent(id)}${rest}`;
 export const denialsService = {
   create: (documentId: string, denialType: DenialChosenType) =>
@@ -389,4 +397,19 @@ export const denialsService = {
   requestSupport: (id: string, note?: string) =>
     apiRequest(denialPath(id, "/support-case"), { method: "POST", body: note ? { note } : {}, validate: isDenialCaseLink }),
   remove: (id: string) => apiRequest<null>(denialPath(id), { method: "DELETE", expectEmpty: true }),
+  // Phase 4. Writing one can include a policy search and, if configured, a language model.
+  explanation: (id: string, signal?: AbortSignal, language?: Language) =>
+    apiRequest<DenialExplanation>(denialPath(id, `/explanation${language ? `?language=${language}` : ""}`), { signal, validate: isDenialExplanation }),
+  explain: (id: string, language: Language, regenerate = false) =>
+    apiRequest<DenialExplanation>(denialPath(id, "/explanation"), {
+      method: "POST", body: { language, regenerate }, validate: isDenialExplanation, timeoutMs: 120_000,
+    }),
+  questions: (id: string, signal?: AbortSignal) =>
+    apiRequest<{ items: NoticeAnswer[] }>(denialPath(id, "/explanation/questions"), { signal, validate: isNoticeConversation }),
+  ask: (id: string, message: string, language: Language, clientMessageId: string) =>
+    apiRequest<NoticeAnswer>(denialPath(id, "/explanation/questions"), {
+      method: "POST", body: { message, language, client_message_id: clientMessageId }, validate: isNoticeAnswer, timeoutMs: 120_000,
+    }),
+  escalate: (id: string, body: { reason: RequestedReason; note?: string; include_conversation: boolean }) =>
+    apiRequest<EscalationResult>(denialPath(id, "/explanation/escalate"), { method: "POST", body, validate: isEscalationResult }),
 };

@@ -172,7 +172,8 @@ def support_operations(db: Session, date_from: date | None, date_to: date | None
     norm = func.regexp_replace(func.lower(func.btrim(ConversationMessage.content)), r"[^a-z0-9 ]+", "", "g")
     repeated_q = select(ConversationSession.user_id, norm.label("q"), func.count().label("n")) \
         .join(ConversationSession, ConversationSession.id == ConversationMessage.session_id) \
-        .where(ConversationMessage.sender == "USER", in_period(ConversationMessage.created_at)) \
+        .where(ConversationMessage.sender == "USER", in_period(ConversationMessage.created_at),
+               ConversationSession.denial_id.is_(None)) \
         .group_by(ConversationSession.user_id, "q").having(func.count() >= 2).subquery()
     rq_groups, rq_users = db.execute(select(func.count(), func.count(func.distinct(repeated_q.c.user_id)))
                                      .select_from(repeated_q)).one()

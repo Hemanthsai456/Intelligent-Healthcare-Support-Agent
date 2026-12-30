@@ -17,6 +17,9 @@ synthetic database:
 `phase2-denials.spec.ts` then uploads synthetic denial notices (text, scan, conflicting, not a notice, damaged),
 corrects and confirms one, and hands one to a support agent. Set `E2E_SCREENSHOTS` to a folder to save its screens.
 
+`phase4-explanations.spec.ts` has one of those notices explained in three languages, opens a source on its page, asks
+questions, and sends it to a support agent. It needs the notices from the Phase 2 file, so run them together.
+
 Every screen visited is also scanned with axe-core for WCAG 2.1 A/AA violations.
 
 ## Run it
@@ -47,4 +50,4 @@ Stop the backend afterwards:
   `backend/.env`. It is never printed.
 - Report: `e2e-report/index.html`; traces and screenshots of failures in `test-results/` (both git-ignored).
 
-Not covered: the Telugu and Hindi views, the staff readiness review screens, and any browser other than Chrome.
+Not covered: the assistant's Telugu and Hindi views, the staff readiness review screens, and any browser other than Chrome.

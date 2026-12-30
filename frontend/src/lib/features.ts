@@ -24,8 +24,8 @@ export const features = {
   denials: {
     available: true,
     phase: 2,
-    endpoints: ["POST /denials", "GET /denials", "GET /denials/{id}", "POST /denials/{id}/details"],
-    description: "Denial notice intake and review",
+    endpoints: ["POST /denials", "GET /denials", "GET /denials/{id}", "POST /denials/{id}/details", "POST /denials/{id}/explanation"],
+    description: "Denial notice intake, review and explanation",
   },
   readiness: {
     available: true,

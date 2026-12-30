@@ -323,5 +323,26 @@ export const isDenialDetail = (v: unknown): v is DenialDetail =>
 export const isDenialPage = (v: unknown): v is { items: DenialSummary[] } =>
   isObj(v) && Array.isArray(v.items) && v.items.every(isDenialSummary);
 
+const isSentence = (v: unknown) =>
+  isObj(v) && isStr(v.sentence_id) && isStr(v.text) && isStr(v.basis) && Array.isArray(v.source_ids) && isStrOrNull(v.original_text);
+const isSource = (v: unknown) => isObj(v) && isStr(v.source_id) && isStr(v.title) && isStr(v.supporting_text);
+
+export const isDenialExplanation = (v: unknown): v is import("../types/api").DenialExplanation =>
+  isObj(v) && isStr(v.explanation_id) && isStr(v.language) && isStr(v.status) && isStr(v.human_review) && isObj(v.validation) &&
+  Array.isArray(v.summary) && v.summary.every(isSentence) && Array.isArray(v.sections) &&
+  v.sections.every((s) => isObj(s) && isStr(s.key) && isStr(s.title) && Array.isArray(s.sentences) && s.sentences.every(isSentence)) &&
+  Array.isArray(v.sources) && v.sources.every(isSource) && isObj(v.escalation) && Array.isArray(v.suggested_questions) &&
+  typeof v.is_current === "boolean";
+
+export const isNoticeAnswer = (v: unknown): v is import("../types/api").NoticeAnswer =>
+  isObj(v) && isStr(v.message_id) && isStr(v.question) && isStr(v.answer_type) && Array.isArray(v.sentences) &&
+  v.sentences.every(isSentence) && Array.isArray(v.sources) && v.sources.every(isSource) && Array.isArray(v.suggested_questions);
+
+export const isNoticeConversation = (v: unknown): v is { items: import("../types/api").NoticeAnswer[] } =>
+  isObj(v) && Array.isArray(v.items) && v.items.every(isNoticeAnswer);
+
+export const isEscalationResult = (v: unknown): v is import("../types/api").EscalationResult =>
+  isObj(v) && isObj(v.case) && isStr(v.case.case_number) && typeof v.already_open === "boolean" && typeof v.conversation_shared === "boolean";
+
 export const isDenialCaseLink = (v: unknown): v is { case: { case_id: string; case_number: string; status: string }; already_open: boolean } =>
   isObj(v) && isObj(v.case) && isStr(v.case.case_number) && typeof v.already_open === "boolean";

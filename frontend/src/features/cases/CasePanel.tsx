@@ -14,6 +14,7 @@ import { ChecklistReport } from "../../pages/ReadinessPage";
 import { FieldTable } from "../../pages/DocumentsPage";
 import { adminService, denialsService, documentsService, readinessService, supportCasesService } from "../../services";
 import type { CaseAction, CaseDetail, CaseStatus, CaseUpdate } from "../../types/api";
+import { DenialExplanation } from "../denials/DenialExplanation";
 import { DenialReview } from "../denials/DenialReview";
 import { HandoffSummary, SimilarCases } from "./StaffAids";
 
@@ -218,7 +219,13 @@ function LinkedDenial({ id }: { id: string }) {
   if (req.state.status === "loading") return <LoadingState label="Loading denial notice…" />;
   if (req.state.status === "error") return <ErrorState error={req.state.error} />;
   if (req.state.status !== "success") return null;
-  return req.state.data.fields.length ? <DenialReview denial={req.state.data} readOnly /> : <p className="muted small">No details were extracted from this notice.</p>;
+  if (!req.state.data.fields.length) return <p className="muted small">No details were extracted from this notice.</p>;
+  return (
+    <>
+      <DenialReview denial={req.state.data} readOnly />
+      <DenialExplanation denialId={id} readOnly />
+    </>
+  );
 }
 
 export function CasePanel({ caseId, isAdmin = false, onChanged, onClose }: {

@@ -4,6 +4,8 @@
 - ExtractiveGenerator: no LLM. Quotes the best-matching evidence sentences with their markers
   (LLM_PROVIDER=extractive). Every answer it produces is labeled as such. It is an explicit mode,
   never a silent fallback when the LLM fails.
+
+Denial explanations use complete_json only to reword checked sentences; see app.denials.explanation_writer.
 """
 
 from __future__ import annotations
@@ -126,18 +128,31 @@ class AnthropicGenerator:
             messages.append({"role": "user", "content": results})
         raise AIServiceUnavailableError("llm_tool_loop_exhausted")
 
-    def _call(self, system: str, messages: list[dict], tools: list[dict] | None):
+    def complete_json(self, system: str, user: str, schema: dict, *, max_tokens: int) -> dict:
+        """One request with a caller-supplied instruction and output shape, without tools (denial explanations)."""
+        response = self._call(system, [{"role": "user", "content": user}], tools=None, schema=schema,
+                              max_tokens=max_tokens)
+        try:
+            data = json.loads("".join(block.text for block in response.content if block.type == "text"))
+        except json.JSONDecodeError:
+            raise AIServiceUnavailableError("llm_invalid_output") from None
+        if not isinstance(data, dict):
+            raise AIServiceUnavailableError("llm_invalid_output")
+        return data
+
+    def _call(self, system: str, messages: list[dict], tools: list[dict] | None, *, schema: dict | None = None,
+              max_tokens: int | None = None):
         a = self._anthropic
         kwargs = {"tools": tools} if tools else {}
         try:
             response = self._client.messages.create(
                 model=self._settings.llm_model,
-                max_tokens=self._settings.llm_max_output_tokens,
+                max_tokens=max(self._settings.llm_max_output_tokens, max_tokens or 0),
                 system=system,
                 messages=messages,
                 output_config={
                     "effort": self._settings.llm_effort,
-                    "format": {"type": "json_schema", "schema": OUTPUT_SCHEMA},
+                    "format": {"type": "json_schema", "schema": schema or OUTPUT_SCHEMA},
                 },
                 **kwargs,
             )

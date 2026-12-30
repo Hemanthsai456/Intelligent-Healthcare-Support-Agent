@@ -565,8 +565,10 @@ def remove_related(db: Session, audit: AuditService, principal: Principal, denia
 
 
 def request_support(db: Session, audit: AuditService, principal: Principal, denial_id: UUID,
-                    body: SupportRequest) -> CaseLink:
-    """Opens a support case for the notice, or returns the one that is already open."""
+                    body: SupportRequest, *, summary: str | None = None, category: str = "CLAIM_INQUIRY",
+                    escalation_reason: str | None = None, session_id: UUID | None = None) -> CaseLink:
+    """Opens a support case for the notice, or returns the one that is already open. The explanation service passes its
+    own summary, category and reason, and the questions about the notice when the customer shares them."""
     notice, doc = _load(db, audit, principal, denial_id, edit=True)
     detail = _detail(db, notice, doc, principal)
     if detail.support_case is not None:
@@ -575,14 +577,17 @@ def request_support(db: Session, audit: AuditService, principal: Principal, deni
     conflicts = [f for f in detail.fields if f.issue == "CONFLICTING_VALUES"]
     needs = [f.field_name.replace("_", " ") for f in detail.fields
              if f.issue and (f.required or f.issue == "CONFLICTING_VALUES")]
-    summary = "Help requested with a denial notice."
-    if needs:
+    given = summary is not None
+    summary = summary or "Help requested with a denial notice."
+    if needs and not given:
         summary += f" Needs attention: {', '.join(needs)}."
     if body.note:
         summary += f" Note from the requester: {body.note}"
     request = CreateCaseRequest(
-        category="CLAIM_INQUIRY", summary=summary[:2000],
-        escalation_reason="CONFLICTING_INFORMATION" if conflicts else "USER_REQUESTED_HUMAN",
+        category=cast(Any, category), summary=summary[:2000],
+        escalation_reason=cast(Any, escalation_reason or (
+            "CONFLICTING_INFORMATION" if conflicts else "USER_REQUESTED_HUMAN")),
+        related_session_id=session_id,
         document_ids=[doc.id, *(r.document_id for r in detail.related_documents)])
     try:
         case, _ = support_case_service.create_case(db, audit, principal, request, uuid4(), denial_id=notice.id)

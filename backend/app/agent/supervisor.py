@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 import time
+from collections.abc import Callable
 from dataclasses import replace
 from typing import cast
 
@@ -76,6 +77,17 @@ class Supervisor:
         result.workflow = trace_builder.build(
             decision, result, handled_by, int((time.perf_counter() - started) * 1000), plan
         ).as_dict()
+        return result
+
+    def denial_turn(self, question: str, answer: Callable[[], p.PipelineResult]) -> p.PipelineResult:
+        """A question asked on a denial notice. The page has already chosen the subject, so it always goes to the denial
+        specialist, whose service has checked access; the trace is built the same way as for every other turn."""
+        started = time.perf_counter()
+        decision = replace(classify(question, has_history=True), intent="DENIAL_QUESTION", route="DENIAL_NOTICE",
+                           confidence=0.95, signals=["asked on the page of a denial notice"])
+        result = answer()
+        result.workflow = trace_builder.build(
+            decision, result, "denials", int((time.perf_counter() - started) * 1000)).as_dict()
         return result
 
     # --- follow-ups ---------------------------------------------------------------------------------------

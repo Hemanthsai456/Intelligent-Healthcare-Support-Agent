@@ -1,5 +1,5 @@
 // Denial help: upload an official denial notice, follow how it is read, then check, correct and confirm what it
-// states. The upload uses POST /documents; everything after it is the /denials API.
+// states, and have it explained. The upload uses POST /documents; everything after it is the /denials API.
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
@@ -7,6 +7,7 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { FileDropzone, type FileCheck } from "../components/FileDropzone";
 import { MetaBadge } from "../components/status";
 import { Alert, Button, EmptyState, ErrorState, LoadingState, PageHeader } from "../components/ui";
+import { DenialExplanation } from "../features/denials/DenialExplanation";
 import { DenialReview } from "../features/denials/DenialReview";
 import { CHOSEN_TYPE_TEXT, DENIAL_STATUS_META, NOTICE_TYPE_TEXT, STAGES, stageIndex } from "../features/denials/denial-text";
 import { useRequest } from "../hooks/useRequest";
@@ -200,7 +201,9 @@ function Compare({ denial, onUpdated }: { denial: DenialDetail; onUpdated: (d: D
   );
 }
 
-function NoticePanel({ id, onChanged, onRemoved }: { id: string; onChanged: () => void; onRemoved: () => void }) {
+type View = "details" | "explanation";
+
+function NoticePanel({ id, view, onView, onChanged, onRemoved }: { id: string; view: View; onView: (v: View) => void; onChanged: () => void; onRemoved: () => void }) {
   const req = useRequest((signal) => denialsService.get(id, signal));
   const [updated, setUpdated] = useState<DenialDetail | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -237,6 +240,8 @@ function NoticePanel({ id, onChanged, onRemoved }: { id: string; onChanged: () =
 
   if (!d) return req.state.status === "error" ? <ErrorState error={req.state.error} onRetry={() => void req.run()} /> : <LoadingState label="Loading notice…" />;
 
+  const readable = d.fields.length > 0 && !active && d.status !== "NOT_A_DENIAL_NOTICE";
+  const shown: View = readable ? view : "details";
   const apply = (next: DenialDetail) => {
     setUpdated(next);
     onChanged();
@@ -332,9 +337,36 @@ function NoticePanel({ id, onChanged, onRemoved }: { id: string; onChanged: () =
           Your confirmation is saved, but some details still need a person's check. You can ask for help below.
         </Alert>
       )}
-      {d.fields.length > 0 && !active ? <DenialReview denial={d} onUpdated={apply} actions={buttons} /> : !active && <div className="row">{buttons}</div>}
+      {readable && (
+        <div className="view-tabs" role="tablist" aria-label="Notice views">
+          {(["details", "explanation"] as const).map((v) => (
+            <button key={v} type="button" role="tab" id={`tab-${v}`} aria-selected={shown === v} aria-controls="notice-view" tabIndex={shown === v ? 0 : -1} onClick={() => onView(v)}
+              onKeyDown={(e) => {
+                if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+                const other = v === "details" ? "explanation" : "details";
+                onView(other);
+                document.getElementById(`tab-${other}`)?.focus();
+              }}>
+              {v === "details" ? "Check the details" : "Explanation"}
+            </button>
+          ))}
+        </div>
+      )}
+      {readable ? (
+        <div id="notice-view" role="tabpanel" aria-labelledby={`tab-${shown}`}>
+          {shown === "explanation" ? (
+            // A corrected or re-read notice gets a fresh look at whether its explanation is still current.
+            <DenialExplanation key={d.updated_at} denialId={d.denial_id} onEscalated={() => { void req.refresh(); onChanged(); }} />
+          ) : (
+            <DenialReview denial={d} onUpdated={apply} actions={buttons} />
+          )}
+        </div>
+      ) : d.fields.length > 0 && !active ? <DenialReview denial={d} onUpdated={apply} actions={buttons} /> : !active && <div className="row">{buttons}</div>}
+      {readable && shown === "details" && d.confirmed_at && (
+        <Button onClick={() => onView("explanation")}>See the explanation</Button>
+      )}
       {Boolean(error) && <ErrorState error={error} />}
-      {d.fields.length > 0 && !active && <Compare denial={d} onUpdated={apply} />}
+      {d.fields.length > 0 && !active && shown === "details" && <Compare denial={d} onUpdated={apply} />}
       {!active && (
         <details className="section">
           <summary>Original document and reading history ({d.processing_history.length})</summary>
@@ -373,6 +405,7 @@ export function DenialsPage() {
     void list.run();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- initial load
   }, []);
+  const view: View = params.get("view") === "explanation" ? "explanation" : "details";
   const open = (id: string | null) => {
     setParams(id ? { notice: id } : {});
     void list.refresh();
@@ -381,10 +414,10 @@ export function DenialsPage() {
     <>
       <PageHeader
         title="Denial help"
-        description="Upload an official denial notice to see what it states, check it and fix anything that was read wrongly. This page doesn't decide whether a denial is right."
+        description="Upload an official denial notice to see what it states, check it and have it explained in English, Telugu or Hindi. This page doesn't decide whether a denial is right."
         actions={selected ? <Button variant="secondary" onClick={() => open(null)}>Add another notice</Button> : undefined}
       />
-      {selected ? <NoticePanel key={selected} id={selected} onChanged={() => void list.refresh()} onRemoved={() => open(null)} /> : <StartPanel onStarted={open} />}
+      {selected ? <NoticePanel key={selected} id={selected} view={view} onView={(v) => setParams({ notice: selected, ...(v === "explanation" ? { view: v } : {}) })} onChanged={() => void list.refresh()} onRemoved={() => open(null)} /> : <StartPanel onStarted={open} />}
       <section className="section" aria-labelledby="denials-heading">
         <h2 id="denials-heading">Your denial notices</h2>
         {list.state.status === "loading" && <LoadingState label="Loading notices…" />}

@@ -1175,6 +1175,93 @@ export interface DenialDetail extends DenialSummary {
   can_edit: boolean;
 }
 
+// Phase 4: explanations, questions and hand-off (backend app/schemas/denial_explanation.py).
+export type ExplanationBasis = "NOTICE" | "POLICY" | "RECORD" | "INFERRED" | "UNAVAILABLE" | "NEEDS_VERIFICATION" | "GUIDANCE";
+export type ExplanationMethod = "FIXED_TEXT" | "LANGUAGE_MODEL_REWORDED" | "FIXED_TEXT_MODEL_UNAVAILABLE";
+export type RequestedReason = "CUSTOMER_DISPUTES_REASON" | "DECISION_REQUESTED" | "PROFESSIONAL_ADVICE" | "PERSON_REQUESTED";
+
+export interface ExplanationSentence {
+  sentence_id: string;
+  text: string;
+  basis: ExplanationBasis;
+  source_ids: string[];
+  original_text: string | null;
+  wording: "FIXED" | "LANGUAGE_MODEL";
+}
+
+export interface ExplanationSource {
+  source_id: string;
+  kind: string;
+  title: string;
+  document_id: string | null;
+  document_type: string | null;
+  page_number: number | null;
+  section: string | null;
+  version: string | null;
+  policy_identifier: string | null;
+  applicability_status: string | null;
+  traceability: "PAGE" | "SECTION_ONLY" | "RECORD";
+  supporting_text: string;
+  opens_in: "UPLOADED_DOCUMENT" | null;
+}
+
+export interface DenialExplanation {
+  explanation_id: string;
+  denial_id: string;
+  denial_document_id: string;
+  package_id: string;
+  language: Language;
+  status: "READY" | "LIMITED" | "NEEDS_REVIEW";
+  evidence_status: string;
+  generation_method: ExplanationMethod;
+  validation: {
+    status: "PASSED" | "PASSED_WITH_REMOVALS" | "FAILED";
+    sentences_checked: number;
+    problems: string[];
+    sources: { in_file: number; in_stored_text: number; from_records: number; not_found: number };
+  };
+  human_review: "NOT_NEEDED" | "RECOMMENDED" | "REQUESTED";
+  summary: ExplanationSentence[];
+  sections: { key: "happened" | "why" | "means" | "missing" | "next" | "important"; title: string; sentences: ExplanationSentence[] }[];
+  sources: ExplanationSource[];
+  escalation: {
+    recommended: boolean;
+    reasons: string[];
+    denial_document_id: string;
+    evidence_status: string;
+    missing_information: string[];
+    source_ids: string[];
+    support_category: string;
+    support_case: { case_id: string; case_number: string; status: string } | null;
+  };
+  suggested_questions: string[];
+  is_current: boolean;
+  records_withheld: boolean;
+  created_at: string;
+  data_environment: DataEnvironment;
+}
+
+export interface NoticeAnswer {
+  message_id: string;
+  question: string;
+  topic: string;
+  answer_type: "DOCUMENT_GROUNDED" | "CLARIFICATION" | "INSUFFICIENT_EVIDENCE" | "UNSUPPORTED_REQUEST";
+  language: Language;
+  sentences: ExplanationSentence[];
+  sources: ExplanationSource[];
+  generation_method: ExplanationMethod;
+  escalation_reason: RequestedReason | null;
+  suggested_questions: string[];
+  created_at: string;
+  data_environment: DataEnvironment;
+}
+
+export interface EscalationResult {
+  case: { case_id: string; case_number: string; status: string };
+  already_open: boolean;
+  conversation_shared: boolean;
+}
+
 export interface DenialDetailsUpdate {
   job_id: string;
   corrections?: { field_name: string; value: string }[];

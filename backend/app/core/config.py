@@ -67,6 +67,7 @@ class Settings(BaseSettings):
     policy_chunk_words: int = Field(default=160, ge=40, le=1000)
     policy_chunk_overlap_words: int = Field(default=30, ge=0, le=300)
     evidence_top_k: int = Field(default=5, ge=1, le=20)  # per denial reason
+    explanations_per_hour: int = Field(default=30, ge=1, le=1000)  # written anew, per user; a stored one is free
     evidence_candidates: int = Field(default=30, ge=5, le=200)  # per ranked list, before fusion
     rag_top_k: int = Field(default=5, ge=1, le=20)
     rag_min_relevance: float = Field(default=0.70, ge=0.0, le=1.0)  # calibrated for bge-small; see eval report

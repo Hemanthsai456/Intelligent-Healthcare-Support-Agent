@@ -55,8 +55,8 @@ SPECIALISTS: dict[str, Specialist] = {s.key: s for s in (
                frozenset({"create_support_case"})),
     Specialist("denials", "Denial evidence specialist",
                "Sorts the stated denial reasons and gathers the policy text and records that apply to them.",
-               "Runs only through the denial evidence service for the notice's owner; quotes with sources, and never "
-               "says whether a denial is right. Not connected to the chat yet."),
+               "Runs only through the denial services for the notice's owner, also for questions asked on a notice's "
+               "own page; quotes with sources, and never says whether a denial is right."),
     Specialist("safety", "Safety guardrail",
                "Declines medical advice, other people's data, configuration disclosure and unavailable lookups.",
                "Never calls tools."),

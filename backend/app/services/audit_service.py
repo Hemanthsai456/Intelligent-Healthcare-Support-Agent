@@ -57,6 +57,8 @@ ALLOWED_METADATA_KEYS = frozenset({
     "notice_type", "classification_status", "correction_count", "conflict_count",
     # Denial evidence (Phase 3): categories, statuses and counts; never text.
     "assessment_status", "evidence_count", "reason_categories",
+    # Denial explanations (Phase 4): statuses, languages, counts and the topic name; never a question or an answer.
+    "generation_method", "validation_status", "explanation_status", "question_topic", "problem_count",
 })
 
 

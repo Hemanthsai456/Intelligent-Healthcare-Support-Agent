@@ -8,6 +8,7 @@ import pytest
 from sqlalchemy import func, select
 
 from app.models import DocumentChunk, KnowledgeDocument, Plan
+from app.models.knowledge import GENERAL
 from app.rag.embeddings import HashEmbedder
 from app.rag.errors import IngestionError
 from app.rag.ingest import ingest_corpus, load_manifest
@@ -121,7 +122,8 @@ def test_manifest_rejects_paths_outside_the_corpus(tmp_path, bad_file):
 
 
 def test_real_corpus_is_ingested(knowledge, db_session):
-    docs = db_session.scalars(select(KnowledgeDocument).where(KnowledgeDocument.ingestion_status == "INGESTED")).all()
+    docs = db_session.scalars(select(KnowledgeDocument).where(
+        KnowledgeDocument.ingestion_status == "INGESTED", KnowledgeDocument.collection == GENERAL)).all()
     assert len(docs) == 16  # 15 corpus documents + 1 adversarial test document
     pdf = next(d for d in docs if d.source_type == "pdf")
     assert pdf.page_count == 2 and {c.page_start for c in pdf.chunks} == {1, 2}

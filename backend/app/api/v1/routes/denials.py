@@ -1,6 +1,7 @@
 """Denial notices: intake, extracted details, corrections and confirmation (Denial Explanation Assistant, Phase 2),
-and the reason categories and evidence prepared from them (Phase 3).
-Upload the file with POST /documents (declared_purpose=DENIAL_NOTICE) first. No endpoint here explains a denial."""
+the reason categories and evidence prepared from them (Phase 3), and the explanation, follow-up questions and hand-off
+to a person that rest on that evidence (Phase 4). Upload the file with POST /documents (declared_purpose=DENIAL_NOTICE)
+first. No endpoint decides whether a denial is right, and none contacts an insurer."""
 
 from typing import Annotated, Any
 from uuid import UUID
@@ -16,6 +17,7 @@ from app.documents.ocr import OcrEngine, get_ocr_engine
 from app.documents.storage import FileStorage, get_storage
 from app.jobs.worker import run_job_now
 from app.rag.embeddings import Embedder, get_embedder
+from app.rag.generation import Generator, get_generator
 from app.schemas.common import ErrorResponse
 from app.schemas.denial import (
     CaseLink,
@@ -28,7 +30,17 @@ from app.schemas.denial import (
     SupportRequest,
 )
 from app.schemas.denial_evidence import ClassificationOut, EvidenceKind, EvidencePackage
-from app.services import denial_evidence_service, denial_service
+from app.schemas.denial_explanation import (
+    DenialExplanation,
+    EscalationRequest,
+    EscalationResult,
+    ExplanationRequest,
+    Language,
+    NoticeAnswer,
+    NoticeConversation,
+    QuestionRequest,
+)
+from app.services import denial_evidence_service, denial_explanation_service, denial_service
 from app.services.audit_service import AuditService, get_audit_service
 
 router = APIRouter(prefix="/denials", tags=["denials"])
@@ -39,6 +51,7 @@ Config = Annotated[Settings, Depends(get_settings)]
 Storage = Annotated[FileStorage, Depends(get_storage)]
 Ocr = Annotated[OcrEngine, Depends(get_ocr_engine)]
 Embed = Annotated[Embedder, Depends(get_embedder)]
+Writer = Annotated[Generator, Depends(get_generator)]
 Owner = Annotated[Principal, Depends(require_any_permission(Permission.DOCUMENTS_UPLOAD))]
 Requester = Annotated[Principal, Depends(require_any_permission(Permission.CASES_CREATE))]
 Reader = Annotated[Principal, Depends(require_any_permission(
@@ -117,6 +130,51 @@ def get_evidence(denial_id: UUID, db: Db, audit: Audit, principal: Reader,
             summary="The reason categories of the latest evidence package, with the words they rest on")
 def get_classification(denial_id: UUID, db: Db, audit: Audit, principal: Reader) -> ClassificationOut:
     return denial_evidence_service.get(db, audit, principal, denial_id).classification
+
+
+@router.post("/{denial_id}/explanation", response_model=DenialExplanation, status_code=201,
+             responses={**_ERRORS, 200: {"model": DenialExplanation}},
+             summary="Explain my notice in English, Telugu or Hindi; 200 when the stored explanation is still current")
+def explain_denial(denial_id: UUID, body: ExplanationRequest, response: Response, db: Db, audit: Audit,
+                   settings: Config, embedder: Embed, generator: Writer, storage: Storage,
+                   principal: Owner) -> DenialExplanation:
+    result, created = denial_explanation_service.explain(
+        db, audit, settings, embedder, generator, storage, principal, denial_id, body)
+    if not created:
+        response.status_code = 200
+    return result
+
+
+@router.get("/{denial_id}/explanation", response_model=DenialExplanation, responses=_ERRORS,
+            summary="The latest explanation, and whether anything it rests on has changed since")
+def get_explanation(denial_id: UUID, db: Db, audit: Audit, principal: Reader,
+                    language: Language | None = None) -> DenialExplanation:
+    return denial_explanation_service.get(db, audit, principal, denial_id, language)
+
+
+@router.post("/{denial_id}/explanation/questions", response_model=NoticeAnswer, responses=_ERRORS,
+             summary="Ask about this notice; answered from the notice and its evidence only")
+def ask_about_denial(denial_id: UUID, body: QuestionRequest, db: Db, audit: Audit, settings: Config, embedder: Embed,
+                     generator: Writer, storage: Storage, principal: Owner) -> NoticeAnswer:
+    return denial_explanation_service.ask(
+        db, audit, settings, embedder, generator, storage, principal, denial_id, body)
+
+
+@router.get("/{denial_id}/explanation/questions", response_model=NoticeConversation, responses=_ERRORS,
+            summary="My earlier questions about this notice with their answers")
+def denial_conversation(denial_id: UUID, db: Db, audit: Audit, principal: Owner) -> NoticeConversation:
+    return denial_explanation_service.conversation(db, audit, principal, denial_id)
+
+
+@router.post("/{denial_id}/explanation/escalate", response_model=EscalationResult, status_code=201,
+             responses={**_ERRORS, 200: {"model": EscalationResult}},
+             summary="Send the notice, what is unclear and (if I agree) my questions to a support person")
+def escalate_denial(denial_id: UUID, body: EscalationRequest, response: Response, db: Db, audit: Audit,
+                    principal: Requester) -> EscalationResult:
+    result = denial_explanation_service.escalate(db, audit, principal, denial_id, body)
+    if result.already_open:
+        response.status_code = 200
+    return result
 
 
 @router.post("/{denial_id}/related-documents", response_model=DenialDetail, responses=_ERRORS,

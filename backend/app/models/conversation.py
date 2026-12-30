@@ -29,9 +29,17 @@ def _in(values: tuple[str, ...]) -> str:
 
 class ConversationSession(UUIDPrimaryKey, CreatedAt, Base):
     __tablename__ = "conversation_sessions"
-    __table_args__ = (Index(None, "user_id", "last_message_at"), Index(None, "expires_at"))
+    __table_args__ = (
+        Index(None, "user_id", "last_message_at"),
+        Index(None, "expires_at"),
+        # Follow-up questions about a denial notice: one conversation per notice, deleted with it.
+        Index("uq_conversation_sessions_denial", "denial_id", unique=True,
+              postgresql_where=text("denial_id IS NOT NULL")),
+    )
 
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))  # ownership
+    # Set for questions about one denial notice; such a session isn't part of the assistant's own chats.
+    denial_id: Mapped[UUID | None] = mapped_column(ForeignKey("denial_notices.id", ondelete="CASCADE"))
     title: Mapped[str] = mapped_column(String(120))
     last_message_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("now()"))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

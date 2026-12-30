@@ -47,7 +47,7 @@ from app.schemas.denial_evidence import (
 from app.services import claim_service, denial_service
 from app.services.audit_service import AuditService
 
-RULES_VERSION = "denial-evidence-1"  # change it when rules change, so older packages stop counting as current
+RULES_VERSION = "denial-evidence-2"  # change it when rules change, so older packages stop counting as current
 _IDENTIFIER = re.compile(r"\bSYN-(?:POL|PROC)-[A-Z0-9]+(?:-[A-Z0-9]+)*\b", re.I)
 _CODE_ENTRY = r"\*{{0,2}}{code}\*{{0,2}}\s*[:\-–]\s*(?P<meaning>[^\n]{{3,300}})"
 _VERSION_WORD = re.compile(r"\b(?:v|version\s*)(\d+(?:\.\d+)*)\b", re.I)
@@ -369,6 +369,19 @@ def _passage_item(p: policy_search.Passage, rel: judge.Relation, reason_id: str)
             method=cast(Any, p.method), score=round(p.score, 5), dense_rank=p.dense_rank, keyword_rank=p.keyword_rank,
             exact_rank=p.exact_rank, exact_terms=list(p.exact_terms),
             similarity=round(p.similarity, 3) if p.similarity is not None else None)}
+
+
+def passage_evidence(evidence_id: str, passage: policy_search.Passage, statement: str) -> EvidenceItem:
+    """A passage found for a follow-up question, in the same form as the package's own."""
+    item = _passage_item(passage, judge.Relation(kind="RELATED", statement=statement), "")
+    return EvidenceItem(evidence_id=evidence_id, **{**item, "reason_ids": []})
+
+
+def search_scope(db: Session, principal: Principal, package: EvidencePackage) -> tuple[UUID | None, list[str]]:
+    """The plan and audiences the package was built with; a question can't widen them."""
+    code = package.applicability.plan_code
+    plan_id = db.scalar(select(Plan.id).where(Plan.plan_code == code)) if code else None
+    return plan_id, ROLE_AUDIENCES.get(principal.role, [])
 
 
 def reason_query(rule: reasons.Rule, text: str, service: str | None) -> str:

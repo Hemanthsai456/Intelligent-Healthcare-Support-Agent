@@ -25,6 +25,11 @@ CHOSEN_TYPES = ("MEDICAL_CLAIM", "PRIOR_AUTHORIZATION", "MEDICATION", "TREATMENT
 ANALYSIS_STATUSES = (DETECTED, NEEDS_CONFIRMATION, NOT_DENIAL)
 ASSESSMENT_STATUSES = ("SUFFICIENT_EVIDENCE", "PARTIAL_EVIDENCE", "INSUFFICIENT_EVIDENCE", "CONFLICTING_EVIDENCE",
                        "OUTDATED_EVIDENCE", "POLICY_NOT_FOUND", "NEEDS_MANUAL_REVIEW")
+EXPLANATION_LANGUAGES = ("en", "te", "hi")
+GENERATION_METHODS = ("FIXED_TEXT", "LANGUAGE_MODEL_REWORDED", "FIXED_TEXT_MODEL_UNAVAILABLE")
+EXPLANATION_STATUSES = ("READY", "LIMITED", "NEEDS_REVIEW")
+VALIDATION_STATUSES = ("PASSED", "PASSED_WITH_REMOVALS", "FAILED")
+HUMAN_REVIEW_STATUSES = ("NOT_NEEDED", "RECOMMENDED")  # "requested" is read from the support case itself
 STATEMENT_STATUSES = ("VALID", "LOW_CONFIDENCE", "ILLEGIBLE", "INCONSISTENT")
 
 
@@ -142,3 +147,30 @@ class DenialEvidencePackage(UUIDPrimaryKey, CreatedAt, Base):
     inputs_hash: Mapped[str] = mapped_column(String(64))
     package: Mapped[dict[str, Any]] = mapped_column(JSONB)
     created_by_user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+
+class DenialExplanation(UUIDPrimaryKey, CreatedAt, Base):
+    """What the customer was shown, in one language, for one evidence package (Phase 4). Never edited: writing it again
+    adds a row. It quotes the notice, so it is deleted with it. Follow-up questions are in the conversation tables."""
+
+    __tablename__ = "denial_explanations"
+    __table_args__ = (
+        CheckConstraint(f"language IN ({_in(EXPLANATION_LANGUAGES)})", name="language_valid"),
+        CheckConstraint(f"generation_method IN ({_in(GENERATION_METHODS)})", name="generation_method_valid"),
+        CheckConstraint(f"status IN ({_in(EXPLANATION_STATUSES)})", name="status_valid"),
+        CheckConstraint(f"validation_status IN ({_in(VALIDATION_STATUSES)})", name="validation_status_valid"),
+        CheckConstraint(f"human_review_status IN ({_in(HUMAN_REVIEW_STATUSES)})", name="human_review_status_valid"),
+        Index("ix_denial_explanations_denial_language", "denial_id", "language", text("created_at DESC")),
+        Index("ix_denial_explanations_user_created", "user_id", "created_at"),
+    )
+
+    denial_id: Mapped[UUID] = mapped_column(ForeignKey("denial_notices.id", ondelete="CASCADE"))
+    package_id: Mapped[UUID] = mapped_column(ForeignKey("denial_evidence_packages.id", ondelete="CASCADE"))
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    language: Mapped[str] = mapped_column(String(2))
+    rules_version: Mapped[str] = mapped_column(String(40))
+    generation_method: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text)
+    validation_status: Mapped[str] = mapped_column(Text)
+    human_review_status: Mapped[str] = mapped_column(Text)
+    evidence_refs: Mapped[list[str]] = mapped_column(JSONB)  # ids of the package's items and of notice passages
+    content: Mapped[dict[str, Any]] = mapped_column(JSONB)

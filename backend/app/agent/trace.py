@@ -45,6 +45,7 @@ _NO_TOOL_ACTION = {
     "documents": "Checked whether this account has uploaded documents",
     "benefits": "Checked the account's plan link",
     "claims": "Checked the claim request",
+    "denials": "Answered from the denial notice and its evidence",
 }
 _ACTION_STEP = {
     "CREATE_SUPPORT_CASE": "Ask a support agent; you review the details and confirm before a case is created",

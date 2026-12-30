@@ -56,7 +56,8 @@ class ChatPersistenceError(AppError):
 def _owned_session(db: Session, audit: AuditService, principal: Principal, session_id: UUID) -> ConversationSession:
     row = db.get(ConversationSession, session_id)
     now = datetime.now(UTC)
-    if row is None or row.user_id != principal.user_id or row.expires_at <= now:
+    # Questions about a denial notice have their own endpoints and checks, so they can't be opened from here.
+    if row is None or row.user_id != principal.user_id or row.expires_at <= now or row.denial_id is not None:
         reason = "NOT_EXISTS" if row is None else ("NOT_OWNER" if row.user_id != principal.user_id else "EXPIRED")
         audit.record(
             "ACCESS_DENIED",
@@ -385,7 +386,8 @@ def translate_message(db: Session, audit: AuditService, principal: Principal, tr
     instant; other text uses the translator when one is configured and otherwise stays in English."""
     msg = db.get(ConversationMessage, message_id)
     session = db.get(ConversationSession, msg.session_id) if msg else None
-    if msg is None or msg.sender != "ASSISTANT" or session is None or session.user_id != principal.user_id:
+    if msg is None or msg.sender != "ASSISTANT" or session is None or session.user_id != principal.user_id \
+            or session.denial_id is not None:
         audit.record("ACCESS_DENIED", AuditOutcome.DENIED, actor=principal, resource_type="conversation_message",
                      resource_ref=str(message_id), reason_code="NOT_OWNER")
         raise NotFoundError()
@@ -413,7 +415,8 @@ def translate_message(db: Session, audit: AuditService, principal: Principal, tr
 def list_sessions(db: Session, principal: Principal, limit: int) -> SessionPage:
     rows = db.scalars(
         select(ConversationSession)
-        .where(ConversationSession.user_id == principal.user_id, ConversationSession.expires_at > datetime.now(UTC))
+        .where(ConversationSession.user_id == principal.user_id, ConversationSession.expires_at > datetime.now(UTC),
+               ConversationSession.denial_id.is_(None))
         .order_by(ConversationSession.last_message_at.desc())
         .limit(limit)
     ).all()

@@ -84,6 +84,10 @@ def test_implemented_routes_match_the_contract(app):
         ("DELETE", "/api/v1/denials/{denial_id}/related-documents/{document_id}"),
         ("POST", "/api/v1/denials/{denial_id}/evidence"), ("GET", "/api/v1/denials/{denial_id}/evidence"),
         ("GET", "/api/v1/denials/{denial_id}/classification"),
+        ("POST", "/api/v1/denials/{denial_id}/explanation"), ("GET", "/api/v1/denials/{denial_id}/explanation"),
+        ("POST", "/api/v1/denials/{denial_id}/explanation/questions"),
+        ("GET", "/api/v1/denials/{denial_id}/explanation/questions"),
+        ("POST", "/api/v1/denials/{denial_id}/explanation/escalate"),
         ("GET", "/api/v1/admin/policies"), ("POST", "/api/v1/admin/policies/reindex"),
     }
 
@@ -97,7 +101,7 @@ def test_every_non_public_route_requires_authentication(app):
                 continue
             assert get_current_principal in set(_flatten(route.dependant)), f"{method} {path} lacks auth"
             checked += 1
-    assert checked == 64
+    assert checked == 69
 
 
 def test_openapi_documents_the_response_schemas(client):

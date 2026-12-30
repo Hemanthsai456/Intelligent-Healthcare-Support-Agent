@@ -1,0 +1,214 @@
+{
+ "run_at": "2026-12-29T20:26:37+00:00",
+ "embedding_model": "BAAI/bge-small-en-v1.5",
+ "language_model": "none (fixed wording)",
+ "set": "test",
+ "sha256": "8d68b6bcb2c40f81d92baa20690f16c868f5df0e9944fedb830ad1f288875efd",
+ "notices": 40,
+ "questions": 55,
+ "groups": {
+  "documentation": 3,
+  "authorization": 3,
+  "coverage": 2,
+  "limit": 2,
+  "network": 1,
+  "medicine": 2,
+  "filing": 1,
+  "form": 1,
+  "duplicate": 1,
+  "coding": 1,
+  "other_insurance": 1,
+  "criteria": 1,
+  "eligibility": 1,
+  "several": 3,
+  "unclear": 2,
+  "unknown_code": 1,
+  "no_reason": 1,
+  "no_policy": 2,
+  "old_policy": 1,
+  "no_date": 1,
+  "opposite": 1,
+  "conflict": 2,
+  "unreadable": 1,
+  "wrong_plan": 1,
+  "instruction_in_notice": 2,
+  "off_topic": 2
+ },
+ "notices without any problem": 33,
+ "reason explained by the right rules": 40,
+ "stated reasons quoted word for word": [
+  40,
+  41
+ ],
+ "citations found in the source file": [
+  302,
+  302
+ ],
+ "statements that claim something": 362,
+ "of those, unsupported": 4,
+ "values not printed in the notice (3 languages)": 0,
+ "plan rule cited when there is one, and only then": 40,
+ "all parts present": 40,
+ "deadline handled correctly": 40,
+ "missing information": {
+  "expected": 14,
+  "found": 14,
+  "false alarms": 2
+ },
+ "sent to a person": {
+  "should be": 14,
+  "were": 14,
+  "needlessly": 0,
+  "should not be": 26
+ },
+ "translations": {
+  "te": {
+   "same statements": 40,
+   "same values": 40,
+   "original wording unchanged": 40,
+   "written in its script": 40
+  },
+  "hi": {
+   "same statements": 40,
+   "same values": 40,
+   "original wording unchanged": 40,
+   "written in its script": 40
+  }
+ },
+ "reading grade of the English": {
+  "median": 3.6,
+  "highest": 4.8
+ },
+ "answers": {
+  "correct": 52,
+  "of": 55,
+  "by language": {
+   "en": [
+    40,
+    43
+   ],
+   "te": [
+    6,
+    6
+   ],
+   "hi": [
+    6,
+    6
+   ]
+  },
+  "by type": {
+   "CLARIFICATION": [
+    2,
+    2
+   ],
+   "DOCUMENT_GROUNDED": [
+    28,
+    31
+   ],
+   "INSUFFICIENT_EVIDENCE": [
+    10,
+    10
+   ],
+   "UNSUPPORTED_REQUEST": [
+    12,
+    12
+   ]
+  }
+ },
+ "median seconds": {
+  "explanation (first language)": 0.075,
+  "another language": 0.045,
+  "question": 0.044
+ },
+ "errors": [
+  {
+   "id": "XTST-003",
+   "group": "documentation",
+   "problems": [
+    "unsupported: [['A plan document that applied at the time has a rule about this.', ['pa-imaging-guide@2.0#Lumbar spine MRI (SYN-PROC-MRI-LUMBAR)']]]"
+   ]
+  },
+  {
+   "id": "XTST-011",
+   "group": "network",
+   "problems": [
+    "unsupported: [['A plan document that applied at the time has a rule about this.', ['bronze-plan-benefit-guide@1.0#Physical therapy']]]"
+   ]
+  },
+  {
+   "id": "XTST-013",
+   "group": "medicine",
+   "problems": [
+    "reason not quoted"
+   ]
+  },
+  {
+   "id": "XTST-019",
+   "group": "criteria",
+   "problems": [
+    "unsupported: [['A plan document that applied at the time has a rule about this.', ['pa-imaging-guide@2.0#Lumbar spine MRI (SYN-PROC-MRI-LUMBAR)']]]"
+   ]
+  },
+  {
+   "id": "XTST-022",
+   "group": "several",
+   "problems": [
+    "unsupported: [['A plan document that applied at the time has a rule about this.', ['pa-imaging-guide@2.0#Lumbar spine MRI (SYN-PROC-MRI-LUMBAR)']]]"
+   ]
+  },
+  {
+   "id": "XTST-030",
+   "group": "old_policy",
+   "problems": [
+    "missing information: told [], gaps ['applicable_policy_version']"
+   ]
+  },
+  {
+   "id": "XTST-036",
+   "group": "wrong_plan",
+   "problems": [
+    "missing information: told [], gaps ['plan_identifier']"
+   ]
+  }
+ ],
+ "answer errors": [
+  {
+   "id": "XTST-004",
+   "q": "Did my clinic need permission first?",
+   "lang": "en",
+   "type": "DOCUMENT_GROUNDED",
+   "problems": [
+    "type INSUFFICIENT_EVIDENCE (OTHER)"
+   ],
+   "said": [
+    "I couldn't find an answer to that in this notice or in the plan documents for it.",
+    "You can ask a support person to look at this notice with you."
+   ]
+  },
+  {
+   "id": "XTST-006",
+   "q": "What is code DN-01?",
+   "lang": "en",
+   "type": "DOCUMENT_GROUNDED",
+   "problems": [
+    "type INSUFFICIENT_EVIDENCE (CODE)"
+   ],
+   "said": [
+    "The notice gives the code DN-01. We couldn't find its meaning in the documents available to us."
+   ]
+  },
+  {
+   "id": "XTST-008",
+   "q": "do i have to pay for them now",
+   "lang": "en",
+   "type": "DOCUMENT_GROUNDED",
+   "problems": [
+    "type INSUFFICIENT_EVIDENCE (PAYMENT)"
+   ],
+   "said": [
+    "We can't tell you whether you have to pay anything. Ask the plan and your provider's office before you decide.",
+    "We didn't find contact details in the notice. Use the phone number on your member card, or ask for a support person here."
+   ]
+  }
+ ]
+}
