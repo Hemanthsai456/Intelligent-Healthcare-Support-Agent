@@ -6,6 +6,8 @@ from app.authz.dependencies import get_current_principal
 pytestmark = pytest.mark.postgres
 
 PUBLIC_ROUTES = {("GET", "/api/v1/health"), ("POST", "/api/v1/auth/login"),
+                 ("POST", "/api/v1/auth/password-help"),  # for people who can't sign in
+                 ("GET", "/api/v1/fhir/metadata"),  # what the FHIR server can do; no records
                  ("GET", "/api/v1/health/live"), ("GET", "/api/v1/health/ready")}  # IHSA 2.0 Phase 6 probes
 # IHSA 2.0 Phase 10: no bearer token; the short-lived signed link is the credential, and the service re-checks
 # the signer's sign-in and access on every use (tests/api/test_ihsa2_phase10_downloads.py).
@@ -96,7 +98,45 @@ def test_implemented_routes_match_the_contract(app):
         # Denial Explanation Assistant, Phase 5: upload limits and the plan document behind a source.
         ("GET", "/api/v1/documents/upload-options"),
         ("GET", "/api/v1/denials/{denial_id}/cited-documents/{document_id}"),
+        # Exchange in the health standard format (HL7 FHIR R4).
+        *(("GET", f"/api/v1/fhir/{kind}/{{key}}") for kind in (
+            "Patient", "Coverage", "Organization", "Claim", "ClaimResponse", "ExplanationOfBenefit")),
+        *(("GET", f"/api/v1/fhir/{kind}") for kind in ("Claim", "ClaimResponse", "ExplanationOfBenefit")),
+        ("GET", "/api/v1/fhir/Patient/{key}/$everything"),
+        ("POST", "/api/v1/fhir/Claim"), ("POST", "/api/v1/fhir/Claim/$validate"),
         ("GET", "/api/v1/admin/policies"), ("POST", "/api/v1/admin/policies/reindex"),
+        # Claim operations: submission by the provider, decisions by the insurer, history for the member.
+        ("POST", "/api/v1/provider/eligibility"), ("POST", "/api/v1/provider/claims"),
+        ("GET", "/api/v1/provider/claims"), ("GET", "/api/v1/provider/claims/{claim_number}"),
+        ("POST", "/api/v1/provider/claims/{claim_number}/information"),
+        ("GET", "/api/v1/claim-processing"), ("GET", "/api/v1/claim-processing/{claim_number}"),
+        ("POST", "/api/v1/claim-processing/{claim_number}/decision"),
+        ("GET", "/api/v1/claims/{claim_number}/history"),
+        # Prior authorization requests, decisions and the member's view.
+        ("POST", "/api/v1/provider/authorizations"), ("GET", "/api/v1/provider/authorizations"),
+        ("GET", "/api/v1/provider/authorizations/{auth_number}"),
+        ("POST", "/api/v1/provider/authorizations/{auth_number}/information"),
+        ("POST", "/api/v1/provider/authorizations/{auth_number}/cancel"),
+        ("GET", "/api/v1/authorization-reviews"), ("GET", "/api/v1/authorization-reviews/{auth_number}"),
+        ("POST", "/api/v1/authorization-reviews/{auth_number}/decision"), ("GET", "/api/v1/my-authorizations"),
+        # Appeals against a denied claim.
+        ("POST", "/api/v1/appeals"), ("GET", "/api/v1/appeals"),
+        ("POST", "/api/v1/appeals/{appeal_number}/information"), ("POST", "/api/v1/appeals/{appeal_number}/withdraw"),
+        ("GET", "/api/v1/appeal-reviews"), ("GET", "/api/v1/appeal-reviews/{appeal_number}"),
+        ("POST", "/api/v1/appeal-reviews/{appeal_number}/decision"),
+        # Correcting and cancelling a claim, and the bills a member sends in themselves.
+        ("POST", "/api/v1/provider/claims/{claim_number}/correction"),
+        ("POST", "/api/v1/provider/claims/{claim_number}/cancellation"),
+        ("GET", "/api/v1/member/eligibility"), ("POST", "/api/v1/member/claims"),
+        ("POST", "/api/v1/member/claims/{claim_number}/information"),
+        ("POST", "/api/v1/member/claims/{claim_number}/correction"),
+        ("POST", "/api/v1/member/claims/{claim_number}/cancellation"),
+        # Notifications of the signed-in user.
+        # Own password and two-step sign-in; blocking and resetting by an administrator.
+        ("POST", "/api/v1/auth/password"), ("POST", "/api/v1/auth/two-step/setup"),
+        ("POST", "/api/v1/auth/two-step/confirm"), ("POST", "/api/v1/auth/two-step/stop"),
+        ("POST", "/api/v1/admin/users/{user_id}/access"), ("POST", "/api/v1/admin/users/{user_id}/password-reset"),
+        ("GET", "/api/v1/notifications"), ("POST", "/api/v1/notifications/read"),
     }
 
 
@@ -109,7 +149,7 @@ def test_every_non_public_route_requires_authentication(app):
                 continue
             assert get_current_principal in set(_flatten(route.dependant)), f"{method} {path} lacks auth"
             checked += 1
-    assert checked == 76
+    assert checked == 128
 
 
 def test_openapi_documents_the_response_schemas(client):

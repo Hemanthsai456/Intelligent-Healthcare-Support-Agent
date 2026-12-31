@@ -27,7 +27,7 @@ def test_login_and_me(client):  # AT-001
 def test_me_for_provider_includes_organization(client, auth):
     me = client.get("/api/v1/auth/me", headers=auth(PROVIDER_A)).json()
     assert me["member"] is None
-    assert me["organization"]["name"] == "Maplestone Family Clinic (fictional)"
+    assert me["organization"]["name"] == "Maplestone Family Clinic"
 
 
 def test_wrong_password_and_unknown_email_look_identical(client):  # AT-002

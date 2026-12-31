@@ -14,7 +14,8 @@ OWN = "SYN-CLM-2026-000101"            # member A
 OTHER = "SYN-CLM-2026-000201"          # member B
 MISSING = "SYN-CLM-2026-999999"
 DETAIL_FIELDS = {"claim_number", "member_number", "plan_code", "provider_name", "service_date", "submission_date",
-                 "status", "status_reason_code", "status_description", "last_status_change_at", "data_environment"}
+                 "status", "status_reason_code", "status_description", "last_status_change_at", "data_environment",
+                 "filed_by"}
 
 
 def test_own_claim_matches_database_exactly(client, auth, db_session):  # AT-019

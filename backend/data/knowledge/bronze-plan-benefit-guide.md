@@ -1,6 +1,6 @@
-# Synthetic Bronze Plan Benefit Guide — Plan Year 2026
+# Bronze Plan Benefit Guide — Plan Year 2026
 
-> SYNTHETIC DEMONSTRATION DOCUMENT. Plan code SYN-PLAN-BRONZE-01. Fictional benefits for the IHSA prototype only; not a real coverage document.
+> PROTOTYPE DOCUMENT. Plan code SYN-PLAN-BRONZE-01. Benefits for the IHSA prototype only; not a real coverage document.
 
 ## Primary care and specialists
 An in-network primary care office visit has a $45 copay. An in-network specialist office visit has an $80 copay. Out-of-network office visits are subject to 50% coinsurance after the deductible.

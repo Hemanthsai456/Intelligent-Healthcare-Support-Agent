@@ -46,6 +46,7 @@ _STATUS_WORDS: tuple[tuple[re.Pattern[str], str], ...] = (
                 r"(missing|requested)\s+information)\b", re.I), "PENDING_INFORMATION"),
     (re.compile(r"\b(under\s+processing|being\s+processed|in\s+process(ing)?|still\s+processing)\b", re.I),
      "UNDER_PROCESSING"),
+    (re.compile(r"\bcancell?ed\s+claims?\b|\bclaims?\b[^.?!]{0,40}\bcancell?ed\b", re.I), "CANCELLED"),
     (re.compile(r"\b(received|arrived|just\s+submitted)\b", re.I), "RECEIVED"),
 )
 _WHICH = re.compile(r"\b(which|what|any|list|show|do\s+i\s+have|are\s+there|how\s+many)\b", re.I)

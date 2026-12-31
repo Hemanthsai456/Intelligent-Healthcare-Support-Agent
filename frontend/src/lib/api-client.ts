@@ -41,8 +41,24 @@ export function buildUrl(path: string, query?: RequestOptions<unknown>["query"])
   return url.toString();
 }
 
+interface FhirIssue {
+  details?: { text?: string; coding?: { code?: string }[] };
+  expression?: string[];
+}
+
+/** Errors of the FHIR addresses: the first issue is the error itself, the others say where. */
+function parseOutcome([first, ...others]: FhirIssue[]): ReturnType<typeof parseErrorBody> {
+  return {
+    code: first?.details?.coding?.[0]?.code,
+    message: first?.details?.text,
+    details: others.map((i) => ({ field: i.expression?.[0] ?? null, issue: i.details?.text ?? "" })),
+  };
+}
+
 function parseErrorBody(body: unknown): { code?: string; message?: string; requestId?: string; details?: ApiErrorDetail[] } {
-  if (typeof body !== "object" || body === null || !("error" in body)) return {};
+  if (typeof body !== "object" || body === null) return {};
+  if ("resourceType" in body && "issue" in body && Array.isArray(body.issue)) return parseOutcome(body.issue as FhirIssue[]);
+  if (!("error" in body)) return {};
   const err = (body as { error: Record<string, unknown> }).error;
   if (typeof err !== "object" || err === null) return {};
   return {

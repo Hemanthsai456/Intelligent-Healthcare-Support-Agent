@@ -16,7 +16,7 @@ const CLAIM_PAGE = {
 const CLAIM_DETAIL = { ...CLAIM_101, member_number: "SYN-M-000001", status_description: "Additional itemized bill requested (synthetic).", data_environment: "SYNTHETIC_PROTOTYPE" };
 const GOLD = {
   plan_code: "SYN-PLAN-GOLD-01",
-  plan_name: "Synthetic Gold Plan",
+  plan_name: "Gold Plan",
   plan_year: 2026,
   effective_start: "2026-01-01",
   effective_end: "2026-12-31",
@@ -99,7 +99,7 @@ describe("benefits screen", () => {
     const { calls } = mockApi({ ...authRoutes("MEMBER"), "GET /benefits/SYN-PLAN-GOLD-01": () => json(200, GOLD) });
     const { navigate } = await renderSignedIn();
     navigate("/benefits");
-    expect(await screen.findByRole("heading", { name: "Synthetic Gold Plan" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Gold Plan" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Imaging" })).toBeInTheDocument();
     expect(screen.getByText("Listed as required")).toBeInTheDocument();
     expect(screen.queryByLabelText("Plan code")).not.toBeInTheDocument(); // members can't search other plans
@@ -114,7 +114,7 @@ describe("benefits screen", () => {
     });
     const { user, navigate } = await renderSignedIn();
     navigate("/benefits");
-    await screen.findByRole("heading", { name: "Synthetic Gold Plan" });
+    await screen.findByRole("heading", { name: "Gold Plan" });
     await user.selectOptions(screen.getByLabelText("Benefit category"), "IMAGING");
     await screen.findByText("MRI (outpatient)");
     expect(screen.queryByText("Office visit")).not.toBeInTheDocument();
@@ -138,7 +138,7 @@ describe("chat screen (Phase 4 API)", () => {
     await user.type(screen.getByLabelText("Your question"), "How many PT visits?");
     await user.keyboard("{Enter}");
     expect(await screen.findByText(/limited to 20 visits per plan year \[C1\]/)).toBeInTheDocument();
-    expect(screen.getByText("Synthetic Gold Plan Benefit Guide")).toBeInTheDocument();
+    expect(screen.getByText("Gold Plan Benefit Guide")).toBeInTheDocument();
     expect(screen.getByText("Supported by sources")).toBeInTheDocument();
     const sent = calls.find((c) => c.path === "/chat")!;
     expect(sent.body).toMatchObject({ message: "How many PT visits?", session_id: null });
@@ -340,7 +340,7 @@ describe("chat rendering safety and unavailable mode", () => {
         answer_type: "DOCUMENT_GROUNDED",
         evidence_status: "SUPPORTED",
         answer_text: "<img src=x onerror=alert(1)> Office visits cost $20 [C1].",
-        citations: [{ marker: "C1", chunk_id: "c", document_id: "d", document_title: "Synthetic Gold Plan Benefit Guide", document_type: "BENEFIT_GUIDE", document_version: "1.0", effective_date: null, section_heading: "Primary care", page_start: 3, page_end: 3, excerpt: "Office visits: $20 copay." }],
+        citations: [{ marker: "C1", chunk_id: "c", document_id: "d", document_title: "Gold Plan Benefit Guide", document_type: "BENEFIT_GUIDE", document_version: "1.0", effective_date: null, section_heading: "Primary care", page_start: 3, page_end: 3, excerpt: "Office visits: $20 copay." }],
         tool_executions: [],
         proposed_actions: [],
         escalation: { offered: false, reason: null },
@@ -354,7 +354,7 @@ describe("chat rendering safety and unavailable mode", () => {
     await user.click(screen.getByRole("button", { name: "Send" }));
     expect(await screen.findByText(/Office visits cost \$20/)).toBeInTheDocument();
     expect(document.querySelector(".messages img")).toBeNull(); // HTML is shown as text, never executed
-    expect(screen.getByText("Synthetic Gold Plan Benefit Guide")).toBeInTheDocument();
+    expect(screen.getByText("Gold Plan Benefit Guide")).toBeInTheDocument();
     expect(screen.getByText("Effective date not stated")).toBeInTheDocument();
     expect(screen.getByText("Supported by sources")).toBeInTheDocument();
   });
@@ -466,7 +466,7 @@ describe("customer-friendly assistant", () => {
 });
 
 describe("plan documents", () => {
-  const SUMMARY = { document_id: "d1", title: "Synthetic Gold Plan Benefit Guide", version: "1.0", document_type: "BENEFIT_GUIDE", effective_date: "2026-01-01", plan_name: "Synthetic Gold Plan", is_my_plan: true };
+  const SUMMARY = { document_id: "d1", title: "Gold Plan Benefit Guide", version: "1.0", document_type: "BENEFIT_GUIDE", effective_date: "2026-01-01", plan_name: "Gold Plan", is_my_plan: true };
   const DETAIL = {
     ...SUMMARY,
     sections: [

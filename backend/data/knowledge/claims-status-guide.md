@@ -1,6 +1,6 @@
-# Synthetic Claims Status Guide
+# Claims Status Guide
 
-> SYNTHETIC DEMONSTRATION DOCUMENT. Explains the claim statuses used in the IHSA prototype. It does not contain any member's claim data.
+> PROTOTYPE DOCUMENT. Explains the claim statuses used in the IHSA prototype. It does not contain any member's claim data.
 
 ## What each claim status means
 - **Received**: the claim has arrived and is waiting to be processed. Most claims move to Under processing within 3 business days.

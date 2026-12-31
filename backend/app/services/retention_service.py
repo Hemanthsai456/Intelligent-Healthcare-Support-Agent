@@ -3,8 +3,9 @@
 
 - Conversation sessions (messages, citations, feedback by cascade): deleted once `expires_at` passes.
 - Uploaded documents past `expires_at`: file deleted from private storage, extracted field values
-  deleted, row soft-deleted (`deleted_at`). Kept while linked to a non-terminal support case, or to a
-  case closed/cancelled less than 30 days ago (SEC-13).
+  deleted, row soft-deleted (`deleted_at`). Kept while linked to a non-terminal support case, claim, appeal
+  or authorization request, or to one closed less than 30 days ago (SEC-13).
+- Notifications older than 90 days, read or not: the records they point to stay.
 - Revoked tokens past `expires_at` (the token can't be used any more anyway).
 - Audit events are NOT purged here: audit_logs is append-only for the application role (DB trigger);
   the 365-day purge needs a separate maintenance role (SEC-17), not provisioned in this prototype.
@@ -22,6 +23,10 @@ from sqlalchemy.orm import Session
 from app.documents.storage import FileStorage, StorageError
 from app.models import (
     ChecklistEvidenceLink,
+    Claim,
+    ClaimAppeal,
+    ClaimAppealDocument,
+    ClaimDocument,
     ConversationSession,
     DenialNotice,
     DenialRelatedDocument,
@@ -29,6 +34,9 @@ from app.models import (
     DocumentProcessingJob,
     DocumentReviewItem,
     ExtractedField,
+    Notification,
+    PriorAuthorization,
+    PriorAuthorizationDocument,
     RevokedToken,
     SupportCase,
     SupportCaseDocument,
@@ -37,6 +45,7 @@ from app.models import (
 
 logger = logging.getLogger(__name__)
 CASE_GRACE = timedelta(days=30)
+NOTIFICATION_PERIOD = timedelta(days=90)
 
 
 @dataclass
@@ -48,17 +57,37 @@ class CleanupReport:
     files_deleted: int = 0
     file_errors: int = 0
     revoked_tokens_deleted: int = 0
+    notifications_deleted: int = 0
     dry_run: bool = False
 
 
 def _protected(now: datetime):
-    """Documents linked to a case that is still open, or closed/cancelled less than 30 days ago."""
-    return exists().where(
+    """Documents linked to a case, claim, appeal or authorization request that is still open, or was closed less than 30
+    days ago."""
+    case = exists().where(
         SupportCaseDocument.uploaded_document_id == UploadedDocument.id,
         SupportCaseDocument.case_id == SupportCase.id,
         or_(SupportCase.status.not_in(("CLOSED", "CANCELLED")),
             SupportCase.updated_at > now - CASE_GRACE),
     )
+    claim = exists().where(
+        ClaimDocument.uploaded_document_id == UploadedDocument.id, ClaimDocument.claim_id == Claim.id,
+        or_(Claim.status.not_in(("PROCESSED_PAID", "PROCESSED_DENIED", "CANCELLED")),
+            Claim.last_status_change_at > now - CASE_GRACE),
+    )
+    request = exists().where(
+        PriorAuthorizationDocument.uploaded_document_id == UploadedDocument.id,
+        PriorAuthorizationDocument.authorization_id == PriorAuthorization.id,
+        or_(PriorAuthorization.status.not_in(("APPROVED", "DENIED", "CANCELLED")),
+            PriorAuthorization.last_status_change_at > now - CASE_GRACE),
+    )
+    appeal = exists().where(
+        ClaimAppealDocument.uploaded_document_id == UploadedDocument.id,
+        ClaimAppealDocument.appeal_id == ClaimAppeal.id,
+        or_(ClaimAppeal.status.not_in(("OVERTURNED", "UPHELD", "WITHDRAWN")),
+            ClaimAppeal.last_status_change_at > now - CASE_GRACE),
+    )
+    return or_(case, claim, appeal, request)
 
 
 _DELETE_BATCH = 500
@@ -96,6 +125,9 @@ def run(db: Session, storage: FileStorage, *, now: datetime | None = None, dry_r
     report.documents_expired = len(docs)
     token_ids = list(db.scalars(select(RevokedToken.jti).where(RevokedToken.expires_at <= now)))
     report.revoked_tokens_deleted = len(token_ids)
+    old_notifications = Notification.created_at <= now - NOTIFICATION_PERIOD
+    report.notifications_deleted = db.scalar(
+        select(func.count()).select_from(Notification).where(old_notifications))
     if dry_run:
         return report
 
@@ -112,6 +144,7 @@ def run(db: Session, storage: FileStorage, *, now: datetime | None = None, dry_r
         db.execute(delete(ChecklistEvidenceLink).where(ChecklistEvidenceLink.uploaded_document_id.in_(batch)))
     for doc in docs:
         doc.deleted_at = now
+    db.execute(delete(Notification).where(old_notifications))
     for batch in _chunks(token_ids):
         db.execute(delete(RevokedToken).where(RevokedToken.jti.in_(batch)))
     db.commit()

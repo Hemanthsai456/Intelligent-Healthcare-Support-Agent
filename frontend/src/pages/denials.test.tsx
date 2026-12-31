@@ -161,7 +161,7 @@ describe("Denial help", () => {
   });
 
   it("saves a correction next to the extracted value, then confirms", async () => {
-    const correction = { value: "2026-12-03", corrected_at: "2026-12-29T11:00:00Z", corrected_by: "Priya Synthetic" };
+    const correction = { value: "2026-12-03", corrected_at: "2026-12-29T11:00:00Z", corrected_by: "Priya Sharma" };
     const bodies: unknown[] = [];
     const corrected = notice({ fields: notice().fields.map((f) => (f.field_name === "date_of_service" ? { ...f, correction } : f)) });
     mockApi(routes({ "POST /denials/n-1/details": ({ body }) => { bodies.push(body); return json(200, bodies.length === 1 ? corrected : { ...corrected, status: "DETAILS_CONFIRMED", confirmed_at: "2026-12-29T11:01:00Z" }); } }));

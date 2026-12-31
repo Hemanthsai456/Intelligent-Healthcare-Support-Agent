@@ -62,7 +62,7 @@ In the lists, `?` marks a column that may be empty, and brackets after a foreign
 
 <!-- generated: start -->
 
-39 tables.
+48 tables.
 
 ### People and organisations
 
@@ -103,12 +103,12 @@ Payer and provider organisations.
 
 Accounts, password hash, role and status.
 
-- **Columns:** `email`, `display_name`, `password_hash`?, `role`, `organization_id`?, `account_status`, `failed_login_count`, `last_login_at`?, `id`, `is_synthetic`, `updated_at`, `created_at`
+- **Columns:** `email`, `display_name`, `password_hash`?, `role`, `organization_id`?, `account_status`, `failed_login_count`, `last_login_at`?, `token_version`, `password_changed_at`?, `must_change_password`, `temporary_password_expires_at`?, `two_step_salt`?, `two_step_enabled_at`?, `two_step_last_step`?, `recovery_code_hashes`, `id`, `is_synthetic`, `updated_at`, `created_at`
 - **Primary key:** `id`
 - **Foreign keys:** `organization_id` → `organizations.id` (restrict)
 - **Unique:** `email`
 - **Indexes:** `ix_users_organization_id`, `ix_users_role`
-- **Checks:** account_status_valid, email_lowercase, failed_login_count_non_negative, org_required_for_staff, role_valid
+- **Checks:** account_status_valid, email_lowercase, failed_login_count_non_negative, org_required_for_staff, role_valid, two_step_has_salt
 
 #### members
 
@@ -139,6 +139,26 @@ erDiagram
   members ||--o{ claims : member_id
   plans ||--o{ claims : plan_id
   organizations |o--o{ claims : provider_organization_id
+  users |o--o{ claims : submitted_by_user_id
+  claims ||--o{ claim_events : claim_id
+  users ||--o{ claim_events : actor_user_id
+  claims ||--o{ claim_documents : claim_id
+  uploaded_documents ||--o{ claim_documents : uploaded_document_id
+  users ||--o{ notifications : user_id
+  claims ||--o{ claim_appeals : claim_id
+  users ||--o{ claim_appeals : filed_by_user_id
+  claim_appeals ||--o{ claim_appeal_events : appeal_id
+  users ||--o{ claim_appeal_events : actor_user_id
+  claim_appeals ||--o{ claim_appeal_documents : appeal_id
+  uploaded_documents ||--o{ claim_appeal_documents : uploaded_document_id
+  members ||--o{ prior_authorizations : member_id
+  plans ||--o{ prior_authorizations : plan_id
+  organizations ||--o{ prior_authorizations : provider_organization_id
+  users ||--o{ prior_authorizations : requested_by_user_id
+  prior_authorizations ||--o{ prior_authorization_events : authorization_id
+  users ||--o{ prior_authorization_events : actor_user_id
+  prior_authorizations ||--o{ prior_authorization_documents : authorization_id
+  uploaded_documents ||--o{ prior_authorization_documents : uploaded_document_id
   plans {
     uuid source_document_id FK
     uuid id PK
@@ -151,7 +171,51 @@ erDiagram
     uuid member_id FK
     uuid plan_id FK
     uuid provider_organization_id FK
+    uuid submitted_by_user_id FK
     uuid id PK
+  }
+  claim_events {
+    uuid claim_id FK
+    uuid actor_user_id FK
+    uuid id PK
+  }
+  claim_documents {
+    uuid claim_id PK, FK
+    uuid uploaded_document_id PK, FK
+  }
+  notifications {
+    uuid user_id FK
+    uuid id PK
+  }
+  claim_appeals {
+    uuid claim_id FK
+    uuid filed_by_user_id FK
+    uuid id PK
+  }
+  claim_appeal_events {
+    uuid appeal_id FK
+    uuid actor_user_id FK
+    uuid id PK
+  }
+  claim_appeal_documents {
+    uuid appeal_id PK, FK
+    uuid uploaded_document_id PK, FK
+  }
+  prior_authorizations {
+    uuid member_id FK
+    uuid plan_id FK
+    uuid provider_organization_id FK
+    uuid requested_by_user_id FK
+    uuid id PK
+  }
+  prior_authorization_events {
+    uuid authorization_id FK
+    uuid actor_user_id FK
+    uuid id PK
+  }
+  prior_authorization_documents {
+    uuid authorization_id PK, FK
+    uuid uploaded_document_id PK, FK
   }
 ```
 
@@ -178,14 +242,100 @@ Cost share, limits and authorization need per service.
 
 #### claims
 
-Synthetic claims with their recorded status.
+Synthetic claims: service, amounts, status and version.
 
-- **Columns:** `claim_number`, `member_id`, `plan_id`, `provider_organization_id`?, `service_date`, `submission_date`, `status`, `status_reason_code`?, `status_description`?, `billed_amount`?, `last_status_change_at`, `id`, `is_synthetic`, `updated_at`, `created_at`
+- **Columns:** `claim_number`, `member_id`, `plan_id`, `provider_organization_id`?, `service_date`, `submission_date`, `status`, `status_reason_code`?, `status_description`?, `billed_amount`?, `last_status_change_at`, `submitted_by_user_id`?, `filed_by`, `care_provider_name`?, `service_name`?, `prior_auth_number`?, `allowed_amount`?, `plan_paid_amount`?, `member_responsibility`?, `version`, `id`, `is_synthetic`, `updated_at`, `created_at`
 - **Primary key:** `id`
-- **Foreign keys:** `member_id` → `members.id` (restrict), `plan_id` → `plans.id` (restrict), `provider_organization_id` → `organizations.id` (restrict)
+- **Foreign keys:** `member_id` → `members.id` (restrict), `plan_id` → `plans.id` (restrict), `provider_organization_id` → `organizations.id` (restrict), `submitted_by_user_id` → `users.id` (restrict)
 - **Unique:** `claim_number`
 - **Indexes:** `ix_claims_member_id_submission_date`, `ix_claims_plan_id`, `ix_claims_provider_organization_id`, `ix_claims_status`
-- **Checks:** billed_amount_non_negative, claim_number_format, status_valid, submission_after_service
+- **Checks:** amounts_consistent, billed_amount_non_negative, claim_number_format, filed_by_valid, status_valid, submission_after_service
+
+#### claim_events
+
+Every step of a claim, with who took it. Can't be changed.
+
+- **Columns:** `claim_id`, `event_type`, `from_status`?, `to_status`, `actor_user_id`, `reason_code`?, `note`?, `changes`?, `id`, `created_at`
+- **Primary key:** `id`
+- **Foreign keys:** `claim_id` → `claims.id` (cascade), `actor_user_id` → `users.id` (restrict)
+- **Indexes:** `ix_claim_events_claim_created`
+- **Checks:** event_type_valid
+
+#### claim_documents
+
+Files attached to a claim; the insurer can open these.
+
+- **Columns:** `claim_id`, `uploaded_document_id`, `linked_at`
+- **Primary key:** `claim_id`, `uploaded_document_id`
+- **Foreign keys:** `claim_id` → `claims.id` (cascade), `uploaded_document_id` → `uploaded_documents.id`
+
+#### notifications
+
+One line per person per change: a number and what happened. Deleted after 90 days.
+
+- **Columns:** `user_id`, `kind`, `title`, `link`, `read_at`?, `id`, `created_at`
+- **Primary key:** `id`
+- **Foreign keys:** `user_id` → `users.id` (cascade)
+- **Indexes:** `ix_notifications_unread`, `ix_notifications_user_created`
+- **Checks:** kind_valid, link_internal
+
+#### claim_appeals
+
+Appeals: who filed, why, status and version. One per claim unless withdrawn.
+
+- **Columns:** `appeal_number`, `claim_id`, `filed_by`, `filed_by_user_id`, `reason`, `denial_description`?, `status`, `status_description`, `last_status_change_at`, `version`, `id`, `is_synthetic`, `updated_at`, `created_at`
+- **Primary key:** `id`
+- **Foreign keys:** `claim_id` → `claims.id` (cascade), `filed_by_user_id` → `users.id` (restrict)
+- **Unique:** `appeal_number`
+- **Indexes:** `ix_claim_appeals_status`, `uq_claim_appeals_one_per_claim` (unique)
+- **Checks:** appeal_number_format, filed_by_valid, status_valid
+
+#### claim_appeal_events
+
+Every step of an appeal, with who took it. Can't be changed.
+
+- **Columns:** `appeal_id`, `event_type`, `from_status`?, `to_status`, `actor_user_id`, `note`?, `id`, `created_at`
+- **Primary key:** `id`
+- **Foreign keys:** `appeal_id` → `claim_appeals.id` (cascade), `actor_user_id` → `users.id` (restrict)
+- **Indexes:** `ix_claim_appeal_events_appeal_created`
+- **Checks:** event_type_valid
+
+#### claim_appeal_documents
+
+Files attached to an appeal; the insurer can open these.
+
+- **Columns:** `appeal_id`, `uploaded_document_id`, `linked_at`
+- **Primary key:** `appeal_id`, `uploaded_document_id`
+- **Foreign keys:** `appeal_id` → `claim_appeals.id` (cascade), `uploaded_document_id` → `uploaded_documents.id`
+
+#### prior_authorizations
+
+Requests: service, date, status, validity period and version.
+
+- **Columns:** `auth_number`, `member_id`, `plan_id`, `provider_organization_id`, `requested_by_user_id`, `service_name`, `service_date`, `urgency`, `justification`, `status`, `status_reason_code`?, `status_description`, `valid_from`?, `valid_to`?, `last_status_change_at`, `version`, `id`, `is_synthetic`, `updated_at`, `created_at`
+- **Primary key:** `id`
+- **Foreign keys:** `member_id` → `members.id` (restrict), `plan_id` → `plans.id` (restrict), `provider_organization_id` → `organizations.id` (restrict), `requested_by_user_id` → `users.id` (restrict)
+- **Unique:** `auth_number`
+- **Indexes:** `ix_prior_authorizations_member_id`, `ix_prior_authorizations_provider_organization_id`, `ix_prior_authorizations_status`
+- **Checks:** approval_has_period, auth_number_format, period_ordered, status_valid, urgency_valid
+
+#### prior_authorization_events
+
+Every step of a request, with who took it. Can't be changed.
+
+- **Columns:** `authorization_id`, `event_type`, `from_status`?, `to_status`, `actor_user_id`, `reason_code`?, `note`?, `id`, `created_at`
+- **Primary key:** `id`
+- **Foreign keys:** `authorization_id` → `prior_authorizations.id` (cascade), `actor_user_id` → `users.id` (restrict)
+- **Indexes:** `ix_prior_authorization_events_auth_created`
+- **Checks:** event_type_valid
+
+#### prior_authorization_documents
+
+Files attached to a request; the insurer can open these.
+
+- **Columns:** `authorization_id`, `uploaded_document_id`, `linked_at`
+- **Primary key:** `authorization_id`, `uploaded_document_id`
+- **Foreign keys:** `authorization_id` → `prior_authorizations.id` (cascade), `uploaded_document_id` → `uploaded_documents.id`
 
 ### Plan documents for retrieval
 

@@ -16,7 +16,13 @@ from app.rag.embeddings import Embedder, get_embedder
 from app.schemas.common import ErrorResponse
 from app.schemas.denial_evidence import PolicyDocument, ReindexRequest, ReindexResult
 from app.schemas.support_case import AgentSummary
-from app.schemas.user_admin import CreateUserRequest, ManagedUser, UserFormOptions
+from app.schemas.user_admin import (
+    CreateUserRequest,
+    ManagedUser,
+    TemporaryPassword,
+    UserAccessRequest,
+    UserFormOptions,
+)
 from app.services import (
     admin_service,
     operations_analytics,
@@ -107,7 +113,7 @@ def get_user_options(db: Db, principal: UserManager) -> UserFormOptions:
 @router.get("/users", response_model=list[ManagedUser], responses=_ERRORS, summary="All user accounts")
 def get_users(
     db: Db, audit: Audit, principal: UserManager,
-    role: Annotated[Literal["MEMBER", "PROVIDER", "SUPPORT_AGENT", "ADMIN"] | None, Query()] = None,
+    role: Annotated[Literal["MEMBER", "PROVIDER", "SUPPORT_AGENT", "CLAIMS_PROCESSOR", "ADMIN"] | None, Query()] = None,
 ) -> list[ManagedUser]:
     result = user_admin_service.list_users(db, role)
     audit.record("USERS_VIEWED", AuditOutcome.SUCCESS, actor=principal, resource_type="user")
@@ -116,9 +122,25 @@ def get_users(
 
 @router.post("/users", response_model=ManagedUser, status_code=201,
              responses={s: {"model": ErrorResponse} for s in (401, 403, 409, 422)},
-             summary="Create a member, provider or support agent")
+             summary="Create a member, provider, support agent or claims processor")
 def create_user(body: CreateUserRequest, db: Db, audit: Audit, principal: UserManager) -> ManagedUser:
     return user_admin_service.create_user(db, audit, principal, body)
+
+
+_CHANGE = {s: {"model": ErrorResponse} for s in (401, 403, 404, 409, 422)}
+
+
+@router.post("/users/{user_id}/access", response_model=ManagedUser, responses=_CHANGE,
+             summary="Block or unblock a user, or turn off their two-step sign-in; their sessions end at once")
+def change_user_access(user_id: UUID, body: UserAccessRequest, db: Db, audit: Audit,
+                       principal: UserManager) -> ManagedUser:
+    return user_admin_service.change_access(db, audit, principal, user_id, body.action)
+
+
+@router.post("/users/{user_id}/password-reset", response_model=TemporaryPassword, responses=_CHANGE,
+             summary="Give a user a temporary password, shown once and valid for 24 hours")
+def reset_user_password(user_id: UUID, db: Db, audit: Audit, principal: UserManager) -> TemporaryPassword:
+    return user_admin_service.reset_password(db, audit, principal, user_id)
 
 
 Configurer = Annotated[Principal, Depends(require_any_permission(Permission.CONFIG_MANAGE))]

@@ -442,7 +442,8 @@ def upload(
 class DocumentInUseError(AppError):
     status_code = 409
     code = "DOCUMENT_IN_USE"
-    message = "This document is linked to a support case or a checklist, so it can't be removed now."
+    message = ("This document is linked to a support case, a checklist, a claim, an appeal or an authorization "
+               "request, so it can't be removed now.")
 
 
 def delete_document(db: Session, audit: AuditService, storage: FileStorage, principal: Principal,
@@ -498,7 +499,7 @@ def list_documents(db: Session, principal: Principal, limit: int = 50) -> Docume
 
 def authorize_read(db: Session, audit: AuditService, principal: Principal,
                     document_id: UUID) -> tuple[UploadedDocument, bool]:
-    """Returns (document, is_case_linked_agent)."""
+    """Returns (document, read by staff who don't own it)."""
     from app.services import support_case_service  # local import: avoids a service import cycle
 
     doc = db.get(UploadedDocument, document_id)
@@ -506,6 +507,17 @@ def authorize_read(db: Session, audit: AuditService, principal: Principal,
             and support_case_service.case_linked(db, principal, document_id=document_id)):
         return doc, True
     return owned_document(db, audit, principal, document_id), False
+
+
+def _authorize_download(db: Session, audit: AuditService, principal: Principal,
+                        document_id: UUID) -> UploadedDocument:
+    """The read rule, plus files attached to a claim, appeal or authorization request this person works on. Those
+    stay available until retention removes them, even if the owner's own period has ended."""
+    from app.services import attachments  # local import: avoids a service import cycle
+
+    if attachments.downloadable(db, principal, document_id):
+        return db.get_one(UploadedDocument, document_id)
+    return authorize_read(db, audit, principal, document_id)[0]
 
 
 def get_document(db: Session, audit: AuditService, principal: Principal, document_id: UUID) -> DocumentDetail:
@@ -596,8 +608,8 @@ class LinkNotValidError(AppError):
 
 def create_download_link(db: Session, audit: AuditService, settings: Settings, principal: Principal,
                          document_id: UUID) -> DownloadLink:
-    """Same access rule as get_document. The link is to the API, never to the storage bucket."""
-    doc, _ = authorize_read(db, audit, principal, document_id)
+    """The link is to the API, never to the storage bucket."""
+    doc = _authorize_download(db, audit, principal, document_id)
     if doc.scan_status == "QUARANTINED":
         raise DocumentQuarantinedError()
     token, expires = links.sign(settings.jwt_secret.get_secret_value(), doc.id, principal.user_id,
@@ -626,7 +638,7 @@ def download_by_link(db: Session, audit: AuditService, settings: Settings, stora
                      resource_ref=str(claims.document_id), reason_code="LINK_SIGNED_OUT")
         raise LinkNotValidError()
     try:
-        doc, _ = authorize_read(db, audit, principal, claims.document_id)
+        doc = _authorize_download(db, audit, principal, claims.document_id)
     except NotFoundError:
         raise LinkNotValidError() from None  # access ended since the link was made (ACCESS_DENIED audited)
     if doc.scan_status == "QUARANTINED":

@@ -25,7 +25,7 @@ export function typeNames(limits: UploadLimits, or = "or"): string {
 const defaultText = (limits: UploadLimits): DropzoneText => ({
   drop: "Drop a file here or choose one",
   choose: "Choose file",
-  hint: `${typeNames(limits)} · up to ${formatBytes(limits.max_bytes)} · synthetic sample documents only`,
+  hint: `${typeNames(limits)} · up to ${formatBytes(limits.max_bytes)} · sample documents only`,
   problem: {
     type: `Only ${typeNames(limits, "and")} files are supported.`,
     mismatch: "The file type doesn't match its extension.",

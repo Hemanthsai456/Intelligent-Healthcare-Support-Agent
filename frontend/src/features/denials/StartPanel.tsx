@@ -87,7 +87,7 @@ export function StartPanel({ onStarted }: { onStarted: (id: string) => void }) {
   return (
     <section className="section card" aria-labelledby="denial-start">
       <h2 id="denial-start">{t.startTitle}</h2>
-      <Alert tone="info">{t.synthetic}</Alert>
+      <Alert tone="info">{t.samplesOnly}</Alert>
       <div className="denial-start">
         <div>
           <div className="field denial-kind">

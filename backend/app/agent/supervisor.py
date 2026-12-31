@@ -110,7 +110,7 @@ class Supervisor:
         plan = workflows.choose(self.db, earlier_ctx) == "authorization_readiness"
         if not plan and Route(route(plain_words(earlier), has_history=False)[1]) is not Route.REQUIREMENTS:
             return None
-        name = matches[0].display_name.replace(" (fictional requirement set)", "")
+        name = matches[0].display_name
         code = matches[0].procedure_code
         question = (f"{earlier} ({name}, {code})" if plan
                     else f"What documents are required for {name} prior authorization ({code})?")

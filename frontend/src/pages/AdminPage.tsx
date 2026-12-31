@@ -2,6 +2,7 @@
 // or /admin/audit-events (database aggregates). A failed request shows an error, never zeros; a value
 // with no underlying data (e.g. a median with no resolved cases) shows "—", not 0.
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 
 import { Alert, Button, EmptyState, ErrorState, LoadingState, PageHeader } from "../components/ui";
 import { useRequest } from "../hooks/useRequest";
@@ -319,6 +320,12 @@ const TABS = ["Overview", "Support operations", "Knowledge gaps", "Audit log", "
 
 export function AdminPage() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Overview");
+  const { key, search } = useLocation();
+  useEffect(() => {
+    // A notification links to one tab.
+    const linked = TABS.find((t) => t === new URLSearchParams(search).get("tab"));
+    if (linked) setTab(linked);
+  }, [key, search]);
   const [from, setFrom] = useState(daysAgo(29));
   const [to, setTo] = useState(isoDay(new Date()));
   const [range, setRange] = useState({ from: daysAgo(29), to: isoDay(new Date()) });
@@ -333,7 +340,7 @@ export function AdminPage() {
     <>
       <PageHeader
         title="Admin dashboard"
-        description="Counts from the synthetic prototype's own records: cases, assistant answers, tool calls, document analyses and audit events. Nothing here is estimated or sample data."
+        description="Counts from the app's own records: cases, assistant answers, tool calls, document analyses and audit events. Nothing here is estimated or sample data."
       />
       <div className="row" role="tablist" aria-label="Dashboard sections">
         {TABS.map((t) => (

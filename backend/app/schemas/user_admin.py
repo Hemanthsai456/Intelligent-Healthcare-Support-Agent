@@ -7,7 +7,7 @@ from pydantic import Field, field_validator, model_validator
 
 from app.schemas.common import PLAN_CODE_PATTERN, ApiModel, RequestModel, UtcDatetime
 
-ManagedRole = Literal["MEMBER", "PROVIDER", "SUPPORT_AGENT"]
+ManagedRole = Literal["MEMBER", "PROVIDER", "SUPPORT_AGENT", "CLAIMS_PROCESSOR"]
 SYNTHETIC_EMAIL_DOMAIN = "example.test"
 
 
@@ -32,7 +32,7 @@ class CreateUserRequest(RequestModel):
         if self.role == "MEMBER" and not self.plan_code:
             raise ValueError("a member needs a plan")
         if self.role != "MEMBER" and not self.organization_id:
-            raise ValueError("providers and support agents need an organization")
+            raise ValueError("providers, support agents and claims processors need an organization")
         return self
 
 
@@ -47,6 +47,18 @@ class ManagedUser(ApiModel):
     plan_name: str | None
     created_at: UtcDatetime
     last_login_at: UtcDatetime | None
+    setup_pending: bool = Field(description="Still has to choose their own credentials at sign-in.")
+    two_step_enabled: bool
+    open_case_count: int = Field(description="Support cases this agent still holds.")
+
+
+class UserAccessRequest(RequestModel):
+    action: Literal["BLOCK", "UNBLOCK", "TURN_OFF_TWO_STEP"]
+
+
+class TemporaryPassword(ApiModel):
+    temporary_password: str = Field(description="Shown only in this answer. The user must replace it at sign-in.")
+    expires_at: UtcDatetime
 
 
 class PlanOption(ApiModel):

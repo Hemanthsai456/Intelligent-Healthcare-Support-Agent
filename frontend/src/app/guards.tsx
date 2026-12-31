@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 
 import { useSession } from "../features/auth/session";
+import { ChooseOwnPasswordPage } from "../pages/AccountPage";
 import { AccessDeniedPage } from "../pages/StatusPages";
 
 /** Sends signed-out users to /login, remembering where they were going. */
 export function RequireSession({ children }: { children: ReactNode }) {
-  const { status } = useSession();
+  const { status, user } = useSession();
   const location = useLocation();
   if (status !== "signed_in") {
     // Only an expired session returns to where it was; after a sign-out the next person starts fresh.
@@ -16,6 +17,7 @@ export function RequireSession({ children }: { children: ReactNode }) {
       <Navigate to="/login" replace />
     );
   }
+  if (user?.setup_pending) return <ChooseOwnPasswordPage />;
   return <>{children}</>;
 }
 

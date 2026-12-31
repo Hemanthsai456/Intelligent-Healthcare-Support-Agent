@@ -61,7 +61,19 @@ Stop the backend afterwards:
   `backend/.env`. It is never printed.
 - Report: `e2e-report/index.html`; traces and screenshots of failures in `test-results/` (both git-ignored).
 
+`claims-flow.spec.ts` has a provider, the insurer and the member signed in at the same time: a claim is submitted, questioned,
+paid, and another one denied, while the member's page updates by itself. It runs alone too: `npx playwright test claims-flow`.
+
+`authorizations-flow.spec.ts` does the same for a prior authorization: requested with a document, questioned, approved, then used on a
+claim. `appeals-flow.spec.ts` follows a denied claim that the member appeals and a second claims processor pays. `notifications-flow.spec.ts` follows the bell from a new
+claim to its decision. `accounts-flow.spec.ts`
+follows a new user from the first password to two-step sign-in, a reset and a block. `claim-changes-flow.spec.ts` has a member send in,
+correct and cancel bills, and a clinic correct and cancel a claim. `fhir-flow.spec.ts` sends a claim as a
+FHIR file and downloads the member's records. They need a fresh copy of the database, because the same request or claim can't be sent twice.
+
 `phase8-tour.spec.ts` is the demonstration: one notice from sign-in to the review by an agent. With `TOUR_SCREENSHOTS` set to a folder it saves the pictures
 of `docs/screenshots`.
 
 Not covered: the assistant's Telugu and Hindi views, the staff readiness review screens, and any browser other than Chrome.
+
+To run the browser tests while the app is already open on port 5173, use another port: add `--cors-origin http://localhost:5183` to the prepare command and set `E2E_WEB_PORT=5183`.

@@ -19,7 +19,7 @@ const en = {
   back: "Back to denial help",
   // start
   startTitle: "Add a denial notice",
-  synthetic: "Synthetic sample documents only. Don't upload real personal or health information.",
+  samplesOnly: "Sample documents only. Don't upload real personal or health information.",
   kindTitle: "What was denied?",
   kind: {
     MEDICAL_CLAIM: "A medical claim", PRIOR_AUTHORIZATION: "A prior authorization request", MEDICATION: "A medication",
@@ -238,7 +238,7 @@ const te: DenialTexts = {
   addAnother: "మరో నోటీసు జోడించండి",
   back: "తిరస్కరణ సహాయానికి తిరిగి వెళ్లండి",
   startTitle: "తిరస్కరణ నోటీసు జోడించండి",
-  synthetic: "కల్పిత నమూనా పత్రాలు మాత్రమే. నిజమైన వ్యక్తిగత లేదా ఆరోగ్య సమాచారాన్ని అప్‌లోడ్ చేయవద్దు.",
+  samplesOnly: "నమూనా పత్రాలు మాత్రమే. నిజమైన వ్యక్తిగత లేదా ఆరోగ్య సమాచారాన్ని అప్‌లోడ్ చేయవద్దు.",
   kindTitle: "ఏది తిరస్కరించారు?",
   kind: {
     MEDICAL_CLAIM: "వైద్య క్లెయిమ్", PRIOR_AUTHORIZATION: "ముందస్తు అనుమతి అభ్యర్థన", MEDICATION: "మందు",
@@ -446,7 +446,7 @@ const hi: DenialTexts = {
   addAnother: "दूसरा नोटिस जोड़ें",
   back: "अस्वीकृति में मदद पर वापस जाएँ",
   startTitle: "अस्वीकृति नोटिस जोड़ें",
-  synthetic: "सिर्फ़ काल्पनिक नमूना दस्तावेज़। असली निजी या स्वास्थ्य जानकारी अपलोड न करें।",
+  samplesOnly: "सिर्फ़ नमूना दस्तावेज़। असली निजी या स्वास्थ्य जानकारी अपलोड न करें।",
   kindTitle: "क्या अस्वीकार हुआ?",
   kind: {
     MEDICAL_CLAIM: "मेडिकल क्लेम", PRIOR_AUTHORIZATION: "पूर्व अनुमति का अनुरोध", MEDICATION: "दवा",

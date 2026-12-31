@@ -1,6 +1,6 @@
-# Synthetic Support Agent Procedures (Internal)
+# Support Agent Procedures (Internal)
 
-> SYNTHETIC DEMONSTRATION DOCUMENT. Internal audience: support agents. Not shown to members or providers.
+> PROTOTYPE DOCUMENT. Internal audience: support agents. Not shown to members or providers.
 
 ## Queue handling
 Agents take unassigned cases from the queue oldest first, except cases with the escalation reason Approval required, which are taken first.

@@ -1,7 +1,7 @@
 // Types mirroring the backend Pydantic schemas (backend/app/schemas/*) and doc 06.
 // Phases 2, 4 and 5 endpoints are implemented; types marked "planned" follow the Phase 1 contract only.
 
-export type Role = "MEMBER" | "PROVIDER" | "SUPPORT_AGENT" | "ADMIN";
+export type Role = "MEMBER" | "PROVIDER" | "SUPPORT_AGENT" | "CLAIMS_PROCESSOR" | "ADMIN";
 export type DataEnvironment = "SYNTHETIC_PROTOTYPE";
 
 export const CLAIM_STATUSES = [
@@ -10,6 +10,7 @@ export const CLAIM_STATUSES = [
   "PENDING_INFORMATION",
   "PROCESSED_PAID",
   "PROCESSED_DENIED",
+  "CANCELLED",
 ] as const;
 export type ClaimStatus = (typeof CLAIM_STATUSES)[number];
 
@@ -36,12 +37,37 @@ export interface MeResponse {
   organization: { id: string; name: string } | null;
   member: { member_number: string; plan_code: string } | null;
   permissions: string[];
+  /** An administrator chose the password: nothing else works until the user picks their own. */
+  setup_pending: boolean;
+  two_step_enabled: boolean;
+  recovery_codes_left: number;
 }
+
+export interface TwoStepSetup {
+  secret: string;
+  setup_uri: string;
+  /** Rows of 0 and 1; empty when the server can't draw the picture. */
+  qr_rows: string[];
+}
+
+export interface TwoStepEnabled {
+  recovery_codes: string[];
+  session: LoginResponse;
+}
+
+export interface TemporaryPassword {
+  temporary_password: string;
+  expires_at: string;
+}
+
+export type UserAccessAction = "BLOCK" | "UNBLOCK" | "TURN_OFF_TWO_STEP";
 
 export interface ClaimSummary {
   claim_number: string;
   plan_code: string;
   provider_name: string | null;
+  /** MEMBER: a bill the member paid and sent in themselves. */
+  filed_by?: "PROVIDER" | "MEMBER";
   service_date: string;
   submission_date: string;
   status: ClaimStatus;
@@ -59,6 +85,274 @@ export interface ClaimPage {
   items: ClaimSummary[];
   next_cursor: string | null;
   data_environment: DataEnvironment;
+}
+
+// Claim operations. Amounts are decimal strings, exactly as the backend stores them.
+export const CLAIM_EVENT_TYPES = ["SUBMITTED", "STARTED", "INFORMATION_REQUESTED", "INFORMATION_PROVIDED", "PAID", "DENIED", "APPEAL_OVERTURNED", "CORRECTED", "CANCELLED"] as const;
+export type ClaimEventType = (typeof CLAIM_EVENT_TYPES)[number];
+export type ClaimAction = "START" | "REQUEST_INFORMATION" | "PAY" | "DENY";
+
+/** What the person who submitted a claim can still do with it. */
+export type SubmitterAction = "PROVIDE_INFORMATION" | "CORRECT" | "CANCEL";
+
+export interface ClaimChange {
+  field: "service_date" | "service_name" | "care_provider_name" | "billed_amount" | "prior_auth_number";
+  before: string | null;
+  after: string | null;
+}
+
+export interface NewMemberClaim {
+  service_date: string;
+  service_name: string;
+  care_provider_name: string;
+  billed_amount: string;
+  prior_auth_number: string | null;
+  document_ids: string[];
+}
+
+export interface ClaimCorrection {
+  version: number;
+  service_date: string;
+  service_name: string;
+  /** Only on a claim the member sent. */
+  care_provider_name: string | null;
+  billed_amount: string;
+  prior_auth_number: string | null;
+  reason: string;
+  document_ids: string[];
+}
+
+export interface ClaimEvent {
+  event_type: ClaimEventType;
+  to_status: ClaimStatus;
+  actor: "PROVIDER" | "MEMBER" | "INSURER";
+  note: string | null;
+  changes?: ClaimChange[];
+  created_at: string;
+}
+
+export interface ClaimAmounts {
+  billed: string | null;
+  allowed: string | null;
+  plan_paid: string | null;
+  member_responsibility: string | null;
+}
+
+export interface ClaimHistory {
+  claim_number: string;
+  status: ClaimStatus;
+  filed_by: "PROVIDER" | "MEMBER";
+  version: number;
+  service_name: string | null;
+  prior_auth_number: string | null;
+  documents: AttachedDocument[];
+  allowed_actions: SubmitterAction[];
+  amounts: ClaimAmounts;
+  events: ClaimEvent[];
+}
+
+export interface StaffClaim extends ClaimSummary {
+  member_number: string;
+  service_name: string | null;
+  billed_amount: string | null;
+  version: number;
+}
+
+export interface StaffClaimPage {
+  items: StaffClaim[];
+  has_more: boolean;
+}
+
+export interface RecordCheck {
+  label: string;
+  passed: boolean;
+  detail: string;
+}
+
+export interface AttachedDocument {
+  document_id: string;
+  original_filename: string;
+  mime_type: string;
+  size_bytes: number;
+  attached_at: string;
+  available: boolean;
+}
+
+export interface StaffClaimDetail extends StaffClaim {
+  status_description: string | null;
+  prior_auth_number: string | null;
+  amounts: ClaimAmounts;
+  events: ClaimEvent[];
+  checks: RecordCheck[];
+  documents: AttachedDocument[];
+  allowed_actions: (ClaimAction | SubmitterAction)[];
+}
+
+export interface Eligibility {
+  member_number: string;
+  service_date: string;
+  covered: boolean;
+  reason: string | null;
+  plan_code: string;
+  plan_name: string;
+  services: { service_name: string; benefit_category: string; prior_auth_required: boolean; in_network_cost_share: string | null }[];
+  /** This clinic's approvals that are valid on the date. */
+  authorizations: { auth_number: string; service_name: string }[];
+}
+
+export interface NewClaim {
+  member_number: string;
+  service_date: string;
+  service_name: string;
+  billed_amount: string;
+  prior_auth_number: string | null;
+  document_ids: string[];
+}
+
+export interface ClaimDecision {
+  version: number;
+  action: ClaimAction;
+  reason_code?: string;
+  message?: string;
+  allowed_amount?: string;
+  member_responsibility?: string;
+}
+
+// Prior authorization.
+export const AUTHORIZATION_STATUSES = ["SUBMITTED", "IN_REVIEW", "PENDING_INFORMATION", "APPROVED", "DENIED", "CANCELLED"] as const;
+export type AuthorizationStatus = (typeof AUTHORIZATION_STATUSES)[number];
+export const AUTHORIZATION_EVENT_TYPES = ["SUBMITTED", "STARTED", "INFORMATION_REQUESTED", "INFORMATION_PROVIDED", "APPROVED", "DENIED", "CANCELLED"] as const;
+export type AuthorizationEventType = (typeof AUTHORIZATION_EVENT_TYPES)[number];
+export type AuthorizationAction = "START" | "REQUEST_INFORMATION" | "APPROVE" | "DENY";
+
+export interface AuthorizationEvent {
+  event_type: AuthorizationEventType;
+  to_status: AuthorizationStatus;
+  actor: "PROVIDER" | "INSURER";
+  note: string | null;
+  created_at: string;
+}
+
+/** What the member sees: no provider notes, files or member number. */
+export interface MemberAuthorization {
+  auth_number: string;
+  provider_name: string;
+  service_name: string;
+  service_date: string;
+  status: AuthorizationStatus;
+  status_description: string;
+  valid_from: string | null;
+  valid_to: string | null;
+  last_status_change_at: string;
+  events: AuthorizationEvent[];
+}
+
+export interface Authorization extends Omit<MemberAuthorization, "events"> {
+  member_number: string;
+  plan_code: string;
+  urgency: "STANDARD" | "URGENT";
+  created_at: string;
+  version: number;
+}
+
+export interface AuthorizationPage {
+  items: Authorization[];
+  has_more: boolean;
+}
+
+export interface AuthorizationDetail extends Authorization {
+  justification: string;
+  documents: AttachedDocument[];
+  events: AuthorizationEvent[];
+  checks: RecordCheck[];
+  allowed_actions: (AuthorizationAction | "PROVIDE_INFORMATION" | "CANCEL")[];
+}
+
+export interface NewAuthorization {
+  member_number: string;
+  service_date: string;
+  service_name: string;
+  urgency: "STANDARD" | "URGENT";
+  justification: string;
+  document_ids: string[];
+}
+
+export interface AuthorizationDecision {
+  version: number;
+  action: AuthorizationAction;
+  reason_code?: string;
+  message?: string;
+  valid_from?: string;
+  valid_to?: string;
+}
+
+// Appeals against a denied claim.
+export const APPEAL_STATUSES = ["SUBMITTED", "IN_REVIEW", "PENDING_INFORMATION", "OVERTURNED", "UPHELD", "WITHDRAWN"] as const;
+export type AppealStatus = (typeof APPEAL_STATUSES)[number];
+export const APPEAL_EVENT_TYPES = ["SUBMITTED", "STARTED", "INFORMATION_REQUESTED", "INFORMATION_PROVIDED", "OVERTURNED", "UPHELD", "WITHDRAWN"] as const;
+export type AppealEventType = (typeof APPEAL_EVENT_TYPES)[number];
+export type AppealAction = "START" | "REQUEST_INFORMATION" | "OVERTURN" | "UPHOLD";
+
+export interface AppealEvent {
+  event_type: AppealEventType;
+  to_status: AppealStatus;
+  actor: "MEMBER" | "PROVIDER" | "INSURER";
+  note: string | null;
+  created_at: string;
+}
+
+export interface Appeal {
+  appeal_number: string;
+  claim_number: string;
+  filed_by: "MEMBER" | "PROVIDER";
+  member_number: string;
+  provider_name: string | null;
+  service_name: string | null;
+  service_date: string;
+  denial_description: string | null;
+  status: AppealStatus;
+  status_description: string;
+  created_at: string;
+  last_status_change_at: string;
+  version: number;
+}
+
+export interface AppealPage {
+  items: Appeal[];
+  has_more: boolean;
+}
+
+/** `link` is a page of this app. */
+export interface NotificationItem {
+  notification_id: string;
+  kind: "CLAIM" | "AUTHORIZATION" | "APPEAL" | "CASE" | "ACCOUNT";
+  title: string;
+  link: string;
+  read: boolean;
+  created_at: string;
+}
+
+export interface NotificationList {
+  items: NotificationItem[];
+  unread_count: number;
+}
+
+/** `reason` is null and `documents` empty for the party that didn't file. `claim` is only sent to the insurer. */
+export interface AppealDetail extends Appeal {
+  reason: string | null;
+  documents: AttachedDocument[];
+  events: AppealEvent[];
+  claim: StaffClaimDetail | null;
+  notice: string | null;
+  allowed_actions: (AppealAction | "PROVIDE_INFORMATION" | "WITHDRAW")[];
+}
+
+export interface AppealDecision {
+  version: number;
+  action: AppealAction;
+  message?: string;
+  allowed_amount?: string;
+  member_responsibility?: string;
 }
 
 export interface BenefitSource {
@@ -754,7 +1048,7 @@ export interface DocumentText {
   pages: { page_number: number; text: string; readable: boolean; handwritten: boolean; unclear_words: string[] }[];
 }
 
-export type ManagedRole = "MEMBER" | "PROVIDER" | "SUPPORT_AGENT";
+export type ManagedRole = "MEMBER" | "PROVIDER" | "SUPPORT_AGENT" | "CLAIMS_PROCESSOR";
 
 export interface ManagedUser {
   id: string;
@@ -767,6 +1061,9 @@ export interface ManagedUser {
   plan_name: string | null;
   created_at: string;
   last_login_at: string | null;
+  setup_pending: boolean;
+  two_step_enabled: boolean;
+  open_case_count: number;
 }
 
 export interface UserFormOptions {

@@ -15,7 +15,7 @@ const v = (version: string, effective: string, status: string) => ({
 
 const COMPARISON = {
   document_key: "pa-imaging-guide",
-  title: "Synthetic Imaging Prior Authorization Guide",
+  title: "Imaging Prior Authorization Guide",
   from_version: v("1.0", "2025-01-01", "SUPERSEDED"),
   to_version: v("2.0", "2026-01-01", "ACTIVE"),
   sections: [
@@ -90,7 +90,7 @@ describe("plan document search", () => {
           as_of: "2025-06-01",
           document_type: "PA_REQUIREMENTS",
           hits: [
-            { document_id: "doc-1.0", title: "Synthetic Imaging Prior Authorization Guide", version: "1.0", document_type: "PA_REQUIREMENTS", effective_date: "2025-01-01", in_effect: true, superseded: true, plan_name: null, section_heading: "Lumbar spine MRI", page: null, excerpt: "At least four weeks of conservative therapy.", relevance: 0.81, weak_match: false },
+            { document_id: "doc-1.0", title: "Imaging Prior Authorization Guide", version: "1.0", document_type: "PA_REQUIREMENTS", effective_date: "2025-01-01", in_effect: true, superseded: true, plan_name: null, section_heading: "Lumbar spine MRI", page: null, excerpt: "At least four weeks of conservative therapy.", relevance: 0.81, weak_match: false },
             { document_id: "doc-x", title: "Provider FAQ", version: "1.0", document_type: "FAQ", effective_date: null, in_effect: true, superseded: false, plan_name: null, section_heading: null, page: 2, excerpt: "Something loosely related.", relevance: 0.6, weak_match: true },
           ],
         });

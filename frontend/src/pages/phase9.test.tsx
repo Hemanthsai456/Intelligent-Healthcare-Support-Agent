@@ -17,7 +17,7 @@ const DETAIL = {
   ...SUMMARY, summary: "Member asks about a pending claim (synthetic).", related_session_id: "s-1",
   related_claim_number: "SYN-CLM-2026-000101", related_claim_status: "PENDING_INFORMATION", resolution_note: null,
   version: 3, events: [], data_environment: "SYNTHETIC_PROTOTYPE", view: "full",
-  created_by: { display_name: "Priya Synthetic", role: "MEMBER" }, documents: [], conversation_excerpt: [],
+  created_by: { display_name: "Priya Sharma", role: "MEMBER" }, documents: [], conversation_excerpt: [],
   allowed_actions: ["add_note", "resolve"],
 };
 const HANDOFF = {
@@ -32,8 +32,8 @@ const HANDOFF = {
       { text: "Claim SYN-CLM-2026-000101 (linked to this case): pending information.", sources: [
         { kind: "CLAIM", ref: "SYN-CLM-2026-000101", label: "Claim SYN-CLM-2026-000101", at: null, page: null, quote: null }] }] },
     { key: "assistant", heading: "What the assistant already did", statements: [
-      { text: "Cited Synthetic Claims Status Guide v1.1.", sources: [
-        { kind: "CITATION", ref: "m-2:C1", label: "[C1] Synthetic Claims Status Guide", at: null, page: 2,
+      { text: "Cited Claims Status Guide v1.1.", sources: [
+        { kind: "CITATION", ref: "m-2:C1", label: "[C1] Claims Status Guide", at: null, page: 2,
           quote: "Send the requested document within 45 days." }] }] },
   ],
 };

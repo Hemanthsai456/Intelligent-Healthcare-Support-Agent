@@ -98,8 +98,21 @@ def error_body(code: str, message: str, details: list[dict[str, Any]] | None = N
     }
 
 
-def _response(status: int, code: str, message: str, details=None, headers=None) -> JSONResponse:
-    return JSONResponse(status_code=status, content=error_body(code, message, details), headers=headers)
+_FHIR_CODES = {400: "invalid", 401: "login", 403: "forbidden", 404: "not-found", 405: "not-supported", 409: "conflict",
+               411: "invalid", 413: "too-long", 422: "invalid", 429: "throttled", 503: "transient"}
+
+
+def error_response(path: str, status: int, code: str, message: str, details=None, headers=None) -> JSONResponse:
+    """The usual error format, or the one FHIR prescribes for its own addresses."""
+    if "/fhir/" not in path:
+        return JSONResponse(status_code=status, content=error_body(code, message, details), headers=headers)
+    from app.fhir.resources import issue, outcome  # here, because the models import this module's errors
+
+    kind = _FHIR_CODES.get(status, "exception")
+    issues = [issue("error", kind, message, own_code=code)]
+    issues += [issue("error", kind, str(d.get("issue")), d.get("field")) for d in details or []]
+    return JSONResponse(status_code=status, content=outcome(issues), headers=headers,
+                        media_type="application/fhir+json")
 
 
 def _validation_details(exc: RequestValidationError) -> list[dict[str, Any]]:
@@ -116,41 +129,44 @@ _HTTP_CODES = {404: ("RESOURCE_NOT_FOUND", "The requested item was not found."),
 
 
 def register_exception_handlers(app: FastAPI) -> None:
+    def respond(request: Request, *args: Any, **kwargs: Any) -> JSONResponse:
+        return error_response(request.url.path, *args, **kwargs)
+
     @app.exception_handler(AppError)
-    async def _app_error(_: Request, exc: AppError) -> JSONResponse:
-        return _response(exc.status_code, exc.code, exc.message, exc.details, exc.headers)
+    async def _app_error(request: Request, exc: AppError) -> JSONResponse:
+        return respond(request, exc.status_code, exc.code, exc.message, exc.details, exc.headers)
 
     @app.exception_handler(RequestValidationError)
-    async def _validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
+    async def _validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
         extra = any(err.get("type") == "extra_forbidden" for err in exc.errors())
         code = "FIELD_NOT_ALLOWED" if extra else "VALIDATION_ERROR"
-        return _response(422, code, "The request contains invalid data.", _validation_details(exc))
+        return respond(request, 422, code, "The request contains invalid data.", _validation_details(exc))
 
     @app.exception_handler(StarletteHTTPException)
-    async def _http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
+    async def _http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
         code, message = _HTTP_CODES.get(exc.status_code, ("HTTP_ERROR", "The request could not be completed."))
-        return _response(exc.status_code, code, message, headers=getattr(exc, "headers", None))
+        return respond(request, exc.status_code, code, message, headers=getattr(exc, "headers", None))
 
     @app.exception_handler(OperationalError)
-    async def _db_unavailable(_: Request, exc: OperationalError) -> JSONResponse:
+    async def _db_unavailable(request: Request, exc: OperationalError) -> JSONResponse:
         # str(exc) can include host names and SQL; log the type only, never return it.
         logger.error("database_unavailable", extra={"error_type": type(exc.orig or exc).__name__})
-        return _response(503, ServiceUnavailableError.code, ServiceUnavailableError.message)
+        return respond(request, 503, ServiceUnavailableError.code, ServiceUnavailableError.message)
 
     @app.exception_handler(PoolTimeoutError)
-    async def _db_busy(_: Request, exc: PoolTimeoutError) -> JSONResponse:
+    async def _db_busy(request: Request, exc: PoolTimeoutError) -> JSONResponse:
         # Every connection stayed busy for the whole pool timeout (overload, not a bug in the request):
         # say so honestly and invite a retry instead of reporting an internal error (D8-09).
         logger.error("database_pool_exhausted", extra={"error_type": type(exc).__name__})
-        return _response(503, ServiceUnavailableError.code, "The service is busy. Please try again shortly.",
-                         headers={"Retry-After": "5"})
+        return respond(request, 503, ServiceUnavailableError.code, "The service is busy. Please try again shortly.",
+                       headers={"Retry-After": "5"})
 
     @app.exception_handler(SQLAlchemyError)
-    async def _db_error(_: Request, exc: SQLAlchemyError) -> JSONResponse:
+    async def _db_error(request: Request, exc: SQLAlchemyError) -> JSONResponse:
         logger.error("database_error", extra={"error_type": type(exc).__name__})
-        return _response(500, AppError.code, AppError.message)
+        return respond(request, 500, AppError.code, AppError.message)
 
     @app.exception_handler(Exception)
-    async def _unexpected(_: Request, exc: Exception) -> JSONResponse:
+    async def _unexpected(request: Request, exc: Exception) -> JSONResponse:
         logger.exception("unhandled_exception", extra={"error_type": type(exc).__name__})
-        return _response(500, AppError.code, AppError.message)
+        return respond(request, 500, AppError.code, AppError.message)

@@ -43,7 +43,7 @@ def test_insurance_words_are_explained(ask, question, term):
 @pytest.mark.parametrize("question", ["What plan am I on?", "What is my member ID?", "Which plan do I have?"])
 def test_a_member_can_ask_about_their_own_account(ask, question):
     body = ask(question)
-    assert "Synthetic Gold Plan" in body["answer_text"] and "SYN-M-000001" in body["answer_text"]
+    assert "Gold Plan" in body["answer_text"] and "SYN-M-000001" in body["answer_text"]
     assert body["evidence_status"] == "VERIFIED_RECORD"
 
 
@@ -144,13 +144,13 @@ def test_each_role_gets_its_own_greeting_and_shortcuts(ask, email, words):
 def test_staff_answers_name_each_plan_and_never_say_your_plan(ask, email):
     text = ask("What is my deductible?", email)["answer_text"]
     assert "your plan documents" not in text
-    assert "Synthetic Gold Plan: " in text and "Synthetic Bronze Plan: " in text
-    assert "your Synthetic Gold Plan" not in ask("Show benefits for SYN-PLAN-GOLD-01", email)["answer_text"]
+    assert "Gold Plan: " in text and "Bronze Plan: " in text
+    assert "your Gold Plan" not in ask("Show benefits for SYN-PLAN-GOLD-01", email)["answer_text"]
 
 
 def test_members_still_see_their_own_plan_wording(ask):
     text = ask("What is my deductible?")["answer_text"]
-    assert "your plan documents" in text and "Synthetic Gold Plan:" not in text
+    assert "your plan documents" in text and "Gold Plan:" not in text
 
 
 @pytest.mark.parametrize("question", ["Show my claims", "What is the status of claim SYN-CLM-2026-000201?"])

@@ -148,7 +148,7 @@ def test_workflow_a_question_with_citations_then_unanswerable(w):
     for c in a["citations"]:
         assert f"[{c['marker']}]" in a["answer_text"] and c["document_title"] and c["excerpt"]
     titles = {d["document_title"] for d in a["citations"]}
-    assert "Synthetic Gold Plan Benefit Guide" in titles or "Synthetic Physical Therapy Prior Authorization Guide" \
+    assert "Gold Plan Benefit Guide" in titles or "Physical Therapy Prior Authorization Guide" \
         in titles
     b = w.chat(MEMBER_A, "What is the capital city of France?")
     assert b["answer_type"] == "INSUFFICIENT_EVIDENCE" and b["citations"] == []

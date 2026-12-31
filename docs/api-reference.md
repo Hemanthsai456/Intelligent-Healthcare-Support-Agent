@@ -556,7 +556,7 @@ Answer 404:
 
 <!-- generated: start -->
 
-81 operations on 72 paths.
+135 operations on 122 paths.
 
 ### Authentication
 
@@ -567,7 +567,7 @@ Exchange email and password for an access token (public).
 - **Access:** none (public)
 - **Request body:** [LoginRequest](#loginrequest)
 - **Response:** 200: [LoginResponse](#loginresponse)
-- **Errors:** 401 not signed in, 422 invalid input, 429 limit reached
+- **Errors:** 401 not signed in, 403 role not allowed, 422 invalid input, 429 limit reached
 
 #### `POST /api/v1/auth/logout`
 
@@ -584,6 +584,51 @@ Current user profile.
 - **Access:** bearer token; any role
 - **Response:** 200: [MeResponse](#meresponse)
 - **Errors:** 401 not signed in
+
+#### `POST /api/v1/auth/password`
+
+Change my password; every other session of mine ends.
+
+- **Access:** bearer token; any role
+- **Request body:** [ChangePasswordRequest](#changepasswordrequest)
+- **Response:** 200: [LoginResponse](#loginresponse)
+- **Errors:** 401 not signed in, 409 conflict, 422 invalid input, 429 limit reached
+
+#### `POST /api/v1/auth/password-help`
+
+Ask the administrators for a new password (public; the answer never says if the account exists).
+
+- **Access:** none (public)
+- **Request body:** [PasswordHelpRequest](#passwordhelprequest)
+- **Response:** 202: no JSON body
+- **Errors:** 422 invalid input, 429 limit reached
+
+#### `POST /api/v1/auth/two-step/setup`
+
+Start two-step sign-in: the key for an authenticator app.
+
+- **Access:** bearer token; any role
+- **Request body:** [PasswordOnly](#passwordonly)
+- **Response:** 200: [TwoStepSetup](#twostepsetup)
+- **Errors:** 401 not signed in, 409 conflict, 422 invalid input, 429 limit reached
+
+#### `POST /api/v1/auth/two-step/confirm`
+
+Turn two-step sign-in on with a first code; returns the recovery codes once.
+
+- **Access:** bearer token; any role
+- **Request body:** [ConfirmTwoStepRequest](#confirmtwosteprequest)
+- **Response:** 200: [TwoStepEnabled](#twostepenabled)
+- **Errors:** 401 not signed in, 409 conflict, 422 invalid input, 429 limit reached
+
+#### `POST /api/v1/auth/two-step/stop`
+
+Turn two-step sign-in off, with the password and a code.
+
+- **Access:** bearer token; any role
+- **Request body:** [StopTwoStepRequest](#stoptwosteprequest)
+- **Response:** 200: [LoginResponse](#loginresponse)
+- **Errors:** 401 not signed in, 409 conflict, 422 invalid input, 429 limit reached
 
 ### Documents and extraction
 
@@ -634,7 +679,7 @@ The text read from my document, so I can check it; read on request and never sto
 
 A short-lived signed link to download my document (expires in minutes; each use is checked and logged).
 
-- **Access:** bearer token; `documents:read:case_linked` or `documents:read:own` (Member, Provider, Agent)
+- **Access:** bearer token; `documents:read:attached` or `documents:read:case_linked` or `documents:read:own` (Member, Provider, Agent, Claims processor)
 - **Parameters:** `document_id`: string (uuid) in path
 - **Response:** 200: [DownloadLink](#downloadlink)
 - **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 411 length missing, 413 too large, 415 wrong type, 422 invalid input, 429 limit reached, 500 internal error
@@ -1039,13 +1084,456 @@ Get one claim the caller is permitted to see.
 - **Response:** 200: [ClaimDetail](#claimdetail)
 - **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 422 invalid input
 
+#### `GET /api/v1/claims/{claim_number}/history`
+
+What happened to one of my claims, and the amounts once it is paid (members).
+
+- **Access:** bearer token; `claims:read:own` (Member)
+- **Parameters:** `claim_number`: string in path
+- **Response:** 200: [ClaimHistory](#claimhistory)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 422 invalid input
+
+### Claim submission and processing
+
+#### `POST /api/v1/provider/eligibility`
+
+Check a member's coverage on a service date.
+
+- **Access:** bearer token; `claims:submit` (Provider)
+- **Request body:** [EligibilityRequest](#eligibilityrequest)
+- **Response:** 200: [EligibilityResult](#eligibilityresult)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `POST /api/v1/provider/claims`
+
+Submit a claim to the insurer.
+
+- **Access:** bearer token; `claims:submit` (Provider)
+- **Request body:** [SubmitClaimRequest](#submitclaimrequest)
+- **Response:** 201: [StaffClaimDetail](#staffclaimdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `GET /api/v1/provider/claims`
+
+Claims my organization submitted, newest first.
+
+- **Access:** bearer token; `claims:submit` (Provider)
+- **Parameters:** `status`: list of [ClaimStatus](#claimstatus) or null
+- **Response:** 200: [StaffClaimPage](#staffclaimpage)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `GET /api/v1/provider/claims/{claim_number}`
+
+One claim my organization submitted.
+
+- **Access:** bearer token; `claims:submit` (Provider)
+- **Parameters:** `claim_number`: string in path
+- **Response:** 200: [StaffClaimDetail](#staffclaimdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `POST /api/v1/provider/claims/{claim_number}/information`
+
+Send the information the insurer asked for.
+
+- **Access:** bearer token; `claims:submit` (Provider)
+- **Parameters:** `claim_number`: string in path
+- **Request body:** [ProvideInformationRequest](#provideinformationrequest)
+- **Response:** 200: [StaffClaimDetail](#staffclaimdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `POST /api/v1/provider/claims/{claim_number}/correction`
+
+Correct a claim that isn't decided yet.
+
+- **Access:** bearer token; `claims:submit` (Provider)
+- **Parameters:** `claim_number`: string in path
+- **Request body:** [CorrectClaimRequest](#correctclaimrequest)
+- **Response:** 200: [StaffClaimDetail](#staffclaimdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `POST /api/v1/provider/claims/{claim_number}/cancellation`
+
+Cancel a claim that isn't decided yet.
+
+- **Access:** bearer token; `claims:submit` (Provider)
+- **Parameters:** `claim_number`: string in path
+- **Request body:** [CancelClaimRequest](#cancelclaimrequest)
+- **Response:** 200: [StaffClaimDetail](#staffclaimdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `GET /api/v1/member/eligibility`
+
+My coverage, services and approvals on a date.
+
+- **Access:** bearer token; `claims:submit:own` (Member)
+- **Parameters:** `service_date` (required): string (date)
+- **Response:** 200: [EligibilityResult](#eligibilityresult)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `POST /api/v1/member/claims`
+
+Send the insurer a bill I paid.
+
+- **Access:** bearer token; `claims:submit:own` (Member)
+- **Request body:** [MemberClaimRequest](#memberclaimrequest)
+- **Response:** 201: [ClaimHistory](#claimhistory)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `POST /api/v1/member/claims/{claim_number}/information`
+
+Send the information the insurer asked me for.
+
+- **Access:** bearer token; `claims:submit:own` (Member)
+- **Parameters:** `claim_number`: string in path
+- **Request body:** [ProvideInformationRequest](#provideinformationrequest)
+- **Response:** 200: [ClaimHistory](#claimhistory)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `POST /api/v1/member/claims/{claim_number}/correction`
+
+Correct a claim I sent that isn't decided yet.
+
+- **Access:** bearer token; `claims:submit:own` (Member)
+- **Parameters:** `claim_number`: string in path
+- **Request body:** [CorrectClaimRequest](#correctclaimrequest)
+- **Response:** 200: [ClaimHistory](#claimhistory)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `POST /api/v1/member/claims/{claim_number}/cancellation`
+
+Cancel a claim I sent that isn't decided yet.
+
+- **Access:** bearer token; `claims:submit:own` (Member)
+- **Parameters:** `claim_number`: string in path
+- **Request body:** [CancelClaimRequest](#cancelclaimrequest)
+- **Response:** 200: [ClaimHistory](#claimhistory)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `GET /api/v1/claim-processing`
+
+The insurer's claim queue, oldest first.
+
+- **Access:** bearer token; `claims:process` (Claims processor)
+- **Parameters:** `status`: list of [ClaimStatus](#claimstatus) or null
+- **Response:** 200: [StaffClaimPage](#staffclaimpage)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `GET /api/v1/claim-processing/{claim_number}`
+
+One claim with the facts a processor needs.
+
+- **Access:** bearer token; `claims:process` (Claims processor)
+- **Parameters:** `claim_number`: string in path
+- **Response:** 200: [StaffClaimDetail](#staffclaimdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `POST /api/v1/claim-processing/{claim_number}/decision`
+
+Start, ask for information, pay or deny (always a person's decision).
+
+- **Access:** bearer token; `claims:process` (Claims processor)
+- **Parameters:** `claim_number`: string in path
+- **Request body:** [ClaimDecisionRequest](#claimdecisionrequest)
+- **Response:** 200: [StaffClaimDetail](#staffclaimdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+### Prior authorization requests and decisions
+
+#### `POST /api/v1/provider/authorizations`
+
+Request prior authorization, with documents.
+
+- **Access:** bearer token; `authorizations:request` (Provider)
+- **Request body:** [SubmitAuthorizationRequest](#submitauthorizationrequest)
+- **Response:** 201: [AuthorizationDetail](#authorizationdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `GET /api/v1/provider/authorizations`
+
+Requests of my organization, newest first.
+
+- **Access:** bearer token; `authorizations:request` (Provider)
+- **Parameters:** `status`: list of [AuthorizationStatus](#authorizationstatus) or null
+- **Response:** 200: [AuthorizationPage](#authorizationpage)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `GET /api/v1/provider/authorizations/{auth_number}`
+
+One request of my organization.
+
+- **Access:** bearer token; `authorizations:request` (Provider)
+- **Parameters:** `auth_number`: string in path
+- **Response:** 200: [AuthorizationDetail](#authorizationdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `POST /api/v1/provider/authorizations/{auth_number}/information`
+
+Send the information or documents the insurer asked for.
+
+- **Access:** bearer token; `authorizations:request` (Provider)
+- **Parameters:** `auth_number`: string in path
+- **Request body:** [AuthorizationReplyRequest](#authorizationreplyrequest)
+- **Response:** 200: [AuthorizationDetail](#authorizationdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `POST /api/v1/provider/authorizations/{auth_number}/cancel`
+
+Cancel a request that has no decision yet.
+
+- **Access:** bearer token; `authorizations:request` (Provider)
+- **Parameters:** `auth_number`: string in path
+- **Request body:** [CancelAuthorizationRequest](#cancelauthorizationrequest)
+- **Response:** 200: [AuthorizationDetail](#authorizationdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `GET /api/v1/authorization-reviews`
+
+The insurer's review queue: urgent first, then oldest first.
+
+- **Access:** bearer token; `authorizations:decide` (Claims processor)
+- **Parameters:** `status`: list of [AuthorizationStatus](#authorizationstatus) or null
+- **Response:** 200: [AuthorizationPage](#authorizationpage)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `GET /api/v1/authorization-reviews/{auth_number}`
+
+One request with its documents and the facts a reviewer needs.
+
+- **Access:** bearer token; `authorizations:decide` (Claims processor)
+- **Parameters:** `auth_number`: string in path
+- **Response:** 200: [AuthorizationDetail](#authorizationdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `POST /api/v1/authorization-reviews/{auth_number}/decision`
+
+Start, ask for information, approve or deny (always a person's decision).
+
+- **Access:** bearer token; `authorizations:decide` (Claims processor)
+- **Parameters:** `auth_number`: string in path
+- **Request body:** [AuthorizationDecisionRequest](#authorizationdecisionrequest)
+- **Response:** 200: [AuthorizationDetail](#authorizationdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `GET /api/v1/my-authorizations`
+
+Prior authorization requests about me, newest first (members).
+
+- **Access:** bearer token; `authorizations:read:own` (Member)
+- **Response:** 200: [MemberAuthorizations](#memberauthorizations)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+### Appeals against a denied claim
+
+#### `POST /api/v1/appeals`
+
+Appeal a denied claim of mine, or of my organization, with documents.
+
+- **Access:** bearer token; `appeals:file` (Member, Provider)
+- **Request body:** [FileAppealRequest](#fileappealrequest)
+- **Response:** 201: [AppealDetail](#appealdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `GET /api/v1/appeals`
+
+Appeals on my claims, or my organization's claims, newest first.
+
+- **Access:** bearer token; `appeals:file` (Member, Provider)
+- **Parameters:** `claim_number`: string or null
+- **Response:** 200: [MyAppeals](#myappeals)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `POST /api/v1/appeals/{appeal_number}/information`
+
+Send the information or documents the insurer asked for.
+
+- **Access:** bearer token; `appeals:file` (Member, Provider)
+- **Parameters:** `appeal_number`: string in path
+- **Request body:** [AppealReplyRequest](#appealreplyrequest)
+- **Response:** 200: [AppealDetail](#appealdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `POST /api/v1/appeals/{appeal_number}/withdraw`
+
+Withdraw an appeal that has no decision yet.
+
+- **Access:** bearer token; `appeals:file` (Member, Provider)
+- **Parameters:** `appeal_number`: string in path
+- **Request body:** [WithdrawAppealRequest](#withdrawappealrequest)
+- **Response:** 200: [AppealDetail](#appealdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `GET /api/v1/appeal-reviews`
+
+The insurer's appeal queue, oldest first.
+
+- **Access:** bearer token; `appeals:decide` (Claims processor)
+- **Parameters:** `status`: list of [AppealStatus](#appealstatus) or null
+- **Response:** 200: [AppealPage](#appealpage)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `GET /api/v1/appeal-reviews/{appeal_number}`
+
+One appeal with its documents and the denied claim.
+
+- **Access:** bearer token; `appeals:decide` (Claims processor)
+- **Parameters:** `appeal_number`: string in path
+- **Response:** 200: [AppealDetail](#appealdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `POST /api/v1/appeal-reviews/{appeal_number}/decision`
+
+Start, ask, overturn (pays the claim) or uphold; never by the person who denied the claim.
+
+- **Access:** bearer token; `appeals:decide` (Claims processor)
+- **Parameters:** `appeal_number`: string in path
+- **Request body:** [AppealDecisionRequest](#appealdecisionrequest)
+- **Response:** 200: [AppealDetail](#appealdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+### Notifications of the signed-in user
+
+#### `GET /api/v1/notifications`
+
+My latest notifications and how many are unread.
+
+- **Access:** bearer token; any role
+- **Response:** 200: [NotificationList](#notificationlist)
+- **Errors:** 401 not signed in
+
+#### `POST /api/v1/notifications/read`
+
+Mark some or all of my notifications as read.
+
+- **Access:** bearer token; any role
+- **Request body:** [MarkReadRequest](#markreadrequest)
+- **Response:** 200: [NotificationList](#notificationlist)
+- **Errors:** 401 not signed in, 422 invalid input
+
+### Health standard format (HL7 FHIR R4)
+
+#### `GET /api/v1/fhir/metadata`
+
+What this FHIR server can do.
+
+- **Access:** none (public)
+- **Response:** 200: no JSON body
+- **Errors:** none declared
+
+#### `GET /api/v1/fhir/Patient/{key}`
+
+A member, without personal details.
+
+- **Access:** bearer token; `claims:process` or `claims:read:own` or `claims:submit` (Member, Provider, Claims processor)
+- **Parameters:** `key`: string in path
+- **Response:** 200: no JSON body
+- **Errors:** 422 invalid input
+
+#### `GET /api/v1/fhir/Patient/{key}/$everything`
+
+All my own records in one Bundle.
+
+- **Access:** bearer token; `claims:read:own` (Member)
+- **Parameters:** `key`: string in path
+- **Response:** 200: no JSON body
+- **Errors:** 422 invalid input
+
+#### `GET /api/v1/fhir/Coverage/{key}`
+
+A member's coverage.
+
+- **Access:** bearer token; `claims:process` or `claims:read:own` or `claims:submit` (Member, Provider, Claims processor)
+- **Parameters:** `key`: string in path
+- **Response:** 200: no JSON body
+- **Errors:** 422 invalid input
+
+#### `GET /api/v1/fhir/Organization/{key}`
+
+A clinic or the insurer.
+
+- **Access:** bearer token; `claims:process` or `claims:read:own` or `claims:submit` (Member, Provider, Claims processor)
+- **Parameters:** `key`: string (uuid) in path
+- **Response:** 200: no JSON body
+- **Errors:** 422 invalid input
+
+#### `GET /api/v1/fhir/Claim`
+
+Claims and prior authorization requests.
+
+- **Access:** bearer token; `claims:process` or `claims:read:own` or `claims:submit` (Member, Provider, Claims processor)
+- **Parameters:** `_id`: string or null; `patient`: string or null; `use`: `claim` / `preauthorization` or null; `_revinclude`: `ClaimResponse:request` or null; `_count`: integer; `_offset`: integer
+- **Response:** 200: no JSON body
+- **Errors:** 422 invalid input
+
+#### `POST /api/v1/fhir/Claim`
+
+Send the insurer a claim from the clinic's own system.
+
+- **Access:** bearer token; `claims:submit` (Provider)
+- **Request body:** object
+- **Response:** 201: no JSON body
+- **Errors:** 422 invalid input
+
+#### `POST /api/v1/fhir/Claim/$validate`
+
+Check a claim file without sending it.
+
+- **Access:** bearer token; `claims:submit` (Provider)
+- **Request body:** object
+- **Response:** 200: no JSON body
+- **Errors:** 422 invalid input
+
+#### `GET /api/v1/fhir/Claim/{key}`
+
+One claim or prior authorization request.
+
+- **Access:** bearer token; `claims:process` or `claims:read:own` or `claims:submit` (Member, Provider, Claims processor)
+- **Parameters:** `key`: string in path
+- **Response:** 200: no JSON body
+- **Errors:** 422 invalid input
+
+#### `GET /api/v1/fhir/ClaimResponse`
+
+Where claims and requests stand.
+
+- **Access:** bearer token; `claims:process` or `claims:read:own` or `claims:submit` (Member, Provider, Claims processor)
+- **Parameters:** `_id`: string or null; `patient`: string or null; `_count`: integer; `_offset`: integer
+- **Response:** 200: no JSON body
+- **Errors:** 422 invalid input
+
+#### `GET /api/v1/fhir/ClaimResponse/{key}`
+
+Where one claim or request stands.
+
+- **Access:** bearer token; `claims:process` or `claims:read:own` or `claims:submit` (Member, Provider, Claims processor)
+- **Parameters:** `key`: string in path
+- **Response:** 200: no JSON body
+- **Errors:** 422 invalid input
+
+#### `GET /api/v1/fhir/ExplanationOfBenefit`
+
+Decided claims with their amounts.
+
+- **Access:** bearer token; `claims:process` or `claims:read:own` or `claims:submit` (Member, Provider, Claims processor)
+- **Parameters:** `_id`: string or null; `patient`: string or null; `_count`: integer; `_offset`: integer
+- **Response:** 200: no JSON body
+- **Errors:** 422 invalid input
+
+#### `GET /api/v1/fhir/ExplanationOfBenefit/{key}`
+
+One decided claim with its amounts.
+
+- **Access:** bearer token; `claims:process` or `claims:read:own` or `claims:submit` (Member, Provider, Claims processor)
+- **Parameters:** `key`: string in path
+- **Response:** 200: no JSON body
+- **Errors:** 422 invalid input
+
 ### Benefits
 
 #### `GET /api/v1/benefits/{plan_code}`
 
 Get plan-level benefits (members: own plan only).
 
-- **Access:** bearer token; `benefits:read:any` or `benefits:read:own` (Member, Provider, Agent, Admin)
+- **Access:** bearer token; `benefits:read:any` or `benefits:read:own` (Member, Provider, Agent, Claims processor, Admin)
 - **Parameters:** `plan_code`: string in path; `benefit_category`: string or null
 - **Response:** 200: [BenefitsResponse](#benefitsresponse)
 - **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 422 invalid input
@@ -1239,18 +1727,37 @@ Plans and organizations a new user can join.
 All user accounts.
 
 - **Access:** bearer token; `users:manage` (Admin)
-- **Parameters:** `role`: `MEMBER` / `PROVIDER` / `SUPPORT_AGENT` / `ADMIN` or null
+- **Parameters:** `role`: `MEMBER` / `PROVIDER` / `SUPPORT_AGENT` / `CLAIMS_PROCESSOR` / `ADMIN` or null
 - **Response:** 200: list of [ManagedUser](#manageduser)
 - **Errors:** 401 not signed in, 403 role not allowed, 422 invalid input
 
 #### `POST /api/v1/admin/users`
 
-Create a member, provider or support agent.
+Create a member, provider, support agent or claims processor.
 
 - **Access:** bearer token; `users:manage` (Admin)
 - **Request body:** [CreateUserRequest](#createuserrequest)
 - **Response:** 201: [ManagedUser](#manageduser)
 - **Errors:** 401 not signed in, 403 role not allowed, 409 conflict, 422 invalid input
+
+#### `POST /api/v1/admin/users/{user_id}/access`
+
+Block or unblock a user, or turn off their two-step sign-in; their sessions end at once.
+
+- **Access:** bearer token; `users:manage` (Admin)
+- **Parameters:** `user_id`: string (uuid) in path
+- **Request body:** [UserAccessRequest](#useraccessrequest)
+- **Response:** 200: [ManagedUser](#manageduser)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `POST /api/v1/admin/users/{user_id}/password-reset`
+
+Give a user a temporary password, shown once and valid for 24 hours.
+
+- **Access:** bearer token; `users:manage` (Admin)
+- **Parameters:** `user_id`: string (uuid) in path
+- **Response:** 200: [TemporaryPassword](#temporarypassword)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
 
 #### `GET /api/v1/admin/policies`
 
@@ -1333,6 +1840,34 @@ Fields marked * are required.
 
 `message_id`*: string (uuid); `question`*: string or null; `answered_at`*: string; `answer_type`*: string or null; `evidence_status`*: string or null; `citation_check`*: string or null; `interpretation`*: [Interpretation](#interpretation) or null; `steps`*: list of [app__schemas__chat__WorkflowStep](#app__schemas__chat__workflowstep); `searches`*: list of [SearchExplanation](#searchexplanation); `search_recorded`*: boolean; `records_used`*: list of [RecordUsed](#recordused); `citations`*: list of [CitedSource](#citedsource); `missing_information`*: list of string; `limits`*: list of string.
 
+#### AppealDecisionRequest
+
+`version`*: integer; `action`*: `START` / `REQUEST_INFORMATION` / `OVERTURN` / `UPHOLD`; `message`: string or null; `allowed_amount`: number or string or null; `member_responsibility`: number or string or null.
+
+#### AppealDetail
+
+`appeal_number`*: string; `claim_number`*: string; `filed_by`*: `MEMBER` / `PROVIDER`; `member_number`*: string; `provider_name`*: string or null; `service_name`*: string or null; `service_date`*: string (date); `denial_description`*: string or null; `status`*: [AppealStatus](#appealstatus); `status_description`*: string; `created_at`*: string; `last_status_change_at`*: string; `version`*: integer; `reason`*: string or null; `documents`*: list of [AttachedDocument](#attacheddocument); `events`*: list of [AppealEventOut](#appealeventout); `claim`*: [StaffClaimDetail](#staffclaimdetail) or null; `notice`*: string or null; `allowed_actions`*: list of `START` / `REQUEST_INFORMATION` / `OVERTURN` / `UPHOLD` or `PROVIDE_INFORMATION` / `WITHDRAW`.
+
+#### AppealEventOut
+
+`event_type`*: string; `to_status`*: [AppealStatus](#appealstatus); `actor`*: `MEMBER` / `PROVIDER` / `INSURER`; `note`*: string or null; `created_at`*: string.
+
+#### AppealPage
+
+`items`*: list of [AppealSummary](#appealsummary); `has_more`*: boolean; `data_environment`: `SYNTHETIC_PROTOTYPE`.
+
+#### AppealReplyRequest
+
+`version`*: integer; `message`*: string; `document_ids`: list of string (uuid).
+
+#### AppealStatus
+
+`SUBMITTED` / `IN_REVIEW` / `PENDING_INFORMATION` / `OVERTURNED` / `UPHELD` / `WITHDRAWN`.
+
+#### AppealSummary
+
+`appeal_number`*: string; `claim_number`*: string; `filed_by`*: `MEMBER` / `PROVIDER`; `member_number`*: string; `provider_name`*: string or null; `service_name`*: string or null; `service_date`*: string (date); `denial_description`*: string or null; `status`*: [AppealStatus](#appealstatus); `status_description`*: string; `created_at`*: string; `last_status_change_at`*: string; `version`*: integer.
+
 #### ApplicabilityOut
 
 `plan_code`*: string or null; `plan_status`*: `CONFIRMED` / `FROM_ACCOUNT` / `UNKNOWN` / `NOT_RECOGNISED` / `DIFFERS_FROM_ACCOUNT`; `relevant_date`*: string (date) or null; `date_basis`*: `DATE_OF_SERVICE` / `NOTICE_DATE` / `UNKNOWN` / `CONFLICTING`; `date_entered_by_owner`: boolean; `named_policy`*: string or null; `named_policy_status`*: `FOUND` / `NOT_FOUND` / `NOT_NAMED`; `status`*: `CONFIRMED` / `UNCERTAIN`.
@@ -1340,6 +1875,38 @@ Fields marked * are required.
 #### AssessmentOut
 
 `status`*: `SUFFICIENT_EVIDENCE` / `PARTIAL_EVIDENCE` / `INSUFFICIENT_EVIDENCE` / `CONFLICTING_EVIDENCE` / `OUTDATED_EVIDENCE` / `POLICY_NOT_FOUND` / `NEEDS_MANUAL_REVIEW`; `reasons`*: list of [ReasonAssessmentOut](#reasonassessmentout); `conflicts`*: list of [Conflict](#conflict); `missing_information`*: list of string.
+
+#### AttachedDocument
+
+`document_id`*: string (uuid); `original_filename`*: string; `mime_type`*: string; `size_bytes`*: integer; `attached_at`*: string; `available`*: boolean.
+
+#### AuthorizationDecisionRequest
+
+`version`*: integer; `action`*: `START` / `REQUEST_INFORMATION` / `APPROVE` / `DENY`; `reason_code`: `AD-01` / `AD-02` / `AD-03` / `AD-04` or null; `message`: string or null; `valid_from`: string (date) or null; `valid_to`: string (date) or null.
+
+#### AuthorizationDetail
+
+`auth_number`*: string; `member_number`*: string; `plan_code`*: string; `provider_name`*: string; `service_name`*: string; `service_date`*: string (date); `urgency`*: `STANDARD` / `URGENT`; `status`*: [AuthorizationStatus](#authorizationstatus); `status_description`*: string; `valid_from`*: string (date) or null; `valid_to`*: string (date) or null; `created_at`*: string; `last_status_change_at`*: string; `version`*: integer; `justification`*: string; `documents`*: list of [AttachedDocument](#attacheddocument); `events`*: list of [AuthorizationEventOut](#authorizationeventout); `checks`*: list of [ClaimCheck](#claimcheck); `allowed_actions`*: list of `START` / `REQUEST_INFORMATION` / `APPROVE` / `DENY` or `PROVIDE_INFORMATION` / `CANCEL`; `data_environment`: `SYNTHETIC_PROTOTYPE`.
+
+#### AuthorizationEventOut
+
+`event_type`*: string; `to_status`*: [AuthorizationStatus](#authorizationstatus); `actor`*: `PROVIDER` / `INSURER`; `note`*: string or null; `created_at`*: string.
+
+#### AuthorizationPage
+
+`items`*: list of [AuthorizationSummary](#authorizationsummary); `has_more`*: boolean; `data_environment`: `SYNTHETIC_PROTOTYPE`.
+
+#### AuthorizationReplyRequest
+
+`version`*: integer; `message`*: string; `document_ids`: list of string (uuid).
+
+#### AuthorizationStatus
+
+`SUBMITTED` / `IN_REVIEW` / `PENDING_INFORMATION` / `APPROVED` / `DENIED` / `CANCELLED`.
+
+#### AuthorizationSummary
+
+`auth_number`*: string; `member_number`*: string; `plan_code`*: string; `provider_name`*: string; `service_name`*: string; `service_date`*: string (date); `urgency`*: `STANDARD` / `URGENT`; `status`*: [AuthorizationStatus](#authorizationstatus); `status_description`*: string; `valid_from`*: string (date) or null; `valid_to`*: string (date) or null; `created_at`*: string; `last_status_change_at`*: string; `version`*: integer.
 
 #### BenefitItem
 
@@ -1360,6 +1927,14 @@ Fields marked * are required.
 #### Body_upload_document_api_v1_documents_post
 
 `file`*: string; `declared_purpose`: `PA_REQUEST` / `SUPPORTING_DOCUMENT` / `OTHER` / `DENIAL_NOTICE` or null.
+
+#### CancelAuthorizationRequest
+
+`version`*: integer.
+
+#### CancelClaimRequest
+
+`version`*: integer.
 
 #### CaseDetail
 
@@ -1392,6 +1967,10 @@ Fields marked * are required.
 #### CategoryEvidence
 
 `category`*: `DOCUMENTATION` / `AUTHORIZATION` / `ELIGIBILITY` / `COVERAGE_OR_BENEFIT` / `SUBMISSION` / `DUPLICATE` / `CODING_OR_PROCESSING` / `POLICY_SPECIFIC` / `OTHER` / `UNCLEAR`; `basis`*: `EXPLICIT` / `INFERRED`; `words`*: string; `confidence`*: number.
+
+#### ChangePasswordRequest
+
+`current_password`*: string; `new_password`*: string.
 
 #### ChatRequest
 
@@ -1433,9 +2012,33 @@ Fields marked * are required.
 
 `marker`*: string; `title`*: string; `version`*: string; `section_heading`*: string or null; `page`*: integer or null; `excerpt`*: string.
 
+#### ClaimAmounts
+
+`billed`*: string or null; `allowed`*: string or null; `plan_paid`*: string or null; `member_responsibility`*: string or null.
+
+#### ClaimChange
+
+`field`*: `service_date` / `service_name` / `care_provider_name` / `billed_amount` / `prior_auth_number`; `before`*: string or null; `after`*: string or null.
+
+#### ClaimCheck
+
+`label`*: string; `passed`*: boolean; `detail`*: string.
+
+#### ClaimDecisionRequest
+
+`version`*: integer; `action`*: `START` / `REQUEST_INFORMATION` / `PAY` / `DENY`; `reason_code`: `PI-01` / `PI-02` / `PI-03` or `DN-01` / `DN-02` / `DN-03` / `DN-04` / `DN-05` or null; `message`: string or null; `allowed_amount`: number or string or null; `member_responsibility`: number or string or null.
+
 #### ClaimDetail
 
-`claim_number`*: string; `plan_code`*: string; `provider_name`*: string or null; `service_date`*: string (date); `submission_date`*: string (date); `status`*: [ClaimStatus](#claimstatus); `status_reason_code`*: string or null; `last_status_change_at`*: string; `member_number`*: string; `status_description`*: string or null; `data_environment`: `SYNTHETIC_PROTOTYPE`.
+`claim_number`*: string; `plan_code`*: string; `provider_name`*: string or null; `filed_by`*: `PROVIDER` / `MEMBER`; `service_date`*: string (date); `submission_date`*: string (date); `status`*: [ClaimStatus](#claimstatus); `status_reason_code`*: string or null; `last_status_change_at`*: string; `member_number`*: string; `status_description`*: string or null; `data_environment`: `SYNTHETIC_PROTOTYPE`.
+
+#### ClaimEventOut
+
+`event_type`*: string; `to_status`*: [ClaimStatus](#claimstatus); `actor`*: `PROVIDER` / `MEMBER` / `INSURER`; `note`*: string or null; `changes`*: list of [ClaimChange](#claimchange); `created_at`*: string.
+
+#### ClaimHistory
+
+`claim_number`*: string; `status`*: [ClaimStatus](#claimstatus); `filed_by`*: `PROVIDER` / `MEMBER`; `version`*: integer; `service_name`*: string or null; `prior_auth_number`*: string or null; `documents`*: list of [AttachedDocument](#attacheddocument); `allowed_actions`*: list of `PROVIDE_INFORMATION` / `CORRECT` / `CANCEL`; `amounts`*: [ClaimAmounts](#claimamounts); `events`*: list of [ClaimEventOut](#claimeventout); `data_environment`: `SYNTHETIC_PROTOTYPE`.
 
 #### ClaimPage
 
@@ -1443,15 +2046,19 @@ Fields marked * are required.
 
 #### ClaimStatus
 
-`RECEIVED` / `UNDER_PROCESSING` / `PENDING_INFORMATION` / `PROCESSED_PAID` / `PROCESSED_DENIED`.
+`RECEIVED` / `UNDER_PROCESSING` / `PENDING_INFORMATION` / `PROCESSED_PAID` / `PROCESSED_DENIED` / `CANCELLED`.
 
 #### ClaimSummary
 
-`claim_number`*: string; `plan_code`*: string; `provider_name`*: string or null; `service_date`*: string (date); `submission_date`*: string (date); `status`*: [ClaimStatus](#claimstatus); `status_reason_code`*: string or null; `last_status_change_at`*: string.
+`claim_number`*: string; `plan_code`*: string; `provider_name`*: string or null; `filed_by`*: `PROVIDER` / `MEMBER`; `service_date`*: string (date); `submission_date`*: string (date); `status`*: [ClaimStatus](#claimstatus); `status_reason_code`*: string or null; `last_status_change_at`*: string.
 
 #### ClassificationOut
 
 `primary_category`*: `DOCUMENTATION` / `AUTHORIZATION` / `ELIGIBILITY` / `COVERAGE_OR_BENEFIT` / `SUBMISSION` / `DUPLICATE` / `CODING_OR_PROCESSING` / `POLICY_SPECIFIC` / `OTHER` / `UNCLEAR`; `secondary_categories`*: list of `DOCUMENTATION` / `AUTHORIZATION` / `ELIGIBILITY` / `COVERAGE_OR_BENEFIT` / `SUBMISSION` / `DUPLICATE` / `CODING_OR_PROCESSING` / `POLICY_SPECIFIC` / `OTHER` / `UNCLEAR`; `classification_status`*: `CLASSIFIED` / `NEEDS_MANUAL_REVIEW`; `reasons`*: list of [ReasonOut](#reasonout); `method`: `RULES`.
+
+#### ConfirmTwoStepRequest
+
+`code`*: string.
 
 #### Conflict
 
@@ -1468,6 +2075,10 @@ Fields marked * are required.
 #### ConsistencyStatement
 
 `value`*: string; `document_id`*: string (uuid); `filename`*: string; `page`*: integer or null.
+
+#### CorrectClaimRequest
+
+`version`*: integer; `service_date`*: string (date); `service_name`*: string; `care_provider_name`: string or null; `billed_amount`*: number or string; `prior_auth_number`: string or null; `reason`*: string; `document_ids`: list of string (uuid).
 
 #### Correction
 
@@ -1487,7 +2098,7 @@ Fields marked * are required.
 
 #### CreateUserRequest
 
-`email`*: string; `display_name`*: string; `role`*: `MEMBER` / `PROVIDER` / `SUPPORT_AGENT`; `password`*: string; `plan_code`: string or null; `organization_id`: string (uuid) or null.
+`email`*: string; `display_name`*: string; `role`*: `MEMBER` / `PROVIDER` / `SUPPORT_AGENT` / `CLAIMS_PROCESSOR`; `password`*: string; `plan_code`: string or null; `organization_id`: string (uuid) or null.
 
 #### DenialCase
 
@@ -1564,6 +2175,18 @@ Fields marked * are required.
 #### DownloadLink
 
 `document_id`*: string (uuid); `url`*: string; `expires_at`*: string; `expires_in_seconds`*: integer.
+
+#### EligibilityRequest
+
+`member_number`*: string; `service_date`*: string (date).
+
+#### EligibilityResult
+
+`member_number`*: string; `service_date`*: string (date); `covered`*: boolean; `reason`*: string or null; `plan_code`*: string; `plan_name`*: string; `services`*: list of [EligibleService](#eligibleservice); `authorizations`*: list of [ValidAuthorization](#validauthorization); `data_environment`: `SYNTHETIC_PROTOTYPE`.
+
+#### EligibleService
+
+`service_name`*: string; `benefit_category`*: string; `prior_auth_required`*: boolean; `in_network_cost_share`*: string or null.
 
 #### ErrorDetail
 
@@ -1653,6 +2276,10 @@ Fields marked * are required.
 
 `case_version`*: integer; `job_id`*: string (uuid); `field_name`*: string; `kind`*: `FIELD_CONFIRMED` / `FIELD_CORRECTED` / `FIELD_NOT_IN_NOTICE`; `value`: string or null; `reason`: string or null; `source_page`: integer or null; `source_quote`: string or null.
 
+#### FileAppealRequest
+
+`claim_number`*: string; `reason`*: string; `document_ids`: list of string (uuid).
+
 #### Finding
 
 `entry_id`*: string (uuid); `field_name`*: string; `kind`*: `FIELD_CONFIRMED` / `FIELD_CORRECTED` / `FIELD_NOT_IN_NOTICE`; `original_value`*: string or null; `reviewed_value`*: string or null; `reason`*: string or null; `source_page`*: integer or null; `source_quote`*: string or null; `evidence_check`*: `FOUND_ON_PAGE` / `NOT_MACHINE_READABLE` or null; `reviewed_by`*: string; `reviewed_at`*: string; `is_current`*: boolean.
@@ -1739,7 +2366,7 @@ Fields marked * are required.
 
 #### LoginRequest
 
-`email`*: string; `password`*: string.
+`email`*: string; `password`*: string; `code`: string or null.
 
 #### LoginResponse
 
@@ -1747,15 +2374,35 @@ Fields marked * are required.
 
 #### ManagedUser
 
-`id`*: string (uuid); `email`*: string; `display_name`*: string; `role`*: string; `account_status`*: string; `organization_name`*: string or null; `member_number`*: string or null; `plan_name`*: string or null; `created_at`*: string; `last_login_at`*: string or null.
+`id`*: string (uuid); `email`*: string; `display_name`*: string; `role`*: string; `account_status`*: string; `organization_name`*: string or null; `member_number`*: string or null; `plan_name`*: string or null; `created_at`*: string; `last_login_at`*: string or null; `setup_pending`*: boolean; `two_step_enabled`*: boolean; `open_case_count`*: integer.
+
+#### MarkReadRequest
+
+`notification_ids`: list of string (uuid); `all`: boolean.
 
 #### MeResponse
 
-`id`*: string (uuid); `display_name`*: string; `email`*: string; `role`*: string; `organization`*: [OrganizationRef](#organizationref) or null; `member`*: [MemberRef](#memberref) or null; `permissions`*: list of string.
+`id`*: string (uuid); `display_name`*: string; `email`*: string; `role`*: string; `organization`*: [OrganizationRef](#organizationref) or null; `member`*: [MemberRef](#memberref) or null; `permissions`*: list of string; `setup_pending`*: boolean; `two_step_enabled`*: boolean; `recovery_codes_left`*: integer.
+
+#### MemberAuthorization
+
+`auth_number`*: string; `provider_name`*: string; `service_name`*: string; `service_date`*: string (date); `status`*: [AuthorizationStatus](#authorizationstatus); `status_description`*: string; `valid_from`*: string (date) or null; `valid_to`*: string (date) or null; `last_status_change_at`*: string; `events`*: list of [AuthorizationEventOut](#authorizationeventout).
+
+#### MemberAuthorizations
+
+`items`*: list of [MemberAuthorization](#memberauthorization); `data_environment`: `SYNTHETIC_PROTOTYPE`.
+
+#### MemberClaimRequest
+
+`service_date`*: string (date); `service_name`*: string; `care_provider_name`*: string; `billed_amount`*: number or string; `prior_auth_number`: string or null; `document_ids`: list of string (uuid).
 
 #### MemberRef
 
 `member_number`*: string; `plan_code`*: string.
+
+#### MyAppeals
+
+`items`*: list of [AppealDetail](#appealdetail); `data_environment`: `SYNTHETIC_PROTOTYPE`.
 
 #### NoticeAnswer
 
@@ -1765,13 +2412,21 @@ Fields marked * are required.
 
 `items`*: list of [NoticeAnswer](#noticeanswer).
 
+#### NotificationList
+
+`items`*: list of [NotificationOut](#notificationout); `unread_count`*: integer.
+
+#### NotificationOut
+
+`notification_id`*: string (uuid); `kind`*: `CLAIM` / `AUTHORIZATION` / `APPEAL` / `CASE` / `ACCOUNT`; `title`*: string; `link`*: string; `read`*: boolean; `created_at`*: string.
+
 #### OpenPoint
 
 `field`*: string; `issue`*: `NEEDS_REVIEW` / `MISSING`.
 
 #### OrganizationOption
 
-`id`*: string (uuid); `name`*: string; `role`*: `MEMBER` / `PROVIDER` / `SUPPORT_AGENT`.
+`id`*: string (uuid); `name`*: string; `role`*: `MEMBER` / `PROVIDER` / `SUPPORT_AGENT` / `CLAIMS_PROCESSOR`.
 
 #### OrganizationRef
 
@@ -1780,6 +2435,14 @@ Fields marked * are required.
 #### PageDetail
 
 `page_number`*: integer; `method`*: `TEXT_LAYER` / `OCR` or null; `status`*: `OK` / `EMPTY` / `PARTIAL` / `LOW_QUALITY` / `UNREADABLE`; `char_count`*: integer; `ocr_confidence`*: number or null; `warning`*: string or null.
+
+#### PasswordHelpRequest
+
+`email`*: string.
+
+#### PasswordOnly
+
+`password`*: string.
 
 #### Person
 
@@ -1812,6 +2475,10 @@ Fields marked * are required.
 #### ProposedAction
 
 `action_type`*: `CREATE_SUPPORT_CASE` / `UPLOAD_DOCUMENT` / `START_READINESS_CHECK` / `VIEW_CLAIM` / `VIEW_CASE`; `label`*: string; `requires_confirmation`*: boolean; `available`*: boolean; `prefill`: object.
+
+#### ProvideInformationRequest
+
+`version`*: integer; `message`*: string; `document_ids`: list of string (uuid).
 
 #### QualityCheck
 
@@ -1957,6 +2624,18 @@ Fields marked * are required.
 
 `available`*: boolean; `engine`*: string; `languages`*: list of `en` / `te` / `hi`; `max_seconds`*: integer; `max_audio_bytes`*: integer.
 
+#### StaffClaim
+
+`claim_number`*: string; `plan_code`*: string; `provider_name`*: string or null; `filed_by`*: `PROVIDER` / `MEMBER`; `service_date`*: string (date); `submission_date`*: string (date); `status`*: [ClaimStatus](#claimstatus); `status_reason_code`*: string or null; `last_status_change_at`*: string; `member_number`*: string; `service_name`*: string or null; `billed_amount`*: string or null; `version`*: integer.
+
+#### StaffClaimDetail
+
+`claim_number`*: string; `plan_code`*: string; `provider_name`*: string or null; `filed_by`*: `PROVIDER` / `MEMBER`; `service_date`*: string (date); `submission_date`*: string (date); `status`*: [ClaimStatus](#claimstatus); `status_reason_code`*: string or null; `last_status_change_at`*: string; `member_number`*: string; `service_name`*: string or null; `billed_amount`*: string or null; `version`*: integer; `status_description`*: string or null; `prior_auth_number`*: string or null; `amounts`*: [ClaimAmounts](#claimamounts); `events`*: list of [ClaimEventOut](#claimeventout); `checks`*: list of [ClaimCheck](#claimcheck); `documents`*: list of [AttachedDocument](#attacheddocument); `allowed_actions`*: list of `START` / `REQUEST_INFORMATION` / `PAY` / `DENY` or `PROVIDE_INFORMATION` / `CORRECT` / `CANCEL`; `data_environment`: `SYNTHETIC_PROTOTYPE`.
+
+#### StaffClaimPage
+
+`items`*: list of [StaffClaim](#staffclaim); `has_more`*: boolean; `data_environment`: `SYNTHETIC_PROTOTYPE`.
+
 #### StatementChangeOut
 
 `op`*: `REMOVED` / `ADDED` / `REWORDED`; `before`*: string or null; `after`*: string or null.
@@ -1965,9 +2644,25 @@ Fields marked * are required.
 
 `reasons`: list of [DenialQuote](#denialquote); `unmatched_reason_codes`: list of [DenialQuote](#denialquote); `missing_documents`: list of [DenialQuote](#denialquote); `information_requests`: list of [DenialQuote](#denialquote); `appeal_instructions`: list of [DenialQuote](#denialquote); `contact`: list of [DenialQuote](#denialquote).
 
+#### StopTwoStepRequest
+
+`password`*: string; `code`*: string.
+
+#### SubmitAuthorizationRequest
+
+`member_number`*: string; `service_date`*: string (date); `service_name`*: string; `urgency`: `STANDARD` / `URGENT`; `justification`*: string; `document_ids`*: list of string (uuid).
+
+#### SubmitClaimRequest
+
+`member_number`*: string; `service_date`*: string (date); `service_name`*: string; `billed_amount`*: number or string; `prior_auth_number`: string or null; `document_ids`: list of string (uuid).
+
 #### SupportRequest
 
 `reason`: `REASON_UNCLEAR` / `POLICY_NOT_IDENTIFIED` / `EVIDENCE_CONFLICTS` / `DOCUMENT_UNREADABLE` / `CUSTOMER_DISPUTES_REASON` / `DECISION_REQUESTED` / `PROFESSIONAL_ADVICE` / `PERSON_REQUESTED`; `note`: string or null.
+
+#### TemporaryPassword
+
+`temporary_password`*: string; `expires_at`*: string.
 
 #### ToolExecution
 
@@ -1985,6 +2680,14 @@ Fields marked * are required.
 
 `message_id`*: string (uuid); `language`*: `en` / `te` / `hi`; `text`*: string; `disclaimers`*: list of string; `complete`*: boolean.
 
+#### TwoStepEnabled
+
+`recovery_codes`*: list of string; `session`*: [LoginResponse](#loginresponse).
+
+#### TwoStepSetup
+
+`secret`*: string; `setup_uri`*: string; `qr_rows`*: list of string.
+
 #### UpdateCaseRequest
 
 `version`*: integer; `status`: `OPEN` / `ASSIGNED` / `IN_PROGRESS` / `AWAITING_USER` / `ESCALATED` / `RESOLVED` / `CLOSED` / `CANCELLED` or null; `note`: string or null; `internal`: boolean; `resolution_note`: string or null; `assign_to_me`: boolean; `release`: boolean; `assigned_to_user_id`: string (uuid) or null; `unassign`: boolean; `reason`: string or null.
@@ -1993,6 +2696,10 @@ Fields marked * are required.
 
 `accepted_types`*: list of [AcceptedType](#acceptedtype); `max_bytes`*: integer; `max_pdf_pages`*: integer; `max_image_megapixels`*: number; `retention_days`*: integer; `scans_readable`*: boolean.
 
+#### UserAccessRequest
+
+`action`*: `BLOCK` / `UNBLOCK` / `TURN_OFF_TWO_STEP`.
+
 #### UserFormOptions
 
 `plans`*: list of [PlanOption](#planoption); `organizations`*: list of [OrganizationOption](#organizationoption).
@@ -2000,6 +2707,10 @@ Fields marked * are required.
 #### UserSummary
 
 `id`*: string (uuid); `display_name`*: string; `role`*: string.
+
+#### ValidAuthorization
+
+`auth_number`*: string; `service_name`*: string.
 
 #### ValidationError
 
@@ -2016,6 +2727,10 @@ Fields marked * are required.
 #### VersionedDocument
 
 `document_key`*: string; `title`*: string; `versions`*: list of [DocumentVersionInfo](#documentversioninfo).
+
+#### WithdrawAppealRequest
+
+`version`*: integer.
 
 #### Workflow
 
@@ -2055,38 +2770,47 @@ Fields marked * are required.
 
 ### Permissions per role
 
-| Permission | Member | Provider | Agent | Admin |
-|---|---|---|---|---|
-| `chat:use` | yes | yes | yes | yes |
-| `knowledge:read` | yes | yes | yes | yes |
-| `claims:read:own` | yes |  |  |  |
-| `claims:read:case_linked` |  |  | yes |  |
-| `benefits:read:own` | yes |  |  |  |
-| `benefits:read:any` |  | yes | yes | yes |
-| `requirements:read` | yes | yes | yes | yes |
-| `documents:upload` | yes | yes |  |  |
-| `documents:read:own` | yes | yes |  |  |
-| `documents:read:case_linked` |  |  | yes |  |
-| `documents:review:case_linked` |  |  | yes |  |
-| `readiness:create` |  | yes |  |  |
-| `readiness:read:own` |  | yes |  |  |
-| `readiness:read:case_linked` |  |  | yes |  |
-| `readiness:review:case_linked` |  |  | yes |  |
-| `cases:create` | yes | yes |  |  |
-| `cases:read:own` | yes | yes |  |  |
-| `cases:update:own` | yes | yes |  |  |
-| `cases:read:queue` |  |  | yes |  |
-| `cases:read:assigned` |  |  | yes |  |
-| `cases:update:assigned` |  |  | yes |  |
-| `cases:assign:self` |  |  | yes |  |
-| `cases:read:metadata_all` |  |  |  | yes |
-| `cases:assign:any` |  |  |  | yes |
-| `metrics:read` |  |  |  | yes |
-| `knowledge_gaps:read` |  |  |  | yes |
-| `policy_changes:read` |  | yes | yes | yes |
-| `audit:read` |  |  |  | yes |
-| `feedback:create` | yes | yes | yes | yes |
-| `config:manage` |  |  |  | yes |
-| `users:manage` |  |  |  | yes |
+| Permission | Member | Provider | Agent | Claims processor | Admin |
+|---|---|---|---|---|---|
+| `chat:use` | yes | yes | yes |  | yes |
+| `knowledge:read` | yes | yes | yes |  | yes |
+| `claims:read:own` | yes |  |  |  |  |
+| `claims:read:case_linked` |  |  | yes |  |  |
+| `claims:submit` |  | yes |  |  |  |
+| `claims:submit:own` | yes |  |  |  |  |
+| `claims:process` |  |  |  | yes |  |
+| `authorizations:request` |  | yes |  |  |  |
+| `authorizations:decide` |  |  |  | yes |  |
+| `authorizations:read:own` | yes |  |  |  |  |
+| `appeals:file` | yes | yes |  |  |  |
+| `appeals:decide` |  |  |  | yes |  |
+| `benefits:read:own` | yes |  |  |  |  |
+| `benefits:read:any` |  | yes | yes | yes | yes |
+| `requirements:read` | yes | yes | yes |  | yes |
+| `documents:upload` | yes | yes |  |  |  |
+| `documents:read:own` | yes | yes |  |  |  |
+| `documents:read:case_linked` |  |  | yes |  |  |
+| `documents:review:case_linked` |  |  | yes |  |  |
+| `documents:read:attached` |  |  |  | yes |  |
+| `readiness:create` |  | yes |  |  |  |
+| `readiness:read:own` |  | yes |  |  |  |
+| `readiness:read:case_linked` |  |  | yes |  |  |
+| `readiness:review:case_linked` |  |  | yes |  |  |
+| `cases:create` | yes | yes |  |  |  |
+| `cases:read:own` | yes | yes |  |  |  |
+| `cases:update:own` | yes | yes |  |  |  |
+| `cases:read:queue` |  |  | yes |  |  |
+| `cases:read:assigned` |  |  | yes |  |  |
+| `cases:update:assigned` |  |  | yes |  |  |
+| `cases:assign:self` |  |  | yes |  |  |
+| `cases:read:metadata_all` |  |  |  |  | yes |
+| `cases:assign:any` |  |  |  |  | yes |
+| `metrics:read` |  |  |  |  | yes |
+| `knowledge_gaps:read` |  |  |  |  | yes |
+| `policy_changes:read` |  | yes | yes |  | yes |
+| `audit:read` |  |  |  |  | yes |
+| `feedback:create` | yes | yes | yes |  | yes |
+| `config:manage` |  |  |  |  | yes |
+| `users:manage` |  |  |  |  | yes |
 
 <!-- generated: end -->

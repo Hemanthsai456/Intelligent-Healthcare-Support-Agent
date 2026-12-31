@@ -430,7 +430,7 @@ function DocumentPanel({ documentId, onChanged }: { documentId: string; onChange
 
 /** IHSA 2.0 Phase 10: asks for a link that works for a few minutes, then opens it. The file comes from the
  *  API (which checks access again and logs the download), never straight from the storage bucket. */
-export function DownloadButton({ documentId }: { documentId: string }) {
+export function DownloadButton({ documentId, name }: { documentId: string; name?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [expires, setExpires] = useState<number | null>(null);
@@ -449,8 +449,8 @@ export function DownloadButton({ documentId }: { documentId: string }) {
   };
   return (
     <div className="small">
-      <Button variant="secondary" busy={busy} onClick={() => void download()}>
-        Download original
+      <Button variant="secondary" busy={busy} aria-label={name && `Download ${name}`} onClick={() => void download()}>
+        {name ? "Download" : "Download original"}
       </Button>
       {expires !== null && <span className="muted"> The download link works for {expires} minute{expires === 1 ? "" : "s"} and only for you.</span>}
       {Boolean(error) && <ErrorState error={error} />}
@@ -496,11 +496,11 @@ export function DocumentsPage() {
     <>
       <PageHeader
         title="Documents"
-        description="Upload a synthetic sample document, then analyze it to extract and check its fields. Every extracted value must be reviewed by you."
+        description="Upload a sample document, then analyze it to extract and check its fields. Every extracted value must be reviewed by you."
       />
       <section className="section card" aria-labelledby="upload-heading">
         <h2 id="upload-heading">Upload a document</h2>
-        <Alert tone="info">Synthetic sample documents only. Don't upload real personal or health information.</Alert>
+        <Alert tone="info">Sample documents only. Don't upload real personal or health information.</Alert>
         <FileDropzone
           onSelect={(f, c) => {
             setFile(f);

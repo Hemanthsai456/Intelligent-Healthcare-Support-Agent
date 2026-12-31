@@ -1,4 +1,5 @@
 from datetime import date
+from typing import Literal
 
 from app.models.enums import ClaimStatus
 from app.schemas.common import DATA_ENVIRONMENT, ApiModel, DataEnvironment, UtcDatetime
@@ -8,6 +9,7 @@ class ClaimSummary(ApiModel):
     claim_number: str
     plan_code: str
     provider_name: str | None
+    filed_by: Literal["PROVIDER", "MEMBER"]
     service_date: date
     submission_date: date
     status: ClaimStatus

@@ -1,10 +1,10 @@
-# Synthetic Claim Documentation Requirements
+# Claim Documentation Requirements
 
-> SYNTHETIC DEMONSTRATION DOCUMENT. Fictional administrative requirements for the IHSA prototype.
+> PROTOTYPE DOCUMENT. Administrative requirements for the IHSA prototype.
 
 ## Member reimbursement claims
 When a member paid a provider directly and asks for reimbursement, the claim must include:
-- A completed Synthetic Member Reimbursement Form.
+- A completed Member Reimbursement Form.
 - An itemized bill showing each service, its date and its cost.
 - Proof of payment, such as a receipt.
 Reimbursement claims must be submitted within 365 days of the service date.

@@ -17,6 +17,8 @@ export const ACCOUNTS = {
   member: "priya.member@example.test",
   provider: "jordan.provider@example.test",
   agent: "sam.agent@example.test",
+  processor: "morgan.processor@example.test",
+  appealReviewer: "riley.processor@example.test",
   admin: "alex.admin@example.test",
 } as const;
 

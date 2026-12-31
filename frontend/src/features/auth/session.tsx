@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { LoadingState } from "../../components/ui";
 import { configureSession } from "../../lib/api-client";
 import { authService } from "../../services";
-import type { MeResponse } from "../../types/api";
+import type { LoginResponse, MeResponse } from "../../types/api";
 
 type Status = "restoring" | "signed_out" | "signed_in" | "expired";
 
@@ -14,7 +14,9 @@ interface SessionValue {
   status: Status;
   user: MeResponse | null;
   can: (permission: string) => boolean;
-  signIn: (email: string, password: string) => Promise<MeResponse>;
+  signIn: (email: string, password: string, code?: string) => Promise<MeResponse>;
+  /** Goes on with the token the server gave after a change that ended the other sessions. */
+  renew: (session: LoginResponse) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -76,8 +78,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => controller.abort();
   }, []);
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    const login = await authService.login(email, password);
+  const signIn = useCallback(async (email: string, password: string, code?: string) => {
+    const login = await authService.login(email, password, code);
     tokenRef.current = login.access_token;
     signingInRef.current = true;
     try {
@@ -92,6 +94,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     } finally {
       signingInRef.current = false;
     }
+  }, []);
+
+  const renew = useCallback(async (session: LoginResponse) => {
+    tokenRef.current = session.access_token;
+    saveToken(session.access_token);
+    setUser(await authService.me());
   }, []);
 
   const signOut = useCallback(async () => {
@@ -109,8 +117,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<SessionValue>(
-    () => ({ status, user, can: (p) => Boolean(user?.permissions.includes(p)), signIn, signOut }),
-    [status, user, signIn, signOut],
+    () => ({ status, user, can: (p) => Boolean(user?.permissions.includes(p)), signIn, renew, signOut }),
+    [status, user, signIn, renew, signOut],
   );
   return (
     <SessionContext.Provider value={value}>{status === "restoring" ? <LoadingState /> : children}</SessionContext.Provider>

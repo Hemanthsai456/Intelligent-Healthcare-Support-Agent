@@ -1,6 +1,6 @@
-# Synthetic Imaging Prior Authorization Guide (Version 1.0)
+# Imaging Prior Authorization Guide (Version 1.0)
 
-> SYNTHETIC DEMONSTRATION DOCUMENT. This version has been replaced by version 2.0 and is kept only for traceability.
+> PROTOTYPE DOCUMENT. This version has been replaced by version 2.0 and is kept only for traceability.
 
 ## Lumbar spine MRI (SYN-PROC-MRI-LUMBAR)
 A prior authorization request for a lumbar spine MRI must include:

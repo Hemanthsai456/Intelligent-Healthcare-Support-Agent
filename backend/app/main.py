@@ -62,6 +62,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         UploadSizeLimitMiddleware, path=f"{settings.api_v1_prefix}/chat/transcriptions",
         max_bytes=settings.speech_max_audio_bytes,
     )
+    for path in ("/fhir/Claim", "/fhir/Claim/$validate"):
+        app.add_middleware(UploadSizeLimitMiddleware, path=settings.api_v1_prefix + path, max_bytes=192 * 1024)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

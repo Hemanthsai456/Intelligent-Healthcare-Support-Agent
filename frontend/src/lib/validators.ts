@@ -21,6 +21,19 @@ import {
   type ReviewQueueItem,
   CASE_CATEGORIES,
   CASE_STATUSES,
+  APPEAL_EVENT_TYPES,
+  APPEAL_STATUSES,
+  type Appeal,
+  type AppealDetail,
+  type NotificationList,
+  type AppealPage,
+  AUTHORIZATION_EVENT_TYPES,
+  AUTHORIZATION_STATUSES,
+  type Authorization,
+  type AuthorizationDetail,
+  type AuthorizationPage,
+  type MemberAuthorization,
+  CLAIM_EVENT_TYPES,
   CLAIM_STATUSES,
   type BenefitsResponse,
   type CaseDetail,
@@ -28,6 +41,11 @@ import {
   type ChatRecord,
   type ChatResponse,
   type ClaimDetail,
+  type ClaimHistory,
+  type Eligibility,
+  type StaffClaim,
+  type StaffClaimDetail,
+  type StaffClaimPage,
   type ClaimPage,
   type ClaimSummary,
   type HealthResponse,
@@ -42,7 +60,7 @@ type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 const isStr = (v: unknown): v is string => typeof v === "string";
 const isStrOrNull = (v: unknown) => v === null || isStr(v);
-const ROLES = ["MEMBER", "PROVIDER", "SUPPORT_AGENT", "ADMIN"];
+const ROLES = ["MEMBER", "PROVIDER", "SUPPORT_AGENT", "CLAIMS_PROCESSOR", "ADMIN"];
 
 export const isHealth = (v: unknown): v is HealthResponse =>
   isObj(v) && (v.status === "ok" || v.status === "degraded") && isObj(v.checks);
@@ -66,6 +84,66 @@ export const isClaimDetail = (v: unknown): v is ClaimDetail =>
 
 export const isClaimPage = (v: unknown): v is ClaimPage =>
   isObj(v) && Array.isArray(v.items) && v.items.every(isClaimSummary) && isStrOrNull(v.next_cursor);
+
+const isClaimAmounts = (v: unknown) =>
+  isObj(v) && [v.billed, v.allowed, v.plan_paid, v.member_responsibility].every(isStrOrNull);
+const isClaimEvent = (v: unknown) =>
+  isObj(v) && (CLAIM_EVENT_TYPES as readonly string[]).includes(v.event_type as string) && isStr(v.created_at) && isStrOrNull(v.note) &&
+  (v.changes === undefined || (Array.isArray(v.changes) && v.changes.every((c) => isObj(c) && isStr(c.field) && isStrOrNull(c.before) && isStrOrNull(c.after))));
+const isStaffClaim = (v: unknown): v is StaffClaim =>
+  isClaimSummary(v) && isObj(v) && isStr(v.member_number) && isStrOrNull(v.service_name) && isStrOrNull(v.billed_amount) && typeof v.version === "number";
+
+const isRecordChecks = (v: unknown) =>
+  Array.isArray(v) && v.every((c) => isObj(c) && isStr(c.label) && typeof c.passed === "boolean" && isStr(c.detail));
+const isAttached = (v: unknown) =>
+  Array.isArray(v) && v.every((d) => isObj(d) && isStr(d.document_id) && isStr(d.original_filename) && typeof d.size_bytes === "number" && typeof d.available === "boolean");
+
+export const isClaimHistory = (v: unknown): v is ClaimHistory =>
+  isObj(v) && isStr(v.claim_number) && typeof v.version === "number" && isStrOrNull(v.service_name) && isStrOrNull(v.prior_auth_number) && isAttached(v.documents) &&
+  Array.isArray(v.allowed_actions) && v.allowed_actions.every(isStr) && isClaimAmounts(v.amounts) && Array.isArray(v.events) && v.events.every(isClaimEvent);
+export const isStaffClaimPage = (v: unknown): v is StaffClaimPage =>
+  isObj(v) && Array.isArray(v.items) && v.items.every(isStaffClaim) && typeof v.has_more === "boolean";
+export const isStaffClaimDetail = (v: unknown): v is StaffClaimDetail =>
+  isStaffClaim(v) && isObj(v) && isStrOrNull(v.status_description) && isStrOrNull(v.prior_auth_number) && isClaimAmounts(v.amounts) &&
+  Array.isArray(v.events) && v.events.every(isClaimEvent) &&
+  isRecordChecks(v.checks) && isAttached(v.documents) &&
+  Array.isArray(v.allowed_actions) && v.allowed_actions.every(isStr);
+export const isEligibility = (v: unknown): v is Eligibility =>
+  isObj(v) && isStr(v.member_number) && isStr(v.plan_name) && typeof v.covered === "boolean" && isStrOrNull(v.reason) &&
+  Array.isArray(v.services) && v.services.every((s) => isObj(s) && isStr(s.service_name) && typeof s.prior_auth_required === "boolean") &&
+  Array.isArray(v.authorizations) && v.authorizations.every((a) => isObj(a) && isStr(a.auth_number) && isStr(a.service_name));
+
+const isAuthorizationBase = (v: unknown): v is Obj =>
+  isObj(v) && isStr(v.auth_number) && isStr(v.provider_name) && isStr(v.service_name) && isStr(v.service_date) &&
+  AUTHORIZATION_STATUSES.includes(v.status as never) && isStr(v.status_description) && isStrOrNull(v.valid_from) && isStrOrNull(v.valid_to);
+const isAuthorizationEvents = (v: unknown) =>
+  Array.isArray(v) && v.every((e) => isObj(e) && AUTHORIZATION_EVENT_TYPES.includes(e.event_type as never) && isStrOrNull(e.note) && isStr(e.created_at));
+const isAuthorization = (v: unknown): v is Authorization =>
+  isAuthorizationBase(v) && isStr(v.member_number) && isStr(v.urgency) && typeof v.version === "number";
+export const isAuthorizationPage = (v: unknown): v is AuthorizationPage =>
+  isObj(v) && Array.isArray(v.items) && v.items.every(isAuthorization) && typeof v.has_more === "boolean";
+export const isAuthorizationDetail = (v: unknown): v is AuthorizationDetail =>
+  isAuthorization(v) && isObj(v) && isStr(v.justification) && isAuthorizationEvents(v.events) && isRecordChecks(v.checks) &&
+  isAttached(v.documents) && Array.isArray(v.allowed_actions) && v.allowed_actions.every(isStr);
+export const isMemberAuthorizations = (v: unknown): v is { items: MemberAuthorization[] } =>
+  isObj(v) && Array.isArray(v.items) && v.items.every((a) => isAuthorizationBase(a) && isAuthorizationEvents(a.events));
+
+const isAppeal = (v: unknown): v is Appeal =>
+  isObj(v) && isStr(v.appeal_number) && isStr(v.claim_number) && (v.filed_by === "MEMBER" || v.filed_by === "PROVIDER") &&
+  isStrOrNull(v.service_name) && isStr(v.service_date) && isStrOrNull(v.denial_description) &&
+  APPEAL_STATUSES.includes(v.status as never) && isStr(v.status_description) && typeof v.version === "number";
+export const isAppealPage = (v: unknown): v is AppealPage =>
+  isObj(v) && Array.isArray(v.items) && v.items.every(isAppeal) && typeof v.has_more === "boolean";
+export const isAppealDetail = (v: unknown): v is AppealDetail =>
+  isAppeal(v) && isObj(v) && isStrOrNull(v.reason) && isStrOrNull(v.notice) && isAttached(v.documents) &&
+  Array.isArray(v.events) && v.events.every((e) => isObj(e) && APPEAL_EVENT_TYPES.includes(e.event_type as never) && isStrOrNull(e.note) && isStr(e.created_at)) &&
+  (v.claim === null || isStaffClaimDetail(v.claim)) && Array.isArray(v.allowed_actions) && v.allowed_actions.every(isStr);
+export const isMyAppeals = (v: unknown): v is { items: AppealDetail[] } => isObj(v) && Array.isArray(v.items) && v.items.every(isAppealDetail);
+
+export const isNotificationList = (v: unknown): v is NotificationList =>
+  isObj(v) && typeof v.unread_count === "number" && Array.isArray(v.items) &&
+  v.items.every((n) => isObj(n) && isStr(n.notification_id) && isStr(n.title) && isStr(n.created_at) && typeof n.read === "boolean" &&
+    isStr(n.link) && /^\/(?!\/)/.test(n.link));
 
 export const isBenefits = (v: unknown): v is BenefitsResponse =>
   isObj(v) &&
@@ -273,6 +351,15 @@ export const isTranslatedAnswer = (v: unknown): v is import("../types/api").Tran
 
 export const isManagedUser = (v: unknown): v is import("../types/api").ManagedUser =>
   isObj(v) && isStr(v.id) && isStr(v.email) && isStr(v.display_name) && isStr(v.role);
+
+export const isTemporaryPassword = (v: unknown): v is import("../types/api").TemporaryPassword =>
+  isObj(v) && isStr(v.temporary_password) && isStr(v.expires_at);
+
+export const isTwoStepSetup = (v: unknown): v is import("../types/api").TwoStepSetup =>
+  isObj(v) && isStr(v.secret) && Array.isArray(v.qr_rows) && v.qr_rows.every((r) => isStr(r) && /^[01]+$/.test(r));
+
+export const isTwoStepEnabled = (v: unknown): v is import("../types/api").TwoStepEnabled =>
+  isObj(v) && Array.isArray(v.recovery_codes) && v.recovery_codes.every(isStr) && isLogin(v.session);
 
 export const isManagedUsers = (v: unknown): v is import("../types/api").ManagedUser[] =>
   Array.isArray(v) && v.every(isManagedUser);

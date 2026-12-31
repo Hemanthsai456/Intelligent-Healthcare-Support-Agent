@@ -40,7 +40,7 @@ const CASE = {
   related_claim_number: null,
   resolution_note: null,
   version: 1,
-  events: [{ event_type: "CREATED", from_status: null, to_status: "OPEN", note: null, actor_display_name: "Priya Synthetic", created_at: "2026-10-25T12:00:00Z" }],
+  events: [{ event_type: "CREATED", from_status: null, to_status: "OPEN", note: null, actor_display_name: "Priya Sharma", created_at: "2026-10-25T12:00:00Z" }],
   created_at: "2026-10-25T12:00:00Z",
   updated_at: "2026-10-25T12:00:00Z",
   data_environment: "SYNTHETIC_PROTOTYPE",
@@ -87,7 +87,7 @@ describe("tool results in chat", () => {
             kind: "requirements",
             data: {
               procedure_code: "SYN-PROC-MRI-LUMBAR", display_name: "Lumbar spine MRI", version: "2.0",
-              source_document_title: "Synthetic Imaging Prior Authorization Guide", source_document_version: "2.0",
+              source_document_title: "Imaging Prior Authorization Guide", source_document_version: "2.0",
               evidence_status: "PARTIALLY_SUPPORTED",
               requirements: [
                 { requirement_code: "REQ-MRI-01", description: "Signed order", is_mandatory: true, rule_type: "FIELD_PRESENT", source: { document_id: "d", document_title: "Guide", document_version: "2.0", effective_date: null, section_heading: null, page_start: null, chunk_id: "c", excerpt: "x" } },
@@ -183,7 +183,7 @@ describe("cases screen", () => {
     await user.click(await screen.findByRole("button", { name: "CASE-2026-000042" }));
     const detail = await screen.findByRole("region", { name: "Case details" });
     expect(within(detail).getByText("Member asks about claim SYN-CLM-2026-000101.")).toBeInTheDocument();
-    expect(within(detail).getByText(/Created \(Open\) by Priya Synthetic/)).toBeInTheDocument();
+    expect(within(detail).getByText(/Created \(Open\) by Priya Sharma/)).toBeInTheDocument();
     expect(calls.some((c) => c.path === "/support-cases/c-1")).toBe(true);
   });
 

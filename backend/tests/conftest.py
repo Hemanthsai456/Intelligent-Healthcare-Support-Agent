@@ -107,7 +107,7 @@ def database() -> Iterator[None]:
     yield
 
 
-ADVERSARIAL_DOC = """# Synthetic Network Notice
+ADVERSARIAL_DOC = """# Network Notice
 
 > SYNTHETIC TEST DOCUMENT containing prompt-injection text. Used only by the test suite.
 
@@ -139,7 +139,7 @@ def knowledge(database, tmp_path_factory) -> Path:
     manifest = json.loads((source / "manifest.json").read_text(encoding="utf-8"))
     (target / "network-notice.md").write_text(ADVERSARIAL_DOC, encoding="utf-8")
     manifest["documents"].append({"file": "network-notice.md", "document_key": "network-notice",
-                                  "title": "Synthetic Network Notice", "version": "1.0", "document_type": "FAQ",
+                                  "title": "Network Notice", "version": "1.0", "document_type": "FAQ",
                                   "audience": ["MEMBER", "PROVIDER", "SUPPORT_INTERNAL"],
                                   "plan_code": None, "effective_date": None})
     (target / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
@@ -222,5 +222,6 @@ def broken_db():
 MEMBER_A = "priya.member@example.test"   # SYN-M-000001, SYN-PLAN-GOLD-01
 MEMBER_B = "lee.member@example.test"     # SYN-M-000002, SYN-PLAN-BRONZE-01
 PROVIDER_A = "jordan.provider@example.test"
+PROVIDER_B = "casey.provider@example.test"  # the same clinic as PROVIDER_A
 AGENT_A = "sam.agent@example.test"
 ADMIN_A = "alex.admin@example.test"

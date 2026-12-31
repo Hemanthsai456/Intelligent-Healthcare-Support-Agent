@@ -1,6 +1,6 @@
-# Synthetic Claim Appeal Process
+# Claim Appeal Process
 
-> SYNTHETIC DEMONSTRATION DOCUMENT. A fictional administrative process for the IHSA prototype.
+> PROTOTYPE DOCUMENT. An administrative process for the IHSA prototype.
 
 ## Who can appeal
 A member, or a provider acting with the member's written consent, can appeal a claim with the status Processed – denied.
@@ -9,7 +9,7 @@ A member, or a provider acting with the member's written consent, can appeal a c
 An appeal must be filed within 180 calendar days of the date on the explanation of benefits.
 
 ## How to file an appeal
-1. Complete the Synthetic Appeal Request Form.
+1. Complete the Appeal Request Form.
 2. Include the claim number, the reason for the appeal and any supporting documents, such as an itemized bill or a letter from the treating provider.
 3. Submit the form through the member portal or attach it to a support case.
 

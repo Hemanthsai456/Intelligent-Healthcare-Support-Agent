@@ -279,7 +279,7 @@ def test_audit_events_are_admin_only_read_only_and_minimal(client, auth, api):
                       headers=auth(ADMIN_A)).json()
     assert [e["action"] for e in page["items"]] == ["SUPPORT_CASE_CREATED"]
     event = page["items"][0]
-    assert event["actor"]["display_name"] == "Priya Synthetic" and event["outcome"] == "SUCCESS"
+    assert event["actor"]["display_name"] == "Priya Sharma" and event["outcome"] == "SUCCESS"
     assert set(event) == {"id", "occurred_at", "request_id", "actor", "action", "resource_type", "resource_ref",
                           "outcome", "reason_code", "metadata"}
     assert BODY["summary"] not in str(page)

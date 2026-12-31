@@ -47,7 +47,7 @@ AGE_BUCKETS = (("under_1_day", 0, 1), ("1_to_3_days", 1, 3), ("3_to_7_days", 3, 
                ("over_14_days", 14, None))
 IDLE_DAYS = 3
 LIMITATIONS = [
-    "Synthetic prototype data: the volumes are small and were created by tests and demos, not real members.",
+    "Prototype: the volumes are small and come from tests and demos, not real members.",
     "Snapshots (backlog, workload) describe the moment the page was loaded; period figures cover the chosen dates.",
     f"Medians and percentiles are withheld when fewer than {SMALL_SAMPLE} records are available.",
     "Rework indicators count patterns that may be legitimate (for example, a corrected file uploaded again); "

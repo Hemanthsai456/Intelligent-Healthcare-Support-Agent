@@ -45,7 +45,7 @@ test.describe.serial("IHSA 2.0 flagship demo", () => {
     const chat = conversation(page);
     await expect(chat).toContainText("SYN-CLM-2026-000101");
     await expect(chat).toContainText("itemized bill");
-    await expect(chat.getByRole("article", { name: /Synthetic Claims Status Guide/ })).toBeVisible();
+    await expect(chat.getByRole("article", { name: /Claims Status Guide/ })).toBeVisible();
     await chat.getByText("How this answer was made").last().click();
     const steps = chat.getByRole("list", { name: "Workflow steps" }).last();
     await expect(steps).toContainText("Claims specialist");
@@ -95,7 +95,7 @@ test.describe.serial("IHSA 2.0 flagship demo", () => {
     await expectAccessible(page);
 
     await page.goto("/readiness");
-    await page.getByLabel("Requirement set").selectOption({ label: "Lumbar spine MRI (fictional requirement set) (SYN-PROC-MRI-LUMBAR, v2.0)" });
+    await page.getByLabel("Requirement set").selectOption({ label: "Lumbar spine MRI (SYN-PROC-MRI-LUMBAR, v2.0)" });
     const docs = page.getByRole("group", { name: /Analyzed documents/ });
     for (const file of ["pa_request_mri_complete.pdf", "referral_letter_mri.pdf"]) {
       await docs.getByRole("checkbox", { name: new RegExp(file.replace(".", "\\.")) }).first().check();
@@ -145,9 +145,11 @@ test.describe.serial("IHSA 2.0 flagship demo", () => {
     const queue = page.getByRole("region", { name: "Cases" });
     const row = queue.getByRole("row").filter({ hasText: "SYN-CLM-2026-000101" }).last();
     await expect(row).toContainText("Claim inquiry");
-    await row.getByRole("button", { name: /CASE-\d{4}-\d{6}/ }).click();
+    const open = row.getByRole("button", { name: /CASE-\d{4}-\d{6}/ });
+    const caseNumber = (await open.innerText()).match(/CASE-\d{4}-\d{6}/)![0];
+    await open.click();
     const details = page.getByRole("region", { name: "Case details" });
-    await expect(details).toContainText("Priya Synthetic");
+    await expect(details).toContainText("Priya Sharma");
     await expectAccessible(page);
     await details.getByRole("button", { name: "Assign to me" }).click();
     // Taking a case asks for confirmation first.
@@ -171,6 +173,9 @@ test.describe.serial("IHSA 2.0 flagship demo", () => {
     await signIn(page, ACCOUNTS.admin);
     await page.goto("/admin");
     await page.getByRole("tab", { name: "Audit log" }).click();
+    // Looked up by case number: other signed-in pages keep adding events, so the newest 25 may not include these.
+    await page.getByLabel("Resource", { exact: true }).fill(caseNumber);
+    await page.getByRole("button", { name: "Filter", exact: true }).click();
     // The member's confirmed case and the agent taking it are both on the audit trail.
     await expect(page.locator("main")).toContainText("SUPPORT_CASE_CREATED");
     await expect(page.locator("main")).toContainText("SUPPORT_CASE_ASSIGNED");

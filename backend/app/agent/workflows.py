@@ -32,7 +32,7 @@ MAX_STEPS = 5
 
 # What the claim's reason code asks for, and how to recognise it in an upload: the document type from
 # its analysis (IHSA 2.0 Phase 3) or, for uploads not analyzed yet, a phrase in the text. Mirrors the
-# reason codes in the synthetic claims status guide (data/knowledge/claims-status-guide.md). A code that
+# reason codes in the claims status guide (data/knowledge/claims-status-guide.md). A code that
 # isn't listed here is never guessed: the document step is skipped and the claim's own description is shown.
 REQUESTED_ITEMS: dict[str, tuple[str, re.Pattern[str]]] = {
     "PI-01": ("an itemized bill", re.compile(r"\bitemi[sz]ed\s+(bill|statement|invoice)\b", re.I)),
@@ -198,28 +198,39 @@ class WorkflowRunner:
             chosen = claims[0]
         else:
             pending = [c for c in claims if c["status"] == "PENDING_INFORMATION"]
+            if not pending and len(claims) >= 5:
+                # The list holds the newest claims only; an older one may still be waiting.
+                older = cctx.executor.execute("get_claim_status", {"waiting_for_information": True, "max_results": 20})
+                if older.status != "SUCCEEDED":
+                    steps.append(StepRun("claims", "Looked for claims waiting for information", _status(older),
+                                         [lookup, older], duration_ms=lookup.latency_ms + older.latency_ms))
+                    reason = self._tool_stop(older, "claim lookup")
+                    self._skip(steps, plan[1:], reason)
+                    return outcome(p._tool_failure(ctx, intent, older, "claim lookup"), reason)
+                tools_used.append(older)
+                pending = (older.data or {}).get("claims", [])
             if len(pending) > 1:
                 steps.append(StepRun("claims", f"Found {len(pending)} claims waiting for information",
-                                     "NEEDS_INPUT", [lookup], duration_ms=lookup.latency_ms))
+                                     "NEEDS_INPUT", list(tools_used), duration_ms=lookup.latency_ms))
                 self._skip(steps, plan[1:], "Waiting for you to choose a claim")
                 options = [(c["claim_number"], f"Why is claim {c['claim_number']} pending and what is missing?")
                            for c in pending]
                 result = p.PipelineResult(
                     intent, "CLARIFICATION", "NOT_APPLICABLE",
                     "Several of your claims are waiting for more information. Which one should I check?",
-                    guide="pending_claims", options=options, tool_results=[lookup],
+                    guide="pending_claims", options=options, tool_results=list(tools_used),
                     records=[{"kind": "claims", "data": {"claims": pending}}])
                 return outcome(result, "Waiting for you to choose a claim")
             if not pending:
                 steps.append(StepRun("claims", "Looked up your recent claims: none is waiting for information",
-                                     "COMPLETED", [lookup], duration_ms=lookup.latency_ms))
+                                     "COMPLETED", list(tools_used), duration_ms=lookup.latency_ms))
                 self._skip(steps, plan[1:], "No claim is waiting for information")
                 lines = [f"- {c['claim_number']}: {p.STATUS_LABELS.get(c['status'], c['status'])}" for c in claims]
                 text = ("None of your recent claims is waiting for more information, so nothing is missing from "
                         "you right now." + ("\nYour recent claims (from your records):\n" + "\n".join(lines)
                                             if lines else ""))
                 result = p.PipelineResult(intent, "TOOL_RESULT", "VERIFIED_RECORD", text, actions=view,
-                                          tool_results=[lookup], disclaimers=[p.RECORD_NOTE],
+                                          tool_results=list(tools_used), disclaimers=[p.RECORD_NOTE],
                                           records=[{"kind": "claims", "data": lookup.data},
                                                    {"kind": "multi_step", "data": {"plan": "claim_follow_up",
                                                                                    "no_pending": True}}])
@@ -349,7 +360,10 @@ class WorkflowRunner:
         next_steps: list[str] = []
         actions = list(view)
         if pending:
-            if doc_state == "found":
+            if chosen.get("filed_by") == "MEMBER":  # the member sent this one, so the insurer waits for them
+                next_steps.append("Open My claims, choose this claim, and reply under \"Send the requested "
+                                  "information\". You can attach a document there.")
+            elif doc_state == "found":
                 next_steps.append("Send that document for the claim: the claims guide says it can go through the "
                                   "provider portal or be attached to a support case.")
             else:
@@ -387,7 +401,7 @@ class WorkflowRunner:
             citation_check=explain.citation_check if cited else "NOT_APPLICABLE",
             actions=actions, tool_results=tool_results, records=records,
             retrieval_ms=explain.retrieval_ms, generation_ms=explain.generation_ms,
-            disclaimers=[p.RECORD_NOTE] + ([p.SYNTHETIC_NOTE] if cited else []),
+            disclaimers=[p.RECORD_NOTE] + ([p.DOCUMENT_NOTE] if cited else []),
         )
         return outcome(result, stop)
 
@@ -411,8 +425,8 @@ class WorkflowRunner:
             sets = requirements_service.active_sets(self.db)
             steps.append(StepRun("readiness", "Asked which procedure the request is for", "NEEDS_INPUT"))
             self._skip(steps, plan[1:], "Waiting for you to choose a procedure")
-            options = [(s.display_name.replace(" (fictional requirement set)", ""),
-                        f"What is missing for my {s.display_name.replace(' (fictional requirement set)', '')} "
+            options = [(s.display_name,
+                        f"What is missing for my {s.display_name} "
                         f"request ({s.procedure_code})?") for s in sets]
             text = ("I can't see the status of authorization requests: no tool for that exists in this prototype, "
                     "and a document checklist is never an approval. I can check which documents are still "

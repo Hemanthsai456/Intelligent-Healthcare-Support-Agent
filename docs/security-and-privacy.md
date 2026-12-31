@@ -16,16 +16,22 @@ Sources: [security audit](denial-assistant/phase-6-security-audit.md), [security
 | Tokens | Signed (HS256), 30 minutes by default. They hold no permission that counts: role and status are read from the database on every request |
 | Signing out | The token goes on a list of ended tokens |
 | In the browser | `sessionStorage`, gone when the tab closes |
-| Not built | Self-registration, changing or blocking accounts in the app, refresh tokens, multi-factor sign-in, password reset, single sign-on |
+| Own password | At least 12 characters, new, and without the person's name. A change ends every other session |
+| First and temporary passwords | Chosen by an administrator, so nothing else works until the user replaces them. A reset password is shown once and expires after 24 hours |
+| Two-step sign-in | Optional, off by default. Codes from any authenticator app (RFC 6238), each used once, and 8 recovery codes that are stored as keyed hashes. Wrong codes count as wrong passwords. The secret isn't stored: it is worked out from `JWT_SECRET` and a random value, so changing `JWT_SECRET` means setting it up again |
+| Blocking | Ends every session at once. A blocked user gets the same answer as for a wrong password |
+| Administrator accounts | Can't be blocked or reset in the app, so one stolen account can't lock out or take over another |
+| Forgotten password | The request goes to the administrators. The answer never says whether the account exists. They have to check who is asking: IHSA can't |
+| Not built | Self-registration, refresh tokens, password reset by email, making two-step sign-in compulsory, single sign-on |
 
 ## 2. Who can see what
 
 | Role | Can | Can't |
 |---|---|---|
-| Member | Own claims, benefits of the own plan, own documents, notices, conversations and cases | Anything of another member or another plan |
-| Provider | Plan benefits, requirements, own uploads, readiness checklists, own cases | Member records, claims, and documents of others. No provider–member relationship is stored, so none is assumed |
+| Member | Own claims, changing only those they sent, benefits of the own plan, own documents, notices, conversations and cases | Anything of another member or another plan |
+| Provider | Plan benefits, requirements, own uploads, readiness checklists, own cases | Member records, claims of other clinics or sent by a member, and documents of others. No provider–member relationship is stored, so none is assumed |
 | Support agent | Case queue. Documents, notices and claims of cases assigned to them, while the case is open | Anything else, and changing an insurer's decision |
-| Administrator | List and create users, metrics, audit log, case list and assignment, plan documents | Text of notices and documents, conversations |
+| Administrator | List, create, block and reset users, metrics, audit log, case list and assignment, plan documents | Text of notices and documents, conversations |
 
 The exact permissions are in the [API reference](api-reference.md#permissions-per-role).
 
@@ -104,7 +110,7 @@ and an audit log that could be emptied. Phase 7 found two high problems in the c
 | The checks on reworded sentences are weak | Medium if switched on | Better checks, or leave it off |
 | Limits can be passed slightly by simultaneous requests | Low | A shared counter, for example at a gateway |
 | A database superuser can remove the protections of the audit log | Low here | Separate roles, a copy elsewhere |
-| No multi-factor sign-in, one shared demo password | Low here | The organisation's sign-in |
+| Two-step sign-in is optional, one shared demo password | Low here | The organisation's sign-in |
 | Weak token secret possible outside production mode, no issuer or audience in tokens, old hashes aren't renewed | Low | Small changes |
 | A single PDF page can't be interrupted while it is read | Low | Read files in a separate process |
 

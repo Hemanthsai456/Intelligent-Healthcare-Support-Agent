@@ -1,16 +1,63 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 
 import { CLAIM_STATUS_META, MetaBadge } from "../components/status";
 import { Alert, Button, EmptyState, ErrorState, LoadingState, PageHeader, TextField } from "../components/ui";
+import { useSession } from "../features/auth/session";
+import { ClaimAppeal } from "../features/claims/ClaimAppeal";
+import { AttachedDocuments } from "../features/claims/attachments";
+import { FhirDownload, RecordDownload } from "../features/claims/Fhir";
+import { MemberClaimForm } from "../features/claims/MemberClaimForm";
+import { ClaimTimeline, PaymentFacts } from "../features/claims/parts";
+import { SubmitterActions } from "../features/claims/SubmitterActions";
+import { useOpenParam } from "../hooks/useOpenParam";
+import { CLAIM_POLL_MS, usePolling } from "../hooks/usePolling";
 import { useRequest } from "../hooks/useRequest";
 import { isApiError } from "../lib/errors";
 import { formatDate, formatDateTime } from "../lib/format";
 import { claimsService } from "../services";
+import { fhirService } from "../services/fhir";
+import { claimOperationsService, memberClaimsService } from "../services/claim-operations";
 import { CLAIM_STATUSES, type ClaimDetail, type ClaimStatus, type ClaimSummary } from "../types/api";
 
 export const CLAIM_NUMBER_PATTERN = /^SYN-CLM-\d{4}-\d{6}$/;
 
-function ClaimCard({ claim }: { claim: ClaimDetail }) {
+/** The steps, the payment and what the member can do with their own claim, loaded again whenever the claim's status changes. */
+function ClaimProgress({ claim, onChanged }: { claim: ClaimDetail; onChanged: () => void }) {
+  const history = useRequest((signal, number: string) => claimOperationsService.history(number, signal));
+  useEffect(() => {
+    void history.refresh(claim.claim_number);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refresh is stable
+  }, [claim.claim_number, claim.last_status_change_at]);
+  if (history.state.status === "error") return <p className="muted small">The history couldn't be loaded.</p>;
+  if (history.state.status !== "success") return null;
+  const steps = history.state.data;
+  const number = claim.claim_number;
+  const after = (change: Promise<unknown>) => change.then(() => {
+    onChanged();
+    void history.refresh(number);
+  });
+  return (
+    <>
+      <AttachedDocuments documents={steps.documents} />
+      <SubmitterActions key={`${number}-${steps.version}`} actions={steps.allowed_actions}
+        claim={{ ...claim, version: steps.version, service_name: steps.service_name, care_provider_name: claim.provider_name,
+          billed_amount: steps.amounts.billed, prior_auth_number: steps.prior_auth_number }}
+        loadServices={() => memberClaimsService.eligibility(claim.service_date)}
+        onReply={(message, document_ids) => after(memberClaimsService.provideInformation(number, { version: steps.version, message, document_ids }))}
+        onCorrect={(body) => after(memberClaimsService.correct(number, body))}
+        onCancel={() => after(memberClaimsService.cancel(number, steps.version))} />
+      <section className="claim-block" aria-labelledby="progress-heading">
+        <PaymentFacts amounts={steps.amounts} />
+        <h3 id="progress-heading">What happened</h3>
+        <ClaimTimeline events={steps.events} reader="MEMBER" />
+        <RecordDownload number={number} />
+      </section>
+    </>
+  );
+}
+
+function ClaimCard({ claim, onChanged }: { claim: ClaimDetail; onChanged: () => void }) {
   const meta = CLAIM_STATUS_META[claim.status];
   return (
     <article className="card" aria-labelledby="claim-title">
@@ -20,7 +67,7 @@ function ClaimCard({ claim }: { claim: ClaimDetail }) {
         </h2>
         <MetaBadge meta={meta} />
       </div>
-      <p className="muted small">From your claim record (synthetic data)</p>
+      <p className="muted small">From your claim record</p>
       <dl className="facts">
         <div>
           <dt>Status meaning</dt>
@@ -35,6 +82,10 @@ function ClaimCard({ claim }: { claim: ClaimDetail }) {
         <div>
           <dt>Provider</dt>
           <dd>{claim.provider_name ?? "Not recorded"}</dd>
+        </div>
+        <div>
+          <dt>Sent by</dt>
+          <dd>{claim.filed_by === "MEMBER" ? "You" : "Your provider"}</dd>
         </div>
         <div>
           <dt>Service date</dt>
@@ -53,20 +104,27 @@ function ClaimCard({ claim }: { claim: ClaimDetail }) {
           <dd className="mono">{claim.plan_code}</dd>
         </div>
       </dl>
+      <ClaimProgress claim={claim} onChanged={onChanged} />
+      {claim.status === "PROCESSED_DENIED" && (
+        <p>
+          <Link to="/denials">Get help with this denial</Link>
+        </p>
+      )}
+      <ClaimAppeal key={claim.claim_number} claimNumber={claim.claim_number} status={claim.status} />
     </article>
   );
 }
 
-function ClaimLookup({ initial }: { initial: string | null }) {
+function ClaimLookup({ initial, onChanged }: { initial: { number: string } | null; onChanged: () => void }) {
   const [value, setValue] = useState("");
   const [inputError, setInputError] = useState<string | null>(null);
   const lookup = useRequest((signal, number: string) => claimsService.get(number, signal));
 
   useEffect(() => {
     if (initial) {
-      setValue(initial);
+      setValue(initial.number);
       setInputError(null);
-      void lookup.run(initial);
+      void lookup.run(initial.number);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run is stable
   }, [initial]);
@@ -84,6 +142,8 @@ function ClaimLookup({ initial }: { initial: string | null }) {
   };
 
   const { state } = lookup;
+  const shown = state.status === "success" ? state.data.claim_number : null;
+  usePolling(() => shown && void lookup.refresh(shown), CLAIM_POLL_MS, shown !== null);
   return (
     <section aria-labelledby="lookup-heading" className="section">
       <h2 id="lookup-heading">Look up a claim</h2>
@@ -111,13 +171,16 @@ function ClaimLookup({ initial }: { initial: string | null }) {
           ) : (
             <ErrorState error={state.error} onRetry={() => void lookup.run(value.trim().toUpperCase())} />
           ))}
-        {state.status === "success" && <ClaimCard claim={state.data} />}
+        {state.status === "success" && <ClaimCard claim={state.data} onChanged={() => {
+          void lookup.refresh(state.data.claim_number);
+          onChanged();
+        }} />}
       </div>
     </section>
   );
 }
 
-function ClaimList({ onSelect }: { onSelect: (claimNumber: string) => void }) {
+function ClaimList({ onSelect, changes }: { onSelect: (claimNumber: string) => void; changes: number }) {
   const [statusFilter, setStatusFilter] = useState<ClaimStatus | "">("");
   const [items, setItems] = useState<ClaimSummary[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -135,8 +198,17 @@ function ClaimList({ onSelect }: { onSelect: (claimNumber: string) => void }) {
 
   useEffect(() => {
     void load(statusFilter, null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the filter changes
-  }, [statusFilter]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the filter or a claim changes
+  }, [statusFilter, changes]);
+
+  // Keeps the first page live. After "Load more" the list stays as it is, so rows don't jump while reading.
+  usePolling(() => {
+    void page.refresh(statusFilter, null).then((result) => {
+      if (!result) return;
+      setItems(result.items);
+      setCursor(result.next_cursor);
+    });
+  }, CLAIM_POLL_MS, page.state.status === "success" && items.length <= 10);
 
   const loading = page.state.status === "loading";
   return (
@@ -205,16 +277,35 @@ function ClaimList({ onSelect }: { onSelect: (claimNumber: string) => void }) {
 }
 
 export function ClaimsPage() {
-  const [selected, setSelected] = useState<string | null>(null);
+  const member = useSession().user?.member?.member_number;
+  // An object, so that choosing the same claim again opens it again.
+  const [selected, setSelected] = useState<{ number: string } | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [changes, setChanges] = useState(0);
+  const changed = () => setChanges((n) => n + 1);
+  useOpenParam((number) => setSelected({ number }));
   return (
     <>
       <PageHeader
         title="My claims"
-        description="Claim statuses come directly from the claim records. IHSA doesn't change or decide claims."
+        description="Your clinic usually sends claims. Paid a bill yourself? Submit it here. The insurer's staff decide, and this page updates by itself."
+        actions={
+          <>
+            {member && <FhirDownload name={`my-records-${member}`} load={() => fhirService.everything(member)}>Download my records</FhirDownload>}
+            <Button variant={showForm ? "secondary" : "primary"} onClick={() => setShowForm((v) => !v)}>{showForm ? "Close form" : "Submit a claim"}</Button>
+          </>
+        }
       />
+      {showForm && (
+        <MemberClaimForm onSubmitted={(number) => {
+          setShowForm(false);
+          setSelected({ number });
+          changed();
+        }} />
+      )}
       <div className="two-col">
-        <ClaimLookup initial={selected} />
-        <ClaimList onSelect={setSelected} />
+        <ClaimLookup initial={selected} onChanged={changed} />
+        <ClaimList changes={changes} onSelect={(number) => setSelected({ number })} />
       </div>
     </>
   );

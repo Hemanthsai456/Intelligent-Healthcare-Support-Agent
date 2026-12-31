@@ -1,6 +1,6 @@
-# Synthetic Support Case Process
+# Support Case Process
 
-> SYNTHETIC DEMONSTRATION DOCUMENT. Describes how support cases work in the IHSA prototype.
+> PROTOTYPE DOCUMENT. Describes how support cases work in the IHSA prototype.
 
 ## When to open a support case
 Open a support case when the assistant cannot answer a question, when information appears to conflict, when a document needs a person to review it, or when you want to talk to a person.

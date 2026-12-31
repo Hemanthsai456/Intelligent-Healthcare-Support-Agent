@@ -7,9 +7,17 @@ import { DenialCard } from "../features/denials/DenialCard";
 export function ProviderWorkspacePage() {
   return (
     <>
-      <PageHeader title="Provider workspace" description="Start an administrative task for a fictional prior authorization request." />
+      <PageHeader title="Provider workspace" description="Start an administrative task for a prior authorization request." />
       <DenialCard lang="en" />
       <div className="tiles">
+        <Link className="tile" to="/provider-authorizations">
+          <span className="tile-title">Request prior authorization</span>
+          <span className="muted small">Available now</span>
+        </Link>
+        <Link className="tile" to="/provider-claims">
+          <span className="tile-title">Submit and follow claims</span>
+          <span className="muted small">Available now</span>
+        </Link>
         <Link className="tile" to="/benefits">
           <span className="tile-title">Look up plan benefits</span>
           <span className="muted small">Available now</span>

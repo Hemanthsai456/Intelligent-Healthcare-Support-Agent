@@ -9,6 +9,12 @@ import { PolicyChangesPage } from "../pages/PolicyChangesPage";
 import { UsersPage } from "../pages/UsersPage";
 import { ChatPage } from "../pages/ChatPage";
 import { ClaimsPage } from "../pages/ClaimsPage";
+import { ClaimProcessingPage } from "../pages/ClaimProcessingPage";
+import { AppealReviewsPage } from "../pages/AppealReviewsPage";
+import { AuthorizationReviewsPage } from "../pages/AuthorizationReviewsPage";
+import { MyAuthorizationsPage } from "../pages/MyAuthorizationsPage";
+import { ProviderAuthorizationsPage } from "../pages/ProviderAuthorizationsPage";
+import { ProviderClaimsPage } from "../pages/ProviderClaimsPage";
 import { DenialHistoryPage } from "../pages/DenialHistoryPage";
 import { DenialsPage } from "../pages/DenialsPage";
 import { DocumentsPage } from "../pages/DocumentsPage";
@@ -20,6 +26,7 @@ import { AgentPage } from "../pages/AgentPage";
 import { ProviderWorkspacePage } from "../pages/PreparedPages";
 import { ReadinessPage } from "../pages/ReadinessPage";
 import { DenialReviewsPage } from "../pages/DenialReviewsPage";
+import { AccountPage } from "../pages/AccountPage";
 import { ReviewQueuePage } from "../pages/ReviewQueuePage";
 import { NotFoundPage } from "../pages/StatusPages";
 import { RequirePermission, RequireSession } from "./guards";
@@ -50,6 +57,12 @@ export function AppRoutes() {
         {guarded("/provider", <ProviderWorkspacePage />)}
         {guarded("/chat", <ChatPage />)}
         {guarded("/claims", <ClaimsPage />)}
+        {guarded("/provider-claims", <ProviderClaimsPage />)}
+        {guarded("/claim-processing", <ClaimProcessingPage />)}
+        {guarded("/my-authorizations", <MyAuthorizationsPage />)}
+        {guarded("/provider-authorizations", <ProviderAuthorizationsPage />)}
+        {guarded("/authorization-reviews", <AuthorizationReviewsPage />)}
+        {guarded("/appeal-reviews", <AppealReviewsPage />)}
         {guarded("/benefits", <BenefitsPage />)}
         {guarded("/plan-documents", <PlanDocumentsPage />)}
         {guarded("/policy-changes", <PolicyChangesPage />)}
@@ -64,6 +77,7 @@ export function AppRoutes() {
         {guarded("/admin", <AdminPage />)}
         {guarded("/operations", <OperationsPage />)}
         {guarded("/users", <UsersPage />)}
+        <Route path="/account" element={<AccountPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

@@ -87,9 +87,10 @@ describe("authentication", () => {
 
 describe("role-aware navigation", () => {
   it.each([
-    ["MEMBER", ["Assistant", "My claims", "Plan benefits", "Plan documents", "Documents", "Denial help", "Support cases"], "Assistant"],
-    ["PROVIDER", ["Workspace", "Assistant", "Plan benefits", "Plan documents", "Policy changes", "Documents", "Denial help", "PA readiness", "Support cases"], "Provider workspace"],
+    ["MEMBER", ["Assistant", "My claims", "Prior authorizations", "Plan benefits", "Plan documents", "Documents", "Denial help", "Support cases"], "Assistant"],
+    ["PROVIDER", ["Workspace", "Assistant", "Prior authorizations", "Claims", "Plan benefits", "Plan documents", "Policy changes", "Documents", "Denial help", "PA readiness", "Support cases"], "Provider workspace"],
     ["SUPPORT_AGENT", ["Assistant", "Plan benefits", "Plan documents", "Policy changes", "Case queue", "Denial reviews", "Document review"], "Case queue"],
+    ["CLAIMS_PROCESSOR", ["Claim processing", "Prior authorizations", "Appeals", "Plan benefits"], "Claim processing"],
     ["ADMIN", ["Plan benefits", "Plan documents", "Policy changes", "Denial reviews", "Admin dashboard", "Operations", "Users"], "Admin dashboard"],
   ] as const)("%s sees only its screens and lands on its home page", async (role, expected, home) => {
     mockApi(authRoutes(role));

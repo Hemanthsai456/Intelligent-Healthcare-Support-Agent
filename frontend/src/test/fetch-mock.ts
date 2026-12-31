@@ -31,30 +31,39 @@ export function mockApi(routes: Record<string, Handler>) {
 export const ME = {
   MEMBER: {
     id: "u-member",
-    display_name: "Priya Synthetic",
+    display_name: "Priya Sharma",
     email: "priya.member@example.test",
     role: "MEMBER",
     organization: null,
     member: { member_number: "SYN-M-000001", plan_code: "SYN-PLAN-GOLD-01" },
-    permissions: ["benefits:read:own", "cases:create", "cases:read:own", "cases:update:own", "chat:use", "claims:read:own", "documents:read:own", "documents:upload", "feedback:create", "knowledge:read", "requirements:read"],
+    permissions: ["appeals:file", "authorizations:read:own", "benefits:read:own", "cases:create", "cases:read:own", "cases:update:own", "chat:use", "claims:read:own", "documents:read:own", "documents:upload", "feedback:create", "knowledge:read", "requirements:read"],
   },
   PROVIDER: {
     id: "u-provider",
-    display_name: "Jordan Example",
+    display_name: "Jordan Ellis",
     email: "jordan.provider@example.test",
     role: "PROVIDER",
-    organization: { id: "o1", name: "Maplestone Family Clinic (fictional)" },
+    organization: { id: "o1", name: "Maplestone Family Clinic" },
     member: null,
-    permissions: ["benefits:read:any", "cases:create", "cases:read:own", "cases:update:own", "chat:use", "documents:read:own", "documents:upload", "feedback:create", "knowledge:read", "policy_changes:read", "readiness:create", "readiness:read:own", "requirements:read"],
+    permissions: ["appeals:file", "authorizations:request", "benefits:read:any", "cases:create", "cases:read:own", "cases:update:own", "chat:use", "claims:submit", "documents:read:own", "documents:upload", "feedback:create", "knowledge:read", "policy_changes:read", "readiness:create", "readiness:read:own", "requirements:read"],
   },
   SUPPORT_AGENT: {
     id: "u-agent",
     display_name: "Sam Reviewer",
     email: "sam.agent@example.test",
     role: "SUPPORT_AGENT",
-    organization: { id: "o2", name: "IHSA Synthetic Support Center" },
+    organization: { id: "o2", name: "IHSA Support Center" },
     member: null,
     permissions: ["benefits:read:any", "cases:assign:self", "cases:read:assigned", "cases:read:queue", "cases:update:assigned", "chat:use", "claims:read:case_linked", "documents:read:case_linked", "documents:review:case_linked", "feedback:create", "knowledge:read", "policy_changes:read", "readiness:read:case_linked", "readiness:review:case_linked", "requirements:read"],
+  },
+  CLAIMS_PROCESSOR: {
+    id: "u-processor",
+    display_name: "Morgan Claims",
+    email: "morgan.processor@example.test",
+    role: "CLAIMS_PROCESSOR",
+    organization: { id: "o3", name: "Northfield Health Plan" },
+    member: null,
+    permissions: ["appeals:decide", "authorizations:decide", "benefits:read:any", "claims:process", "documents:read:attached"],
   },
   ADMIN: {
     id: "u-admin",
@@ -69,9 +78,11 @@ export const ME = {
 
 export const authRoutes = (role: keyof typeof ME): Record<string, Handler> => ({
   "POST /auth/login": () => json(200, { access_token: `token-${role}`, token_type: "bearer", expires_in: 1800, user: { id: ME[role].id, display_name: ME[role].display_name, role } }),
-  "GET /auth/me": () => json(200, ME[role]),
+  "GET /auth/me": () => json(200, { setup_pending: false, two_step_enabled: false, recovery_codes_left: 0, ...ME[role] }),
   "POST /auth/logout": () => new Response(null, { status: 204 }),
   "GET /health": () => json(200, { status: "ok", checks: { api: "ok", database: "ok" }, time: "2026-10-25T12:00:00Z" }),
+  "GET /notifications": () => json(200, { items: [], unread_count: 0 }),
+  "GET /appeals": () => json(200, { items: [] }),
   "GET /chat/sessions": () => json(200, { items: [], next_cursor: null }),
 });
 
@@ -87,7 +98,7 @@ export const chatAnswer = (overrides: Record<string, unknown> = {}) => ({
       marker: "C1",
       chunk_id: "c-1",
       document_id: "d-1",
-      document_title: "Synthetic Gold Plan Benefit Guide",
+      document_title: "Gold Plan Benefit Guide",
       document_type: "BENEFIT_GUIDE",
       document_version: "1.0",
       effective_date: "2026-01-01",
@@ -110,7 +121,7 @@ export const chatAnswer = (overrides: Record<string, unknown> = {}) => ({
 export const CLAIM_101 = {
   claim_number: "SYN-CLM-2026-000101",
   plan_code: "SYN-PLAN-GOLD-01",
-  provider_name: "Maplestone Family Clinic (fictional)",
+  provider_name: "Maplestone Family Clinic",
   service_date: "2026-08-14",
   submission_date: "2026-08-20",
   status: "PENDING_INFORMATION",

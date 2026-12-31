@@ -50,8 +50,8 @@ from app.tools.executor import ToolExecutor, ToolResult
 
 logger = logging.getLogger(__name__)
 
-SYNTHETIC_NOTE = "Information comes from synthetic prototype documents and is not a coverage or authorization decision."
-RECORD_NOTE = "Values marked as records come directly from the synthetic database."
+DOCUMENT_NOTE = "Information comes from the plan documents and is not a coverage or authorization decision."
+RECORD_NOTE = "Values marked as records come directly from the database."
 UPLOAD_NOTE = (
     "Quoted from your uploaded document. This isn't a clinical opinion, or a coverage or authorization decision."
 )
@@ -65,6 +65,7 @@ STATUS_LABELS = {
     "PENDING_INFORMATION": "Pending information",
     "PROCESSED_PAID": "Processed – paid",
     "PROCESSED_DENIED": "Processed – denied",
+    "CANCELLED": "Cancelled",
 }
 
 
@@ -219,7 +220,7 @@ def _guided_turn(ctx: TurnContext, intent: str, guide: str, source: str | None =
 
 def _procedure_choices(db: Session, ctx: TurnContext, intent: str) -> PipelineResult:
     sets = requirements_service.active_sets(db)
-    options = [(s.display_name.replace(" (fictional requirement set)", ""),
+    options = [(s.display_name,
                 f"What documents are required for {s.aliases[0]} prior authorization?") for s in sets]
     return PipelineResult(intent, "CLARIFICATION", "NOT_APPLICABLE", "Which procedure is it for?",
                           guide="procedures", options=options)
@@ -363,7 +364,7 @@ def _claim_turn(db, settings, embedder, generator, ctx: TurnContext, intent: str
         tool_results=[result],
         records=[{"kind": "claims", "data": result.data}],
         actions=view,
-        disclaimers=[RECORD_NOTE] + ([SYNTHETIC_NOTE] if cited else []),
+        disclaimers=[RECORD_NOTE] + ([DOCUMENT_NOTE] if cited else []),
     )
 
 
@@ -496,7 +497,7 @@ def _benefits_turn(ctx: TurnContext, intent: str) -> PipelineResult:
         tool_results=[result],
         records=[{"kind": "plan_benefits", "data": plan}],
         for_member=ctx.scope.restrict_plan,
-        disclaimers=[RECORD_NOTE, SYNTHETIC_NOTE],
+        disclaimers=[RECORD_NOTE, DOCUMENT_NOTE],
     )
 
 
@@ -566,7 +567,7 @@ def _requirements_turn(db: Session, ctx: TurnContext, intent: str, procedure_cod
                 {"procedure_code": data["procedure_code"]},
             )
         ],
-        disclaimers=[SYNTHETIC_NOTE, data["disclaimer"]],
+        disclaimers=[DOCUMENT_NOTE, data["disclaimer"]],
     )
 
 
@@ -1054,7 +1055,7 @@ def _finish(
     retrieval_ms: int,
     generation_ms: int,
 ) -> PipelineResult:
-    disclaimers = [SYNTHETIC_NOTE] + ([generation.disclaimer] if generation.disclaimer else [])
+    disclaimers = [DOCUMENT_NOTE] + ([generation.disclaimer] if generation.disclaimer else [])
     records = _records_from(tool_results)
     succeeded = [r for r in tool_results if r.status == "SUCCEEDED"]
     proposals = [r for r in tool_results if r.status == "CONFIRMATION_REQUIRED"]

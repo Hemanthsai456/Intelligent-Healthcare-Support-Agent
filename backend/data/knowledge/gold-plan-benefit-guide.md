@@ -1,6 +1,6 @@
-# Synthetic Gold Plan Benefit Guide — Plan Year 2026
+# Gold Plan Benefit Guide — Plan Year 2026
 
-> SYNTHETIC DEMONSTRATION DOCUMENT. Plan code SYN-PLAN-GOLD-01. Fictional benefits for the IHSA prototype only; not a real coverage document.
+> PROTOTYPE DOCUMENT. Plan code SYN-PLAN-GOLD-01. Benefits for the IHSA prototype only; not a real coverage document.
 
 ## Primary care and specialists
 An in-network primary care office visit has a $20 copay. An in-network specialist office visit has a $40 copay. Out-of-network office visits are subject to 40% coinsurance after the deductible.
@@ -9,7 +9,7 @@ An in-network primary care office visit has a $20 copay. An in-network specialis
 One annual preventive visit is covered at $0 in network. Preventive visits are not covered out of network.
 
 ## Imaging
-In-network outpatient MRI is subject to 20% coinsurance. Outpatient MRI requires prior authorization before the service date; see the Synthetic Imaging Prior Authorization Guide. In-network X-rays have a $0 copay.
+In-network outpatient MRI is subject to 20% coinsurance. Outpatient MRI requires prior authorization before the service date; see the Imaging Prior Authorization Guide. In-network X-rays have a $0 copay.
 
 ## Physical therapy
 Outpatient physical therapy has a $25 copay per in-network visit. Coverage is limited to 20 visits per plan year. Visits beyond the 20-visit limit require prior authorization.

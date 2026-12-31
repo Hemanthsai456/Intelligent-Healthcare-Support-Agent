@@ -29,10 +29,15 @@ from app.models.user import User
 
 DOCS = Path(__file__).resolve().parents[2] / "docs"
 START, END = "<!-- generated: start -->", "<!-- generated: end -->"
-ROLES = {Role.MEMBER: "Member", Role.PROVIDER: "Provider", Role.SUPPORT_AGENT: "Agent", Role.ADMIN: "Admin"}
+ROLES = {Role.MEMBER: "Member", Role.PROVIDER: "Provider", Role.SUPPORT_AGENT: "Agent", Role.CLAIMS_PROCESSOR: "Claims processor", Role.ADMIN: "Admin"}
 SECTIONS = {"auth": "Authentication", "documents": "Documents and extraction", "document reviews": "Document review (staff)",
             "denials": "Denials: intake, classification, evidence, explanation, conversation", "denial reviews": "Denials: human review",
-            "chat": "Assistant conversation", "knowledge": "Plan documents and search", "claims": "Claims", "benefits": "Benefits",
+            "chat": "Assistant conversation", "knowledge": "Plan documents and search", "claims": "Claims", "claim operations": "Claim submission and processing",
+            "prior authorizations": "Prior authorization requests and decisions",
+            "appeals": "Appeals against a denied claim",
+            "notifications": "Notifications of the signed-in user",
+            "fhir": "Health standard format (HL7 FHIR R4)",
+            "benefits": "Benefits",
             "requirements": "Authorization requirements and readiness", "support cases": "Support cases",
             "administration": "Administration", "monitoring": "Monitoring", "system": "Health"}
 ERRORS = {"400": "bad request", "401": "not signed in", "403": "role not allowed", "404": "not found or not yours", "409": "conflict",
@@ -44,7 +49,16 @@ GROUPS: dict[str, dict[str, str]] = {
         "members": "Insured members: number, plan, coverage dates; at most one account each", "revoked_tokens": "Tokens ended by signing out"},
     "Plans and claims": {
         "plans": "Fictional plans and their dates", "plan_benefits": "Cost share, limits and authorization need per service",
-        "claims": "Synthetic claims with their recorded status"},
+        "claims": "Synthetic claims: service, amounts, status and version",
+        "claim_events": "Every step of a claim, with who took it. Can't be changed",
+        "claim_documents": "Files attached to a claim; the insurer can open these",
+        "notifications": "One line per person per change: a number and what happened. Deleted after 90 days",
+        "claim_appeals": "Appeals: who filed, why, status and version. One per claim unless withdrawn",
+        "claim_appeal_events": "Every step of an appeal, with who took it. Can't be changed",
+        "claim_appeal_documents": "Files attached to an appeal; the insurer can open these",
+        "prior_authorizations": "Requests: service, date, status, validity period and version",
+        "prior_authorization_events": "Every step of a request, with who took it. Can't be changed",
+        "prior_authorization_documents": "Files attached to a request; the insurer can open these"},
     "Plan documents for retrieval": {
         "knowledge_documents": "One row per document version: audience, plan, dates, content hash, lifecycle. `collection` separates general documents from denial policies",
         "document_chunks": "Passages with page and character position, embedding and full-text vector"},

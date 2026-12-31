@@ -28,7 +28,7 @@ const NOTICE: DenialDetail = {
 const CASE: CaseDetail = {
   case_id: "c-1", case_number: "CASE-2026-000009", category: "DOCUMENT_ISSUE", status: "IN_PROGRESS", escalation_reason: "USER_REQUESTED", summary: "Please look at this notice.", related_session_id: null,
   related_claim_number: null, resolution_note: null, version: 3, events: [], created_at: at, updated_at: at, data_environment: "SYNTHETIC_PROTOTYPE", view: "full",
-  created_by: { display_name: "Priya Synthetic", role: "MEMBER" }, assigned_to: { id: ME.SUPPORT_AGENT.id, display_name: "Sam Reviewer" }, related_denial_id: "n-1", allowed_actions: ["add_note", "resolve", "escalate"],
+  created_by: { display_name: "Priya Sharma", role: "MEMBER" }, assigned_to: { id: ME.SUPPORT_AGENT.id, display_name: "Sam Reviewer" }, related_denial_id: "n-1", allowed_actions: ["add_note", "resolve", "escalate"],
 };
 const review = (extra: Partial<DenialReviewState> = {}): DenialReviewState => ({
   denial_id: "n-1", case: NOTICE.support_case, case_version: 3, can_review: true, triggers: ["FIELDS_CONFLICT", "PERSON_REQUESTED"],

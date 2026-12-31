@@ -124,7 +124,7 @@ def _requirements(result: PipelineResult, data: dict) -> Presented:
         )
         for r in data["requirements"]
     }
-    name = data["display_name"].replace(" (fictional requirement set)", "")
+    name = data["display_name"]
 
     def render(lang: str) -> str:
         lines = []
@@ -145,7 +145,7 @@ def _requirements(result: PipelineResult, data: dict) -> Presented:
 def _readiness(result: PipelineResult, data: dict) -> Presented:
     sources = next((r["data"]["sources"] for r in result.records if r["kind"] == "document_sources"), [])
     marker = {(s["filename"], s["page"]): s["marker"] for s in sources}
-    name = data["display_name"].replace(" (fictional requirement set)", "")
+    name = data["display_name"]
     headline = {"DOCUMENTATION_INCOMPLETE": "readiness_incomplete", "MANUAL_REVIEW_REQUIRED": "readiness_manual",
                 "DOCUMENTATION_APPEARS_COMPLETE": "readiness_complete"}[data["readiness_status"]]
     incomplete = data["readiness_status"] == "DOCUMENTATION_INCOMPLETE"
@@ -256,7 +256,8 @@ def _claim_follow_up(result: PipelineResult, data: dict) -> Presented:
         steps = []
         if data["pending"]:
             blocks.append(f"{_w('plan_missing', lang)}: {note or _w('plan_missing_unknown', lang)}")
-            steps.append(_w("plan_next_found", lang) if data["documents"] == "found"
+            steps.append(_w("plan_next_reply", lang) if claim.get("filed_by") == "MEMBER"
+                         else _w("plan_next_found", lang) if data["documents"] == "found"
                          else _w("plan_next_ask", lang, item=item or _w("plan_missing_unknown", lang)))
             if data["case_offered"]:
                 steps.append(_w("plan_next_case", lang))

@@ -12,7 +12,7 @@ import pytest
 from sqlalchemy import func, select, update
 
 from app.core.config import get_settings
-from app.models import ConversationMessage, SupportCase, UploadedDocument, User
+from app.models import Claim, ConversationMessage, SupportCase, UploadedDocument, User
 from tests.conftest import ADMIN_A, AGENT_A, MEMBER_A, MEMBER_B, PROVIDER_A
 from tests.doc_helpers import BANNER, PA_LINES, REFERRAL_LINES, text_pdf
 
@@ -111,7 +111,7 @@ def test_flagship_without_uploads(env, db_session):
     assert statuses(body) == [("claims", "COMPLETED"), ("policy", "COMPLETED"), ("documents", "NO_RESULT"),
                               ("supervisor", "COMPLETED")]
     assert "SYN-CLM-2026-000101" in body["answer_text"] and "itemized bill" in body["answer_text"]
-    assert [c["document_title"] for c in body["citations"]] == ["Synthetic Claims Status Guide"]
+    assert [c["document_title"] for c in body["citations"]] == ["Claims Status Guide"]
     assert "[C1]" in body["answer_text"]
     offer = actions(body)["CREATE_SUPPORT_CASE"]
     assert offer["requires_confirmation"] is True and "UPLOAD_DOCUMENT" in actions(body)
@@ -185,6 +185,37 @@ def test_member_with_no_pending_claims(env):
     assert [s for _, s in statuses(body)[1:]] == ["SKIPPED"] * 3
     assert "None of your recent claims is waiting" in body["answer_text"]
     assert tools(body) == ["get_claim_status"]
+
+
+def test_a_waiting_claim_older_than_the_newest_five_is_found(env, db_session):
+    """The list shows five claims; an older one that waits must not be answered with "nothing is missing"."""
+    old = db_session.scalar(select(Claim).where(Claim.claim_number == "SYN-CLM-2026-000101"))
+    newer = [Claim(claim_number=f"SYN-CLM-2026-99000{i}", member_id=old.member_id, plan_id=old.plan_id,
+                   provider_organization_id=old.provider_organization_id, status="RECEIVED",
+                   service_date=old.service_date, submission_date=datetime.now(UTC).date(),
+                   last_status_change_at=datetime.now(UTC)) for i in range(5)]
+    db_session.add_all(newer)
+    db_session.commit()
+    try:
+        body = env.chat(MEMBER_A, FLAGSHIP)
+        assert "SYN-CLM-2026-000101" in body["answer_text"] and "None of your recent" not in body["answer_text"]
+    finally:
+        for claim in newer:
+            db_session.delete(claim)
+        db_session.commit()
+
+
+def test_a_waiting_claim_the_member_sent_points_to_their_own_reply(env, db_session):
+    old = db_session.scalar(select(Claim).where(Claim.claim_number == "SYN-CLM-2026-000101"))
+    organization = old.provider_organization_id
+    old.filed_by, old.provider_organization_id, old.care_provider_name = "MEMBER", None, "Dr. Example"
+    db_session.commit()
+    try:
+        answer = env.chat(MEMBER_A, FLAGSHIP)["answer_text"]
+        assert "Send the requested information" in answer and "Ask your provider for" not in answer
+    finally:
+        old.filed_by, old.provider_organization_id, old.care_provider_name = "PROVIDER", organization, None
+        db_session.commit()
 
 
 def test_referral_reason_code_and_upload(env):

@@ -53,16 +53,16 @@ const JOB = {
 const CHECKLIST = {
   checklist_id: "c-1",
   procedure_code: "SYN-PROC-MRI-LUMBAR",
-  display_name: "Lumbar spine MRI (fictional requirement set)",
+  display_name: "Lumbar spine MRI",
   requirement_set_version: "2.0",
-  requirement_source_document: "Synthetic Imaging Prior Authorization Guide v2.0",
+  requirement_source_document: "Imaging Prior Authorization Guide v2.0",
   rules_version: "1.0",
   readiness_status: "DOCUMENTATION_INCOMPLETE",
   review_state: "NOT_SUBMITTED",
   counts: { SATISFIED: 1, MISSING: 1, UNREADABLE: 1, NEEDS_MANUAL_REVIEW: 1 },
   documents: [{ document_id: "d-1", original_filename: "pa_form.pdf", job_id: "j-1", detected_document_type: "PA_REQUEST_FORM" }],
   items: [
-    { requirement_code: "REQ-MRI-01", description: "Requested service date present", rule_type: "FIELD_PRESENT", is_mandatory: true, item_status: "SATISFIED", explanation: "requested_service_date = 2026-11-04 (VALID) in pa_form.pdf p.1", evidence: [{ field_id: "f2", document_id: "d-1", field_name: "requested_service_date", validation_status: "VALID", normalized_value: "2026-11-04", source_page: 1 }], requirement_source: { document_id: "k", document_title: "Synthetic Imaging Prior Authorization Guide", document_version: "2.0", effective_date: null, section_heading: "Required documentation", page_start: null, chunk_id: "ch", excerpt: "x" } },
+    { requirement_code: "REQ-MRI-01", description: "Requested service date present", rule_type: "FIELD_PRESENT", is_mandatory: true, item_status: "SATISFIED", explanation: "requested_service_date = 2026-11-04 (VALID) in pa_form.pdf p.1", evidence: [{ field_id: "f2", document_id: "d-1", field_name: "requested_service_date", validation_status: "VALID", normalized_value: "2026-11-04", source_page: 1 }], requirement_source: { document_id: "k", document_title: "Imaging Prior Authorization Guide", document_version: "2.0", effective_date: null, section_heading: "Required documentation", page_start: null, chunk_id: "ch", excerpt: "x" } },
     { requirement_code: "REQ-MRI-02", description: "Ordering provider identifier present", rule_type: "FIELD_PATTERN", is_mandatory: true, item_status: "MISSING", explanation: "Field ordering_provider_npi ABSENT in all submitted documents", evidence: [], requirement_source: null },
     { requirement_code: "REQ-MRI-03", description: "Conservative therapy duration is documented", rule_type: "FIELD_PRESENT", is_mandatory: true, item_status: "UNREADABLE", explanation: "conservative_therapy_duration could not be read reliably", evidence: [], requirement_source: null },
     { requirement_code: "REQ-MRI-06", description: "Supporting rationale reviewed by authorized staff", rule_type: "MANUAL_ONLY", is_mandatory: true, item_status: "NEEDS_MANUAL_REVIEW", explanation: "Rule type MANUAL_ONLY: requires human verification", evidence: [], requirement_source: null },
@@ -159,7 +159,7 @@ describe("readiness screen", () => {
   const routes = {
     ...authRoutes("PROVIDER"),
     "GET /authorization/requirement-sets": () =>
-      json(200, [{ procedure_code: "SYN-PROC-MRI-LUMBAR", display_name: "Lumbar spine MRI (fictional requirement set)", version: "2.0" }]),
+      json(200, [{ procedure_code: "SYN-PROC-MRI-LUMBAR", display_name: "Lumbar spine MRI", version: "2.0" }]),
     "GET /documents": () =>
       json(200, { items: [{ ...DOC, latest_job: JOB }, { ...DOC, document_id: "d-2", original_filename: "scan.png", latest_job: { ...JOB, status: "FAILED" } }], next_cursor: null }),
     "GET /authorization/checklists": () => json(200, { items: [], next_cursor: null }),

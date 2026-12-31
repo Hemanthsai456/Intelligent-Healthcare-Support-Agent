@@ -99,7 +99,7 @@ function PlanView({ plan, onCategory, category }: { plan: BenefitsResponse; cate
         ))
       )}
       <p className="muted small">
-        Synthetic plan record. "Not listed" means the record has no value; it isn't a coverage decision. Source documents are
+        "Not listed" means the record has no value; it isn't a coverage decision. Source documents are
         linked once the knowledge base is connected (Phase 4).
       </p>
     </article>
@@ -138,7 +138,7 @@ export function BenefitsPage() {
     <>
       <PageHeader
         title="Plan benefits"
-        description={canSearchAny ? "Look up plan-level benefit terms for any active synthetic plan." : "Benefit terms for your plan, from the plan record."}
+        description={canSearchAny ? "Look up plan-level benefit terms for any active plan." : "Benefit terms for your plan, from the plan record."}
       />
       {canSearchAny && (
         <form className="inline-form section" onSubmit={onSearch} noValidate>

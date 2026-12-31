@@ -10,6 +10,14 @@ class Permission(StrEnum):
     KNOWLEDGE_READ = "knowledge:read"
     CLAIMS_READ_OWN = "claims:read:own"
     CLAIMS_READ_CASE_LINKED = "claims:read:case_linked"
+    CLAIMS_SUBMIT = "claims:submit"  # provider: submit and follow the claims of its own organization
+    CLAIMS_SUBMIT_OWN = "claims:submit:own"  # member: a bill they paid themselves
+    CLAIMS_PROCESS = "claims:process"  # insurer: work the claim queue
+    AUTHORIZATIONS_REQUEST = "authorizations:request"  # provider
+    AUTHORIZATIONS_DECIDE = "authorizations:decide"  # insurer
+    AUTHORIZATIONS_READ_OWN = "authorizations:read:own"  # member
+    APPEALS_FILE = "appeals:file"  # member, provider
+    APPEALS_DECIDE = "appeals:decide"  # insurer
     BENEFITS_READ_OWN = "benefits:read:own"
     BENEFITS_READ_ANY = "benefits:read:any"
     REQUIREMENTS_READ = "requirements:read"
@@ -17,6 +25,7 @@ class Permission(StrEnum):
     DOCUMENTS_READ_OWN = "documents:read:own"
     DOCUMENTS_READ_CASE_LINKED = "documents:read:case_linked"
     DOCUMENTS_REVIEW_CASE_LINKED = "documents:review:case_linked"  # IHSA 2.0 Phase 3 review queue
+    DOCUMENTS_READ_ATTACHED = "documents:read:attached"  # insurer: only files attached to a claim or request
     READINESS_CREATE = "readiness:create"
     READINESS_READ_OWN = "readiness:read:own"
     READINESS_READ_CASE_LINKED = "readiness:read:case_linked"
@@ -45,12 +54,13 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
     Role.MEMBER: frozenset({
         P.CHAT_USE, P.KNOWLEDGE_READ, P.CLAIMS_READ_OWN, P.BENEFITS_READ_OWN, P.REQUIREMENTS_READ,
         P.DOCUMENTS_UPLOAD, P.DOCUMENTS_READ_OWN, P.CASES_CREATE, P.CASES_READ_OWN, P.CASES_UPDATE_OWN,
-        P.FEEDBACK_CREATE,
+        P.FEEDBACK_CREATE, P.AUTHORIZATIONS_READ_OWN, P.APPEALS_FILE, P.CLAIMS_SUBMIT_OWN,
     }),
     Role.PROVIDER: frozenset({
         P.CHAT_USE, P.KNOWLEDGE_READ, P.BENEFITS_READ_ANY, P.REQUIREMENTS_READ, P.DOCUMENTS_UPLOAD,
         P.DOCUMENTS_READ_OWN, P.READINESS_CREATE, P.READINESS_READ_OWN, P.CASES_CREATE, P.CASES_READ_OWN,
-        P.CASES_UPDATE_OWN, P.FEEDBACK_CREATE, P.POLICY_CHANGES_READ,
+        P.CASES_UPDATE_OWN, P.FEEDBACK_CREATE, P.POLICY_CHANGES_READ, P.CLAIMS_SUBMIT,
+        P.AUTHORIZATIONS_REQUEST, P.APPEALS_FILE,
     }),
     Role.SUPPORT_AGENT: frozenset({
         P.CHAT_USE, P.KNOWLEDGE_READ, P.CLAIMS_READ_CASE_LINKED, P.BENEFITS_READ_ANY, P.REQUIREMENTS_READ,
@@ -59,6 +69,11 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
         P.CASES_READ_QUEUE,
         P.CASES_READ_ASSIGNED, P.CASES_UPDATE_ASSIGNED, P.CASES_ASSIGN_SELF, P.FEEDBACK_CREATE,
         P.POLICY_CHANGES_READ,
+    }),
+    # No assistant: the insurer's staff see claims, requests, the files attached to them, and plan benefits.
+    Role.CLAIMS_PROCESSOR: frozenset({
+        P.CLAIMS_PROCESS, P.AUTHORIZATIONS_DECIDE, P.APPEALS_DECIDE, P.DOCUMENTS_READ_ATTACHED,
+        P.BENEFITS_READ_ANY,
     }),
     Role.ADMIN: frozenset({
         P.CHAT_USE, P.KNOWLEDGE_READ, P.BENEFITS_READ_ANY, P.REQUIREMENTS_READ, P.CASES_READ_METADATA_ALL,

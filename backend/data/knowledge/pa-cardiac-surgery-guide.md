@@ -1,6 +1,6 @@
-# Synthetic Cardiac Surgery Prior Authorization Guide
+# Cardiac Surgery Prior Authorization Guide
 
-> SYNTHETIC DEMONSTRATION DOCUMENT. Fictional requirements for the IHSA prototype. Not clinical guidance.
+> PROTOTYPE DOCUMENT. Requirements for the IHSA prototype. Not clinical guidance.
 
 ## Heart bypass surgery (SYN-PROC-CARDIAC-CABG)
 Prior authorization is needed for coronary artery bypass graft surgery, also called heart bypass surgery. The request must include:

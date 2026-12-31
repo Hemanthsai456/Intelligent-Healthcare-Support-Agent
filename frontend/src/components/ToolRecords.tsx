@@ -55,7 +55,7 @@ function ClaimsRecord({ claims }: { claims: Extract<ChatRecord, { kind: "claims"
   if (claims.length === 0) return null;
   return (
     <section className="record" aria-label="Claim records">
-      <p className="record-title">Claim records (synthetic)</p>
+      <p className="record-title">Claim records</p>
       <div className="table-wrap">
         <table>
           <thead>

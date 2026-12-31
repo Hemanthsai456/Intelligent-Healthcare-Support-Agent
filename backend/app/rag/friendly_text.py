@@ -47,6 +47,14 @@ CLAIM_STATUS: dict[str, dict[str, tuple[str, str, str]]] = {
         "hi": ("पूरा हुआ – अस्वीकार", "जाँच पूरी हो गई है और इस क्लेम का भुगतान नहीं हुआ।",
                "अपने क्लेम का नोट देखें। अगर आप सहमत नहीं हैं, तो अपील के बारे में पूछ सकते हैं। अपील का मतलब है फ़ैसले की दोबारा जाँच का अनुरोध।"),
     },
+    "CANCELLED": {
+        "en": ("Cancelled", "This claim was cancelled before a decision, so nothing was paid or denied.",
+               "You don't need to do anything. If the visit still has to be claimed, a new claim can be sent."),
+        "te": ("రద్దు చేయబడింది", "నిర్ణయం రాకముందే ఈ క్లెయిమ్ రద్దు చేయబడింది. చెల్లింపు గానీ తిరస్కరణ గానీ జరగలేదు.",
+               "మీరు ఏమీ చేయాల్సిన అవసరం లేదు. ఇంకా క్లెయిమ్ అవసరమైతే కొత్తది పంపవచ్చు."),
+        "hi": ("रद्द किया गया", "फ़ैसले से पहले यह क्लेम रद्द कर दिया गया। न भुगतान हुआ, न इसे अस्वीकार किया गया।",
+               "आपको कुछ करने की ज़रूरत नहीं है। अगर क्लेम अब भी चाहिए, तो नया क्लेम भेजा जा सकता है।"),
+    },
 }
 
 WORDS: dict[str, dict[str, str]] = {
@@ -240,6 +248,11 @@ WORDS: dict[str, dict[str, str]] = {
     },
     "item_PI-01": {"en": "an itemized bill", "te": "వివరాలతో కూడిన బిల్లు (itemized bill)", "hi": "आइटम-वार बिल (itemized bill)"},
     "item_PI-02": {"en": "referral documentation", "te": "రెఫరల్ పత్రాలు", "hi": "रेफ़रल के दस्तावेज़"},
+    "plan_next_reply": {
+        "en": "Open My claims, choose this claim, and reply under \"Send the requested information\". You can attach a document there.",
+        "te": "My claims తెరిచి ఈ క్లెయిమ్‌ను ఎంచుకోండి. \"Send the requested information\" కింద జవాబు రాయండి. అక్కడే పత్రాన్ని జతచేయవచ్చు.",
+        "hi": "My claims खोलें, यह क्लेम चुनें और \"Send the requested information\" के नीचे जवाब लिखें। वहीं दस्तावेज़ भी जोड़ सकते हैं।",
+    },
     "plan_next_found": {
         "en": "Send that document for the claim: the claims guide says it can go through the provider portal or be attached to a support case.",
         "te": "ఆ డాక్యుమెంట్‌ను క్లెయిమ్ కోసం పంపండి: ప్రొవైడర్ పోర్టల్ ద్వారా లేదా సపోర్ట్ కేస్‌కు జతచేసి పంపవచ్చని క్లెయిమ్స్ గైడ్ చెబుతోంది.",
@@ -300,10 +313,10 @@ WORDS: dict[str, dict[str, str]] = {
 # Plain wording for stored requirement descriptions; anything not listed is shown as stored.
 REQUIREMENTS: dict[str, dict[str, str]] = {
     "Requested service date present": {"en": "The date you want the service", "te": "సేవ కావాల్సిన తేదీ", "hi": "सेवा की तारीख"},
-    "Ordering provider identifier present in synthetic format": {"en": "Your doctor's 10-digit provider number", "te": "మీ డాక్టర్ 10 అంకెల ప్రొవైడర్ నంబర్", "hi": "आपके डॉक्टर का 10 अंकों का प्रोवाइडर नंबर"},
+    "Ordering provider identifier present in the expected format": {"en": "Your doctor's 10-digit provider number", "te": "మీ డాక్టర్ 10 అంకెల ప్రొవైడర్ నంబర్", "hi": "आपके डॉक्टर का 10 अंकों का प्रोवाइडर नंबर"},
     "Conservative therapy duration is documented": {"en": "How long you tried other treatment first, like physical therapy", "te": "ముందుగా ఫిజియోథెరపీ వంటి ఇతర చికిత్స ఎంత కాలం తీసుకున్నారో", "hi": "पहले फिजियोथेरेपी जैसा दूसरा इलाज कितने समय तक लिया"},
     "Medical therapy duration is documented": {"en": "How long you tried medicine or other treatment first", "te": "ముందుగా మందులు లేదా ఇతర చికిత్స ఎంత కాలం తీసుకున్నారో", "hi": "पहले दवा या दूसरा इलाज कितने समय तक लिया"},
-    "Member number present in synthetic format": {"en": "Your member number, written like SYN-M-000000", "te": "మీ మెంబర్ నంబర్ (SYN-M-000000 రూపంలో)", "hi": "आपका मेंबर नंबर (SYN-M-000000 जैसा)"},
+    "Member number present in the expected format": {"en": "Your member number, written like SYN-M-000000", "te": "మీ మెంబర్ నంబర్ (SYN-M-000000 రూపంలో)", "hi": "आपका मेंबर नंबर (SYN-M-000000 जैसा)"},
     "Member number present": {"en": "Your member number", "te": "మీ మెంబర్ నంబర్", "hi": "आपका मेंबर नंबर"},
     "Referral letter included": {"en": "A referral letter from your doctor", "te": "మీ డాక్టర్ నుండి రిఫరల్ లెటర్", "hi": "आपके डॉक्टर का रेफ़रल लेटर"},
     "Referral dated within 30 days before request": {"en": "A referral dated within 30 days before your request", "te": "అభ్యర్థనకు 30 రోజుల లోపు తేదీ ఉన్న రిఫరల్", "hi": "अनुरोध से 30 दिन के अंदर की तारीख वाला रेफ़रल"},
@@ -438,12 +451,12 @@ FIXED: tuple[tuple[str, dict[str, str | None]], ...] = (
 
 DISCLAIMERS: dict[str, dict[str, str]] = {
     "Information comes from": {
-        "te": "ఈ సమాచారం సింథటిక్ ప్రోటోటైప్ డాక్యుమెంట్ల నుండి వచ్చింది. ఇది కవరేజ్ లేదా అనుమతి నిర్ణయం కాదు.",
-        "hi": "यह जानकारी सिंथेटिक प्रोटोटाइप दस्तावेज़ों से है। यह कवरेज या अनुमति का फ़ैसला नहीं है।",
+        "te": "ఈ సమాచారం ప్లాన్ డాక్యుమెంట్ల నుండి వచ్చింది. ఇది కవరేజ్ లేదా అనుమతి నిర్ణయం కాదు.",
+        "hi": "यह जानकारी प्लान के दस्तावेज़ों से है। यह कवरेज या अनुमति का फ़ैसला नहीं है।",
     },
     "Values marked as records": {
-        "te": "రికార్డు విలువలు నేరుగా సింథటిక్ డేటాబేస్ నుండి వచ్చాయి.",
-        "hi": "रिकॉर्ड के मान सीधे सिंथेटिक डेटाबेस से लिए गए हैं।",
+        "te": "రికార్డు విలువలు నేరుగా డేటాబేస్ నుండి వచ్చాయి.",
+        "hi": "रिकॉर्ड के मान सीधे डेटाबेस से लिए गए हैं।",
     },
     "Quoted from your uploaded": {
         "te": "ఇది మీరు అప్‌లోడ్ చేసిన డాక్యుమెంట్ నుండి తీసుకున్నది. ఇది వైద్య అభిప్రాయం లేదా కవరేజ్/అనుమతి నిర్ణయం కాదు.",

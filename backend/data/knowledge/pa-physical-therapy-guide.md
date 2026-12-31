@@ -1,6 +1,6 @@
-# Synthetic Physical Therapy Prior Authorization Guide
+# Physical Therapy Prior Authorization Guide
 
-> SYNTHETIC DEMONSTRATION DOCUMENT. Fictional requirements for the IHSA prototype.
+> PROTOTYPE DOCUMENT. Requirements for the IHSA prototype.
 
 ## Extended physical therapy (SYN-PROC-PT-EXTENDED)
 Prior authorization is needed for outpatient physical therapy visits beyond the plan's annual visit limit. The request must include:

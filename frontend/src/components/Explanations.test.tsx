@@ -9,7 +9,7 @@ import { AnswerWhy, ItemWhy } from "./Explanations";
 afterEach(() => vi.unstubAllGlobals());
 
 const PASSAGE = {
-  title: "Synthetic Gold PPO Benefits Summary", version: "2026.1", document_type: "BENEFIT_SUMMARY",
+  title: "Gold PPO Benefits Summary", version: "2026.1", document_type: "BENEFIT_SUMMARY",
   lifecycle_status: "ACTIVE", effective_date: "2026-01-01", section_heading: "Physical therapy", page: 3,
   similarity: 0.71, keyword_rank: 0.2,
 };

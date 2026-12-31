@@ -1,6 +1,6 @@
-# Synthetic Sleep Study Policy
+# Sleep Study Policy
 
-> SYNTHETIC DEMONSTRATION DOCUMENT. Policy SYN-POL-SLP-040. This policy states no effective date, on purpose, for testing.
+> PROTOTYPE DOCUMENT. Policy SYN-POL-SLP-040. This policy states no effective date, on purpose, for testing.
 
 ## 1. Authorization
 1.1 A sleep study in a facility requires prior authorization before the service date.

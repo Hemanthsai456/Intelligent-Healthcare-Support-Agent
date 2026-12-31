@@ -15,6 +15,12 @@ export const NAV_ITEMS: NavItem[] = [
   { path: "/provider", label: "Workspace", anyOf: ["readiness:create"] },
   { path: "/chat", label: "Assistant", anyOf: ["chat:use"], excludeRoles: ["ADMIN"] },
   { path: "/claims", label: "My claims", anyOf: ["claims:read:own"] },
+  { path: "/my-authorizations", label: "Prior authorizations", anyOf: ["authorizations:read:own"] },
+  { path: "/provider-authorizations", label: "Prior authorizations", anyOf: ["authorizations:request"] },
+  { path: "/provider-claims", label: "Claims", anyOf: ["claims:submit"] },
+  { path: "/claim-processing", label: "Claim processing", anyOf: ["claims:process"] },
+  { path: "/authorization-reviews", label: "Prior authorizations", anyOf: ["authorizations:decide"] },
+  { path: "/appeal-reviews", label: "Appeals", anyOf: ["appeals:decide"] },
   { path: "/benefits", label: "Plan benefits", anyOf: ["benefits:read:own", "benefits:read:any"] },
   { path: "/plan-documents", label: "Plan documents", anyOf: ["knowledge:read"] },
   { path: "/policy-changes", label: "Policy changes", anyOf: ["policy_changes:read"] },
@@ -34,6 +40,7 @@ export const HOME_BY_ROLE: Record<Role, string> = {
   MEMBER: "/chat",
   PROVIDER: "/provider",
   SUPPORT_AGENT: "/agent",
+  CLAIMS_PROCESSOR: "/claim-processing",
   ADMIN: "/admin",
 };
 

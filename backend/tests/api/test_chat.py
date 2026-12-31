@@ -50,12 +50,12 @@ def test_grounded_answer_with_validated_citations(chat):
     assert body["citations"] and "20 visits" in body["answer_text"]
     titles = {c["document_title"] for c in body["citations"]}
     assert titles <= {
-        "Synthetic Gold Plan Benefit Guide",
-        "Synthetic Physical Therapy Prior Authorization Guide",
+        "Gold Plan Benefit Guide",
+        "Physical Therapy Prior Authorization Guide",
         "General Member FAQ",
-        "Synthetic Network Notice",
+        "Network Notice",
     }
-    assert "Synthetic Bronze Plan Benefit Guide" not in titles  # members only see their own plan
+    assert "Bronze Plan Benefit Guide" not in titles  # members only see their own plan
     for c in body["citations"]:
         assert f"[{c['marker']}]" in body["answer_text"]
     assert any("not written by an AI language model" in d for d in body["disclaimers"])
@@ -240,7 +240,7 @@ def test_chat_requires_authentication(client, knowledge):
 
 def test_staff_audiences(chat):
     agent = chat(ADMIN_A, "When does an agent escalate a case to a supervisor?").json()
-    assert any(c["document_title"].startswith("Synthetic Support Agent Procedures") for c in agent["citations"])
+    assert any(c["document_title"].startswith("Support Agent Procedures") for c in agent["citations"])
     provider = chat(PROVIDER_A, "When does an agent escalate a case to a supervisor?").json()
     assert all("Internal" not in c["document_title"] for c in provider["citations"])
 

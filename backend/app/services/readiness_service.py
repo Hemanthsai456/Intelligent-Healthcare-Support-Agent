@@ -389,7 +389,7 @@ def reviewer_summary(d: ChecklistDetail, effective: date | None) -> str:
                                                                    "NEEDS_MANUAL_REVIEW")}
     attention = [i for i in d.items if i.item_status != "SATISFIED"]
     lines = [
-        "DRAFT — Documentation readiness summary (prepared by IHSA prototype; synthetic data)",
+        "DRAFT — Documentation readiness summary (prepared by IHSA prototype)",
         f"Procedure: {d.display_name} ({d.procedure_code}), requirement set v{d.requirement_set_version}",
         "Documents reviewed: " + ", ".join(
             f"{doc.original_filename} ({doc.detected_document_type or 'UNRECOGNIZED'})" for doc in d.documents),

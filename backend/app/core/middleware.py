@@ -11,7 +11,7 @@ from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoin
 from starlette.requests import Request
 from starlette.responses import Response
 
-from app.core.exceptions import error_body
+from app.core.exceptions import error_body, error_response
 from app.core.metrics import HTTP_LATENCY, HTTP_REQUESTS
 from app.core.request_context import request_id_var, user_id_var
 
@@ -87,8 +87,7 @@ class UploadSizeLimitMiddleware:
                 status, code, message = 413, "FILE_TOO_LARGE", "The file is larger than the upload limit."
             if status:
                 # RequestContextMiddleware (outer) has set the request ID and adds the header.
-                response = JSONResponse(status_code=status, content=error_body(code, message),
-                                        headers={"Connection": "close"})
+                response = error_response(self.path, status, code, message, headers={"Connection": "close"})
                 await response(scope, receive, send)
                 return
         await self.app(scope, receive, send)

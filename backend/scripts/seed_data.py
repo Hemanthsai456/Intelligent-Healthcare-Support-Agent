@@ -8,40 +8,42 @@ from datetime import UTC, date, datetime
 
 UTC = UTC
 
-PROVIDER_ORG = "Maplestone Family Clinic (fictional)"
-SUPPORT_ORG = "IHSA Synthetic Support Center"
+PROVIDER_ORG = "Maplestone Family Clinic"
+SUPPORT_ORG = "IHSA Support Center"
+INSURER_ORG = "Northfield Health Plan"
 
 ORGANIZATIONS = [
     {"name": PROVIDER_ORG, "org_type": "PROVIDER_PRACTICE"},
     {"name": SUPPORT_ORG, "org_type": "SUPPORT_CENTER"},
+    {"name": INSURER_ORG, "org_type": "INSURER"},
 ]
 
 PLANS = [
     {
         "plan_code": "SYN-PLAN-GOLD-01",
-        "plan_name": "Synthetic Gold Plan",
+        "plan_name": "Gold Plan",
         "plan_year": 2026,
         "effective_start": date(2026, 1, 1),
-        "effective_end": date(2026, 12, 31),
-        "summary": "Fictional plan with lower cost sharing, used for demonstrations only.",
+        "effective_end": date(2027, 12, 31),  # renewed for a second year
+        "summary": "Plan with lower cost sharing, used for demonstrations only.",
         "is_active": True,
     },
     {
         "plan_code": "SYN-PLAN-BRONZE-01",
-        "plan_name": "Synthetic Bronze Plan",
+        "plan_name": "Bronze Plan",
         "plan_year": 2026,
         "effective_start": date(2026, 1, 1),
-        "effective_end": date(2026, 12, 31),
-        "summary": "Fictional plan with higher cost sharing, used for demonstrations only.",
+        "effective_end": date(2027, 12, 31),  # renewed for a second year
+        "summary": "Plan with higher cost sharing, used for demonstrations only.",
         "is_active": True,
     },
     {
         "plan_code": "SYN-PLAN-SILVER-25",
-        "plan_name": "Synthetic Silver Plan (2025, retired)",
+        "plan_name": "Silver Plan (2025, retired)",
         "plan_year": 2025,
         "effective_start": date(2025, 1, 1),
         "effective_end": date(2025, 12, 31),
-        "summary": "Inactive fictional plan kept to test active-plan filtering.",
+        "summary": "Inactive plan kept to test active-plan filtering.",
         "is_active": False,
     },
 ]
@@ -64,10 +66,10 @@ PLAN_BENEFITS = {
         _benefit("PRIMARY_CARE", "Office visit", "$20 copay", "40% coinsurance"),
         _benefit("SPECIALIST", "Specialist office visit", "$40 copay", "40% coinsurance"),
         _benefit("IMAGING", "MRI (outpatient)", "20% coinsurance", "40% coinsurance", True,
-                 limitations="Prior authorization listed in the synthetic imaging guide."),
+                 limitations="Prior authorization listed in the imaging guide."),
         _benefit("IMAGING", "X-ray", "$0 copay", "30% coinsurance"),
         _benefit("PHYSICAL_THERAPY", "Outpatient physical therapy", "$25 copay", "40% coinsurance", True,
-                 "20 visits per plan year", "Visits beyond the limit need prior authorization (synthetic rule)."),
+                 "20 visits per plan year", "Visits beyond the limit need prior authorization."),
         _benefit("EMERGENCY", "Emergency room visit", "$150 copay", "$150 copay"),
         _benefit("PREVENTIVE", "Annual preventive visit", "$0 copay", "Not covered"),
     ],
@@ -75,7 +77,7 @@ PLAN_BENEFITS = {
         _benefit("PRIMARY_CARE", "Office visit", "$45 copay", "50% coinsurance"),
         _benefit("SPECIALIST", "Specialist office visit", "$80 copay", "50% coinsurance"),
         _benefit("IMAGING", "MRI (outpatient)", "40% coinsurance", "Not covered", True,
-                 limitations="Prior authorization listed in the synthetic imaging guide."),
+                 limitations="Prior authorization listed in the imaging guide."),
         _benefit("PHYSICAL_THERAPY", "Outpatient physical therapy", "$50 copay", "Not covered", True,
                  "12 visits per plan year"),
         _benefit("EMERGENCY", "Emergency room visit", "$350 copay", "$350 copay"),
@@ -88,13 +90,18 @@ PLAN_BENEFITS = {
 
 # Users: all emails use the reserved example.test domain; passwords come from SEED_USER_PASSWORD.
 USERS = [
-    {"email": "priya.member@example.test", "display_name": "Priya Synthetic", "role": "MEMBER", "org": None},
-    {"email": "lee.member@example.test", "display_name": "Lee Sample", "role": "MEMBER", "org": None},
-    {"email": "robin.member@example.test", "display_name": "Robin Testcase", "role": "MEMBER", "org": None},
-    {"email": "jordan.provider@example.test", "display_name": "Jordan Example", "role": "PROVIDER", "org": PROVIDER_ORG},
-    {"email": "casey.provider@example.test", "display_name": "Casey Placeholder", "role": "PROVIDER", "org": PROVIDER_ORG},
+    {"email": "priya.member@example.test", "display_name": "Priya Sharma", "role": "MEMBER", "org": None},
+    {"email": "lee.member@example.test", "display_name": "Lee Carter", "role": "MEMBER", "org": None},
+    {"email": "robin.member@example.test", "display_name": "Robin Hayes", "role": "MEMBER", "org": None},
+    {"email": "jordan.provider@example.test", "display_name": "Jordan Ellis", "role": "PROVIDER", "org": PROVIDER_ORG},
+    {"email": "casey.provider@example.test", "display_name": "Casey Bennett", "role": "PROVIDER", "org": PROVIDER_ORG},
     {"email": "sam.agent@example.test", "display_name": "Sam Reviewer", "role": "SUPPORT_AGENT", "org": SUPPORT_ORG},
     {"email": "taylor.agent@example.test", "display_name": "Taylor Queue", "role": "SUPPORT_AGENT", "org": SUPPORT_ORG},
+    {"email": "morgan.processor@example.test", "display_name": "Morgan Claims", "role": "CLAIMS_PROCESSOR",
+     "org": INSURER_ORG},
+    # An appeal can't be decided by the person who denied the claim, so the insurer has two people.
+    {"email": "riley.processor@example.test", "display_name": "Riley Appeals", "role": "CLAIMS_PROCESSOR",
+     "org": INSURER_ORG},
     {"email": "alex.admin@example.test", "display_name": "Alex Operator", "role": "ADMIN", "org": None},
 ]
 
@@ -123,39 +130,42 @@ def _claim(number, member, service, submitted, status, reason, description, amou
 
 
 CLAIMS = [
-    # Member SYN-M-000001 — one claim in every status.
+    # Member SYN-M-000001 — one claim in every status except cancelled.
     _claim("SYN-CLM-2026-000101", "SYN-M-000001", date(2026, 8, 14), date(2026, 8, 20), "PENDING_INFORMATION",
-           "PI-01", "Additional itemized bill requested (synthetic).", "412.50",
+           "PI-01", "Additional itemized bill requested.", "412.50",
            datetime(2026, 9, 2, 10, 15, tzinfo=UTC)),
     _claim("SYN-CLM-2026-000102", "SYN-M-000001", date(2026, 9, 3), date(2026, 9, 5), "RECEIVED",
-           None, "Claim received and awaiting processing (synthetic).", "95.00",
+           None, "Claim received and awaiting processing.", "95.00",
            datetime(2026, 9, 5, 14, 0, tzinfo=UTC)),
     _claim("SYN-CLM-2026-000103", "SYN-M-000001", date(2026, 7, 21), date(2026, 7, 24), "UNDER_PROCESSING",
-           None, "Claim is being processed (synthetic).", "230.00",
+           None, "Claim is being processed.", "230.00",
            datetime(2026, 8, 1, 9, 30, tzinfo=UTC)),
     _claim("SYN-CLM-2026-000104", "SYN-M-000001", date(2026, 5, 9), date(2026, 5, 12), "PROCESSED_PAID",
-           "PD-00", "Processed; payment issued to provider (synthetic).", "140.00",
+           "PD-00", "Processed; payment issued to provider.", "140.00",
            datetime(2026, 5, 30, 16, 45, tzinfo=UTC)),
     _claim("SYN-CLM-2026-000105", "SYN-M-000001", date(2026, 4, 2), date(2026, 4, 10), "PROCESSED_DENIED",
-           "DN-04", "Service not listed in synthetic plan benefits.", "610.00",
+           "DN-04", "Service not listed in plan benefits.", "610.00",
            datetime(2026, 4, 28, 11, 5, tzinfo=UTC)),
     # Member SYN-M-000002 — used for cross-member access tests.
     _claim("SYN-CLM-2026-000201", "SYN-M-000002", date(2026, 8, 30), date(2026, 9, 1), "UNDER_PROCESSING",
-           None, "Claim is being processed (synthetic).", "180.00",
+           None, "Claim is being processed.", "180.00",
            datetime(2026, 9, 10, 8, 0, tzinfo=UTC)),
     _claim("SYN-CLM-2026-000202", "SYN-M-000002", date(2026, 6, 15), date(2026, 6, 18), "PROCESSED_PAID",
-           "PD-00", "Processed; payment issued to provider (synthetic).", "75.00",
+           "PD-00", "Processed; payment issued to provider.", "75.00",
            datetime(2026, 7, 2, 13, 20, tzinfo=UTC)),
     _claim("SYN-CLM-2026-000203", "SYN-M-000002", date(2026, 10, 1), date(2026, 10, 3), "RECEIVED",
-           None, "Claim received and awaiting processing (synthetic).", "52.00",
+           None, "Claim received and awaiting processing.", "52.00",
            datetime(2026, 10, 3, 17, 10, tzinfo=UTC)),
     # Member SYN-M-000003.
     _claim("SYN-CLM-2026-000301", "SYN-M-000003", date(2026, 9, 12), date(2026, 9, 15), "PENDING_INFORMATION",
-           "PI-02", "Referral documentation requested (synthetic).", "320.00",
+           "PI-02", "Referral documentation requested.", "320.00",
            datetime(2026, 9, 25, 12, 0, tzinfo=UTC)),
     _claim("SYN-CLM-2026-000302", "SYN-M-000003", date(2026, 3, 18), date(2026, 3, 20), "PROCESSED_PAID",
-           "PD-00", "Processed; payment issued to provider (synthetic).", "110.00",
+           "PD-00", "Processed; payment issued to provider.", "110.00",
            datetime(2026, 4, 6, 10, 40, tzinfo=UTC)),
+    _claim("SYN-CLM-2026-000303", "SYN-M-000003", date(2026, 2, 10), date(2026, 2, 12), "CANCELLED",
+           None, "Cancelled by the provider before a decision.", "88.00",
+           datetime(2026, 2, 16, 9, 0, tzinfo=UTC)),
 ]
 
 NONEXISTENT_CLAIM_NUMBER = "SYN-CLM-2026-999999"
@@ -171,18 +181,18 @@ def _req(code, description, rule_type, params, phrase, mandatory=True):
 PA_REQUIREMENT_SETS = [
     {
         "procedure_code": "SYN-PROC-MRI-LUMBAR",
-        "display_name": "Lumbar spine MRI (fictional requirement set)",
+        "display_name": "Lumbar spine MRI",
         "aliases": ["lumbar mri", "lumbar spine mri", "back mri", "lumbar scan", "mri of the lower back", "spine mri"],
         "version": "2.0",
         "source_document_key": "pa-imaging-guide",
         "requirements": [
             _req("REQ-MRI-01", "Requested service date present", "FIELD_PRESENT",
                  {"field": "requested_service_date"}, "The requested service date."),
-            _req("REQ-MRI-02", "Ordering provider identifier present in synthetic format", "FIELD_PATTERN",
+            _req("REQ-MRI-02", "Ordering provider identifier present in the expected format", "FIELD_PATTERN",
                  {"field": "ordering_provider_npi", "regex": "^\\d{10}$"}, "ordering provider's 10-digit identifier"),
             _req("REQ-MRI-03", "Conservative therapy duration is documented", "FIELD_PRESENT",
                  {"field": "conservative_therapy_duration"}, "Documentation of the duration of conservative therapy"),
-            _req("REQ-MRI-04", "Member number present in synthetic format", "FIELD_PATTERN",
+            _req("REQ-MRI-04", "Member number present in the expected format", "FIELD_PATTERN",
                  {"field": "member_number", "regex": "^SYN-M-\\d{6}$"}, "The member number in the format SYN-M-000000"),
             _req("REQ-MRI-05", "Referral letter included", "DOCUMENT_TYPE_PRESENT",
                  {"document_type": "REFERRAL_LETTER"}, "A referral letter from the referring provider"),
@@ -192,7 +202,7 @@ PA_REQUIREMENT_SETS = [
     },
     {
         "procedure_code": "SYN-PROC-PT-EXTENDED",
-        "display_name": "Extended physical therapy (fictional requirement set)",
+        "display_name": "Extended physical therapy",
         "aliases": ["extended physical therapy", "physical therapy extension", "more physical therapy visits",
                     "additional physical therapy", "pt extension", "extra pt visits", "physical therapy beyond the limit"],
         "version": "1.0",
@@ -211,17 +221,17 @@ PA_REQUIREMENT_SETS = [
     },
     {
         "procedure_code": "SYN-PROC-CARDIAC-CABG",
-        "display_name": "Heart bypass surgery (fictional requirement set)",
+        "display_name": "Heart bypass surgery",
         "aliases": ["heart bypass", "heart surgery", "bypass surgery", "cabg", "coronary artery bypass",
                     "cardiac surgery"],
         "version": "1.0",
         "source_document_key": "pa-cardiac-surgery-guide",
         "requirements": [
-            _req("REQ-CABG-01", "Member number present in synthetic format", "FIELD_PATTERN",
+            _req("REQ-CABG-01", "Member number present in the expected format", "FIELD_PATTERN",
                  {"field": "member_number", "regex": "^SYN-M-\\d{6}$"}, "The member number in the format SYN-M-000000"),
             _req("REQ-CABG-02", "Requested service date present", "FIELD_PRESENT",
                  {"field": "requested_service_date"}, "The requested service date."),
-            _req("REQ-CABG-03", "Ordering provider identifier present in synthetic format", "FIELD_PATTERN",
+            _req("REQ-CABG-03", "Ordering provider identifier present in the expected format", "FIELD_PATTERN",
                  {"field": "ordering_provider_npi", "regex": "^\\d{10}$"}, "ordering provider's 10-digit identifier"),
             _req("REQ-CABG-04", "Medical therapy duration is documented", "FIELD_PRESENT",
                  {"field": "conservative_therapy_duration"},

@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.authz.permissions import Permission, permissions_for
 from app.core.config import Settings, get_settings
-from app.core.exceptions import ForbiddenError, UnauthenticatedError
+from app.core.exceptions import AppError, ForbiddenError, UnauthenticatedError
 from app.core.request_context import user_id_var
 from app.core.security import decode_access_token
 from app.db.session import get_db
@@ -40,6 +40,10 @@ class Principal:
     plan_code: str | None
     token_jti: UUID
     token_expires_at: datetime
+    token_version: int = 0
+    must_change_password: bool = False
+    two_step_enabled: bool = False
+    recovery_codes_left: int = 0
 
     @property
     def permissions(self) -> frozenset[Permission]:
@@ -47,6 +51,16 @@ class Principal:
 
     def has(self, permission: Permission) -> bool:
         return permission in self.permissions
+
+
+# All that an account can do until its owner replaced the password an administrator gave them.
+_WITH_TEMPORARY_PASSWORD = frozenset(f"/api/v1/auth/{name}" for name in ("me", "logout", "password"))
+
+
+class PasswordChangeRequiredError(AppError):
+    status_code = 403
+    code = "PASSWORD_CHANGE_REQUIRED"
+    message = "Choose your own password first."
 
 
 def _bearer_token(request: Request) -> str | None:
@@ -78,6 +92,10 @@ def load_principal(db: Session, user_id: UUID, token_jti: UUID, token_expires_at
         plan_code=member.plan.plan_code if member else None,
         token_jti=token_jti,
         token_expires_at=token_expires_at,
+        token_version=user.token_version,
+        must_change_password=user.must_change_password,
+        two_step_enabled=user.two_step_enabled_at is not None,
+        recovery_codes_left=len(user.recovery_code_hashes),
     )
 
 
@@ -91,8 +109,10 @@ def get_current_principal(
     if claims is None or user_repository.is_token_revoked(db, claims.jti):
         raise UnauthenticatedError()
     principal = load_principal(db, claims.user_id, claims.jti, claims.expires_at)
-    if principal is None:
+    if principal is None or principal.token_version != claims.version:
         raise UnauthenticatedError()
+    if principal.must_change_password and request.url.path not in _WITH_TEMPORARY_PASSWORD:
+        raise PasswordChangeRequiredError()
     user_id_var.set(principal.user_id)
     request.state.user_id = principal.user_id
     return principal

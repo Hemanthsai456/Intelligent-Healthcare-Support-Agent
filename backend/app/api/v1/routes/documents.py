@@ -37,6 +37,8 @@ Uploader = Annotated[Principal, Depends(require_any_permission(Permission.DOCUME
 Reader = Annotated[Principal, Depends(require_any_permission(Permission.DOCUMENTS_READ_OWN))]
 LinkedReader = Annotated[Principal, Depends(require_any_permission(
     Permission.DOCUMENTS_READ_OWN, Permission.DOCUMENTS_READ_CASE_LINKED))]
+Downloader = Annotated[Principal, Depends(require_any_permission(
+    Permission.DOCUMENTS_READ_OWN, Permission.DOCUMENTS_READ_CASE_LINKED, Permission.DOCUMENTS_READ_ATTACHED))]
 _ERRORS = {s: {"model": ErrorResponse} for s in (401, 403, 404, 409, 411, 413, 415, 422, 429, 500)}
 
 
@@ -108,7 +110,7 @@ def get_document_text(
     summary="A short-lived signed link to download my document (expires in minutes; each use is checked and logged)",
 )
 def create_download_link(document_id: UUID, db: Db, audit: Audit, settings: Config,
-                         principal: LinkedReader) -> DownloadLink:
+                         principal: Downloader) -> DownloadLink:
     return document_service.create_download_link(db, audit, settings, principal, document_id)
 
 

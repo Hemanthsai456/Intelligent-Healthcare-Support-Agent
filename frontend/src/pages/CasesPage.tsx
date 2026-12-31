@@ -76,7 +76,7 @@ function NewCaseForm({ onCreated, onCancel }: { onCreated: (c: CaseDetail) => vo
       <div className="field">
         <label htmlFor="case-summary">What do you need help with?</label>
         <p id="case-summary-hint" className="field-hint">
-          Don't include passwords or information about other people. Synthetic prototype: no real data.
+          Don't include passwords or information about other people. This is a prototype, so don't enter real data.
         </p>
         <textarea
           id="case-summary"

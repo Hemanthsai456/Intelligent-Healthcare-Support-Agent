@@ -66,4 +66,4 @@ def test_a_service_the_documents_do_not_cover_is_not_answered_from_nearby_text(c
 
 def test_provider_deadline_question_is_not_rewritten_as_a_member_reimbursement(chat):
     body = chat(PROVIDER_A, "What's the deadline for an in-network provider to submit a claim?")
-    assert "Synthetic Member Reimbursement Form" not in body["answer_text"]
+    assert "Member Reimbursement Form" not in body["answer_text"]

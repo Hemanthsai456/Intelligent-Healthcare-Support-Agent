@@ -97,8 +97,8 @@ Diagrams of the backend, frontend, document reading, search and human review, an
 
 | Role | Can | Can't |
 |---|---|---|
-| **Member** | See own claims, benefits, documents, notices and cases; use the assistant | See anything of other members |
-| **Provider** | Look up benefits and requirements, upload own papers, check readiness, get own notices explained | Open member records or claims: no provider–member relationship is stored |
+| **Member** | Send a bill they paid; see own claims, benefits, documents, notices and cases; use the assistant | See anything of other members |
+| **Provider** | Send claims and prior authorization requests for the clinic, look up benefits and requirements, upload own papers, check readiness, get own notices explained | Open member records or another clinic's claims: no provider–member relationship is stored |
 | **Support agent** | Work on cases, correct details with proof, write explanations | Open notices of cases that aren't theirs or are closed; change an insurer's decision |
 | **Administrator** | Create users, assign cases, see metrics and the audit log | Read notices, documents or conversations |
 
@@ -296,7 +296,7 @@ They don't show how IHSA would do with real letters. Methods, limits and failure
 - **Voice.** Only synthesized English voices were measured.
 - **Deployment.** IHSA was never deployed. The Docker images were tested only in CI.
 - **Security.** No independent test and no compliance assessment. Don't use it with real patient data.
-- **Not built.** Registration, changing or blocking accounts in the app, password reset, multi-factor sign-in, provider–member relationships, sending appeals, connection to an insurer.
+- **Not built.** Self-registration, password reset by email, single sign-on, provider–member relationships, email or text-message notifications, connection to an insurer or another outside system.
 
 Everything in detail: [release report](docs/release-report.md).
 
@@ -304,6 +304,9 @@ Everything in detail: [release report](docs/release-report.md).
 
 | Topic | Document |
 |---|---|
+| What each role can do | [Role guide](docs/role-guide.md) ([PDF](docs/IHSA-Role-Guide.pdf)), [in full](docs/roles-and-operations.md) |
+| Data exchange in the health standard format | [FHIR](docs/fhir.md) |
+| Real-world operations: built and planned | [Real-world operations](docs/real-world-operations.md) |
 | How to use it | [User guide](docs/user-guide.md) |
 | How it is built | [Architecture](docs/architecture.md), [database](docs/database-design.md), [AI and RAG](docs/ai-and-rag.md), [API](docs/api-reference.md) |
 | How to run it | [Setup and deployment](docs/setup-and-deployment.md) |

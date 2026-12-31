@@ -3,13 +3,16 @@
 
 import type { Language, Role } from "../../types/api";
 
+/** Every role that has the assistant. The claims processor has none (no chat:use permission). */
+export type ChatRole = Exclude<Role, "CLAIMS_PROCESSOR">;
+
 export const ANSWER_LANGUAGES: { code: Language; name: string; action: string }[] = [
   { code: "en", name: "English", action: "Show in English" },
   { code: "te", name: "తెలుగు", action: "తెలుగులో చూపించు" },
   { code: "hi", name: "हिन्दी", action: "हिन्दी में दिखाएँ" },
 ];
 
-export const WELCOME: Record<Role, Record<Language, string>> = {
+export const WELCOME: Record<ChatRole, Record<Language, string>> = {
   MEMBER: {
     en: "Hello! Welcome to your healthcare support portal. I'm your virtual healthcare assistant. I can help you understand your health plan, check claim information, find required documents, and answer your questions.\n\nHow can I help you today?",
     te: "నమస్కారం! మీ హెల్త్‌కేర్ సపోర్ట్ పోర్టల్‌కు స్వాగతం. మీ హెల్త్ ప్లాన్, క్లెయిమ్ వివరాలు, అవసరమైన డాక్యుమెంట్లు మరియు ఇతర సందేహాల గురించి తెలుసుకోవడానికి నేను సహాయం చేస్తాను.\n\nఈరోజు మీకు ఎలా సహాయం చేయగలను?",
@@ -46,7 +49,7 @@ const UPLOAD: QuickAction = { id: "upload", path: "/documents", label: { en: "Up
 const PERSON: QuickAction = { id: "person", message: "I want to talk to a person", label: { en: "Talk to a Support Representative", te: "సపోర్ట్ ప్రతినిధితో మాట్లాడాలి", hi: "सपोर्ट प्रतिनिधि से बात करें" } };
 const APPEALS: QuickAction = { id: "appeals", message: "How do I appeal a denied claim?", label: { en: "How Claim Appeals Work", te: "క్లెయిమ్ అప్పీల్ ఎలా పనిచేస్తుంది", hi: "क्लेम अपील कैसे होती है" } };
 
-export const QUICK_ACTIONS: Record<Role, QuickAction[]> = {
+export const QUICK_ACTIONS: Record<ChatRole, QuickAction[]> = {
   MEMBER: [
     { id: "benefits", message: "Show my plan benefits", label: { en: "Understand My Health Benefits", te: "నా హెల్త్ ప్రయోజనాలు తెలుసుకోవాలి", hi: "मेरे हेल्थ लाभ समझें" } },
     { id: "claims", message: "Show my claims", label: { en: "Check My Claim Status", te: "నా క్లెయిమ్ స్థితి చూడాలి", hi: "मेरे क्लेम की स्थिति देखें" } },
@@ -88,7 +91,7 @@ export interface ChatText {
 
 export const CHAT_TEXT: Record<Language, ChatText> = {
   en: {
-    title: "Assistant", description: "Your first stop for help with your plan, claims, documents and support. Answers come from synthetic prototype data and show their sources.",
+    title: "Assistant", description: "Your first stop for help with your plan, claims, documents and support. Answers show their sources.",
     newConversation: "New conversation", conversation: "Conversation", you: "You", assistant: "Assistant", typing: "The assistant is working on your answer…",
     placeholder: "Type your question…", send: "Send", composerHelp: "Enter to send · Shift+Enter for a new line",
     clearTitle: "Start a new conversation?", clearConfirm: "Start new", clearBody: "The current conversation is cleared from this screen. It stays available under Recent conversations.",
@@ -98,7 +101,7 @@ export const CHAT_TEXT: Record<Language, ChatText> = {
     workflow: { title: "How this answer was made", confidence: "Routing confidence", missing: "Still missing or unclear", next: "Next steps", plan: "Multi-step plan", stopped: "Stopped early" },
   },
   te: {
-    title: "అసిస్టెంట్", description: "మీ ప్లాన్, క్లెయిమ్‌లు, డాక్యుమెంట్లు, సపోర్ట్ విషయంలో సహాయం ఇక్కడ పొందండి. సమాధానాలు సింథటిక్ ప్రోటోటైప్ డేటా నుండి వస్తాయి.",
+    title: "అసిస్టెంట్", description: "మీ ప్లాన్, క్లెయిమ్‌లు, డాక్యుమెంట్లు, సపోర్ట్ విషయంలో సహాయం ఇక్కడ పొందండి.",
     newConversation: "కొత్త సంభాషణ", conversation: "సంభాషణ", you: "మీరు", assistant: "అసిస్టెంట్", typing: "మీ సమాధానం సిద్ధమవుతోంది…",
     placeholder: "మీ ప్రశ్న టైప్ చేయండి…", send: "పంపండి", composerHelp: "పంపడానికి Enter · కొత్త లైన్‌కు Shift+Enter",
     clearTitle: "కొత్త సంభాషణ మొదలుపెట్టాలా?", clearConfirm: "మొదలుపెట్టండి", clearBody: "ప్రస్తుత సంభాషణ ఈ స్క్రీన్ నుండి తొలగించబడుతుంది. ఇది Recent conversations లో అందుబాటులో ఉంటుంది.",
@@ -108,7 +111,7 @@ export const CHAT_TEXT: Record<Language, ChatText> = {
     workflow: { title: "ఈ సమాధానం ఎలా తయారైంది", confidence: "రూటింగ్ నమ్మకం", missing: "ఇంకా లేనివి లేదా అస్పష్టమైనవి", next: "తదుపరి దశలు", plan: "బహుళ-దశల ప్రణాళిక", stopped: "ముందుగానే ఆగింది" },
   },
   hi: {
-    title: "असिस्टेंट", description: "अपने प्लान, क्लेम, दस्तावेज़ और सपोर्ट के लिए यहाँ मदद लें। जवाब सिंथेटिक प्रोटोटाइप डेटा से आते हैं।",
+    title: "असिस्टेंट", description: "अपने प्लान, क्लेम, दस्तावेज़ और सपोर्ट के लिए यहाँ मदद लें।",
     newConversation: "नई बातचीत", conversation: "बातचीत", you: "आप", assistant: "असिस्टेंट", typing: "आपका जवाब तैयार हो रहा है…",
     placeholder: "अपना सवाल लिखें…", send: "भेजें", composerHelp: "भेजने के लिए Enter · नई लाइन के लिए Shift+Enter",
     clearTitle: "नई बातचीत शुरू करें?", clearConfirm: "शुरू करें", clearBody: "मौजूदा बातचीत इस स्क्रीन से हट जाएगी। यह Recent conversations में उपलब्ध रहेगी।",

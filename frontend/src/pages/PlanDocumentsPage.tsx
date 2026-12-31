@@ -171,7 +171,7 @@ export function PlanDocumentsPage() {
         description="These are the documents the assistant answers from. Open one to check an answer for yourself."
       />
       <Alert tone="info" title="Think an answer is wrong?">
-        Compare it with the document here. If they don't match, <Link to="/chat">tell the assistant</Link> you want to talk to a person. These are fictional documents for this prototype.
+        Compare it with the document here. If they don't match, <Link to="/chat">tell the assistant</Link> you want to talk to a person. These documents belong to this prototype.
       </Alert>
       <DocumentSearch onOpen={(id) => setParams({ doc: id })} />
       {list.state.status === "loading" && <LoadingState />}

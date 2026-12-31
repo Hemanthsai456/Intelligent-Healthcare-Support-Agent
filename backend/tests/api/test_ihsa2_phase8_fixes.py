@@ -55,7 +55,7 @@ def test_claim_picked_by_status(chat):
     assert tools(body) == ["get_claim_status", "get_claim_status"]
     assert "SYN-CLM-2026-000105" in body["answer_text"]
     assert "SYN-CLM-2026-000104" not in body["answer_text"]  # the paid claim is not shown as denied
-    assert "Service not listed in synthetic plan benefits" in body["answer_text"]
+    assert "Service not listed in plan benefits" in body["answer_text"]
 
 
 def test_claim_picked_by_visit_date(chat):

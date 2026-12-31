@@ -76,7 +76,8 @@ def _summary_fields(claim: Claim) -> dict:
     return {
         "claim_number": claim.claim_number,
         "plan_code": claim.plan.plan_code,
-        "provider_name": claim.provider_organization.name if claim.provider_organization else None,
+        "provider_name": claim.provider_name,
+        "filed_by": claim.filed_by,
         "service_date": claim.service_date,
         "submission_date": claim.submission_date,
         "status": claim.status,

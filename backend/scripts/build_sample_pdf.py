@@ -7,11 +7,11 @@ import pymupdf
 
 PAGES = [
     (
-        "Synthetic Provider Administrative FAQ",
+        "Provider Administrative FAQ",
         [
-            "SYNTHETIC DEMONSTRATION DOCUMENT. Fictional provider guidance for the IHSA prototype.",
+            "PROTOTYPE DOCUMENT. Provider guidance for the IHSA prototype.",
             "Submitting prior authorization requests",
-            "Provider staff submit prior authorization requests through the synthetic provider portal. "
+            "Provider staff submit prior authorization requests through the provider portal. "
             "Each request must list the procedure code, such as SYN-PROC-MRI-LUMBAR, and attach the "
             "documents listed in the matching prior authorization guide.",
             "Checking request status",
@@ -39,7 +39,7 @@ def build(path: Path) -> None:
         page = doc.new_page()
         text = title + "\n\n" + "\n\n".join(paragraphs)
         page.insert_textbox(pymupdf.Rect(56, 56, 540, 790), text, fontsize=11, fontname="helv")
-    doc.set_metadata({"title": "Synthetic Provider Administrative FAQ", "subject": "synthetic"})
+    doc.set_metadata({"title": "Provider Administrative FAQ", "subject": "prototype"})
     doc.save(path)
 
 

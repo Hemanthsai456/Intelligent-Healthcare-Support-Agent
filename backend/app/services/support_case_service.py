@@ -40,7 +40,7 @@ from app.models import (
     UploadedDocument,
     User,
 )
-from app.models.enums import AuditOutcome
+from app.models.enums import AuditOutcome, Role
 from app.schemas.support_case import (
     AgentSummary,
     CaseDetail,
@@ -56,7 +56,7 @@ from app.schemas.support_case import (
     SimilarCases,
     UpdateCaseRequest,
 )
-from app.services import rate_limits
+from app.services import notification_service, rate_limits
 from app.services.audit_service import AuditService
 
 logger = logging.getLogger(__name__)
@@ -199,6 +199,8 @@ def create_case(
             resource_ref=case.case_number,
             metadata={"category": body.category, "escalation_reason": body.escalation_reason},
         )
+        notification_service.notify(db, principal, notification_service.staff(Role.SUPPORT_AGENT), "CASE",
+                                    f"New support case {case.case_number}", f"/agent?case={case.id}")
         db.commit()
     except IntegrityError:
         # A concurrent request with the same key won the race: return its case (or reject a different body).
@@ -220,6 +222,35 @@ def create_case(
 
 
 # --- access -----------------------------------------------------------------------------------------
+
+
+def _announce(db: Session, principal: Principal, case: SupportCase, old_status: str, old_assignee: UUID | None,
+              shared_note: bool) -> None:
+    """Tells the customer, the agent and the agents who can pick the case up. Staff-only notes are never mentioned."""
+    number, tell = case.case_number, notification_service
+    customer = agent = None
+    if case.status != old_status:
+        customer = {"ASSIGNED": f"A support agent took your case {number}",
+                    "AWAITING_USER": f"We need an answer from you on case {number}",
+                    "RESOLVED": f"Your case {number} was resolved",
+                    "CLOSED": f"Your case {number} was closed"}.get(case.status)
+        agent = {"CANCELLED": f"The customer cancelled case {number}",
+                 "CLOSED": f"Case {number} was closed"}.get(case.status)
+        if case.status == "IN_PROGRESS" and old_status == "RESOLVED":
+            customer, agent = f"Your case {number} was reopened", f"Case {number} was reopened"
+    if shared_note:
+        customer = customer or f"New message on your case {number}"
+        agent = agent or f"The customer replied on case {number}"
+    if customer:
+        tell.notify(db, principal, tell.person(case.created_by_user_id), "CASE", customer, f"/cases?case={case.id}")
+    if case.assigned_to_user_id and case.assigned_to_user_id != old_assignee:
+        agent = f"Case {number} was assigned to you"
+    if agent and case.assigned_to_user_id != case.created_by_user_id:
+        tell.notify(db, principal, tell.person(case.assigned_to_user_id), "CASE", agent, f"/agent?case={case.id}")
+    if case.status == "ESCALATED" and old_status != "ESCALATED":
+        # Only an administrator can give an escalated case to another agent.
+        tell.notify(db, principal, tell.staff(Role.ADMIN), "CASE", f"Case {number} was escalated and needs an agent",
+                    "/admin?tab=Cases")
 
 
 def _view(case: SupportCase, p: Principal) -> str | None:
@@ -405,7 +436,7 @@ def update_case(db: Session, audit: AuditService, principal: Principal, case_id:
             reject(ReviewIncompleteError(details=open_points), "REVIEW_INCOMPLETE")
 
     now = datetime.now(UTC)
-    old_status = case.status
+    old_status, old_assignee = case.status, case.assigned_to_user_id
     case.status = outcome.new_status
     case.assigned_to_user_id = outcome.new_assignee
     if outcome.resolution_note is not None:
@@ -430,6 +461,8 @@ def update_case(db: Session, audit: AuditService, principal: Principal, case_id:
         checklist = db.get(AuthorizationChecklist, case.related_checklist_id)
         if checklist is not None:
             checklist.review_state = _REVIEW_STATE[case.status]
+    _announce(db, principal, case, old_status, old_assignee,
+              any(e["event_type"] == "NOTE_ADDED" and not e.get("is_internal") for e in outcome.events))
     try:
         db.commit()
     except SQLAlchemyError as exc:
@@ -580,7 +613,7 @@ def similar_cases(db: Session, audit: AuditService, principal: Principal, case_i
     return SimilarCases(
         case_number=case.case_number,
         method=(f"summary embeddings + keyword overlap (min score {similar.MIN_SCORE}, top {similar.TOP_K}); "
-                "measured on synthetic data, see docs/ihsa-2.0/phase-9-staff-operations.md"),
+                "measured on test data, see docs/ihsa-2.0/phase-9-staff-operations.md"),
         candidates_considered=len(pool),
         items=[SimilarCase(case_number=m.case.extra["case"].case_number, category=m.case.category,
                            status=m.case.status, summary_preview=m.case.summary[:140], score=m.score,

@@ -11,12 +11,12 @@ from pathlib import Path
 import pymupdf
 
 OUT = Path(__file__).resolve().parents[1] / "data" / "policies"
-BANNER = "SYNTHETIC DEMONSTRATION DOCUMENT. Fictional rules for the IHSA prototype; not a real policy."
+BANNER = "PROTOTYPE DOCUMENT. Rules for the IHSA prototype; not a real policy."
 
 # A page is a list of blocks: a string is a paragraph or a heading, a list of rows is a table.
 IMAGING_V1 = [
-    ["Synthetic Imaging Coverage Policy", BANNER, "Policy SYN-POL-IMG-010, version 1.0.",
-     "1 Scope", "1.1 This policy applies to outpatient imaging under every synthetic plan.",
+    ["Imaging Coverage Policy", BANNER, "Policy SYN-POL-IMG-010, version 1.0.",
+     "1 Scope", "1.1 This policy applies to outpatient imaging under every plan.",
      "2 Coverage criteria for MRI",
      "2.1 A lumbar spine MRI meets the coverage criteria only when the records show at least four weeks of "
      "conservative therapy, such as physical therapy or medication."],
@@ -24,8 +24,8 @@ IMAGING_V1 = [
      "3.1 A lumbar spine MRI request must include the therapy notes and the ordering provider's order."],
 ]
 IMAGING_V2 = [
-    ["Synthetic Imaging Coverage Policy", BANNER, "Policy SYN-POL-IMG-010, version 2.0.",
-     "1 Scope", "1.1 This policy applies to outpatient imaging under every synthetic plan.",
+    ["Imaging Coverage Policy", BANNER, "Policy SYN-POL-IMG-010, version 2.0.",
+     "1 Scope", "1.1 This policy applies to outpatient imaging under every plan.",
      "2 Coverage criteria for MRI",
      "2.1 A lumbar spine MRI meets the coverage criteria only when the records show at least six weeks of "
      "conservative therapy, such as physical therapy or medication.",
@@ -41,7 +41,7 @@ IMAGING_V2 = [
 
 def _authorization(version: str, days: str, late: str) -> list:
     return [
-        ["Synthetic Prior Authorization Policy", BANNER, f"Policy SYN-POL-UM-001, version {version}.",
+        ["Prior Authorization Policy", BANNER, f"Policy SYN-POL-UM-001, version {version}.",
          "1 General rule",
          "1.1 Prior authorization must be approved before the service date for every service listed in section 2.",
          f"1.2 A service listed in section 2 that is provided without prior authorization is not paid. {late}",
@@ -58,7 +58,7 @@ def _authorization(version: str, days: str, late: str) -> list:
 
 
 CLAIMS = [
-    ["Synthetic Claims Processing Policy", BANNER, "Policy SYN-POL-CLM-100, version 1.0.",
+    ["Claims Processing Policy", BANNER, "Policy SYN-POL-CLM-100, version 1.0.",
      "1 Filing deadlines",
      "1.1 An in-network provider must submit a claim within 90 days of the service date.",
      "1.2 A member must submit a reimbursement claim within 365 days of the service date.",
@@ -82,7 +82,7 @@ CLAIMS = [
      "the claim."],
 ]
 ELIGIBILITY = [
-    ["Synthetic Eligibility Policy", BANNER, "Policy SYN-POL-ELG-001, version 1.0.",
+    ["Eligibility Policy", BANNER, "Policy SYN-POL-ELG-001, version 1.0.",
      "1 Active coverage",
      "1.1 A service is payable only when the member's coverage is active on the date of service.",
      "1.2 Coverage ends on the last day of the month in which enrollment is terminated.",
@@ -118,7 +118,7 @@ def build(pages: list, path: Path) -> None:
                 page.insert_text((60, y), line, fontsize=size)
                 y += 15
             y += 16  # a wide gap, so each paragraph is its own block
-    doc.set_metadata({"title": pages[0][0], "subject": "synthetic"})
+    doc.set_metadata({"title": pages[0][0], "subject": "prototype"})
     doc.save(path, deflate=True, garbage=3)
 
 

@@ -1,5 +1,5 @@
 // Domain status → badge mappings (values from doc 02 §3).
-import type { ChecklistItemStatus, EvidenceLinkRole, ItemReviewDecision, QualityStatus, ClaimStatus, EvidenceStatus, FieldValidationStatus, JobStatus, ReadinessStatus, ScanStatus } from "../types/api";
+import type { AppealStatus, AuthorizationStatus, ChecklistItemStatus, EvidenceLinkRole, ItemReviewDecision, QualityStatus, ClaimStatus, EvidenceStatus, FieldValidationStatus, JobStatus, ReadinessStatus, ScanStatus } from "../types/api";
 import { StatusBadge, type BadgeTone } from "./ui";
 
 type Meta = { label: string; tone: BadgeTone; icon: string; help?: string };
@@ -10,6 +10,25 @@ export const CLAIM_STATUS_META: Record<ClaimStatus, Meta> = {
   PENDING_INFORMATION: { label: "Pending information", tone: "warning", icon: "⚠", help: "More information is needed before processing can continue." },
   PROCESSED_PAID: { label: "Processed – paid", tone: "success", icon: "✔", help: "Processing finished and payment was issued." },
   PROCESSED_DENIED: { label: "Processed – denied", tone: "danger", icon: "✖", help: "Processing finished and the claim was not paid." },
+  CANCELLED: { label: "Cancelled", tone: "neutral", icon: "–", help: "The claim was cancelled before a decision. Nothing was paid or denied." },
+};
+
+export const AUTHORIZATION_STATUS_META: Record<AuthorizationStatus, Meta> = {
+  SUBMITTED: { label: "Submitted", tone: "info", icon: "●", help: "The request was received and is waiting for review." },
+  IN_REVIEW: { label: "In review", tone: "info", icon: "◐", help: "The insurer is reviewing the request." },
+  PENDING_INFORMATION: { label: "Pending information", tone: "warning", icon: "⚠", help: "The insurer needs more information." },
+  APPROVED: { label: "Approved", tone: "success", icon: "✔", help: "The insurer approved the service for the dates shown." },
+  DENIED: { label: "Denied", tone: "danger", icon: "✖", help: "The insurer did not approve the service." },
+  CANCELLED: { label: "Cancelled", tone: "neutral", icon: "–", help: "The provider cancelled the request." },
+};
+
+export const APPEAL_STATUS_META: Record<AppealStatus, Meta> = {
+  SUBMITTED: { label: "Appeal submitted", tone: "info", icon: "●", help: "The appeal was received and is waiting for review." },
+  IN_REVIEW: { label: "Appeal in review", tone: "info", icon: "◐", help: "The insurer is looking at the claim again." },
+  PENDING_INFORMATION: { label: "Appeal needs information", tone: "warning", icon: "⚠", help: "The insurer needs more information." },
+  OVERTURNED: { label: "Denial overturned", tone: "success", icon: "✔", help: "The insurer changed its decision and paid the claim." },
+  UPHELD: { label: "Denial kept", tone: "danger", icon: "✖", help: "The insurer kept its decision." },
+  WITHDRAWN: { label: "Appeal withdrawn", tone: "neutral", icon: "–", help: "The appeal was taken back." },
 };
 
 export const CHECKLIST_STATUS_META: Record<ChecklistItemStatus, Meta> = {

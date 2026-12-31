@@ -305,7 +305,7 @@ export function ReadinessPage() {
 
   return (
     <>
-      <PageHeader title="Prior authorization readiness" description="Check whether analyzed documents appear to contain what a configured (fictional) requirement set lists." />
+      <PageHeader title="Prior authorization readiness" description="Check whether analyzed documents appear to contain what a configured requirement set lists." />
       <Alert tone="info" title="Readiness is not approval">
         {READINESS_DISCLAIMER}
       </Alert>

@@ -102,7 +102,7 @@ def run(base: str) -> int:
         any(c.get("document_title") and c.get("document_version") and c.get("excerpt") for c in cites),
         len(cites),
     )
-    d.check("Cites the Synthetic Claims Status Guide", any("Claims Status Guide" in c["document_title"] for c in cites))
+    d.check("Cites the Claims Status Guide", any("Claims Status Guide" in c["document_title"] for c in cites))
 
     # 4 ------------------------------------------------------------------------------------------------
     d.step(4, "Document analysis: classification, fields, confidence and page references")

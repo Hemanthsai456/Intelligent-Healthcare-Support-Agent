@@ -38,6 +38,8 @@ class GetClaimStatusInput(_Strict):
         description="When listing (no claim number): how many of the caller's most recent claims to return "
         "(default 5).",
     )
+    waiting_for_information: bool = Field(
+        default=False, description="When listing: only claims that are waiting for more information, however old.")
 
 
 class GetPlanBenefitsInput(_Strict):

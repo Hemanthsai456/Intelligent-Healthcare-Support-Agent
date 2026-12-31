@@ -8,8 +8,9 @@ from app.authz.permissions import Permission
 from app.db.session import get_db
 from app.models.enums import ClaimStatus
 from app.schemas.claim import ClaimDetail, ClaimPage
+from app.schemas.claim_operations import ClaimHistory
 from app.schemas.common import CLAIM_NUMBER_PATTERN, ErrorResponse
-from app.services import claim_service
+from app.services import claim_operations_service, claim_service
 from app.services.audit_service import AuditService, get_audit_service
 
 router = APIRouter(prefix="/claims", tags=["claims"])
@@ -46,3 +47,18 @@ def get_claim(
     claim_number: Annotated[str, Path(pattern=CLAIM_NUMBER_PATTERN, examples=["SYN-CLM-2026-000101"])],
 ) -> ClaimDetail:
     return claim_service.get_claim(db, audit, principal, claim_number)
+
+
+@router.get(
+    "/{claim_number}/history",
+    response_model=ClaimHistory,
+    summary="What happened to one of my claims, and the amounts once it is paid (members)",
+    responses={**_ERRORS, 404: {"model": ErrorResponse, "description": "Not found or not permitted"}},
+)
+def get_claim_history(
+    db: Db,
+    audit: Audit,
+    principal: Annotated[Principal, Depends(require_any_permission(Permission.CLAIMS_READ_OWN))],
+    claim_number: Annotated[str, Path(pattern=CLAIM_NUMBER_PATTERN)],
+) -> ClaimHistory:
+    return claim_operations_service.member_history(db, audit, principal, claim_number)

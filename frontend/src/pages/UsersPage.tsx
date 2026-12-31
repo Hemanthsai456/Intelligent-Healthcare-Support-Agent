@@ -1,8 +1,10 @@
-// Administrators add members, providers and support agents, and see every account.
+// Administrators add members, providers, support agents and claims processors, and see every account.
 // The form stays on the same role after saving, so several accounts can be added in a row.
 import { useEffect, useState, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 
-import { Alert, Button, EmptyState, ErrorState, LoadingState, PageHeader, TextField } from "../components/ui";
+import { Alert, Button, EmptyState, ErrorState, LoadingState, PageHeader, StatusBadge, TextField } from "../components/ui";
+import { UserAccess } from "../features/admin/UserAccess";
 import { useRequest } from "../hooks/useRequest";
 import { formatDateTime } from "../lib/format";
 import { adminService } from "../services";
@@ -12,9 +14,10 @@ const ROLE_LABELS: Record<string, string> = {
   MEMBER: "Member (customer)",
   PROVIDER: "Provider",
   SUPPORT_AGENT: "Support agent",
+  CLAIMS_PROCESSOR: "Claims processor (insurer)",
   ADMIN: "Administrator",
 };
-const CREATABLE: ManagedRole[] = ["MEMBER", "PROVIDER", "SUPPORT_AGENT"];
+const CREATABLE: ManagedRole[] = ["MEMBER", "PROVIDER", "SUPPORT_AGENT", "CLAIMS_PROCESSOR"];
 const MIN_PASSWORD = 12;
 
 function CreateUserForm({ options, onCreated }: { options: UserFormOptions; onCreated: () => void }) {
@@ -79,7 +82,7 @@ function CreateUserForm({ options, onCreated }: { options: UserFormOptions; onCr
         <TextField label="Full name" value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={120} />
         <TextField
           label="Email name"
-          hint="Accounts use fictional addresses, so @example.test is added for you."
+          hint="@example.test is added for you."
           value={localPart}
           onChange={(e) => setLocalPart(e.target.value)}
           required
@@ -88,7 +91,7 @@ function CreateUserForm({ options, onCreated }: { options: UserFormOptions; onCr
         />
         <TextField
           label="Password"
-          hint={`At least ${MIN_PASSWORD} characters. Share it with the user yourself; it can't be shown again.`}
+          hint={`At least ${MIN_PASSWORD} characters. Share it with the user yourself. They replace it at their first sign-in.`}
           type={showPassword ? "text" : "password"}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -126,6 +129,7 @@ function CreateUserForm({ options, onCreated }: { options: UserFormOptions; onCr
 
 export function UsersPage() {
   const [filter, setFilter] = useState("");
+  const [params, setParams] = useSearchParams(); // ?user= comes from a notification
   const options = useRequest((signal) => adminService.userOptions(signal));
   const users = useRequest((signal, role: string) => adminService.users(role, signal));
 
@@ -138,15 +142,18 @@ export function UsersPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload when the filter changes
   }, [filter]);
 
+  const rows = users.state.status === "success" ? users.state.data : [];
+  const selected = rows.find((u) => u.id === params.get("user") && u.role !== "ADMIN");
   return (
     <>
-      <PageHeader title="Users" description="Add members, providers and support agents. They can sign in as soon as they're added." />
+      <PageHeader title="Users" description="Add members, providers, support agents and claims processors. Block someone, or help them back in." />
       {options.state.status === "loading" && <LoadingState />}
       {options.state.status === "error" && <ErrorState error={options.state.error} onRetry={() => void options.run()} />}
       {options.state.status === "success" && (
         <CreateUserForm options={options.state.data} onCreated={() => void users.refresh(filter)} />
       )}
 
+      {selected && <UserAccess key={selected.id} user={selected} onChanged={() => void users.refresh(filter)} onClose={() => setParams({})} />}
       <section className="section" aria-labelledby="users-heading">
         <h2 id="users-heading">All users</h2>
         <div className="field field-inline">
@@ -173,6 +180,8 @@ export function UsersPage() {
                   <th scope="col">Role</th>
                   <th scope="col">Plan or organization</th>
                   <th scope="col">Last sign-in</th>
+                  <th scope="col">Status</th>
+                  <th scope="col"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -186,6 +195,15 @@ export function UsersPage() {
                       {u.member_number && <span className="muted small"> · {u.member_number}</span>}
                     </td>
                     <td>{u.last_login_at ? formatDateTime(u.last_login_at) : <span className="muted">Never</span>}</td>
+                    <td>
+                      {u.account_status === "DISABLED" ? <StatusBadge tone="danger" icon="✖" label="Blocked" />
+                        : u.setup_pending ? <StatusBadge tone="warning" icon="●" label="Must choose a password" /> : <StatusBadge tone="success" icon="✔" label="Active" />}
+                    </td>
+                    <td>
+                      {u.role !== "ADMIN" && (
+                        <Button variant="ghost" className="btn-sm" aria-label={`Manage ${u.display_name}`} onClick={() => setParams({ user: u.id })}>Manage</Button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

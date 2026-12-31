@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { visibleNav } from "../../app/navigation";
 import { useSession } from "../../features/auth/session";
 import { humanize } from "../../lib/format";
 import { HealthIndicator } from "./HealthIndicator";
+import { NotificationBell } from "./NotificationBell";
 
 export function AppLayout() {
   const { user, signOut } = useSession();
@@ -43,7 +44,11 @@ export function AppLayout() {
         </span>
         <HealthIndicator />
         <div className="user-box">
-          <span className="user-name">{user?.display_name}</span>
+          <NotificationBell />
+          <Link to="/account" className="account-link" aria-label={`My account: ${user?.display_name ?? ""}`}>
+            <span className="user-name">{user?.display_name}</span>
+            <span className="account-short" aria-hidden="true">Account</span>
+          </Link>
           <span className="user-role">{user ? humanize(user.role) : ""}</span>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => void signOut()}>
             Sign out
@@ -61,14 +66,14 @@ export function AppLayout() {
             </li>
           ))}
         </ul>
-        <p className="sidebar-note">Synthetic prototype data · not an Evernorth product</p>
+        <p className="sidebar-note">Prototype · not an Evernorth product</p>
       </nav>
       {menuOpen && <div className="scrim" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
 
       <main id="main" className="main" tabIndex={-1}>
         <Outlet />
       </main>
-      <footer className="footer">Prototype using synthetic data — not a real insurance service.</footer>
+      <footer className="footer">Prototype — not a real insurance service.</footer>
     </div>
   );
 }

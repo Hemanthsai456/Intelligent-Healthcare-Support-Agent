@@ -1,9 +1,9 @@
-# Synthetic Gold Plan Covered Medication List
+# Gold Plan Covered Medication List
 
-> SYNTHETIC DEMONSTRATION DOCUMENT. Policy SYN-POL-GOLD-RX. All medication names are invented.
+> PROTOTYPE DOCUMENT. Policy SYN-POL-GOLD-RX. All medication names are invented.
 
 ## 1. How the list works
-1.1 The Synthetic Gold Plan pays only for medications on this list. A medication that is not on the list of covered medications is not covered unless an exception request is approved.
+1.1 The Gold Plan pays only for medications on this list. A medication that is not on the list of covered medications is not covered unless an exception request is approved.
 
 ## 2. Medications and rules
 | Medication | Status | Rule |

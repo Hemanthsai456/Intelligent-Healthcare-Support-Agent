@@ -123,8 +123,8 @@ export const healthService = {
 };
 
 export const authService = {
-  login: (email: string, password: string) =>
-    apiRequest<LoginResponse>("/auth/login", { method: "POST", body: { email, password }, auth: false, validate: isLogin }),
+  login: (email: string, password: string, code?: string) =>
+    apiRequest<LoginResponse>("/auth/login", { method: "POST", body: { email, password, ...(code ? { code } : {}) }, auth: false, validate: isLogin }),
   me: (signal?: AbortSignal) => apiRequest<MeResponse>("/auth/me", { signal, validate: isMe }),
   logout: () => apiRequest<null>("/auth/logout", { method: "POST", expectEmpty: true }),
 };

@@ -292,7 +292,7 @@ class ExtractiveGenerator:
                             break
                         following.append(part.strip(" -*>\t"))
                     items_after[(rank, pos)] = following
-                if len(sentence) >= 15 and not sentence.upper().startswith("SYNTHETIC DEMONSTRATION") \
+                if len(sentence) >= 15 and not sentence.upper().startswith("PROTOTYPE DOCUMENT") \
                         and not _HEADING.fullmatch(sentence):
                     sentences.append((rank, pos, sentence, item.marker))
         if not sentences:

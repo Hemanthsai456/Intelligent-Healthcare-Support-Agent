@@ -82,6 +82,17 @@ export function describeError(error: unknown): { title: string; message: string;
       return { title: "This document is in use", message: "It is linked to a support case or a checklist, so it can't be removed now.", retryable: false };
     case "DENIAL_NOT_READY":
       return { title: "These details changed", message: "The document was read again or isn't ready yet. Reload the page and check the latest details.", retryable: false };
+    case "WRONG_PASSWORD":
+      return { title: "The current password isn't right", message: "Nothing was changed. Type it again.", retryable: false };
+    case "PASSWORD_NOT_ALLOWED":
+      return { title: "Choose another password", message: "It must be new, and can't contain your name or email.", retryable: false };
+    case "WRONG_CODE":
+      return { title: "That code isn't right", message: "Wait for the next code in the app and type it. Each code works once.", retryable: false };
+    case "TWO_STEP_STATE":
+    case "NO_CHANGE":
+      return { title: "This was already changed", message: "Reload the page to see how it is now.", retryable: false };
+    case "ADMINISTRATOR_ACCOUNT":
+      return { title: "Administrator accounts can't be changed here", message: "This protects the service from being locked by one stolen account.", retryable: false };
     case "SCAN_UNAVAILABLE":
       return {
         title: "Upload scanning is unavailable",
@@ -96,6 +107,8 @@ export function describeError(error: unknown): { title: string; message: string;
       return { title: "Not permitted", message: "Your account doesn't have permission to do this.", retryable: false };
     case 404:
       return { title: "Not found", message: "We couldn't find that item.", retryable: false };
+    case 409: // refused because of the current state; the server's message says why, in words meant for the user
+      return { title: "This can't be done now", message: error.message, retryable: false };
     case 422:
       return { title: "Check your input", message: error.details[0]?.issue ? `Some of the information entered isn't valid: ${error.details[0].issue}.` : "Some of the information entered isn't valid.", retryable: false };
     case 429:

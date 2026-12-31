@@ -44,13 +44,15 @@ class TokenClaims:
     role: str
     jti: UUID
     expires_at: datetime
+    version: int = 0
 
 
-def create_access_token(settings: Settings, user_id: UUID, role: str) -> AccessToken:
+def create_access_token(settings: Settings, user_id: UUID, role: str, version: int = 0) -> AccessToken:
     now = datetime.now(UTC)
     expires_at = now + timedelta(minutes=settings.jwt_access_token_minutes)
     jti = uuid4()
-    payload = {"sub": str(user_id), "role": role, "jti": str(jti), "iat": now, "exp": expires_at}
+    payload = {"sub": str(user_id), "role": role, "jti": str(jti), "iat": now, "exp": expires_at,
+               "ver": version}
     token = jwt.encode(payload, settings.jwt_secret.get_secret_value(), algorithm=settings.jwt_algorithm)
     return AccessToken(token=token, jti=jti, expires_at=expires_at)
 
@@ -69,6 +71,7 @@ def decode_access_token(settings: Settings, token: str) -> TokenClaims | None:
             role=str(payload["role"]),
             jti=UUID(payload["jti"]),
             expires_at=datetime.fromtimestamp(payload["exp"], UTC),
+            version=int(payload.get("ver", 0)),
         )
     except (jwt.PyJWTError, ValueError, TypeError):
         return None

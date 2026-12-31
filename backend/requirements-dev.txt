@@ -7,3 +7,5 @@ pytest-cov==6.1.1
 pip-audit==2.9.0
 # IHSA 2.0 Phase 10: in-process S3 emulation for the storage tests
 moto[s3]==5.2.7
+# Checks the FHIR resources against the published models
+fhir.resources==8.4.0

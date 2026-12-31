@@ -1,6 +1,6 @@
-# Synthetic Medical Equipment Policy
+# Medical Equipment Policy
 
-> SYNTHETIC DEMONSTRATION DOCUMENT. Policy SYN-POL-DME-030. This policy ended on 2025-12-31 and has no newer version, on purpose, for testing.
+> PROTOTYPE DOCUMENT. Policy SYN-POL-DME-030. This policy ended on 2025-12-31 and has no newer version, on purpose, for testing.
 
 ## 1. Covered equipment
 1.1 A power wheelchair requires prior authorization before it is delivered.

@@ -122,7 +122,7 @@ def test_no_date_is_taken_as_a_deadline_by_elimination():
 
 def test_distinct_dates_and_names_are_not_conflicts():
     got = fields_of(page("Notice of Claim Denial", "Notice date: 2026-12-18", "Date of service: 2026-12-02",
-                         "Appeal deadline: 2027-06-16", "Member name: Priya Synthetic", "Patient name: Ravi Synthetic",
+                         "Appeal deadline: 2027-06-16", "Member name: Priya Sharma", "Patient name: Ravi Synthetic",
                          "Provider name: Maplestone Clinic", "Insurer: Northfield Plan"))
     assert not [r.field_name for r in got.values() if r.validation_status == "INCONSISTENT"]
     assert got["patient_name"].raw_value == "Ravi Synthetic" and got["insurer_name"].raw_value == "Northfield Plan"

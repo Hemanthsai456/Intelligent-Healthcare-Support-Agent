@@ -8,7 +8,7 @@ import { ToolExecutionList, ToolRecords } from "../components/ToolRecords";
 import { WorkflowPanel } from "../components/WorkflowPanel";
 import { EVIDENCE_STATUS_META, MetaBadge } from "../components/status";
 import { Alert, Button, ErrorState, PageHeader } from "../components/ui";
-import { ANSWER_LANGUAGES, CHAT_TEXT, QUICK_ACTIONS, VOICE_TEXT, WELCOME } from "../features/chat/chat-i18n";
+import { ANSWER_LANGUAGES, CHAT_TEXT, QUICK_ACTIONS, VOICE_TEXT, WELCOME, type ChatRole } from "../features/chat/chat-i18n";
 import { QuickActionIcon } from "../features/chat/QuickActionIcon";
 import { canRecord, loadSpeakAnswers, saveSpeakAnswers, useSpeaker, useVoiceInput } from "../features/chat/voice";
 import { useSession } from "../features/auth/session";
@@ -293,7 +293,7 @@ function WelcomePanel() {
   const chat = useChat();
   const { user, can } = useSession();
   const navigate = useNavigate();
-  const role = user?.role ?? "MEMBER";
+  const role: ChatRole = user && user.role !== "CLAIMS_PROCESSOR" ? user.role : "MEMBER";
   // The greeting ends with its question ("How can I help you today?"): that becomes the heading.
   const greeting = WELCOME[role][chat.language];
   const split = greeting.lastIndexOf("\n\n");

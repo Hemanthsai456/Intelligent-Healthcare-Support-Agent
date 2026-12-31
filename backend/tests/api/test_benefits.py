@@ -15,7 +15,7 @@ def test_member_reads_own_plan_from_database(client, auth):  # AT-021
     response = client.get("/api/v1/benefits/SYN-PLAN-GOLD-01", headers=auth(MEMBER_A))
     assert response.status_code == 200
     body = response.json()
-    assert body["plan_name"] == "Synthetic Gold Plan" and body["data_environment"] == "SYNTHETIC_PROTOTYPE"
+    assert body["plan_name"] == "Gold Plan" and body["data_environment"] == "SYNTHETIC_PROTOTYPE"
     assert len(body["benefits"]) == len(seed_data.PLAN_BENEFITS["SYN-PLAN-GOLD-01"])
     assert all(set(item) == ITEM_FIELDS for item in body["benefits"])
     pt = next(b for b in body["benefits"] if b["benefit_category"] == "PHYSICAL_THERAPY")

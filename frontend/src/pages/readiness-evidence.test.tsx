@@ -33,7 +33,7 @@ const CHECKLIST = {
   review_state: "UNDER_REVIEW",
   counts: { SATISFIED: 1, MISSING: 0, UNREADABLE: 0, NEEDS_MANUAL_REVIEW: 1 },
   created_at: "2026-12-17T10:00:00Z",
-  display_name: "Lumbar spine MRI (fictional requirement set)",
+  display_name: "Lumbar spine MRI",
   requirement_set_version: "2.0",
   requirement_source_document: "PA imaging guide",
   rules_version: "2.0",

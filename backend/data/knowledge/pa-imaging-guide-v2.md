@@ -1,12 +1,12 @@
-# Synthetic Imaging Prior Authorization Guide (Version 2.0)
+# Imaging Prior Authorization Guide (Version 2.0)
 
-> SYNTHETIC DEMONSTRATION DOCUMENT. Fictional prior authorization documentation requirements for the IHSA prototype. A complete document packet is not an approval.
+> PROTOTYPE DOCUMENT. Prior authorization documentation requirements for the IHSA prototype. A complete document packet is not an approval.
 
 ## Lumbar spine MRI (SYN-PROC-MRI-LUMBAR)
 A prior authorization request for a lumbar spine MRI must include:
 - The requested service date.
 - The ordering provider's 10-digit identifier.
-- Documentation of the duration of conservative therapy. The synthetic guideline expects at least six weeks of conservative therapy such as physical therapy or medication.
+- Documentation of the duration of conservative therapy. The guideline expects at least six weeks of conservative therapy such as physical therapy or medication.
 - The member number in the format SYN-M-000000.
 - A referral letter from the referring provider.
 - A supporting rationale, which an authorized staff member reviews manually.

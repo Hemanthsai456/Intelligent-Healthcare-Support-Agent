@@ -1,12 +1,12 @@
-# Synthetic Gold Plan Coverage Exclusions
+# Gold Plan Coverage Exclusions
 
-> SYNTHETIC DEMONSTRATION DOCUMENT. Policy SYN-POL-GOLD-EXC. Fictional rules for the IHSA prototype; not a real coverage document.
+> PROTOTYPE DOCUMENT. Policy SYN-POL-GOLD-EXC. Rules for the IHSA prototype; not a real coverage document.
 
 ## 1. Scope
-1.1 This policy lists services that the Synthetic Gold Plan (SYN-PLAN-GOLD-01) does not pay for.
+1.1 This policy lists services that the Gold Plan (SYN-PLAN-GOLD-01) does not pay for.
 
 ## 2. Excluded services
-2.1 The following services are not covered under the Synthetic Gold Plan:
+2.1 The following services are not covered under the Gold Plan:
 - Massage therapy
 - Acupuncture
 - Cosmetic surgery performed only to change appearance
