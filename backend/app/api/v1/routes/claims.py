@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter, Depends, Path, Query, Response
 from sqlalchemy.orm import Session
 
 from app.authz.dependencies import Principal, require_any_permission
@@ -10,7 +10,7 @@ from app.models.enums import ClaimStatus
 from app.schemas.claim import ClaimDetail, ClaimPage
 from app.schemas.claim_operations import ClaimHistory
 from app.schemas.common import CLAIM_NUMBER_PATTERN, ErrorResponse
-from app.services import claim_operations_service, claim_service
+from app.services import claim_operations_service, claim_service, records_pdf_service
 from app.services.audit_service import AuditService, get_audit_service
 
 router = APIRouter(prefix="/claims", tags=["claims"])
@@ -31,6 +31,23 @@ def list_claims(
 ) -> ClaimPage:
     statuses = [s.value for s in status] if status else None
     return claim_service.list_claims(db, audit, principal, statuses=statuses, limit=limit, cursor=cursor)
+
+
+@router.get(
+    "/records.pdf",
+    response_class=Response,
+    summary="All my records as a PDF to read or print (members)",
+    responses={**_ERRORS, 200: {"content": {"application/pdf": {}}}},
+)
+def download_records(
+    db: Db,
+    audit: Audit,
+    principal: Annotated[Principal, Depends(require_any_permission(Permission.CLAIMS_READ_OWN))],
+    utc_offset: Annotated[int, Query(ge=-720, le=840, description="Minutes the reader is ahead of UTC")] = 0,
+) -> Response:
+    name, content = records_pdf_service.build(db, audit, principal, utc_offset)
+    return Response(content=content, media_type="application/pdf", headers={
+        "Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store, private"})
 
 
 @router.get(

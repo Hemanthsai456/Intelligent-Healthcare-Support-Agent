@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { authRoutes, CLAIM_101, json, mockApi } from "../test/fetch-mock";
+import { apiError, authRoutes, CLAIM_101, json, mockApi } from "../test/fetch-mock";
 import { renderSignedIn } from "../test/render";
 
 const NUMBER = "SYN-CLM-2027-100020";
@@ -81,15 +81,21 @@ describe("a claim file in the health standard format", () => {
   });
 });
 
-it("a member downloads all own records", async () => {
+it("a member downloads all own records as a PDF, and a problem is shown instead of a broken file", async () => {
+  let answer = () => new Response("%PDF-1.7", { status: 200, headers: { "Content-Type": "application/pdf" } });
   const { calls } = mockApi({
     ...authRoutes("MEMBER"),
     "GET /claims": () => json(200, { items: [CLAIM_101], next_cursor: null, data_environment: "SYNTHETIC_PROTOTYPE" }),
-    "GET /fhir/Patient/SYN-M-000001/$everything": () => json(200, { resourceType: "Bundle", type: "searchset", total: 0 }),
+    "GET /claims/records.pdf": () => answer(),
   });
   const { user, navigate } = await renderSignedIn();
   navigate("/claims");
-  await user.click(await screen.findByRole("button", { name: "Download my records" }));
-  await waitFor(() => expect(saved.map((s) => s.name)).toEqual(["my-records-SYN-M-000001.fhir.json"]));
-  expect(calls.some((c) => c.path.endsWith("$everything"))).toBe(true);
+  await user.click(await screen.findByRole("button", { name: "Download my records (PDF)" }));
+  await waitFor(() => expect(saved.map((s) => s.name)).toEqual(["my-records-SYN-M-000001.pdf"]));
+  expect(saved[0]?.blob.type).toBe("application/pdf");
+  expect(calls.find((c) => c.path === "/claims/records.pdf")?.headers.get("Authorization")).toMatch(/^Bearer /);
+  answer = () => apiError(500, "INTERNAL_ERROR");
+  await user.click(screen.getByRole("button", { name: "Download my records (PDF)" }));
+  expect(await screen.findByRole("alert")).toBeInTheDocument();
+  expect(saved).toHaveLength(1);
 });

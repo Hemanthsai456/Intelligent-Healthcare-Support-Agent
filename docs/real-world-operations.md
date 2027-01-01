@@ -26,4 +26,4 @@ The goal is a working prototype with the same operations as a real claims and su
 | Get back in after forgetting a password | Sign-in page → Forgot your password? → the administrator gives a temporary one | Built, without email |
 | Read uploaded documents | Documents, Document review | Built |
 | Manage users, watch the service, audit log | Administrator | Built |
-| Exchange data in the health standard format ([FHIR](fhir.md)) | Member → My claims → Download my records; any claim → Download as FHIR; Provider → Claims → Import FHIR file | Built. No outside system is connected |
+| Exchange data in the health standard format ([FHIR](fhir.md)) | Any claim → Download as FHIR; Provider → Claims → Import FHIR file | Built. No outside system is connected |

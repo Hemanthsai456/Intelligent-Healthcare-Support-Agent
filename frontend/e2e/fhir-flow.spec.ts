@@ -10,7 +10,7 @@ async function save(page: Page, button: string): Promise<{ name: string; data: R
   return { name: download.suggestedFilename(), data: JSON.parse(await readFile(await download.path(), "utf8")) };
 }
 
-/** A clinic sends a claim file from its own system; the member then takes all own records along, that claim included. */
+/** A clinic sends a claim file from its own system; the member then saves all own records as a PDF, and that claim as FHIR. */
 test("a claim goes in and the member's records come out in the health standard format", async ({ browser }) => {
   const provider = await (await browser.newContext({ viewport: { width: 1366, height: 768 } })).newPage();
   await signIn(provider, ACCOUNTS.provider);
@@ -39,10 +39,15 @@ test("a claim goes in and the member's records come out in the health standard f
   const member = await (await browser.newContext({ viewport: { width: 375, height: 740 } })).newPage();
   await signIn(member, ACCOUNTS.member);
   await member.goto("/claims");
-  const mine = await save(member, "Download my records");
+  const waiting = member.waitForEvent("download");
+  await member.getByRole("button", { name: "Download my records (PDF)" }).click();
+  const pdf = await waiting;
+  expect(pdf.suggestedFilename()).toBe("my-records-SYN-M-000001.pdf");
+  expect((await readFile(await pdf.path())).subarray(0, 5).toString()).toBe("%PDF-");
+  await member.goto(`/claims?open=${number}`);
+  const mine = await save(member, "Download as FHIR");
   const found = (mine.data.entry as { resource: { resourceType: string; id: string } }[]).map((e) => `${e.resource.resourceType}/${e.resource.id}`);
   expect(found).toContain(`Claim/${number}`);
-  expect(found).toContain("ExplanationOfBenefit/SYN-CLM-2026-000104");
   await noSidewaysScroll(member);
   await expectAccessible(member);
   await shot(member, "fhir-3-member-phone");

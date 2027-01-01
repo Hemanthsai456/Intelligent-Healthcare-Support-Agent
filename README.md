@@ -246,7 +246,7 @@ All settings with explanations: [`backend/.env.example`](backend/.env.example), 
 
 ## 9. API
 
-135 operations under `/api/v1`. The backend shows them at `http://127.0.0.1:8000/docs`. Except for health, sign-in and the FHIR description, each call needs `Authorization: Bearer <token>` or, for downloads, a signed link.
+136 operations under `/api/v1`. The backend shows them at `http://127.0.0.1:8000/docs`. Except for health, sign-in and the FHIR description, each call needs `Authorization: Bearer <token>` or, for downloads, a signed link.
 
 | Group | Examples |
 |---|---|
@@ -311,7 +311,7 @@ Browser tests: [frontend/e2e](frontend/e2e/README.md). Evaluations of search and
 
 | Tests | Result |
 |---|---|
-| Backend | 1,619 passed, 2 skipped |
+| Backend | 1,625 passed, 2 skipped |
 | Frontend | 288 passed; types, lint and build clean |
 | Browser (Chrome) | 46 passed |
 

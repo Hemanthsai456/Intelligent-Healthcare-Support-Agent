@@ -111,7 +111,7 @@ def test_implemented_routes_match_the_contract(app):
         ("POST", "/api/v1/provider/claims/{claim_number}/information"),
         ("GET", "/api/v1/claim-processing"), ("GET", "/api/v1/claim-processing/{claim_number}"),
         ("POST", "/api/v1/claim-processing/{claim_number}/decision"),
-        ("GET", "/api/v1/claims/{claim_number}/history"),
+        ("GET", "/api/v1/claims/{claim_number}/history"), ("GET", "/api/v1/claims/records.pdf"),
         # Prior authorization requests, decisions and the member's view.
         ("POST", "/api/v1/provider/authorizations"), ("GET", "/api/v1/provider/authorizations"),
         ("GET", "/api/v1/provider/authorizations/{auth_number}"),
@@ -149,7 +149,7 @@ def test_every_non_public_route_requires_authentication(app):
                 continue
             assert get_current_principal in set(_flatten(route.dependant)), f"{method} {path} lacks auth"
             checked += 1
-    assert checked == 128
+    assert checked == 129
 
 
 def test_openapi_documents_the_response_schemas(client):

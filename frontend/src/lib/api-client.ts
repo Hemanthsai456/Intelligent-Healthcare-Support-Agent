@@ -80,8 +80,23 @@ async function readJson(response: Response): Promise<unknown> {
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions<T> = {}): Promise<T> {
-  const { method = "GET", query, body, signal, validate, auth = true, expectEmpty = false, timeoutMs = config.requestTimeoutMs } = options;
-  const headers: Record<string, string> = { ...options.headers, Accept: "application/json" };
+  const { response, token } = await send(path, options, "application/json");
+  return readResponse(response, token, options);
+}
+
+/** A file made by the server, such as a PDF. Same session and errors. */
+export async function fileRequest(path: string, type: string, query?: RequestOptions<unknown>["query"]): Promise<Blob> {
+  const { response, token } = await send(path, { query }, type);
+  if (!response.ok) return readResponse<never>(response, token, {});
+  if (!response.headers.get("Content-Type")?.startsWith(type)) {
+    throw new ApiError({ kind: "invalid_response", status: response.status, message: "Unexpected file type", requestId: response.headers.get("X-Request-ID") });
+  }
+  return response.blob();
+}
+
+async function send(path: string, options: RequestOptions<unknown>, accept: string): Promise<{ response: Response; token: string | null }> {
+  const { method = "GET", query, body, signal, auth = true, timeoutMs = config.requestTimeoutMs } = options;
+  const headers: Record<string, string> = { ...options.headers, Accept: accept };
   const isForm = typeof FormData !== "undefined" && body instanceof FormData;
   // Multipart bodies get their boundary header from the browser; never set it by hand.
   if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
@@ -114,8 +129,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions<T> = {
     clearTimeout(timer);
     signal?.removeEventListener("abort", onCallerAbort);
   }
-
-  return readResponse(response, token, { validate, expectEmpty });
+  return { response, token };
 }
 
 /** A multipart POST that reports upload progress, which fetch can't do. Same session, errors and checks. */

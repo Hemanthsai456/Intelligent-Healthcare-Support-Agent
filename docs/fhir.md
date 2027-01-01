@@ -6,9 +6,10 @@ HL7 FHIR R4 (4.0.1) is the format in which health systems exchange records. IHSA
 
 | Who | Where | What |
 |---|---|---|
-| Member | My claims → **Download my records** | One file with coverage, claims, prior authorizations and decisions |
 | Everyone who can open it | Any claim or prior authorization → **Download as FHIR** | That record and the insurer's answer |
 | Provider | Claims → **Import FHIR file** | The file is checked first. **Send claim** appears only when nothing is wrong. An example file can be downloaded there |
+
+A member's **Download my records (PDF)** isn't FHIR: it is a document for people. The same records for another system are at `Patient/{member number}/$everything`.
 
 An imported claim is a normal claim: same rules, same duplicate check, same history and notifications.
 

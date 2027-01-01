@@ -1,5 +1,5 @@
 // Claim operations: a provider submits claims, the insurer's claims processor decides them.
-import { apiRequest } from "../lib/api-client";
+import { apiRequest, fileRequest } from "../lib/api-client";
 import { isClaimHistory, isEligibility, isStaffClaimDetail, isStaffClaimPage } from "../lib/validators";
 import type { ClaimCorrection, ClaimDecision, ClaimHistory, ClaimStatus, Eligibility, NewClaim, NewMemberClaim, StaffClaimDetail, StaffClaimPage } from "../types/api";
 
@@ -26,6 +26,8 @@ export const claimOperationsService = {
     apiRequest<StaffClaimDetail>(`${one("insurer", claimNumber)}/decision`, { method: "POST", body, validate: isStaffClaimDetail }),
   history: (claimNumber: string, signal?: AbortSignal) =>
     apiRequest<ClaimHistory>(`/claims/${encodeURIComponent(claimNumber)}/history`, { signal, validate: isClaimHistory }),
+  /** The server writes the days; the offset makes them the reader's own. */
+  recordsPdf: () => fileRequest("/claims/records.pdf", "application/pdf", { utc_offset: -new Date().getTimezoneOffset() }),
 };
 
 const own = (claimNumber: string, action: string) => `/member/claims/${encodeURIComponent(claimNumber)}/${action}`;

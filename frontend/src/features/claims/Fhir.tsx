@@ -3,23 +3,23 @@ import { useId, useState, type ChangeEvent } from "react";
 
 import { Alert, Button, ErrorState } from "../../components/ui";
 import { useSubmit } from "../../hooks/useSubmit";
-import { exampleClaim, fhirService, saveJson, type FhirIssue, type FhirResource } from "../../services/fhir";
+import { exampleClaim, fhirService, saveJson, type FhirIssue } from "../../services/fhir";
 import { today } from "./CoverageCheck";
 
 const MAX_BYTES = 192 * 1024; // the server's limit
 
-export function FhirDownload({ name, load, children = "Download as FHIR" }: { name: string; load: () => Promise<FhirResource>; children?: string }) {
+function FhirDownload({ number }: { number: string }) {
   const { busy, error, run } = useSubmit();
   return (
     <div className="small">
-      <Button variant="secondary" className="btn-sm" busy={busy} onClick={() => run(async () => saveJson(await load(), `${name}.fhir.json`))}>{children}</Button>
+      <Button variant="secondary" className="btn-sm" busy={busy} onClick={() => run(async () => saveJson(await fhirService.record(number), `${number}.fhir.json`))}>Download as FHIR</Button>
       {Boolean(error) && <ErrorState error={error} />}
     </div>
   );
 }
 
 export function RecordDownload({ number }: { number: string }) {
-  return <FhirDownload key={number} name={number} load={() => fhirService.record(number)} />;
+  return <FhirDownload key={number} number={number} />;
 }
 
 function Issues({ issues }: { issues: FhirIssue[] }) {

@@ -6,9 +6,10 @@ import { Alert, Button, EmptyState, ErrorState, LoadingState, PageHeader, TextFi
 import { useSession } from "../features/auth/session";
 import { ClaimAppeal } from "../features/claims/ClaimAppeal";
 import { AttachedDocuments } from "../features/claims/attachments";
-import { FhirDownload, RecordDownload } from "../features/claims/Fhir";
+import { RecordDownload } from "../features/claims/Fhir";
 import { MemberClaimForm } from "../features/claims/MemberClaimForm";
 import { ClaimTimeline, PaymentFacts } from "../features/claims/parts";
+import { RecordsPdf } from "../features/claims/RecordsPdf";
 import { SubmitterActions } from "../features/claims/SubmitterActions";
 import { useOpenParam } from "../hooks/useOpenParam";
 import { CLAIM_POLL_MS, usePolling } from "../hooks/usePolling";
@@ -16,7 +17,6 @@ import { useRequest } from "../hooks/useRequest";
 import { isApiError } from "../lib/errors";
 import { formatDate, formatDateTime } from "../lib/format";
 import { claimsService } from "../services";
-import { fhirService } from "../services/fhir";
 import { claimOperationsService, memberClaimsService } from "../services/claim-operations";
 import { CLAIM_STATUSES, type ClaimDetail, type ClaimStatus, type ClaimSummary } from "../types/api";
 
@@ -291,7 +291,7 @@ export function ClaimsPage() {
         description="Your clinic usually sends claims. Paid a bill yourself? Submit it here. The insurer's staff decide, and this page updates by itself."
         actions={
           <>
-            {member && <FhirDownload name={`my-records-${member}`} load={() => fhirService.everything(member)}>Download my records</FhirDownload>}
+            {member && <RecordsPdf member={member} />}
             <Button variant={showForm ? "secondary" : "primary"} onClick={() => setShowForm((v) => !v)}>{showForm ? "Close form" : "Submit a claim"}</Button>
           </>
         }

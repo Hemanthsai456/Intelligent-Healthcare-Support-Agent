@@ -77,7 +77,7 @@ Example. *"What is the status of SYN-CLM-2026-000101?"* gives:
 | Processed – denied | Finished, the claim was not paid |
 | Cancelled | Stopped by whoever sent it, before a decision |
 
-**A claim the member sent** can also be answered, corrected or cancelled by the member, until it is decided. **Download my records** saves all own records in the health standard format ([FHIR](fhir.md)). The clinic doesn't see a claim the member sent. An approved prior authorization for that service and date is added by itself. A claim the clinic sent can only be read.
+**A claim the member sent** can also be answered, corrected or cancelled by the member, until it is decided. **Download my records (PDF)** saves the plan, all claims with their amounts and history, appeals and prior authorizations as a document to read or print. The clinic doesn't see a claim the member sent. An approved prior authorization for that service and date is added by itself. A claim the clinic sent can only be read.
 
 ### 2.3 Plan benefits
 

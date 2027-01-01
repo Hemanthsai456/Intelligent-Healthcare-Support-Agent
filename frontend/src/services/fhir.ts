@@ -1,5 +1,6 @@
 // The health standard format (HL7 FHIR R4): downloads for any reader, and a claim file sent by a clinic.
 import { apiRequest } from "../lib/api-client";
+import { saveFile } from "../lib/save-file";
 
 export interface FhirResource {
   resourceType: string;
@@ -22,8 +23,6 @@ const isOutcome = (v: unknown): v is OperationOutcome =>
   v.issue.every((i) => isRecord(i) && typeof i.severity === "string" && isRecord(i.details) && typeof i.details.text === "string");
 
 export const fhirService = {
-  everything: (memberNumber: string) =>
-    apiRequest<FhirResource>(`/fhir/Patient/${encodeURIComponent(memberNumber)}/$everything`, { validate: isResource }),
   /** A claim or an authorization request together with the insurer's answer. */
   record: (number: string) =>
     apiRequest<FhirResource>("/fhir/Claim", { query: { _id: number, _revinclude: "ClaimResponse:request" }, validate: isResource }),
@@ -47,10 +46,5 @@ export function exampleClaim(day: string): FhirResource {
 }
 
 export function saveJson(resource: FhirResource, name: string): void {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(resource, null, 2)], { type: "application/fhir+json" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  saveFile(new Blob([JSON.stringify(resource, null, 2)], { type: "application/fhir+json" }), name);
 }

@@ -556,7 +556,7 @@ Answer 404:
 
 <!-- generated: start -->
 
-135 operations on 122 paths.
+136 operations on 123 paths.
 
 ### Authentication
 
@@ -1073,6 +1073,15 @@ List my claims (members).
 - **Access:** bearer token; `claims:read:own` (Member)
 - **Parameters:** `status`: list of [ClaimStatus](#claimstatus) or null; `limit`: integer; `cursor`: string or null
 - **Response:** 200: [ClaimPage](#claimpage)
+- **Errors:** 401 not signed in, 403 role not allowed, 422 invalid input
+
+#### `GET /api/v1/claims/records.pdf`
+
+All my records as a PDF to read or print (members).
+
+- **Access:** bearer token; `claims:read:own` (Member)
+- **Parameters:** `utc_offset`: integer
+- **Response:** 200: no JSON body
 - **Errors:** 401 not signed in, 403 role not allowed, 422 invalid input
 
 #### `GET /api/v1/claims/{claim_number}`
