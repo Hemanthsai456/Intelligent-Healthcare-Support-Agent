@@ -74,6 +74,7 @@ test.describe.serial("Demonstration tour", () => {
     await expect(page.locator(".denial-explanation")).toContainText(/[\u0900-\u097F]{3}/);
     await picture(page, "08-explanation-hindi");
     await language(page, "English").click();
+    await expect(page.getByRole("heading", { name: "Why was it denied?" })).toBeVisible(); // a question is asked in the language on screen
 
     const questions = page.getByRole("region", { name: "Ask about this notice" });
     await questions.locator("button.chip").first().click();

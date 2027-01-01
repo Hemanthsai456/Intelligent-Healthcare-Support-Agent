@@ -1,7 +1,7 @@
 // Claim operations: a provider submits claims, the insurer's claims processor decides them.
-import { apiRequest, fileRequest } from "../lib/api-client";
-import { isClaimHistory, isEligibility, isStaffClaimDetail, isStaffClaimPage } from "../lib/validators";
-import type { ClaimCorrection, ClaimDecision, ClaimHistory, ClaimStatus, Eligibility, NewClaim, NewMemberClaim, StaffClaimDetail, StaffClaimPage } from "../types/api";
+import { apiRequest, pdfRequest } from "../lib/api-client";
+import { isBillReading, isClaimHistory, isEligibility, isStaffClaimDetail, isStaffClaimPage } from "../lib/validators";
+import type { BillReading, ClaimCorrection, ClaimDecision, ClaimHistory, ClaimStatus, Eligibility, NewClaim, NewMemberClaim, StaffClaimDetail, StaffClaimPage } from "../types/api";
 
 export type ClaimDesk = "provider" | "insurer";
 const BASE: Record<ClaimDesk, string> = { provider: "/provider/claims", insurer: "/claim-processing" };
@@ -14,6 +14,9 @@ export const claimOperationsService = {
     apiRequest<StaffClaimDetail>(one(desk, claimNumber), { signal, validate: isStaffClaimDetail }),
   eligibility: (body: { member_number: string; service_date: string }, signal?: AbortSignal) =>
     apiRequest<Eligibility>("/provider/eligibility", { method: "POST", body, signal, validate: isEligibility }),
+  /** A scanned bill is read on the server's CPU, which can take a while. */
+  readBill: (document_id: string) =>
+    apiRequest<BillReading>("/provider/bill-reading", { method: "POST", body: { document_id }, validate: isBillReading, timeoutMs: 150_000 }),
   submit: (body: NewClaim) =>
     apiRequest<StaffClaimDetail>(BASE.provider, { method: "POST", body, validate: isStaffClaimDetail }),
   provideInformation: (claimNumber: string, body: { version: number; message: string; document_ids: string[] }) =>
@@ -26,8 +29,9 @@ export const claimOperationsService = {
     apiRequest<StaffClaimDetail>(`${one("insurer", claimNumber)}/decision`, { method: "POST", body, validate: isStaffClaimDetail }),
   history: (claimNumber: string, signal?: AbortSignal) =>
     apiRequest<ClaimHistory>(`/claims/${encodeURIComponent(claimNumber)}/history`, { signal, validate: isClaimHistory }),
-  /** The server writes the days; the offset makes them the reader's own. */
-  recordsPdf: () => fileRequest("/claims/records.pdf", "application/pdf", { utc_offset: -new Date().getTimezoneOffset() }),
+  deskPdf: (desk: ClaimDesk, claimNumber: string) => pdfRequest(`${one(desk, claimNumber)}/record.pdf`),
+  recordsPdf: () => pdfRequest("/claims/records.pdf"),
+  claimPdf: (claimNumber: string) => pdfRequest(`/claims/${encodeURIComponent(claimNumber)}/record.pdf`),
 };
 
 const own = (claimNumber: string, action: string) => `/member/claims/${encodeURIComponent(claimNumber)}/${action}`;

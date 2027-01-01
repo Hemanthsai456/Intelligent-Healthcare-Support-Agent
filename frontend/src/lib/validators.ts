@@ -42,6 +42,7 @@ import {
   type ChatResponse,
   type ClaimDetail,
   type ClaimHistory,
+  type BillReading,
   type Eligibility,
   type StaffClaim,
   type StaffClaimDetail,
@@ -108,6 +109,9 @@ export const isStaffClaimDetail = (v: unknown): v is StaffClaimDetail =>
   Array.isArray(v.events) && v.events.every(isClaimEvent) &&
   isRecordChecks(v.checks) && isAttached(v.documents) &&
   Array.isArray(v.allowed_actions) && v.allowed_actions.every(isStr);
+export const isBillReading = (v: unknown): v is BillReading =>
+  isObj(v) && typeof v.readable === "boolean" &&
+  [v.member_number, v.service_date, v.service_name, v.billed_amount, v.prior_auth_number].every(isStrOrNull);
 export const isEligibility = (v: unknown): v is Eligibility =>
   isObj(v) && isStr(v.member_number) && isStr(v.plan_name) && typeof v.covered === "boolean" && isStrOrNull(v.reason) &&
   Array.isArray(v.services) && v.services.every((s) => isObj(s) && isStr(s.service_name) && typeof s.prior_auth_required === "boolean") &&

@@ -1,17 +1,18 @@
 # Data exchange in the health standard format (FHIR)
 
-HL7 FHIR R4 (4.0.1) is the format in which health systems exchange records. IHSA can give out its claims and prior authorizations in it, and a clinic can send a claim in it. All data is synthetic, and no outside system is connected.
+HL7 FHIR R4 (4.0.1) is the format in which health systems exchange records. Another computer system can get claims and prior authorizations from IHSA in it, and send a claim in it. All data is synthetic, and no outside system is connected.
 
-## On the screens
+## Not on the screens
+
+The format is for computers, so no screen offers it. People get PDFs:
 
 | Who | Where | What |
 |---|---|---|
-| Everyone who can open it | Any claim or prior authorization → **Download as FHIR** | That record and the insurer's answer |
-| Provider | Claims → **Import FHIR file** | The file is checked first. **Send claim** appears only when nothing is wrong. An example file can be downloaded there |
+| Provider and claims processor | Any claim → **Download this claim (PDF)**; any prior authorization → **Download this request (PDF)** | That record with the insurer's answer |
+| Provider | Claims → **Import a bill (PDF)** | The claim form is filled in from the bill. The provider checks it and submits it |
+| Member | **Download my records (PDF)**, **Download this claim (PDF)** (for a denied claim: **Download the denial notice (PDF)**), **Download this request (PDF)** | The member's own records |
 
-A member's **Download my records (PDF)** isn't FHIR: it is a document for people. The same records for another system are at `Patient/{member number}/$everything`.
-
-An imported claim is a normal claim: same rules, same duplicate check, same history and notifications.
+A claim that another system sends to the addresses below is a normal claim: same rules, same duplicate check, same history and notifications.
 
 ## Which record becomes what
 
@@ -52,7 +53,7 @@ One member, one insurance, one service with one full date, and an amount in USD.
 
 ## How it was checked
 
-The tests compare every kind of resource with the published FHIR models (`fhir.resources`, version R4B, whose definitions of these resources match R4 closely). They also check who may read what, paging, that every reference in the member's file leads to something in it, and 17 kinds of wrong files. A browser test sends a file and downloads the member's records.
+The tests compare every kind of resource with the published FHIR models (`fhir.resources`, version R4B, whose definitions of these resources match R4 closely). They also check who may read what, paging, that every reference in the member's file leads to something in it, and 17 kinds of wrong files. The PDFs on the screens have their own server and browser tests.
 
 ## Limits
 

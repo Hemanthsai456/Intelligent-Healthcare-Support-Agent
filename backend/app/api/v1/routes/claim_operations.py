@@ -4,14 +4,20 @@ the insurer's queue."""
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter, Depends, Path, Query, Response
 from sqlalchemy.orm import Session
 
+from app.api.v1.pdf import PDF_RESPONSE, UtcOffset, pdf_response
 from app.authz.dependencies import Principal, require_any_permission
 from app.authz.permissions import Permission
+from app.core.config import Settings, get_settings
 from app.db.session import get_db
+from app.documents.ocr import OcrEngine, get_ocr_engine
+from app.documents.storage import FileStorage, get_storage
 from app.models.enums import ClaimStatus
 from app.schemas.claim_operations import (
+    BillReading,
+    BillReadingRequest,
     CancelClaimRequest,
     ClaimDecisionRequest,
     ClaimHistory,
@@ -25,6 +31,7 @@ from app.schemas.claim_operations import (
     SubmitClaimRequest,
 )
 from app.schemas.common import CLAIM_NUMBER_PATTERN, ErrorResponse
+from app.services import bill_service, records_pdf_service
 from app.services import claim_operations_service as service
 from app.services.audit_service import AuditService, get_audit_service
 
@@ -46,6 +53,15 @@ def check_eligibility(body: EligibilityRequest, db: Db, audit: Audit, principal:
     return service.check_eligibility(db, audit, principal, body)
 
 
+@router.post("/provider/bill-reading", response_model=BillReading, responses=_ERRORS,
+             summary="Read a bill I uploaded, to fill in the claim form; nothing is saved or sent")
+def read_bill(body: BillReadingRequest, db: Db, audit: Audit, principal: Submitter,
+              settings: Annotated[Settings, Depends(get_settings)],
+              storage: Annotated[FileStorage, Depends(get_storage)],
+              ocr: Annotated[OcrEngine, Depends(get_ocr_engine)]) -> BillReading:
+    return bill_service.read_bill(db, audit, settings, storage, ocr, principal, body.document_id)
+
+
 @router.post("/provider/claims", response_model=StaffClaimDetail, status_code=201, responses=_ERRORS,
              summary="Submit a claim to the insurer")
 def submit_claim(body: SubmitClaimRequest, db: Db, audit: Audit, principal: Submitter) -> StaffClaimDetail:
@@ -62,6 +78,14 @@ def list_submitted(db: Db, audit: Audit, principal: Submitter, status: Statuses 
             summary="One claim my organization submitted")
 def get_submitted(claim_number: ClaimNumber, db: Db, audit: Audit, principal: Submitter) -> StaffClaimDetail:
     return service.get_claim(db, audit, principal, claim_number)
+
+
+@router.get("/provider/claims/{claim_number}/record.pdf", response_class=Response,
+            responses={**_ERRORS, **PDF_RESPONSE},
+            summary="One claim my organization submitted, as a PDF to read or print")
+def download_submitted(claim_number: ClaimNumber, db: Db, audit: Audit, principal: Submitter,
+                       utc_offset: UtcOffset = 0) -> Response:
+    return pdf_response(*records_pdf_service.build_staff_claim(db, audit, principal, claim_number, utc_offset))
 
 
 @router.post("/provider/claims/{claim_number}/information", response_model=StaffClaimDetail, responses=_ERRORS,
@@ -128,6 +152,14 @@ def list_queue(db: Db, audit: Audit, principal: Processor, status: Statuses = No
             summary="One claim with the facts a processor needs")
 def get_for_processing(claim_number: ClaimNumber, db: Db, audit: Audit, principal: Processor) -> StaffClaimDetail:
     return service.get_claim(db, audit, principal, claim_number)
+
+
+@router.get("/claim-processing/{claim_number}/record.pdf", response_class=Response,
+            responses={**_ERRORS, **PDF_RESPONSE},
+            summary="One claim as a PDF to read or print (the insurer's staff)")
+def download_for_processing(claim_number: ClaimNumber, db: Db, audit: Audit, principal: Processor,
+                            utc_offset: UtcOffset = 0) -> Response:
+    return pdf_response(*records_pdf_service.build_staff_claim(db, audit, principal, claim_number, utc_offset))
 
 
 @router.post("/claim-processing/{claim_number}/decision", response_model=StaffClaimDetail, responses=_ERRORS,

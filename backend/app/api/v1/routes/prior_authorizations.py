@@ -2,9 +2,10 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter, Depends, Path, Query, Response
 from sqlalchemy.orm import Session
 
+from app.api.v1.pdf import PDF_RESPONSE, UtcOffset, pdf_response
 from app.authz.dependencies import Principal, require_any_permission
 from app.authz.permissions import Permission
 from app.db.session import get_db
@@ -21,6 +22,7 @@ from app.schemas.prior_authorization import (
     SubmitAuthorizationRequest,
 )
 from app.services import prior_authorization_service as service
+from app.services import records_pdf_service
 from app.services.audit_service import AuditService, get_audit_service
 
 router = APIRouter(tags=["prior authorizations"])
@@ -53,6 +55,14 @@ def get_requested(auth_number: AuthNumber, db: Db, audit: Audit, principal: Requ
     return service.get_request(db, audit, principal, auth_number)
 
 
+@router.get("/provider/authorizations/{auth_number}/record.pdf", response_class=Response,
+            responses={**_ERRORS, **PDF_RESPONSE},
+            summary="One request my organization sent, as a PDF to read or print")
+def download_request(auth_number: AuthNumber, db: Db, audit: Audit, principal: Requester,
+                     utc_offset: UtcOffset = 0) -> Response:
+    return pdf_response(*records_pdf_service.build_staff_authorization(db, audit, principal, auth_number, utc_offset))
+
+
 @router.post("/provider/authorizations/{auth_number}/information", response_model=AuthorizationDetail,
              responses=_ERRORS, summary="Send the information or documents the insurer asked for")
 def provide_information(auth_number: AuthNumber, body: AuthorizationReplyRequest, db: Db, audit: Audit,
@@ -79,6 +89,14 @@ def get_review(auth_number: AuthNumber, db: Db, audit: Audit, principal: Decider
     return service.get_request(db, audit, principal, auth_number)
 
 
+@router.get("/authorization-reviews/{auth_number}/record.pdf", response_class=Response,
+            responses={**_ERRORS, **PDF_RESPONSE},
+            summary="One request as a PDF to read or print (the insurer's staff)")
+def download_review(auth_number: AuthNumber, db: Db, audit: Audit, principal: Decider,
+                    utc_offset: UtcOffset = 0) -> Response:
+    return pdf_response(*records_pdf_service.build_staff_authorization(db, audit, principal, auth_number, utc_offset))
+
+
 @router.post("/authorization-reviews/{auth_number}/decision", response_model=AuthorizationDetail, responses=_ERRORS,
              summary="Start, ask for information, approve or deny (always a person's decision)")
 def decide(auth_number: AuthNumber, body: AuthorizationDecisionRequest, db: Db, audit: Audit,
@@ -90,3 +108,11 @@ def decide(auth_number: AuthNumber, body: AuthorizationDecisionRequest, db: Db, 
             summary="Prior authorization requests about me, newest first (members)")
 def list_mine(db: Db, audit: Audit, principal: OwnReader) -> MemberAuthorizations:
     return service.list_for_member(db, audit, principal)
+
+
+@router.get("/my-authorizations/{auth_number}/record.pdf", response_class=Response,
+            responses={**_ERRORS, **PDF_RESPONSE},
+            summary="One prior authorization about me, as a PDF to read or print (members)")
+def download_mine(auth_number: AuthNumber, db: Db, audit: Audit, principal: OwnReader,
+                  utc_offset: UtcOffset = 0) -> Response:
+    return pdf_response(*records_pdf_service.build_authorization(db, audit, principal, auth_number, utc_offset))

@@ -1,8 +1,12 @@
 """A member's records as a PDF: readable, complete for them, and nobody else's."""
 
+from datetime import UTC, datetime, timedelta
+
 import pymupdf
 import pytest
 
+from app.documents import denial
+from app.documents.extraction import OK, PageText, normalize
 from app.services.records_pdf_service import _BODY, _render
 from tests.api.test_claim_changes import OWN, bill, sent  # noqa: F401 - fixtures
 from tests.api.test_claim_operations import (  # noqa: F401 - fixtures
@@ -13,11 +17,24 @@ from tests.api.test_claim_operations import (  # noqa: F401 - fixtures
     people,
     submitted,
 )
+from tests.api.test_prior_authorizations import upload  # noqa: F401 - fixture
 from tests.conftest import ADMIN_A, AGENT_A, MEMBER_A, PROVIDER_A
 from tests.helpers import assert_error, latest_audit
 
 pytestmark = pytest.mark.postgres
 URL = "/api/v1/claims/records.pdf"
+_days = iter(range(1, 50))
+
+
+@pytest.fixture
+def requested(client, auth, people, upload):  # noqa: F811
+    response = client.post("/api/v1/provider/authorizations", headers=auth(PROVIDER_A), json={
+        "member_number": people["number"],
+        "service_date": (datetime.now(UTC).date() + timedelta(next(_days))).isoformat(),
+        "service_name": "MRI (outpatient)", "justification": "Six weeks of therapy without improvement.",
+        "document_ids": [upload()]})
+    assert response.status_code == 201, response.text
+    return response.json()
 
 
 def text_of(response):
@@ -74,6 +91,105 @@ def test_only_the_member_gets_it_and_only_their_own(client, auth, people, submit
         assert client.get(URL, headers=auth(who)).status_code == 403
     assert client.get(URL).status_code == 401
     assert_error(client.get(f"{URL}?utc_offset=9999", headers=auth(MEMBER_A)), 422, "VALIDATION_ERROR")
+
+
+def test_one_claim_by_itself_with_its_appeal(client, auth, people, submitted, sent):  # noqa: F811
+    _decide(client, auth, _started(client, auth, submitted), "DENY", reason_code="DN-02",
+            message="Nobody approved this scan.")
+    me, number = auth(people["member"]), submitted["claim_number"]
+    filed = client.post("/api/v1/appeals", headers=me, json={
+        "claim_number": number, "reason": "My doctor asked for it.", "document_ids": []})
+    assert filed.status_code == 201, filed.text
+    response = client.get(f"/api/v1/claims/{number}/record.pdf", headers=me)
+    text = text_of(response)
+    assert f'filename="denial-notice-{number}.pdf"' in response.headers["content-disposition"]
+    assert "no-store" in response.headers["cache-control"]
+    for expected in (f"Claim {number}", "Denied", "Nobody approved this scan.", "Your reason: My doctor asked for it.",
+                     f"Member number {people['number']}"):
+        assert expected in text
+    assert sent["claim_number"] not in text
+    assert latest_audit("RECORDS_DOWNLOADED", number).actor_role == "MEMBER"
+
+
+def test_a_denied_claims_pdf_is_a_notice_that_denial_help_can_read(client, auth, people, submitted):  # noqa: F811
+    _decide(client, auth, _started(client, auth, submitted), "DENY", reason_code="DN-02",
+            message="Nobody approved this scan.")
+    me, number = auth(people["member"]), submitted["claim_number"]
+    response = client.get(f"/api/v1/claims/{number}/record.pdf", headers=me)
+    name, content = response.headers["content-disposition"], response.content
+    with pymupdf.open(stream=content, filetype="pdf") as doc:
+        pages = [PageText(n, normalize(page.get_text("text")), "TEXT_LAYER", OK) for n, page in enumerate(doc, 1)]
+    found = denial.detect(pages)
+    assert (found.status, found.notice_type) == (denial.DETECTED, "CLAIM_DENIAL_NOTICE")
+    statements = denial.find_statements(pages)
+    assert name == f'attachment; filename="denial-notice-{number}.pdf"'
+    assert [(s.text, s.code) for s in statements if s.kind == denial.REASON] == [
+        ("Prior authorization was not on file.", "DN-02")]
+    appeal = [s.text for s in statements if s.kind == denial.APPEAL_INSTRUCTION]
+    assert len(appeal) == 1 and appeal[0].endswith("so ask the plan.")
+    everything = text_of(client.get(URL, headers=me))  # all records together stay a record, not a notice
+    assert "Notice of Claim Denial" not in everything and "The insurer's note" in everything
+
+
+def test_one_prior_authorization_by_itself(client, auth, people, requested):  # noqa: F811
+    number = requested["auth_number"]
+    response = client.get(f"/api/v1/my-authorizations/{number}/record.pdf", headers=auth(people["member"]))
+    text = text_of(response)
+    assert f'filename="{number}.pdf"' in response.headers["content-disposition"]
+    assert f"Prior authorization {number}" in text and requested["service_name"] in text
+    assert requested["justification"] not in text  # what the clinic writes to the insurer
+
+
+def test_one_record_is_only_for_its_own_member(client, auth, people, submitted, requested):  # noqa: F811
+    for url, number in ((f"/api/v1/claims/{submitted['claim_number']}/record.pdf", submitted["claim_number"]),
+                        (f"/api/v1/my-authorizations/{requested['auth_number']}/record.pdf", requested["auth_number"])):
+        assert_error(client.get(url, headers=auth(MEMBER_A)), 404, "RESOURCE_NOT_FOUND")
+        assert latest_audit("ACCESS_DENIED", number).actor_role == "MEMBER"
+        for who in (PROVIDER_A, PROCESSOR, AGENT_A, ADMIN_A):
+            assert client.get(url, headers=auth(who)).status_code == 403
+        assert client.get(url).status_code == 401
+
+
+def test_the_clinic_and_the_insurer_get_a_claim_as_a_pdf(client, auth, people, submitted):  # noqa: F811
+    number = submitted["claim_number"]
+    waiting = _decide(client, auth, _started(client, auth, submitted), "REQUEST_INFORMATION", reason_code="PI-01",
+                      message="Please send the itemized bill.").json()
+    answered = client.post(f"/api/v1/provider/claims/{number}/information", headers=auth(PROVIDER_A), json={
+        "version": waiting["version"], "message": "Here is the <b>bill</b>.", "document_ids": []}).json()
+    paid = _decide(client, auth, answered, "PAY", allowed_amount="120.00", member_responsibility="20.00")
+    assert paid.status_code == 200, paid.text
+    for who, base in ((PROVIDER_A, "provider/claims"), (PROCESSOR, "claim-processing")):
+        response = client.get(f"/api/v1/{base}/{number}/record.pdf", headers=auth(who))
+        text = text_of(response)
+        assert f'filename="{number}.pdf"' in response.headers["content-disposition"]
+        for expected in (f"Claim {number}", people["number"], "Paid", "The plan paid $100.00", "Member's share $20.00",
+                         "Provider submitted the claim", "Please send the itemized bill.", "Here is the <b>bill</b>."):
+            assert expected in text, (who, expected)
+        assert "Your clinic" not in text
+        assert latest_audit("RECORDS_DOWNLOADED", number).actor_role == ("PROVIDER" if who == PROVIDER_A
+                                                                         else "CLAIMS_PROCESSOR")
+
+
+def test_the_clinic_and_the_insurer_get_a_request_as_a_pdf(client, auth, people, requested):  # noqa: F811
+    number = requested["auth_number"]
+    for who, base in ((PROVIDER_A, "provider/authorizations"), (PROCESSOR, "authorization-reviews")):
+        text = text_of(client.get(f"/api/v1/{base}/{number}/record.pdf", headers=auth(who)))
+        for expected in (f"Prior authorization {number}", people["number"], requested["justification"],
+                         requested["documents"][0]["original_filename"], "Provider sent the request"):
+            assert expected in text, (who, expected)
+
+
+def test_a_staff_pdf_follows_the_rules_of_its_page(client, auth, people, submitted, requested):  # noqa: F811
+    for clinic, insurer, number in (
+            ("provider/claims", "claim-processing", submitted["claim_number"]),
+            ("provider/authorizations", "authorization-reviews", requested["auth_number"])):
+        own, queue = (f"/api/v1/{base}/{number}/record.pdf" for base in (clinic, insurer))
+        assert_error(client.get(own, headers=auth(people["other_provider"])), 404, "RESOURCE_NOT_FOUND")
+        for url, others in ((own, (PROCESSOR, people["member"], AGENT_A, ADMIN_A)),
+                            (queue, (PROVIDER_A, people["member"], AGENT_A, ADMIN_A))):
+            for who in others:
+                assert client.get(url, headers=auth(who)).status_code == 403
+            assert client.get(url).status_code == 401
 
 
 @pytest.mark.parametrize("steps", [12, 70])

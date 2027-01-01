@@ -556,7 +556,7 @@ Answer 404:
 
 <!-- generated: start -->
 
-136 operations on 123 paths.
+143 operations on 130 paths.
 
 ### Authentication
 
@@ -1102,6 +1102,15 @@ What happened to one of my claims, and the amounts once it is paid (members).
 - **Response:** 200: [ClaimHistory](#claimhistory)
 - **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 422 invalid input
 
+#### `GET /api/v1/claims/{claim_number}/record.pdf`
+
+One of my claims with its appeals, as a PDF to read or print (members).
+
+- **Access:** bearer token; `claims:read:own` (Member)
+- **Parameters:** `claim_number`: string in path; `utc_offset`: integer
+- **Response:** 200: no JSON body
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 422 invalid input
+
 ### Claim submission and processing
 
 #### `POST /api/v1/provider/eligibility`
@@ -1111,6 +1120,15 @@ Check a member's coverage on a service date.
 - **Access:** bearer token; `claims:submit` (Provider)
 - **Request body:** [EligibilityRequest](#eligibilityrequest)
 - **Response:** 200: [EligibilityResult](#eligibilityresult)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `POST /api/v1/provider/bill-reading`
+
+Read a bill I uploaded, to fill in the claim form; nothing is saved or sent.
+
+- **Access:** bearer token; `claims:submit` (Provider)
+- **Request body:** [BillReadingRequest](#billreadingrequest)
+- **Response:** 200: [BillReading](#billreading)
 - **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
 
 #### `POST /api/v1/provider/claims`
@@ -1138,6 +1156,15 @@ One claim my organization submitted.
 - **Access:** bearer token; `claims:submit` (Provider)
 - **Parameters:** `claim_number`: string in path
 - **Response:** 200: [StaffClaimDetail](#staffclaimdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `GET /api/v1/provider/claims/{claim_number}/record.pdf`
+
+One claim my organization submitted, as a PDF to read or print.
+
+- **Access:** bearer token; `claims:submit` (Provider)
+- **Parameters:** `claim_number`: string in path; `utc_offset`: integer
+- **Response:** 200: no JSON body
 - **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
 
 #### `POST /api/v1/provider/claims/{claim_number}/information`
@@ -1236,6 +1263,15 @@ One claim with the facts a processor needs.
 - **Response:** 200: [StaffClaimDetail](#staffclaimdetail)
 - **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
 
+#### `GET /api/v1/claim-processing/{claim_number}/record.pdf`
+
+One claim as a PDF to read or print (the insurer's staff).
+
+- **Access:** bearer token; `claims:process` (Claims processor)
+- **Parameters:** `claim_number`: string in path; `utc_offset`: integer
+- **Response:** 200: no JSON body
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
 #### `POST /api/v1/claim-processing/{claim_number}/decision`
 
 Start, ask for information, pay or deny (always a person's decision).
@@ -1273,6 +1309,15 @@ One request of my organization.
 - **Access:** bearer token; `authorizations:request` (Provider)
 - **Parameters:** `auth_number`: string in path
 - **Response:** 200: [AuthorizationDetail](#authorizationdetail)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `GET /api/v1/provider/authorizations/{auth_number}/record.pdf`
+
+One request my organization sent, as a PDF to read or print.
+
+- **Access:** bearer token; `authorizations:request` (Provider)
+- **Parameters:** `auth_number`: string in path; `utc_offset`: integer
+- **Response:** 200: no JSON body
 - **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
 
 #### `POST /api/v1/provider/authorizations/{auth_number}/information`
@@ -1313,6 +1358,15 @@ One request with its documents and the facts a reviewer needs.
 - **Response:** 200: [AuthorizationDetail](#authorizationdetail)
 - **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
 
+#### `GET /api/v1/authorization-reviews/{auth_number}/record.pdf`
+
+One request as a PDF to read or print (the insurer's staff).
+
+- **Access:** bearer token; `authorizations:decide` (Claims processor)
+- **Parameters:** `auth_number`: string in path; `utc_offset`: integer
+- **Response:** 200: no JSON body
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
 #### `POST /api/v1/authorization-reviews/{auth_number}/decision`
 
 Start, ask for information, approve or deny (always a person's decision).
@@ -1329,6 +1383,15 @@ Prior authorization requests about me, newest first (members).
 
 - **Access:** bearer token; `authorizations:read:own` (Member)
 - **Response:** 200: [MemberAuthorizations](#memberauthorizations)
+- **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
+
+#### `GET /api/v1/my-authorizations/{auth_number}/record.pdf`
+
+One prior authorization about me, as a PDF to read or print (members).
+
+- **Access:** bearer token; `authorizations:read:own` (Member)
+- **Parameters:** `auth_number`: string in path; `utc_offset`: integer
+- **Response:** 200: no JSON body
 - **Errors:** 401 not signed in, 403 role not allowed, 404 not found or not yours, 409 conflict, 422 invalid input
 
 ### Appeals against a denied claim
@@ -1928,6 +1991,14 @@ Fields marked * are required.
 #### BenefitsResponse
 
 `plan_code`*: string; `plan_name`*: string; `plan_year`*: integer; `effective_start`*: string (date); `effective_end`*: string (date) or null; `benefits`*: list of [BenefitItem](#benefititem); `data_environment`: `SYNTHETIC_PROTOTYPE`.
+
+#### BillReading
+
+`member_number`*: string or null; `service_date`*: string (date) or null; `service_name`*: string or null; `billed_amount`*: string or null; `prior_auth_number`*: string or null; `readable`*: boolean; `data_environment`: `SYNTHETIC_PROTOTYPE`.
+
+#### BillReadingRequest
+
+`document_id`*: string (uuid).
 
 #### Body_transcribe_audio_api_v1_chat_transcriptions_post
 

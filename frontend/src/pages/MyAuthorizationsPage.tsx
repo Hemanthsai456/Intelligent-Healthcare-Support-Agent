@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 
 import { AUTHORIZATION_STATUS_META, MetaBadge } from "../components/status";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "../components/ui";
-import { RecordDownload } from "../features/claims/Fhir";
 import { AuthorizationTimeline, validity } from "../features/claims/parts";
+import { AuthorizationPdf } from "../features/claims/RecordsPdf";
 import { useOpenParam } from "../hooks/useOpenParam";
 import { CLAIM_POLL_MS, usePolling } from "../hooks/usePolling";
 import { useRequest } from "../hooks/useRequest";
@@ -53,7 +53,7 @@ export function MyAuthorizationsPage() {
             {a.valid_from && <div><dt>Valid</dt><dd>{validity(a)}</dd></div>}
           </dl>
           <AuthorizationTimeline events={a.events} />
-          <RecordDownload number={a.auth_number} />
+          <AuthorizationPdf number={a.auth_number} />
         </article>
       ))}
     </>

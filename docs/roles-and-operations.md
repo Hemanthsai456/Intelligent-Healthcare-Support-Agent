@@ -77,7 +77,7 @@ Example. *"What is the status of SYN-CLM-2026-000101?"* gives:
 | Processed – denied | Finished, the claim was not paid |
 | Cancelled | Stopped by whoever sent it, before a decision |
 
-**A claim the member sent** can also be answered, corrected or cancelled by the member, until it is decided. **Download my records (PDF)** saves the plan, all claims with their amounts and history, appeals and prior authorizations as a document to read or print. The clinic doesn't see a claim the member sent. An approved prior authorization for that service and date is added by itself. A claim the clinic sent can only be read.
+**A claim the member sent** can also be answered, corrected or cancelled by the member, until it is decided. **Download my records (PDF)** saves the plan, all claims with their amounts and history, appeals and prior authorizations as a document to read or print. **Download this claim (PDF)**, inside a claim, saves only that one. For a denied claim the button is **Download the denial notice (PDF)**: it states the date, the reason and its code, and **Denial help** can read it; a prior authorization has **Download this request (PDF)**. The clinic doesn't see a claim the member sent. An approved prior authorization for that service and date is added by itself. A claim the clinic sent can only be read.
 
 ### 2.3 Plan benefits
 
@@ -368,7 +368,9 @@ Until the decision, the claim can be changed:
 - **Correct this claim**: date, service, amount or authorization number, with a reason. The history keeps the old and the new value. If the insurer still has the old version open, its decision is refused and the page has to be reloaded.
 - **Cancel this claim**: final, after a question. A new claim for the visit can then be sent.
 
-**Import FHIR file** sends a claim that the clinic's own system wrote in the [health standard format](fhir.md). The file is checked first.
+**Import a bill (PDF)** fills in the claim form from a bill, as a PDF or a photo: member number, service date, service, total amount and authorization number. Anything the bill doesn't say clearly stays empty and is named. Nothing is sent until the provider has checked the form and chosen **Submit claim**.
+
+**Download this claim (PDF)** saves the claim as a document to read or print. The claims processor has the same button. Another computer system can use the [health standard format](fhir.md) instead.
 
 A paid claim can't be corrected or taken back in this prototype. After a denial, send a new claim or appeal.
 

@@ -6,10 +6,9 @@ import { Alert, Button, EmptyState, ErrorState, LoadingState, PageHeader, TextFi
 import { useSession } from "../features/auth/session";
 import { ClaimAppeal } from "../features/claims/ClaimAppeal";
 import { AttachedDocuments } from "../features/claims/attachments";
-import { RecordDownload } from "../features/claims/Fhir";
 import { MemberClaimForm } from "../features/claims/MemberClaimForm";
 import { ClaimTimeline, PaymentFacts } from "../features/claims/parts";
-import { RecordsPdf } from "../features/claims/RecordsPdf";
+import { ClaimPdf, RecordsPdf } from "../features/claims/RecordsPdf";
 import { SubmitterActions } from "../features/claims/SubmitterActions";
 import { useOpenParam } from "../hooks/useOpenParam";
 import { CLAIM_POLL_MS, usePolling } from "../hooks/usePolling";
@@ -51,7 +50,7 @@ function ClaimProgress({ claim, onChanged }: { claim: ClaimDetail; onChanged: ()
         <PaymentFacts amounts={steps.amounts} />
         <h3 id="progress-heading">What happened</h3>
         <ClaimTimeline events={steps.events} reader="MEMBER" />
-        <RecordDownload number={number} />
+        <ClaimPdf number={number} denied={steps.status === "PROCESSED_DENIED"} />
       </section>
     </>
   );

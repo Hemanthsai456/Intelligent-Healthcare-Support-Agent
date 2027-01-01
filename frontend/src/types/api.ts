@@ -200,6 +200,16 @@ export interface Eligibility {
   authorizations: { auth_number: string; service_name: string }[];
 }
 
+/** What a bill says. Empty where it is silent or unclear; the clinic checks it before sending a claim. */
+export interface BillReading {
+  member_number: string | null;
+  service_date: string | null;
+  service_name: string | null;
+  billed_amount: string | null;
+  prior_auth_number: string | null;
+  readable: boolean;
+}
+
 export interface NewClaim {
   member_number: string;
   service_date: string;

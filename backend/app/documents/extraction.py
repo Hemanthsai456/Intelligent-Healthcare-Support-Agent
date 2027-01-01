@@ -64,9 +64,14 @@ class PageText:
         }
 
 
+# Many PDFs print "fi" or "fl" as one joined letter; the words have to stay the words a person reads.
+_JOINED = str.maketrans({"\ufb00": "ff", "\ufb01": "fi", "\ufb02": "fl", "\ufb03": "ffi", "\ufb04": "ffl",
+                         "\ufb05": "st", "\ufb06": "st"})
+
+
 def normalize(text: str) -> str:
-    """Collapse runs of spaces and blank lines; keep line breaks (labels sit at line starts)."""
-    lines = [_WS.sub(" ", line).strip() for line in text.replace("\r", "\n").split("\n")]
+    """Spell out joined letters, collapse runs of spaces and blank lines; keep line breaks (labels start lines)."""
+    lines = [_WS.sub(" ", line).strip() for line in text.translate(_JOINED).replace("\r", "\n").split("\n")]
     out: list[str] = []
     for line in lines:
         if line or (out and out[-1]):

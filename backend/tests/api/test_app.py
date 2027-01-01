@@ -42,6 +42,11 @@ def test_all_routes_use_the_versioned_prefix(app):
 def test_implemented_routes_match_the_contract(app):
     implemented = {(m, path) for path, r in _api_routes(app) for m in r.methods}
     assert implemented == PUBLIC_ROUTES | SIGNED_LINK_ROUTES | {
+        ("GET", "/api/v1/claim-processing/{claim_number}/record.pdf"),
+        ("GET", "/api/v1/authorization-reviews/{auth_number}/record.pdf"),
+        ("GET", "/api/v1/provider/claims/{claim_number}/record.pdf"),
+        ("GET", "/api/v1/provider/authorizations/{auth_number}/record.pdf"),
+        ("POST", "/api/v1/provider/bill-reading"),
         ("POST", "/api/v1/auth/logout"), ("GET", "/api/v1/auth/me"), ("GET", "/api/v1/claims"),
         ("GET", "/api/v1/claims/{claim_number}"), ("GET", "/api/v1/benefits/{plan_code}"),
         ("POST", "/api/v1/chat"), ("GET", "/api/v1/chat/sessions"), ("GET", "/api/v1/chat/sessions/{session_id}"),
@@ -112,6 +117,8 @@ def test_implemented_routes_match_the_contract(app):
         ("GET", "/api/v1/claim-processing"), ("GET", "/api/v1/claim-processing/{claim_number}"),
         ("POST", "/api/v1/claim-processing/{claim_number}/decision"),
         ("GET", "/api/v1/claims/{claim_number}/history"), ("GET", "/api/v1/claims/records.pdf"),
+        ("GET", "/api/v1/claims/{claim_number}/record.pdf"),
+        ("GET", "/api/v1/my-authorizations/{auth_number}/record.pdf"),
         # Prior authorization requests, decisions and the member's view.
         ("POST", "/api/v1/provider/authorizations"), ("GET", "/api/v1/provider/authorizations"),
         ("GET", "/api/v1/provider/authorizations/{auth_number}"),
@@ -149,7 +156,7 @@ def test_every_non_public_route_requires_authentication(app):
                 continue
             assert get_current_principal in set(_flatten(route.dependant)), f"{method} {path} lacks auth"
             checked += 1
-    assert checked == 129
+    assert checked == 136
 
 
 def test_openapi_documents_the_response_schemas(client):

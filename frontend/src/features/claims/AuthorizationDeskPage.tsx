@@ -8,8 +8,8 @@ import type { ClaimDesk } from "../../services/claim-operations";
 import type { Authorization, AuthorizationDetail, AuthorizationStatus } from "../../types/api";
 import { AttachedDocuments } from "./attachments";
 import { DeskPage, type DeskSource } from "./DeskPage";
-import { RecordDownload } from "./Fhir";
 import { AuthorizationTimeline, RecordChecks, validity } from "./parts";
+import { DeskAuthorizationPdf } from "./RecordsPdf";
 
 const source = (desk: ClaimDesk): DeskSource<Authorization, AuthorizationDetail> => ({
   title: "Requests",
@@ -68,7 +68,7 @@ export function AuthorizationDeskPage({ desk, actions: Actions, opened, emptyHin
           <section aria-labelledby="history-heading" className="claim-block">
             <h3 id="history-heading">History</h3>
             <AuthorizationTimeline events={a.events} />
-            <RecordDownload number={a.auth_number} />
+            <DeskAuthorizationPdf desk={desk} number={a.auth_number} />
           </section>
         </article>
       )}

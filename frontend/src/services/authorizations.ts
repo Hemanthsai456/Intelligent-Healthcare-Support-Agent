@@ -1,5 +1,5 @@
 // Prior authorization: a provider requests it, the insurer's staff decide, the member follows the result.
-import { apiRequest } from "../lib/api-client";
+import { apiRequest, pdfRequest } from "../lib/api-client";
 import { isAuthorizationDetail, isAuthorizationPage, isMemberAuthorizations } from "../lib/validators";
 import type {
   AuthorizationDecision, AuthorizationDetail, AuthorizationPage, AuthorizationStatus, MemberAuthorization, NewAuthorization,
@@ -23,4 +23,6 @@ export const authorizationsService = {
   decide: (number: string, body: AuthorizationDecision) => post(`${one("insurer", number)}/decision`, body),
   mine: (signal?: AbortSignal) =>
     apiRequest<{ items: MemberAuthorization[] }>("/my-authorizations", { signal, validate: isMemberAuthorizations }),
+  deskPdf: (desk: ClaimDesk, number: string) => pdfRequest(`${one(desk, number)}/record.pdf`),
+  pdf: (number: string) => pdfRequest(`/my-authorizations/${encodeURIComponent(number)}/record.pdf`),
 };

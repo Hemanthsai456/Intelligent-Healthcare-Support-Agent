@@ -6,10 +6,10 @@ import { formatDate } from "../../lib/format";
 import { claimOperationsService, type ClaimDesk } from "../../services/claim-operations";
 import type { ClaimStatus, StaffClaim, StaffClaimDetail } from "../../types/api";
 import { AttachedDocuments } from "./attachments";
-import { RecordDownload } from "./Fhir";
 import { ClaimAppeal } from "./ClaimAppeal";
 import { DeskPage, type DeskSource } from "./DeskPage";
 import { ClaimTimeline, money, PaymentFacts, RecordChecks } from "./parts";
+import { DeskClaimPdf } from "./RecordsPdf";
 
 const source = (desk: ClaimDesk): DeskSource<StaffClaim, StaffClaimDetail> => ({
   title: "Claims",
@@ -34,7 +34,7 @@ export interface ActionProps {
   onChanged: (claim: StaffClaimDetail) => void;
 }
 
-function Detail({ claim, updated, children }: { claim: StaffClaimDetail; updated: boolean; children: ReactNode }) {
+function Detail({ desk, claim, updated, children }: { desk: ClaimDesk; claim: StaffClaimDetail; updated: boolean; children: ReactNode }) {
   return (
     <article className="card" aria-labelledby="desk-claim">
       <div className="card-head">
@@ -59,7 +59,7 @@ function Detail({ claim, updated, children }: { claim: StaffClaimDetail; updated
       <section aria-labelledby="history-heading" className="claim-block">
         <h3 id="history-heading">History</h3>
         <ClaimTimeline events={claim.events} />
-        <RecordDownload number={claim.claim_number} />
+        <DeskClaimPdf desk={desk} number={claim.claim_number} />
       </section>
     </article>
   );
@@ -74,7 +74,7 @@ export function ClaimDeskPage({ desk, actions: Actions, opened, emptyHint }: {
   return (
     <DeskPage source={SOURCES[desk]} opened={opened} emptyHint={emptyHint}>
       {(claim, updated, onChanged) => (
-        <Detail claim={claim} updated={updated}>
+        <Detail desk={desk} claim={claim} updated={updated}>
           <Actions key={`${claim.claim_number}-${claim.version}`} claim={claim} onChanged={onChanged} />
           {desk === "provider" && <ClaimAppeal key={claim.claim_number} claimNumber={claim.claim_number} status={claim.status} />}
         </Detail>

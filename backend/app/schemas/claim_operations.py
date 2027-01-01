@@ -77,6 +77,23 @@ class SubmitClaimRequest(RequestModel):
     document_ids: DocumentIds = []
 
 
+class BillReadingRequest(RequestModel):
+    document_id: UUID
+
+
+class BillReading(ApiModel):
+    """What a bill says, to fill in the claim form. Empty where the bill is silent, unclear or contradicts itself.
+    Nothing is saved: the clinic checks it and sends the claim."""
+
+    member_number: str | None
+    service_date: date | None
+    service_name: str | None
+    billed_amount: Decimal | None
+    prior_auth_number: str | None
+    readable: bool = Field(description="False when no text could be read from the file")
+    data_environment: DataEnvironment = DATA_ENVIRONMENT
+
+
 CareProvider = Annotated[str, Field(min_length=2, max_length=150)]
 
 

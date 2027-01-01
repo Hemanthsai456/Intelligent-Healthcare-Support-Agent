@@ -46,7 +46,7 @@ Every explanation names its source, and every change shows up on the other perso
 | **Appeals** against a denied claim, decided by a different person | Tested from start to end |
 | **Notifications**: a bell for every role | Tested. Inside the app only, no email or text message |
 | **Accounts**: block, password change and reset, two-step sign-in | Tested |
-| **FHIR R4**: download records, check and import a claim | Tested with a FHIR library and own files, **not with the official validator or another system** |
+| **FHIR R4**: give out records, check and take in a claim (for other systems; people get PDFs) | Tested with a FHIR library and own files, **not with the official validator or another system** |
 | **Denial help**: upload, reading with page numbers, correction, evidence, explanation, questions, history | Tested from start to end |
 | **English, Telugu, Hindi** for denial help and the assistant | Works. The language **wasn't reviewed by a native speaker** |
 | **Human review**: queue, corrections with proof, explanation by a person, conditions for closing | Tested |
@@ -127,7 +127,7 @@ Diagrams of the backend, frontend, document reading, search and human review, an
 | Role | Can | Can't |
 |---|---|---|
 | **Member** | Send a bill they paid, follow claims and authorizations, appeal a denial, get a letter explained, use the assistant, ask for a person | See anything of other members |
-| **Provider** | Request authorizations, send, correct and cancel claims, appeal, import a FHIR file, look up benefits, check papers for completeness | See another clinic's claims, or a claim the member sent |
+| **Provider** | Request authorizations, send, correct and cancel claims, appeal, fill in a claim from a bill (PDF), look up benefits, check papers for completeness | See another clinic's claims, or a claim the member sent |
 | **Claims processor** | Approve or deny requests, pay or deny claims, decide appeals, open the attached files | Decide an appeal against their own denial; use the assistant; open other files |
 | **Support agent** | Work on cases, correct details with proof, write explanations | Open notices of cases that aren't theirs or are closed; change an insurer's decision |
 | **Administrator** | Add, block and help users, assign cases, see metrics and the audit log | Read notices, documents or conversations; decide claims |
@@ -246,7 +246,7 @@ All settings with explanations: [`backend/.env.example`](backend/.env.example), 
 
 ## 9. API
 
-136 operations under `/api/v1`. The backend shows them at `http://127.0.0.1:8000/docs`. Except for health, sign-in and the FHIR description, each call needs `Authorization: Bearer <token>` or, for downloads, a signed link.
+143 operations under `/api/v1`. The backend shows them at `http://127.0.0.1:8000/docs`. Except for health, sign-in and the FHIR description, each call needs `Authorization: Bearer <token>` or, for downloads, a signed link.
 
 | Group | Examples |
 |---|---|
@@ -307,15 +307,15 @@ npm run build
 
 Browser tests: [frontend/e2e](frontend/e2e/README.md). Evaluations of search and reasons: `python -m scripts.evaluate_denial_evidence --data denials_v3 --set test`.
 
-**Results of 2027-01-01**
+**Results of 2027-01-02**
 
 | Tests | Result |
 |---|---|
-| Backend | 1,625 passed, 2 skipped |
-| Frontend | 288 passed; types, lint and build clean |
+| Backend | 1,645 passed, 2 skipped |
+| Frontend | 293 passed; types, lint and build clean |
 | Browser (Chrome) | 46 passed |
 
-One backend and one browser test failed in the full runs of that day. One still expected an old text, the other looked only at the newest 25 audit entries. Both tests were corrected and then passed. The [automatic checks on GitHub](https://github.com/adityakollapudi/Intelligent-Healthcare-Support-Agent/actions) passed afterwards.
+Earlier full runs on the same changes had failures: two new backend tests went over the upload limit, one browser test clicked before the page had changed its language, and two screen tests ran out of time while another test run used the computer. The first three tests were corrected; the two screen tests passed unchanged when run again. The automatic checks run on [GitHub](https://github.com/adityakollapudi/Intelligent-Healthcare-Support-Agent/actions) after each push.
 
 | Evaluation, small sets written by the team, first run, 2026-12-30 | Result |
 |---|---|
