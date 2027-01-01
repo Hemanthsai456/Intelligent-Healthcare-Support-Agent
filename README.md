@@ -1,29 +1,37 @@
 # Intelligent Healthcare Support Agent (IHSA)
 
-**An AI-powered healthcare support platform for understanding insurance documents, explaining recorded claim denials, and assisting customers through evidence-based support workflows.**
+**A working prototype of health-insurance operations: prior authorizations, claims and appeals from request to decision, with an assistant that explains them and shows its sources.**
 
-> This is an independent educational and technical case-study project. It uses synthetic information and is not an official healthcare or insurance service. It does not make insurance coverage, approval, denial, medical necessity, or clinical decisions. All important decisions require authorized human or insurer review.
+> This is an independent educational case study, not an official healthcare or insurance service. All people, plans and claims are invented, the insurer is simulated, and no money is paid. The software never approves, pays or denies anything: a person signed in as claims processor does. It gives no medical advice.
 
 Built by **Aditya Kollapudi** and **Hemanth Sai Charagundla** (CBIT, AI & DS) as a case study associated with an Evernorth internship. It is **not** an Evernorth product and uses no Evernorth data or systems.
 Don't upload real personal or health information.
 
-| | |
+| The insurer's page: a person decides | The member's page: status, amounts and history |
 |---|---|
+| ![Claim processing](docs/screenshots/16-insurer-decision.png) | ![A paid claim](docs/screenshots/17-member-claim.png) |
+| **The assistant** | **A denial letter, explained** |
 | ![Assistant](docs/screenshots/02-member-home.png) | ![Explanation of a denial](docs/screenshots/06-explanation-english.png) |
 
 [Overview](#1-overview) · [Features](#2-features) · [Technology](#3-technology) · [Architecture](#4-architecture) · [Roles](#5-user-roles) · [Project structure](#6-project-structure) · [Installation](#7-installation) · [Settings](#8-settings) · [API](#9-api) · [Testing](#10-testing) · [Limitations](#11-limitations) · [Documentation](#12-documentation)
 
 ## 1. Overview
 
-**The problem.** People get a denial letter and don't know what it means, which rule it rests on, or what to do next. The answer is spread over the letter, plan documents in several versions, and claim records.
-Support staff then have to collect the same facts again by hand.
+**The problem.** People get a denial letter and don't know what it means, which rule it rests on, or what to do next. The answer is spread over the letter, plan documents in several versions, and claim records. Support staff then have to collect the same facts again by hand.
 
-**What IHSA does.** A member uploads the notice. IHSA reads it, lets them check the details, finds the plan rules that applied on that date, and explains the notice in English, Telugu or Hindi. Every statement names its source.
-When something is unclear or contradictory, it says so and brings in a support agent. It also answers questions about plans and claims, and checks whether the papers for a prior authorization are complete.
+**What IHSA does.** It covers the whole path, for five roles:
+
+1. A clinic asks for **prior authorization** and attaches documents. The insurer approves it, asks a question or denies it.
+2. After the visit the clinic sends a **claim**, or the member sends a bill they paid. The insurer pays, asks or denies.
+3. After a denial, the member or the clinic can **appeal**. A different person decides.
+4. On the way, the **assistant** answers questions, **Denial help** explains a denial letter in English, Telugu or Hindi, and a **support agent** helps when something is unclear.
+
+Every explanation names its source, and every change shows up on the other person's page within about 10 seconds.
 
 **What is technically interesting**
 
-- **Code decides, sources prove.** Rules choose the facts. Every quote, number, date and source is checked again before anything is shown. A language model is optional and can never decide or fetch anything.
+- **People decide.** The checks beside a claim are facts from the records. The server lets only a claims processor decide, and never the same person on a denial and its appeal.
+- **Rules choose, sources prove.** Fixed rules choose the facts for an explanation. Every quote, number, date and source is checked again before anything is shown. A language model is optional and can never decide or fetch anything.
 - **Similar isn't evidence.** The search combines meaning, words and exact identifiers. A passage counts only if it states the matching rule, for that plan, on that date.
 - **"I don't know" is a result.** Missing, unreadable, outdated and contradictory evidence each have their own state.
 - **Access rules come before the search**, in the database query.
@@ -33,6 +41,12 @@ When something is unclear or contradictory, it says so and brings in a support a
 
 | Feature | State |
 |---|---|
+| **Prior authorizations**: request with documents, questions, approval for a period or denial | Tested from start to end |
+| **Claims**: sent by a clinic or a member, record checks, payment amounts, questions, denial, correction, cancellation | Tested from start to end |
+| **Appeals** against a denied claim, decided by a different person | Tested from start to end |
+| **Notifications**: a bell for every role | Tested. Inside the app only, no email or text message |
+| **Accounts**: block, password change and reset, two-step sign-in | Tested |
+| **FHIR R4**: download records, check and import a claim | Tested with a FHIR library and own files, **not with the official validator or another system** |
 | **Denial help**: upload, reading with page numbers, correction, evidence, explanation, questions, history | Tested from start to end |
 | **English, Telugu, Hindi** for denial help and the assistant | Works. The language **wasn't reviewed by a native speaker** |
 | **Human review**: queue, corrections with proof, explanation by a person, conditions for closing | Tested |
@@ -51,7 +65,7 @@ The full list with evidence: [release report](docs/release-report.md#2-feature-i
 | Layer | Used |
 |---|---|
 | Backend | Python 3.12, FastAPI, Pydantic 2, SQLAlchemy 2, Alembic |
-| Database | PostgreSQL 18: records, vectors, full-text search, job queue, audit log. 39 tables, 16 migrations |
+| Database | PostgreSQL 18: records, vectors, full-text search, job queue, audit log. 48 tables, 23 migrations |
 | Search | FastEmbed with `BAAI/bge-small-en-v1.5` on the CPU, PostgreSQL full text, Reciprocal Rank Fusion |
 | Documents | PyMuPDF, RapidOCR, TrOCR for handwriting (ONNX Runtime). Tesseract in the Docker image |
 | Voice | faster-whisper on the server, speech of the browser for reading aloud |
@@ -67,6 +81,7 @@ The full list with evidence: [release report](docs/release-report.md#2-feature-i
 flowchart LR
   U[Browser: React] -->|"REST and token"| A[FastAPI]
   A --> Z[Sign-in, roles, ownership]
+  Z --> O[Authorizations, claims, appeals]
   Z --> C[Assistant]
   Z --> D[Denial help]
   Z --> P[Documents and readiness]
@@ -77,8 +92,22 @@ flowchart LR
   S --> B[("PostgreSQL")]
   J --> B
   H --> B
+  O --> B
   P --> F[("Private files")]
+  O --> F
   C -. "optional" .-> L[Claude]
+```
+
+From a request to a decision:
+
+```mermaid
+flowchart LR
+  PA[Clinic asks for authorization] --> AP[Insurer approves] --> CL[Claim is sent] --> DE{Insurer decides}
+  DE -->|"pays"| PD[Paid]
+  DE -->|"asks"| CL
+  DE -->|"denies"| DN[Denied] --> AL[Appeal: another person decides]
+  AL -->|"overturned"| PD
+  AL -->|"kept"| FI[Stays denied]
 ```
 
 From a denial notice to an answer:
@@ -97,30 +126,33 @@ Diagrams of the backend, frontend, document reading, search and human review, an
 
 | Role | Can | Can't |
 |---|---|---|
-| **Member** | Send a bill they paid; see own claims, benefits, documents, notices and cases; use the assistant | See anything of other members |
-| **Provider** | Send claims and prior authorization requests for the clinic, look up benefits and requirements, upload own papers, check readiness, get own notices explained | Open member records or another clinic's claims: no provider–member relationship is stored |
+| **Member** | Send a bill they paid, follow claims and authorizations, appeal a denial, get a letter explained, use the assistant, ask for a person | See anything of other members |
+| **Provider** | Request authorizations, send, correct and cancel claims, appeal, import a FHIR file, look up benefits, check papers for completeness | See another clinic's claims, or a claim the member sent |
+| **Claims processor** | Approve or deny requests, pay or deny claims, decide appeals, open the attached files | Decide an appeal against their own denial; use the assistant; open other files |
 | **Support agent** | Work on cases, correct details with proof, write explanations | Open notices of cases that aren't theirs or are closed; change an insurer's decision |
-| **Administrator** | Create users, assign cases, see metrics and the audit log | Read notices, documents or conversations |
+| **Administrator** | Add, block and help users, assign cases, see metrics and the audit log | Read notices, documents or conversations; decide claims |
 
-The backend checks this on every request. How each role uses the app: [user guide](docs/user-guide.md).
+The backend checks this on every request. Every menu entry of every role, with what you do and what comes out: [role guide](docs/role-guide.md).
 
 ## 6. Project structure
 
 ```
 backend/
   app/
-    api/v1/       14 route modules
+    api/v1/       19 route modules
     agent/        supervisor and specialists of the assistant
     authz/        roles and permissions
     cases/        life of a support case
     denials/      reasons, plan rules, explanations, questions
     documents/    file checks, OCR, fields, readiness, storage, scanner
+    fhir/         records in the health standard format
     jobs/         queue and worker
     privacy/      masking of personal details
     rag/          indexing, search, answers with sources
-    services/     business rules       models/, schemas/, repositories/, core/, tools/
-  data/           knowledge/ and policies/ (fictional), samples/, evaluation/
-  migrations/     Alembic, 0001 to 0016
+    services/     claims, authorizations, appeals, accounts and other business rules
+    models/, schemas/, repositories/, core/, tools/
+  data/           knowledge/ and policies/ (invented plans), samples/, evaluation/
+  migrations/     Alembic, 0001 to 0023
   scripts/        demo data, indexing, evaluations, checks
   tests/          unit, integration, api
 frontend/
@@ -182,7 +214,7 @@ Voice (about 464 MB):
 
 Docker Compose, production settings and common problems: [setup and deployment](docs/setup-and-deployment.md). The Docker setup was tested only by CI, not on a developer's PC.
 
-### Demo accounts (synthetic)
+### Demo accounts
 
 All use the `SEED_USER_PASSWORD` that you chose.
 
@@ -190,7 +222,9 @@ All use the `SEED_USER_PASSWORD` that you chose.
 |---|---|---|
 | Member | `priya.member@example.test` | **Denial help**: upload `backend/data/samples/denials/prior_authorization_denial.pdf`. Or ask "Why is my request still pending, and what information is missing?" |
 | Member | `lee.member@example.test` | "How much will a telehealth visit cost me?" shows two sources that contradict each other |
-| Provider | `jordan.provider@example.test` | Upload `pa_request_mri_complete.pdf` and `referral_letter_mri.pdf` from `backend/data/samples/documents/`, then **PA readiness** |
+| Provider | `jordan.provider@example.test` | Upload `pa_request_mri_complete.pdf` and `referral_letter_mri.pdf` from `backend/data/samples/documents/`, then **PA readiness**. Or **Prior authorizations**, **New request** for member `SYN-M-000001` |
+| Claims processor | `morgan.processor@example.test` | **Claim processing**: open a claim, **Start processing**, then pay, ask or deny |
+| Claims processor | `riley.processor@example.test` | **Appeals**: decide an appeal against a claim Morgan denied |
 | Support agent | `sam.agent@example.test` | **Denial reviews** or **Case queue** |
 | Administrator | `alex.admin@example.test` | **Admin dashboard**, **Operations**, **Users** |
 
@@ -212,16 +246,21 @@ All settings with explanations: [`backend/.env.example`](backend/.env.example), 
 
 ## 9. API
 
-81 operations under `/api/v1`. The backend shows them at `http://127.0.0.1:8000/docs`. Except for health and sign-in, each call needs `Authorization: Bearer <token>` or, for downloads, a signed link.
+135 operations under `/api/v1`. The backend shows them at `http://127.0.0.1:8000/docs`. Except for health, sign-in and the FHIR description, each call needs `Authorization: Bearer <token>` or, for downloads, a signed link.
 
 | Group | Examples |
 |---|---|
-| Sign-in | `POST /auth/login`, `GET /auth/me`, `POST /auth/logout` |
+| Sign-in and account | `POST /auth/login`, `GET /auth/me`, `POST /auth/password`, `POST /auth/two-step/setup` |
+| Prior authorizations | `POST /provider/authorizations`, `GET /authorization-reviews` |
+| Claims | `POST /provider/claims`, `POST /member/claims`, `GET /claims`, `GET /claim-processing` |
+| Appeals | `POST /appeals`, `POST /appeal-reviews/{appeal_number}/decision` |
+| Notifications | `GET /notifications` |
+| FHIR | `GET /fhir/metadata`, `POST /fhir/Claim/$validate`, `GET /fhir/Patient/{key}/$everything` |
 | Documents | `POST /documents`, `GET /documents/{document_id}` |
 | Denials | `POST /denials`, `POST /denials/{denial_id}/evidence`, `POST /denials/{denial_id}/explanation`, `POST /denials/{denial_id}/explanation/questions` |
 | Human review | `GET /denial-reviews` |
 | Assistant | `POST /chat` |
-| Plans and claims | `GET /claims`, `GET /benefits/{plan_code}` |
+| Plans | `GET /benefits/{plan_code}` |
 | Cases and administration | `POST /support-cases`, `GET /admin/audit-events` |
 
 ```http
@@ -268,15 +307,17 @@ npm run build
 
 Browser tests: [frontend/e2e](frontend/e2e/README.md). Evaluations of search and reasons: `python -m scripts.evaluate_denial_evidence --data denials_v3 --set test`.
 
-**Results of 2026-12-30**
+**Results of 2027-01-01**
 
 | Tests | Result |
 |---|---|
-| Backend | 1,483 passed, 2 skipped; 93% coverage with branches |
-| Frontend | 253 passed; types, lint and build clean |
-| Browser (Chrome) | 39 of 39 |
+| Backend | 1,619 passed, 2 skipped |
+| Frontend | 288 passed; types, lint and build clean |
+| Browser (Chrome) | 46 passed |
 
-| Evaluation, small synthetic sets, first run | Result |
+One backend and one browser test failed in the full runs of that day. One still expected an old text, the other looked only at the newest 25 audit entries. Both tests were corrected and then passed. The [automatic checks on GitHub](https://github.com/adityakollapudi/Intelligent-Healthcare-Support-Agent/actions) passed afterwards.
+
+| Evaluation, small sets written by the team, first run, 2026-12-30 | Result |
 |---|---|
 | Reasons for denial exactly right, 75 notices in new wording | **26 of 75**, no wrong category, the rest unclear |
 | Search for plan rules, 55 questions | Recall@5 0.927, MRR 0.832. No clear difference to searching by meaning alone |
@@ -284,11 +325,16 @@ Browser tests: [frontend/e2e](frontend/e2e/README.md). Evaluations of search and
 | Citations found in their source | 173 of 173 |
 | Questions answered as expected | 32 of 44 |
 
-They don't show how IHSA would do with real letters. Methods, limits and failures: [testing and evaluation](docs/testing-and-evaluation.md). Earlier rounds: [history](docs/ihsa-2.0/results-history.md).
+After plan names and texts were simplified on 2027-01-01, the search was measured again: Recall@5 0.918, MRR 0.840.
+
+These numbers don't show how IHSA would do with real letters. Methods, limits and failures: [testing and evaluation](docs/testing-and-evaluation.md). Earlier rounds: [history](docs/ihsa-2.0/results-history.md).
 
 ## 11. Limitations
 
-- **Data.** Everything is synthetic, and the team wrote the test sets. No real notices, users or insurer systems were involved.
+- **Data.** Everything is invented, and the team wrote the test sets. No real notices, patients, payments or insurer systems were involved.
+- **Claims.** A paid claim can't be corrected or taken back, and there is one appeal per claim.
+- **FHIR.** Not checked with the official HL7 validator, and no outside system is connected.
+- **Audit log.** Open pages refresh every 10 seconds, and each refresh is logged. Filter by case or claim number to find an event.
 - **New wording.** Reasons are recognised by rules, and most new phrasings end up as "unclear".
 - **Outside services.** Claude, the translation service, S3 and ClamAV were never used live.
 - **OCR.** Printed scans were tested on a few samples. Handwriting is experimental. Tesseract was never run here.
@@ -312,7 +358,7 @@ Everything in detail: [release report](docs/release-report.md).
 | How to run it | [Setup and deployment](docs/setup-and-deployment.md) |
 | How safe and how good it is | [Security and privacy](docs/security-and-privacy.md), [testing and evaluation](docs/testing-and-evaluation.md) |
 | State of the project | [Release report](docs/release-report.md) |
-| Presenting it | [Guide with 20 slides and notes](docs/presentation/presentation-guide.md) |
+| Presenting it | [Slides](docs/presentation/IHSA-Presentation.pptx), [presentation guide](docs/presentation/presentation-guide.md) |
 
 <details>
 <summary>Documents of each development phase (they describe the state at that time)</summary>
@@ -345,6 +391,6 @@ Everything in detail: [release report](docs/release-report.md).
 
 </details>
 
-**Contributing.** Changes go through pull requests; CI has to pass. Use synthetic data only, never commit secrets, and don't change evaluation labels after a run. After changing the API or the tables, run `python -m scripts.build_reference_docs` from `backend/`.
+**Contributing.** Changes go through pull requests; CI has to pass. Use invented data only, never commit secrets, and don't change evaluation labels after a run. After changing the API or the tables, run `python -m scripts.build_reference_docs` from `backend/`.
 
 **License.** None has been chosen yet, so all rights stay with the authors.
