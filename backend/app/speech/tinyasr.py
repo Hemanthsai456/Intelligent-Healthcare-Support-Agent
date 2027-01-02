@@ -136,8 +136,8 @@ class TinyAsr:
         self._call("tinyasr_file_free", job)
         return join_words(words)
 
-    def detect(self, samples: bytes) -> str | None:
-        """Which of the languages in MODELS is spoken, or None when no speech is heard."""
+    def detect(self, samples: bytes) -> tuple[str | None, float]:
+        """Which of the languages in MODELS is spoken and how sure the detector is (0 to 1); None without speech."""
         if not self._detector:
             model, vad = self._put(self._read(DETECTOR)), self._put(self._vad)
             self._detector = self._call("tinylid_load", *model)
@@ -148,5 +148,6 @@ class TinyAsr:
         found, chance = self._put(bytes(32)), self._put(struct.pack("<f", 0))
         heard = self._call("tinylid_detect", self._detector, audio[0], len(samples) // 4, codes[0], *found, chance[0])
         language = self._text(found[0]) if heard == 1 else None
+        sure = struct.unpack("<f", bytes(self._memory.read(self._store, chance[0], chance[0] + 4)))[0]
         self._free(audio, codes, found, chance)
-        return language if language in MODELS else None
+        return (language, sure) if language in MODELS else (None, 0.0)

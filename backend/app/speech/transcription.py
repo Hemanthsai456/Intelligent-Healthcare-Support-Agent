@@ -5,9 +5,9 @@ small local model (Telegram's TinyASR, on the CPU), so the audio never leaves th
 patient information is not sent to an external service without an approved privacy and security design. The
 audio is decoded in memory and dropped after the request. It is not stored or logged, and neither is the text.
 
-Only English, Hindi and Telugu (the app's languages) are produced. The browser sends the chat's selected language;
-only when none is given does a small detector choose, limited to those three. The text
-goes back to the person to check before it is sent as a chat message: speech recognition makes mistakes, mostly
+Only English, Hindi and Telugu (the app's languages) are produced. People often speak another language than the one
+the chat is set to, so a small detector listens first; the chat's language is used when the detector isn't sure. The
+text goes back to the person to check before it is sent as a chat message: speech recognition makes mistakes, mostly
 with names, numbers and IDs, and it is not medically validated."""
 
 from __future__ import annotations
@@ -28,6 +28,8 @@ logger = logging.getLogger(__name__)
 
 LANGUAGES = ("en", "hi", "te")
 SAMPLE_RATE = 16_000
+# How sure the detector must be to overrule the chat's language: the value TinyASR's own guide uses for 5 s of speech.
+SURE = 0.6
 # A short list of plan words the model listens for, so "copay" is not heard as "copy". English
 # only: an English hint could pull Hindi or Telugu speech towards English. It names no member, claim or amount.
 VOCABULARY = {
@@ -144,9 +146,15 @@ class TinyAsrTranscriber:
             try:
                 if self._engine is None:
                     self._engine = TinyAsr(self._dir)
-                if language not in LANGUAGES:
-                    language = self._engine.detect(samples) or "en"
+                heard, sure = self._engine.detect(samples)
+                if heard and (sure >= SURE or language not in LANGUAGES):
+                    language = heard
+                elif language not in LANGUAGES:
+                    language = "en"
                 text = self._engine.transcribe(samples, language, VOCABULARY.get(language))
+                if not text and heard and heard != language:  # the wrong language's model often returns nothing
+                    text = self._engine.transcribe(samples, heard, VOCABULARY.get(heard))
+                    language = heard if text else language
             except EngineError as exc:
                 self._engine = None  # a stopped engine can't be used again; the next request starts a new one
                 raise SpeechUnavailable(f"engine: {exc}") from exc

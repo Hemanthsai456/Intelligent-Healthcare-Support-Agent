@@ -27,7 +27,7 @@ export function recorderType(): string | undefined {
   return RECORDER_TYPES.find((t) => window.MediaRecorder.isTypeSupported?.(t));
 }
 
-export type VoiceError = "denied" | "no_mic" | "too_short" | "unavailable" | "failed" | "rate_limited";
+export type VoiceError = "denied" | "no_mic" | "too_short" | "not_understood" | "unavailable" | "failed" | "rate_limited";
 export type VoiceState = "idle" | "starting" | "recording" | "transcribing";
 
 export function voiceErrorFrom(err: unknown): VoiceError {
@@ -106,7 +106,7 @@ export function useVoiceInput({ language, maxSeconds, onText }: { language: Lang
           const result = await chatService.transcribe(blob, language, abort.current.signal);
           if (!cancelled.current) {
             if (result.text.trim()) onTextRef.current(result.text.trim());
-            else setError("too_short");
+            else setError("not_understood");
           }
         } catch (err) {
           if (!cancelled.current) setError(voiceErrorFrom(err));

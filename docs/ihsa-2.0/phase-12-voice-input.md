@@ -44,8 +44,9 @@ Answer -> read aloud with an on-device browser voice (optional)
 | Settings | `SPEECH_ENGINE`, `SPEECH_MODEL_DIR`, `SPEECH_MAX_AUDIO_BYTES` (4 MiB), `SPEECH_MAX_SECONDS` (60), `SPEECH_RATE_LIMIT_PER_MINUTE` (10) | `backend/.env.example` |
 | Frontend | `frontend/src/features/chat/voice.ts`, `pages/ChatPage.tsx` | Speak / Stop / Cancel, timer, "check the text" note, Read aloud per answer, "Read answers aloud" toggle |
 
-**Languages.** The browser sends the chat's selected language (English, Hindi or Telugu), and that language's model is
-used. If no language is given, a small detector (`tinylid`) chooses between those three. For English, the model is
+**Languages.** People can speak English, Hindi or Telugu whatever the chat's language box says. A small detector
+(`tinylid`) listens first and its language is used when it is at least 60% sure, the value TinyASR's own guide uses.
+Otherwise the chat's language is used and, if that gives no words, the language the detector heard. For English, the model is
 given a short list of plan words (copay, coinsurance, deductible, prior authorization, ...) to listen for; without it,
 "copay" was heard as "copy". The list names no member, claim or amount, and is not used for Hindi or Telugu.
 
@@ -162,7 +163,9 @@ and costs a little on general speech (6.6% to 7.0%). It was kept, because plan q
 5.62 s. `scripts/voice_smoke.py` in the same state: 0.6 s middle, 1.5 s longest
 (`backend/data/evaluation/results/voice_smoke_tinyasr.json`). A 59-second recording took about 15 s on battery.
 
-**Language detector:** right on 59 of the 60 human clips (one Telugu clip was taken for Hindi).
+**Language detector:** right on 59 of the 60 human clips (one Telugu clip was taken for Hindi) and all 36 question
+clips. Cut to 4 seconds it was right on 58 of 60, cut to 2 seconds on 53 of 60. Every mistake was less than 60% sure.
+Indian-accented English was not measured.
 
 **Still wrong:** claim numbers. "SYN CLM 2026 000101" came out as "in CLM2026000101": the digits were right in all
 three voices, but the letters "SYN" were not. "MRI" was heard as "MI" once. People still check the text before

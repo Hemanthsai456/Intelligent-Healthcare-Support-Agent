@@ -126,7 +126,7 @@ export const CHAT_TEXT: Record<Language, ChatText> = {
 export interface VoiceText {
   speak: string; stop: string; cancel: string; listening: string; working: string; check: string;
   speakAnswers: string; readAloud: string; stopReading: string;
-  errors: Record<"denied" | "no_mic" | "too_short" | "unavailable" | "failed" | "rate_limited", string>;
+  errors: Record<"denied" | "no_mic" | "too_short" | "not_understood" | "unavailable" | "failed" | "rate_limited", string>;
 }
 
 export const VOICE_TEXT: Record<Language, VoiceText> = {
@@ -138,6 +138,7 @@ export const VOICE_TEXT: Record<Language, VoiceText> = {
       denied: "Microphone access is blocked. Allow it in your browser, or type your question.",
       no_mic: "No microphone was found. Please type your question.",
       too_short: "Nothing was heard. Speak a little longer, then press Stop.",
+      not_understood: "No words were recognised. Speak clearly and close to the microphone, in English, Hindi or Telugu.",
       unavailable: "Voice input isn't available right now. Please type your question.",
       failed: "Voice input didn't work. Please try again or type your question.",
       rate_limited: "Too many voice messages in a minute. Please wait a moment.",
@@ -151,6 +152,7 @@ export const VOICE_TEXT: Record<Language, VoiceText> = {
       denied: "మైక్రోఫోన్ అనుమతి లేదు. బ్రౌజర్‌లో అనుమతించండి, లేదా ప్రశ్న టైప్ చేయండి.",
       no_mic: "మైక్రోఫోన్ కనిపించలేదు. దయచేసి ప్రశ్న టైప్ చేయండి.",
       too_short: "ఏమీ వినిపించలేదు. కొంచెం ఎక్కువసేపు మాట్లాడి, ఆపండి నొక్కండి.",
+      not_understood: "మాటలు గుర్తించలేకపోయాం. మైక్రోఫోన్‌కు దగ్గరగా, స్పష్టంగా ఇంగ్లీష్, హిందీ లేదా తెలుగులో మాట్లాడండి.",
       unavailable: "ప్రస్తుతం వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు. దయచేసి ప్రశ్న టైప్ చేయండి.",
       failed: "వాయిస్ ఇన్‌పుట్ పని చేయలేదు. మళ్లీ ప్రయత్నించండి లేదా టైప్ చేయండి.",
       rate_limited: "ఒక నిమిషంలో చాలా వాయిస్ సందేశాలు. కొద్దిసేపు ఆగండి.",
@@ -164,6 +166,7 @@ export const VOICE_TEXT: Record<Language, VoiceText> = {
       denied: "माइक्रोफ़ोन की अनुमति नहीं है। ब्राउज़र में अनुमति दें, या सवाल लिखें।",
       no_mic: "कोई माइक्रोफ़ोन नहीं मिला। कृपया सवाल लिखें।",
       too_short: "कुछ सुनाई नहीं दिया। थोड़ा ज़्यादा बोलें, फिर रोकें दबाएँ।",
+      not_understood: "कोई शब्द पहचान में नहीं आया। माइक्रोफ़ोन के पास, साफ़ अंग्रेज़ी, हिंदी या तेलुगु में बोलें।",
       unavailable: "अभी आवाज़ से इनपुट उपलब्ध नहीं है। कृपया सवाल लिखें।",
       failed: "आवाज़ से इनपुट नहीं हो सका। दोबारा कोशिश करें या सवाल लिखें।",
       rate_limited: "एक मिनट में बहुत ज़्यादा आवाज़ संदेश। कृपया थोड़ा रुकें।",

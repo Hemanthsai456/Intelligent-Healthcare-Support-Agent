@@ -126,19 +126,21 @@ def test_one_missing_language_file_makes_voice_unavailable(tmp_path):
 
 class FakeEngine:
     made = 0
-    heard: str | None = "te"
+    heard: str | None = None
+    sure = 0.9
+    silent: tuple[str, ...] = ()
     fail = False
 
     def __init__(self, folder):
         type(self).made += 1
 
     def detect(self, samples):
-        return self.heard
+        return self.heard, self.sure
 
     def transcribe(self, samples, language, hint):
         if self.fail:
             raise tinyasr.EngineError("stopped")
-        return f"{language}:{hint is not None}"
+        return "" if language in self.silent else f"{language}:{hint is not None}"
 
 
 @pytest.fixture
@@ -157,9 +159,30 @@ def test_the_chosen_language_is_used_and_only_english_gets_the_word_list(tmp_pat
 
 def test_without_a_language_the_detector_chooses_and_silence_means_english(tmp_path, engine):
     t = _local(tmp_path)
+    engine.heard, engine.sure = "te", 0.3
     assert t.transcribe(wav(1), None).language == "te"
     engine.heard = None
     assert t.transcribe(wav(1), None).language == "en"
+
+
+def test_speech_in_another_language_than_the_chat_is_recognised(tmp_path, engine):
+    engine.heard = "te"
+    heard = _local(tmp_path).transcribe(wav(1), "en")
+    assert (heard.language, heard.text) == ("te", "te:False")
+
+
+def test_an_unsure_detector_does_not_overrule_the_chat_language(tmp_path, engine):
+    engine.heard, engine.sure = "hi", 0.5
+    assert _local(tmp_path).transcribe(wav(1), "en").language == "en"
+
+
+def test_when_the_chat_language_gives_no_words_the_heard_language_is_tried(tmp_path, engine):
+    engine.heard, engine.sure, engine.silent = "hi", 0.5, ("en",)
+    heard = _local(tmp_path).transcribe(wav(1), "en")
+    assert (heard.language, heard.text) == ("hi", "hi:False")
+    engine.silent = ("en", "hi")
+    heard = _local(tmp_path).transcribe(wav(1), "en")
+    assert (heard.language, heard.text) == ("en", "")
 
 
 def test_a_stopped_engine_is_replaced_for_the_next_recording(tmp_path, engine):

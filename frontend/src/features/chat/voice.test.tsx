@@ -148,6 +148,20 @@ describe("voice input on the assistant screen", () => {
     expect(screen.getByLabelText("Your question")).toBeEnabled();
   });
 
+  it("says so when no words were recognised, and names the languages", async () => {
+    allowMicrophone();
+    mockApi({
+      ...authRoutes("MEMBER"),
+      "GET /chat/speech": () => json(200, STATUS),
+      "POST /chat/transcriptions": () => json(200, { ...HEARD, text: "" }),
+    });
+    const { user } = await renderSignedIn();
+    await user.click(await screen.findByRole("button", { name: /Speak/ }));
+    await user.click(await screen.findByRole("button", { name: "Stop" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/No words were recognised.*English, Hindi or Telugu/);
+    expect(screen.getByLabelText("Your question")).toHaveValue("");
+  });
+
   it("says when the server can't transcribe", async () => {
     allowMicrophone();
     mockApi({
