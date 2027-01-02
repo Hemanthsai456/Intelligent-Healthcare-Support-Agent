@@ -43,17 +43,17 @@
 
 ## Demonstration, about 8 minutes
 
-Before: start the database, backend and page as in [setup](../setup-and-deployment.md). Open two browser windows, one of them private, so that two people can be signed in at once. Choose a PDF from `backend/data/samples/documents` for step 1. All accounts end in `@example.test`.
+Before: start the database, backend and page as in [setup](../setup-and-deployment.md). Open two browser windows, one of them private, so that two people can be signed in at once. For step 1, use `backend/data/samples/documents/pa_request_mri_complete.pdf`. All accounts end in `@example.test`.
 
 | Step | Sign in as | Do | Say |
 |---|---|---|---|
 | 1 | `jordan.provider` | **Prior authorizations**, **New request**: member `SYN-M-000001`, today's date, MRI, a reason and the PDF. **Send request** | "The clinic asks before the service" |
-| 2 | `morgan.processor` | **Prior authorizations**, open the request, **Start review**, **Approve** with two dates | "The checks are facts. The person decides" |
+| 2 | `morgan.processor` | **Prior authorizations**, open the request, **Start review**, **Approve**, check the two dates, **Confirm approval** | "The checks are facts. The person decides" |
 | 3 | `jordan.provider` | **Claims**, **New claim** for the same member, date and service | "The approval number is filled in by itself" |
-| 4 | `morgan.processor` | **Claim processing**, **Start processing**, **Deny** with a reason | "The member sees this within about 10 seconds" |
+| 4 | `morgan.processor` | **Claim processing**, open the claim, **Start processing**, **Deny** with the reason "Requested information was not received" and a message | "The member sees this within about 10 seconds" |
 | 5 | `priya.member` | Open the bell, then the denied claim, **Appeal this denial** | "The member can question the decision" |
-| 6 | `riley.processor` | **Appeals**, **Start review**, **Overturn and pay** | "Morgan can't do this, because Morgan denied the claim" |
-| 7 | `priya.member` | **Denial help**: upload `backend/data/samples/denials/prior_authorization_denial.pdf`, confirm the details, **Explain this notice**, change the language | "Every statement has a source" |
+| 6 | `riley.processor` | **Appeals**, **Start review**, **Overturn and pay** with two amounts and a message | "Morgan can't do this, because Morgan denied the claim" |
+| 7 | `priya.member` | **Denial help**: upload `backend/data/samples/denials/prior_authorization_denial.pdf`, **Confirm these details**, open the **Explanation** tab, **Explain this notice**, then choose తెలుగు or हिन्दी at the top right | "Every statement has a source" |
 | 8 | `priya.member` | **Assistant**: "Why is my claim SYN-CLM-2026-000101 still pending?" | "The answer comes from the record and the guide" |
 
 If something fails, use slides 9 to 14: they show the same steps.
