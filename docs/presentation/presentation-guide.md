@@ -15,7 +15,7 @@
 | 1 | Title | Introduce the project and the team: a working prototype of health-insurance operations with an assistant, built as an Evernorth internship case study with invented people and plans. |
 | 2 | Team | Team members, mentor and a one-line description of the project. |
 | 3 | Table of contents | The sixteen parts of the presentation. New since December: parts 5 to 8. |
-| 4 | Project overview | Say the three points: it does the insurer's daily operations, it explains them, and people decide. The numbers are from the current build, January 1, 2027. |
+| 4 | Project overview | Say the three points: it does the insurer's daily operations, it explains them, and people decide. The numbers are from the current build, January 2, 2027. |
 | 5 | Problem statement | Two real kinds of questions. The information exists, but it is scattered, and a wrong answer is costly. |
 | 6 | Project objectives and scope | The scope: every operation works, but with invented people and a simulated insurer. The AI never decides. |
 | 7 | User roles | New is the claims processor: the insurer's side, and the only role that can approve, pay or deny. There are two such accounts because the person who denied a claim can't decide its appeal. |
@@ -25,7 +25,7 @@
 | 11 | Appeals and changes | Try to decide an appeal as the person who denied the claim: the buttons are missing, and the server refuses it too. The app shows no appeal deadline here because the claim record doesn't hold one. |
 | 12 | Denial explanations | The member uploads the letter, checks the details that were read, and gets the explanation. If the reason isn't clear, the app says so and offers a person. It shows only a deadline that is printed in the letter. |
 | 13 | Notifications and accounts | The bell checks every 10 seconds and never tells you about your own action. The administrator can block a user or give a temporary password that works for 24 hours. The key in the picture belongs to a deleted test account. |
-| 14 | Data exchange with FHIR | FHIR is how hospitals and insurers exchange records. Be clear about the limit: the format is tested with a FHIR library and our own files, not with another organization. |
+| 14 | Bills and records as PDF | The clinic uploads a bill and the form is filled in from it; a person checks it before sending. Everyone downloads plain PDFs. FHIR stays in the background for other computer systems, tested with our own files only. |
 | 15 | System architecture | One service, one database. New at the top: insurance operations. Background work runs in a separate worker. Claude is optional and only phrases content that was already verified. |
 | 16 | Supervisor and specialist agents | Walk through the flow on the left; the screenshot is the real 'How this answer was made' panel. |
 | 17 | RAG architecture | Five steps from question to cited answer. The evidence gate is what lets the assistant say 'I couldn't find this' instead of guessing. |
