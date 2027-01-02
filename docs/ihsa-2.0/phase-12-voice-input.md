@@ -2,6 +2,10 @@
 
 **Date:** 2026-12-18 · **Scope:** speech to text for chat questions, answers read aloud · **Data:** synthetic only
 
+> **Changed on 2027-01-02: the speech model is now TinyASR (Telegram), not Whisper.** Why, and the measurements:
+> [section 8](#8-the-change-to-tinyasr-2027-01-02). Sections 3, 4 and 7 describe the first version and its
+> results with Whisper, kept as they were.
+
 The assistant can now be used by voice. A person presses **Speak**, asks the question, presses **Stop**, checks
 the text the server heard, and sends it as an ordinary chat message. Answers can be read aloud, one at a time or
 automatically. Speech is turned into text **on the IHSA server** by a local model, so audio never goes to another
@@ -22,8 +26,8 @@ Speak  -> microphone permission
 Stop   -> POST /chat/transcriptions  -->  size limit (middleware + route)
           (multipart, + chat language)    check the bytes are audio (WebM/Ogg/WAV/MP4/MP3)
                                           per-user rate limit
-                                          decode in memory (PyAV), length limit  -->  faster-whisper "small"
-                                                                                       (CTranslate2, CPU, int8)
+                                          decode in memory (PyAV), length limit  -->  TinyASR, one model per
+                                                                                       language (wasmtime, CPU)
                                           audit: sizes, length, language only    <--  text
        <- { text, language, ... }
 Text goes into the message box
@@ -34,18 +38,16 @@ Answer -> read aloud with an on-device browser voice (optional)
 
 | Part | Where | Notes |
 |---|---|---|
-| Transcriber | `backend/app/speech/transcription.py` | `LocalWhisperTranscriber` (faster-whisper 1.2.1, model `Systran/faster-whisper-small`, CPU, int8) or `DisabledTranscriber`. The model is loaded on first use; one transcription runs at a time |
+| Transcriber | `backend/app/speech/transcription.py`, `tinyasr.py` | `TinyAsrTranscriber` (TinyASR models, run by wasmtime 51.0.0 on the CPU) or `DisabledTranscriber`. The engine and each language are loaded on first use; one transcription runs at a time |
 | Service | `backend/app/services/speech_service.py` | Checks, rate limit, audit, error codes |
 | API | `GET /api/v1/chat/speech`, `POST /api/v1/chat/transcriptions` | Any role with `chat:use` |
-| Settings | `SPEECH_ENGINE`, `SPEECH_MODEL_DIR`, `SPEECH_COMPUTE_TYPE`, `SPEECH_CPU_THREADS`, `SPEECH_MAX_AUDIO_BYTES` (4 MiB), `SPEECH_MAX_SECONDS` (60), `SPEECH_RATE_LIMIT_PER_MINUTE` (10) | `backend/.env.example` |
+| Settings | `SPEECH_ENGINE`, `SPEECH_MODEL_DIR`, `SPEECH_MAX_AUDIO_BYTES` (4 MiB), `SPEECH_MAX_SECONDS` (60), `SPEECH_RATE_LIMIT_PER_MINUTE` (10) | `backend/.env.example` |
 | Frontend | `frontend/src/features/chat/voice.ts`, `pages/ChatPage.tsx` | Speak / Stop / Cancel, timer, "check the text" note, Read aloud per answer, "Read answers aloud" toggle |
 
-**Languages.** The browser sends the chat's selected language (English, Hindi or Telugu), so the model does not
-have to guess it (guessing costs a second pass of about 2.4 s). If no language is given, the model's guess is
-limited to those three. For English, the model is given a short list of plan words (copay, coinsurance,
-deductible, prior authorization, ...) as context; without it, "copay" was heard as "copy". The hint names no
-member, claim or amount, and is not used for Hindi or Telugu, where an English hint could pull the text towards
-English.
+**Languages.** The browser sends the chat's selected language (English, Hindi or Telugu), and that language's model is
+used. If no language is given, a small detector (`tinylid`) chooses between those three. For English, the model is
+given a short list of plan words (copay, coinsurance, deductible, prior authorization, ...) to listen for; without it,
+"copay" was heard as "copy". The list names no member, claim or amount, and is not used for Hindi or Telugu.
 
 ## 2. Privacy and safety decisions
 
@@ -106,19 +108,18 @@ for Telugu is much lower than for English, so Telugu voice input should be treat
 ```powershell
 cd backend
 .\.venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\python -c "from huggingface_hub import snapshot_download; snapshot_download('Systran/faster-whisper-small', local_dir='.local/models/faster-whisper-small')"
+.\.venv\Scripts\python -m scripts.download_speech_model
 ```
 
-The model is about 464 MB and is downloaded once; it is not in the repository or the Docker image. In Docker,
-put it in the `models` volume at `/data/models/faster-whisper-small`. Without it, voice input is simply hidden.
-
-`av` is pinned to 15.1.0 because faster-whisper 1.2.1 passes an argument that PyAV 17 and later removed.
+The files are about 111 MB and are downloaded once; they are not in the repository or the Docker image. Each file is
+checked against a fixed SHA-256 when it is downloaded and again when it is loaded. In Docker, put them in the
+`models` volume at `/data/models/tinyasr`. Without them, voice input is simply hidden.
 
 ## 6. Limits
 
 - Not tested with real people or real microphones; no usability study.
-- Hindi and Telugu speech recognition not measured; Telugu accuracy is expected to be weak.
-- CPU only. About 0.8 × the clip length on this laptop, one request at a time; a busy server would need a queue
+- Hindi and Telugu were measured on only 20 clips each of people reading news-like sentences, not health plan questions.
+- CPU only. About 0.2 × the clip length on this laptop, one request at a time; a busy server would need a queue
   or a GPU.
 - Recording needs a secure page (HTTPS or localhost) and a browser with `MediaRecorder` (current Chrome, Edge,
   Firefox and Safari have it).
@@ -131,3 +132,41 @@ put it in the `models` volume at `/data/models/faster-whisper-small`. Without it
 
 One laptop (Intel Core i5-1335U, 16 GB RAM, Windows 11), Python 3.12.0, faster-whisper 1.2.1, CTranslate2 4.9.3,
 PyAV 15.1.0, model `Systran/faster-whisper-small` (int8, CPU), PostgreSQL 18.0 on localhost.
+
+## 8. The change to TinyASR (2027-01-02)
+
+[TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) is a set of small speech models published by Telegram
+(Apache-2.0). Each model file covers a few languages and is 30 to 38 MiB.
+
+**What is installed.** Three model files (English, Hindi, Telugu), a language detector, a speech finder and the
+engine: 111 MB, against 464 MB for Whisper small. With all three languages loaded the engine uses about 200 MB of
+memory. The `tinyasr` package on PyPI is not used: it is made by someone else, under GPL-3.0. IHSA runs the engine
+project's own WebAssembly build with `wasmtime` (Apache-2.0). WebAssembly code can't open files or use the network.
+
+**Accuracy on the same clips.** Word error rate: wrong, missing and extra words per 100 spoken words. Lower is better.
+
+| Clips | Whisper small (old) | TinyASR (new) |
+|---|---|---|
+| 12 health plan questions × 3 Windows voices, English (36 clips) | 6.2% | **5.2%** |
+| People reading, English (20 clips) | 8.6% | **7.0%** |
+| People reading, Hindi (first 8 clips) | 55.8% | **8.2%** |
+| People reading, Telugu (first 3 clips) | 100% | **12.8%** |
+
+TinyASR was also run on all 20 clips of Hindi (10.1%) and Telugu (17.5%). Whisper was stopped early on these two
+because it took about 10 seconds per Hindi clip and over 90 seconds per Telugu clip, so its numbers there rest on
+very few clips. The human clips are the first ones in the test part of Google's public FLEURS set. Nothing was tuned
+on any of these clips. The English word list was compared with no list: it helps with plan questions (8.2% to 5.2%)
+and costs a little on general speech (6.6% to 7.0%). It was kept, because plan questions are what the assistant hears.
+
+**Speed**, both on the same 8 English questions, laptop on battery: 0.81 s per question (middle value) against
+5.62 s. `scripts/voice_smoke.py` in the same state: 0.6 s middle, 1.5 s longest
+(`backend/data/evaluation/results/voice_smoke_tinyasr.json`). A 59-second recording took about 15 s on battery.
+
+**Language detector:** right on 59 of the 60 human clips (one Telugu clip was taken for Hindi).
+
+**Still wrong:** claim numbers. "SYN CLM 2026 000101" came out as "in CLM2026000101": the digits were right in all
+three voices, but the letters "SYN" were not. "MRI" was heard as "MI" once. People still check the text before
+sending.
+
+**Not tested:** real people speaking into a real microphone, noisy rooms, and health plan questions in Hindi or
+Telugu.

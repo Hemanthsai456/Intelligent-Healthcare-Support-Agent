@@ -1,12 +1,12 @@
 """Speech to text behind one interface (IHSA 2.0 Phase 12).
 
 The browser records a short clip and sends it to POST /chat/transcriptions. This module turns it into text with a
-local Whisper model (faster-whisper, CPU, int8), so the audio never leaves this server: the project's rule is that
+small local model (Telegram's TinyASR, on the CPU), so the audio never leaves this server: the project's rule is that
 patient information is not sent to an external service without an approved privacy and security design. The
 audio is decoded in memory and dropped after the request. It is not stored or logged, and neither is the text.
 
 Only English, Hindi and Telugu (the app's languages) are produced. The browser sends the chat's selected language;
-only when none is given does the model guess, limited to those three (the guess costs a second pass). The text
+only when none is given does a small detector choose, limited to those three. The text
 goes back to the person to check before it is sent as a chat message: speech recognition makes mistakes, mostly
 with names, numbers and IDs, and it is not medically validated."""
 
@@ -22,12 +22,13 @@ from pathlib import Path
 from typing import Protocol
 
 from app.core.config import Settings, get_settings
+from app.speech.tinyasr import SHA256, EngineError, TinyAsr
 
 logger = logging.getLogger(__name__)
 
 LANGUAGES = ("en", "hi", "te")
 SAMPLE_RATE = 16_000
-# A short list of plan words given to the model as earlier context, so "copay" is not heard as "copy". English
+# A short list of plan words the model listens for, so "copay" is not heard as "copy". English
 # only: an English hint could pull Hindi or Telugu speech towards English. It names no member, claim or amount.
 VOCABULARY = {
     "en": "Health plan support: copay, coinsurance, deductible, out-of-pocket maximum, prior authorization, "
@@ -82,12 +83,6 @@ def audio_kind(data: bytes) -> str | None:
     return None
 
 
-def pick_language(probabilities: list[tuple[str, float]]) -> str:
-    """The most likely of the app's languages; English when none of them was considered."""
-    ranked = [(p, code) for code, p in probabilities if code in LANGUAGES]
-    return max(ranked)[1] if ranked else "en"
-
-
 class DisabledTranscriber:
     name = "disabled"
 
@@ -98,66 +93,70 @@ class DisabledTranscriber:
         raise SpeechUnavailable("disabled")
 
 
-class LocalWhisperTranscriber:
-    """faster-whisper on the CPU. The model is loaded on first use and kept; calls are serialised so one
-    request at a time uses the CPU threads (a laptop-sized deployment)."""
+def decode_audio(audio: bytes, max_seconds: int) -> bytes:
+    """Any supported recording as mono 16 kHz little-endian float32 samples. Decoding stops once the limit is
+    passed, so a small file that unpacks to hours of sound can't fill the memory."""
+    import av
 
-    name = "local-whisper"
+    out = bytearray()
+    limit = (max_seconds + 1) * SAMPLE_RATE * 4
+    try:
+        with av.open(io.BytesIO(audio), mode="r") as container:
+            resampler = av.AudioResampler(format="flt", layout="mono", rate=SAMPLE_RATE)
+            for frame in container.decode(audio=0):
+                for part in resampler.resample(frame):
+                    out += part.to_ndarray().astype("<f4").tobytes()
+                if len(out) > limit:
+                    return bytes(out)
+            for part in resampler.resample(None):
+                out += part.to_ndarray().astype("<f4").tobytes()
+    except Exception as exc:  # PyAV raises many error types for damaged or unknown input
+        raise AudioError("UNREADABLE_AUDIO") from exc
+    return bytes(out)
+
+
+class TinyAsrTranscriber:
+    """TinyASR on the CPU. The engine and each language are loaded on first use and kept; calls run one at a
+    time (a laptop-sized deployment)."""
+
+    name = "local-tinyasr"
 
     def __init__(self, settings: Settings) -> None:
         self._dir = Path(settings.speech_model_dir)
-        self._compute_type = settings.speech_compute_type
-        self._threads = settings.speech_cpu_threads
         self._max_seconds = settings.speech_max_seconds
-        self._model = None
+        self._engine: TinyAsr | None = None
         self._lock = threading.Lock()
 
     def available(self) -> bool:
-        return (self._dir / "model.bin").is_file()
-
-    def _load(self):
-        if self._model is None:
-            if not self.available():
-                raise SpeechUnavailable("model_missing")
-            try:
-                from faster_whisper import WhisperModel
-            except ImportError as exc:  # pragma: no cover - dependency is pinned in requirements.txt
-                raise SpeechUnavailable("package_missing") from exc
-            self._model = WhisperModel(str(self._dir), device="cpu", compute_type=self._compute_type,
-                                       cpu_threads=self._threads, local_files_only=True)
-        return self._model
+        return all((self._dir / name).is_file() for name in SHA256)
 
     def transcribe(self, audio: bytes, language: str | None) -> Transcript:
         started = time.perf_counter()
-        try:
-            from faster_whisper import decode_audio
-        except ImportError as exc:  # pragma: no cover
-            raise SpeechUnavailable("package_missing") from exc
-        try:
-            samples = decode_audio(io.BytesIO(audio), sampling_rate=SAMPLE_RATE)
-        except Exception as exc:  # PyAV raises many error types for damaged or unknown input
-            raise AudioError("UNREADABLE_AUDIO") from exc
-        audio_ms = int(len(samples) * 1000 / SAMPLE_RATE)
+        samples = decode_audio(audio, self._max_seconds)
+        audio_ms = len(samples) // 4 * 1000 // SAMPLE_RATE
         if audio_ms == 0:
             raise AudioError("EMPTY_AUDIO")
         if audio_ms > self._max_seconds * 1000:
             raise AudioError("AUDIO_TOO_LONG")
+        if not self.available():
+            raise SpeechUnavailable("model_missing")
         with self._lock:
-            model = self._load()
-            if language not in LANGUAGES:
-                _, _, probabilities = model.detect_language(audio=samples, vad_filter=True)
-                language = pick_language(probabilities)
-            segments, _ = model.transcribe(samples, language=language, task="transcribe", beam_size=1,
-                                           vad_filter=True, condition_on_previous_text=False,
-                                           initial_prompt=VOCABULARY.get(language))
-            text = " ".join(s.text.strip() for s in segments).strip()
+            try:
+                if self._engine is None:
+                    self._engine = TinyAsr(self._dir)
+                if language not in LANGUAGES:
+                    language = self._engine.detect(samples) or "en"
+                text = self._engine.transcribe(samples, language, VOCABULARY.get(language))
+            except EngineError as exc:
+                self._engine = None  # a stopped engine can't be used again; the next request starts a new one
+                raise SpeechUnavailable(f"engine: {exc}") from exc
         return Transcript(text=text, language=language, audio_ms=audio_ms,
                           processing_ms=int((time.perf_counter() - started) * 1000))
 
 
 def build_transcriber(settings: Settings) -> Transcriber:
     if settings.speech_engine == "local":
-        return LocalWhisperTranscriber(settings)
+        return TinyAsrTranscriber(settings)
     return DisabledTranscriber()
 
 

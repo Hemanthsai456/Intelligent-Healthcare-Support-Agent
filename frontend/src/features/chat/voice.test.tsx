@@ -7,8 +7,8 @@ import { apiError, authRoutes, chatAnswer, json, mockApi } from "../../test/fetc
 import { renderSignedIn } from "../../test/render";
 import { localVoices, voiceErrorFrom } from "./voice";
 
-const STATUS = { available: true, engine: "local-whisper", languages: ["en", "hi", "te"], max_seconds: 60, max_audio_bytes: 4194304 };
-const HEARD = { text: "What is my copay for a specialist visit?", language: "en", audio_ms: 2400, processing_ms: 900, engine: "local-whisper" };
+const STATUS = { available: true, engine: "local-tinyasr", languages: ["en", "hi", "te"], max_seconds: 60, max_audio_bytes: 4194304 };
+const HEARD = { text: "What is my copay for a specialist visit?", language: "en", audio_ms: 2400, processing_ms: 900, engine: "local-tinyasr" };
 
 class FakeRecorder {
   static isTypeSupported = (t: string) => t.startsWith("audio/webm");

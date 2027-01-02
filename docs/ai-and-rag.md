@@ -13,7 +13,7 @@ Details per phase: [classification and evidence](denial-assistant/phase-3-classi
 | Reading printed scans | RapidOCR | On this computer | Yes, on a few scans |
 | Reading handwriting | TrOCR (`microsoft/trocr-base-handwritten`), ONNX | On this computer | Partly. Experimental |
 | Printed scans in the Docker image | Tesseract | On this computer | Adapter tested with a stand-in. **The program itself was never run here** |
-| Voice questions | faster-whisper small | On this computer | Smoke test with synthesized voices |
+| Voice questions | TinyASR (Telegram), one small model per language | On this computer | Smoke test with synthesized voices |
 | Reasons for denial, routing of questions, facts | Rules in Python | – | Yes |
 | Wording of assistant answers | Quotes from sources (default), or Claude through the Anthropic SDK | Claude: external service | **Claude only with simulated replies, never live** |
 | Rewording of denial explanations | Off. Claude if switched on | External service | **Simulated only.** The checks proved too weak, see section 6 |

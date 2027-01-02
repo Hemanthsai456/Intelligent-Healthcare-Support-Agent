@@ -14,7 +14,7 @@ Use synthetic data only.
 - Python 3.12
 - Node.js 24.15 or newer in the 24 line (22.22.2 or newer in the 22 line, and 26, also work)
 - PostgreSQL 18. On Windows the installed programs are enough: a script makes a separate private database server with them
-- About 2 GB of free disk space for packages and the small model. Optional models need 600 MB (handwriting) and 464 MB (voice)
+- About 2 GB of free disk space for packages and the small model. Optional models need 600 MB (handwriting) and 111 MB (voice)
 
 ## 2. Local setup
 

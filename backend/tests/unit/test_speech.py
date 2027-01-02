@@ -6,15 +6,15 @@ import wave
 import pytest
 
 from app.core.config import get_settings
+from app.speech import tinyasr, transcription
 from app.speech.transcription import (
     VOCABULARY,
     AudioError,
     DisabledTranscriber,
-    LocalWhisperTranscriber,
     SpeechUnavailable,
+    TinyAsrTranscriber,
     audio_kind,
     build_transcriber,
-    pick_language,
 )
 
 
@@ -46,12 +46,6 @@ def test_audio_kind_reads_the_bytes_not_the_name(data, kind):
     assert audio_kind(data) == kind
 
 
-def test_pick_language_keeps_to_the_app_languages():
-    assert pick_language([("ta", 0.6), ("te", 0.3), ("en", 0.1)]) == "te"
-    assert pick_language([("hi", 0.2), ("en", 0.7)]) == "en"
-    assert pick_language([("fr", 0.9)]) == "en"
-
-
 def test_vocabulary_hint_is_english_only_and_names_no_one():
     assert set(VOCABULARY) == {"en"}
     assert "copay" in VOCABULARY["en"]
@@ -70,11 +64,11 @@ def test_build_transcriber_follows_the_setting():
     off = settings.model_copy(update={"speech_engine": "disabled"})
     on = settings.model_copy(update={"speech_engine": "local"})
     assert isinstance(build_transcriber(off), DisabledTranscriber)
-    assert isinstance(build_transcriber(on), LocalWhisperTranscriber)
+    assert isinstance(build_transcriber(on), TinyAsrTranscriber)
 
 
 def _local(tmp_path, **update):
-    return LocalWhisperTranscriber(get_settings().model_copy(update={"speech_model_dir": str(tmp_path), **update}))
+    return TinyAsrTranscriber(get_settings().model_copy(update={"speech_model_dir": str(tmp_path), **update}))
 
 
 def test_missing_model_is_reported_unavailable(tmp_path):
@@ -100,3 +94,92 @@ def test_too_long_audio_is_refused_before_the_model_runs(tmp_path):
     with pytest.raises(AudioError) as err:
         _local(tmp_path, speech_max_seconds=5).transcribe(wav(6), "en")
     assert err.value.reason == "AUDIO_TOO_LONG"
+
+
+def test_a_short_file_that_unpacks_to_hours_is_cut_off(tmp_path):
+    samples = transcription.decode_audio(wav(60), max_seconds=5)
+    assert len(samples) // 4 < 10 * transcription.SAMPLE_RATE
+
+
+def test_other_sample_rates_are_converted():
+    assert abs(len(transcription.decode_audio(wav(2, rate=48_000), 60)) // 4 - 2 * transcription.SAMPLE_RATE) < 200
+
+
+def _fill(folder):
+    for name in tinyasr.SHA256:
+        (folder / name).write_bytes(b"not the real file")
+
+
+def test_a_file_that_is_not_the_pinned_one_is_never_used(tmp_path):
+    _fill(tmp_path)
+    t = _local(tmp_path)
+    assert t.available()
+    with pytest.raises(SpeechUnavailable, match="unexpected contents"):
+        t.transcribe(wav(1), "en")
+
+
+def test_one_missing_language_file_makes_voice_unavailable(tmp_path):
+    _fill(tmp_path)
+    (tmp_path / tinyasr.MODELS["te"]).unlink()
+    assert not _local(tmp_path).available()
+
+
+class FakeEngine:
+    made = 0
+    heard: str | None = "te"
+    fail = False
+
+    def __init__(self, folder):
+        type(self).made += 1
+
+    def detect(self, samples):
+        return self.heard
+
+    def transcribe(self, samples, language, hint):
+        if self.fail:
+            raise tinyasr.EngineError("stopped")
+        return f"{language}:{hint is not None}"
+
+
+@pytest.fixture
+def engine(tmp_path, monkeypatch):
+    _fill(tmp_path)
+    fake = type("Engine", (FakeEngine,), {})
+    monkeypatch.setattr(transcription, "TinyAsr", fake)
+    return fake
+
+
+def test_the_chosen_language_is_used_and_only_english_gets_the_word_list(tmp_path, engine):
+    t = _local(tmp_path)
+    assert [t.transcribe(wav(1), code).text for code in ("en", "hi", "te")] == ["en:True", "hi:False", "te:False"]
+    assert engine.made == 1
+
+
+def test_without_a_language_the_detector_chooses_and_silence_means_english(tmp_path, engine):
+    t = _local(tmp_path)
+    assert t.transcribe(wav(1), None).language == "te"
+    engine.heard = None
+    assert t.transcribe(wav(1), None).language == "en"
+
+
+def test_a_stopped_engine_is_replaced_for_the_next_recording(tmp_path, engine):
+    t = _local(tmp_path)
+    engine.fail = True
+    with pytest.raises(SpeechUnavailable):
+        t.transcribe(wav(1), "en")
+    engine.fail = False
+    assert t.transcribe(wav(1), "en").text == "en:True"
+    assert engine.made == 2
+
+
+def test_words_are_joined_with_spaces_except_where_the_engine_says_not_to():
+    words = [{"text": "$"}, {"text": "40", "join": True}, {"text": "copay."}]
+    assert tinyasr.join_words(words) == "$40 copay."
+    assert tinyasr.join_words([]) == ""
+
+
+@pytest.mark.skipif(not build_transcriber(get_settings()).available(), reason="speech model not downloaded")
+def test_the_real_engine_hears_nothing_in_silence():
+    t = build_transcriber(get_settings())
+    assert t.transcribe(wav(1), "en").text == ""
+    assert t.transcribe(wav(1), None).language == "en"

@@ -1,7 +1,7 @@
 """IHSA 2.0 Phase 12 voice smoke check (Windows only): speak each question with the offline Windows voices,
-transcribe with the configured local Whisper model, and report word error rate and time.
+transcribe with the configured local speech model, and report word error rate and time.
 
-    python -m scripts.voice_smoke [--out data/evaluation/results/voice_smoke.json]
+    python -m scripts.voice_smoke [--out data/evaluation/results/voice_smoke_tinyasr.json]
 
 These are synthesized voices in a quiet channel. They say nothing about accents, noise, real microphones,
 Hindi or Telugu. The audio is written to a temporary folder and deleted afterwards."""
@@ -20,7 +20,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from app.core.config import get_settings
-from app.speech.transcription import LocalWhisperTranscriber
+from app.speech.transcription import TinyAsrTranscriber
 
 SET = Path("data/evaluation/voice/questions_en.json")
 
@@ -60,11 +60,11 @@ def synthesize(folder: Path, questions: list[str]) -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--out", default="data/evaluation/results/voice_smoke.json")
+    parser.add_argument("--out", default="data/evaluation/results/voice_smoke_tinyasr.json")
     args = parser.parse_args()
     questions = json.loads(SET.read_text(encoding="utf-8"))["questions"]
     settings = get_settings()
-    t = LocalWhisperTranscriber(settings)
+    t = TinyAsrTranscriber(settings)
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
@@ -88,7 +88,7 @@ def main() -> None:
         "real_time_factor_p50": round(statistics.median(r["ms"] / r["audio_ms"] for r in rows), 2),
     }
     meta = {"run_at": datetime.now(UTC).isoformat(timespec="seconds"), "model_dir": settings.speech_model_dir,
-            "compute_type": settings.speech_compute_type, "machine": platform.processor(),
+            "engine": t.name, "machine": platform.processor(),
             "python": platform.python_version()}
     Path(args.out).write_text(json.dumps({"meta": meta, "summary": summary, "rows": rows}, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))

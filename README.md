@@ -68,7 +68,7 @@ The full list with evidence: [release report](docs/release-report.md#2-feature-i
 | Database | PostgreSQL 18: records, vectors, full-text search, job queue, audit log. 48 tables, 23 migrations |
 | Search | FastEmbed with `BAAI/bge-small-en-v1.5` on the CPU, PostgreSQL full text, Reciprocal Rank Fusion |
 | Documents | PyMuPDF, RapidOCR, TrOCR for handwriting (ONNX Runtime). Tesseract in the Docker image |
-| Voice | faster-whisper on the server, speech of the browser for reading aloud |
+| Voice | TinyASR (Telegram's small speech models) on the server, speech of the browser for reading aloud |
 | Language model (optional) | Claude through the official `anthropic` package. Off by default |
 | Security | Argon2id (argon2-cffi), signed tokens (PyJWT) |
 | Frontend | React 18, TypeScript 5, Vite 6, React Router 7 |
@@ -206,10 +206,10 @@ Open **http://localhost:5173** with exactly this name.
 .\.venv\Scripts\python -m scripts.download_handwriting_model
 ```
 
-Voice (about 464 MB):
+Voice: English, Hindi and Telugu (about 111 MB):
 
 ```powershell
-.\.venv\Scripts\python -c "from huggingface_hub import snapshot_download; snapshot_download('Systran/faster-whisper-small', local_dir='.local/models/faster-whisper-small')"
+.\.venv\Scripts\python -m scripts.download_speech_model
 ```
 
 Docker Compose, production settings and common problems: [setup and deployment](docs/setup-and-deployment.md). The Docker setup was tested only by CI, not on a developer's PC.
@@ -311,9 +311,9 @@ Browser tests: [frontend/e2e](frontend/e2e/README.md). Evaluations of search and
 
 | Tests | Result |
 |---|---|
-| Backend | 1,645 passed, 2 skipped |
-| Frontend | 293 passed; types, lint and build clean |
-| Browser (Chrome) | 46 passed |
+| Backend | 1,652 passed, 3 skipped |
+| Frontend | 293 passed; types, lint and build clean (before the change of speech model; the voice tests were run again after it) |
+| Browser (Chrome) | 46 passed (before the change of speech model) |
 
 Earlier full runs on the same changes had failures: two new backend tests went over the upload limit, one browser test clicked before the page had changed its language, and two screen tests ran out of time while another test run used the computer. The first three tests were corrected; the two screen tests passed unchanged when run again. The automatic checks run on [GitHub](https://github.com/adityakollapudi/Intelligent-Healthcare-Support-Agent/actions) after each push.
 

@@ -182,6 +182,8 @@ need a new held-out set to be measured.
 - Answers read aloud with on-device browser voices only.
 - English smoke measurement with synthesized voices: 6.2% word error rate on 36 clips; claim numbers misheard.
   Hindi and Telugu not measured.
+- Replaced on 2027-01-02 by TinyASR (Telegram): smaller, faster, and usable in Hindi and Telugu. See section 8 of
+  that document.
 
 ## Phase 13 — Document classification without a rule per title style
 
